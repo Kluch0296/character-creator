@@ -2136,6 +2136,21 @@ test('edition switch: each edition keeps its own hero and the choice survives a 
   assert.equal(JSON.parse(dom.window.localStorage.getItem('dnd-character-draft-v2')).character.name, 'Старый');
 });
 
+test('edition switch: a level-2 hero keeps the levels when switched from the result page', async () => {
+  const dom = createDOM(), context = loadScript(dom, editionConfigs);
+  await flush();
+  const H = require('./fixtures/characters');
+  context.hero = H.advance(H.create('fighter', null, { abilityMethod: 'manual' }));
+  vm.runInContext('character = JSON.parse(JSON.stringify(hero)); currentPageIndex = config.pages.length; renderPage()', context);
+  const before = vm.runInContext('getDerivedCharacter().level', context);
+  assert.equal(before, 2);
+  await pickEdition(dom, '2024');
+  assert.equal(vm.runInContext('activeEdition().id + currentPageIndex', context), '20240');
+  await pickEdition(dom, '2014');
+  assert.equal(vm.runInContext('getDerivedCharacter().level', context), 2);
+  assert.ok(dom.root.querySelector('.result-card'));
+});
+
 test('edition switch: a failed load or blocked storage never loses the hero', async () => {
   const dom = createDOM(), context = loadScript(dom, url => url === 'config-2024.json' && dom.offline ? null : editionConfigs(url));
   await flush();
@@ -2164,7 +2179,7 @@ test('2024 wizard: every step renders in its own terms, the result has no level-
   for (let index = 0; index <= count; index++) {
     vm.runInContext(`currentPageIndex = ${index}; renderPage()`, context);
     assert.doesNotMatch(dom.root.textContent, /[Рр]ас[ыуа](?![А-Яа-яё])|[Пп]одрас|undefined|NaN/, `step ${index}`);
-    assert.equal(!!dom.root.querySelector('.edition-switch'), index === 0);
+    assert.equal(!!dom.root.querySelector('.edition-switch'), index === 0 || index === count);
   }
   assert.equal(vm.runInContext('findFirstInvalidPage()', context), null);
   assert.doesNotMatch(dom.root.textContent, /Повысить до/);

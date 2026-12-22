@@ -1351,6 +1351,8 @@ function showResult(container) {
   renderHeader(shell);
   const main = createElement('main', 'wizard-main result-main');
   renderProgress(main, true);
+  // Also here: returning to the first step would reset the levels of an advanced hero.
+  renderEditionSwitch(main);
   renderLssImportNote(main, false);
 
   const race = getSelectedRace();

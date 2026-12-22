@@ -24,7 +24,7 @@
   const spellList = (list, level) => own(LISTS, list)?.[level] || [];
   const spellsOfLevel = level => Object.values(SPELLS).filter(spell => spell.level === level);
 
-  const DAMAGE_TEXT = {acid: 'кислотой', cold: 'холодом', fire: 'огнём', force: 'силовым полем', lightning: 'электричеством', necrotic: 'некротической энергией', piercing: 'колющим уроном', poison: 'ядом', psychic: 'психической энергией', radiant: 'излучением', thunder: 'звуком'};
+  const DAMAGE_TEXT = {acid: 'кислотой', cold: 'холодом', fire: 'огнём', force: 'силовым полем', lightning: 'электричеством', necrotic: 'некротической энергией', piercing: 'колющим уроном', poison: 'ядом', psychic: 'психической энергией', radiant: 'излучением', thunder: 'звуком', chosen: 'выбранного типа'};
   // [r — ranged, m — melee spell attack, or the ability of the saving throw; damage; type; note]
   const CANTRIP_ATTACKS = {
     'acid-splash': ['dexterity', '1d6', 'acid', 'Сфера радиусом 5 футов в пределах 60 футов.'],
@@ -35,7 +35,7 @@
     'ray-of-frost': ['r', '1d8', 'cold', 'Дистанция 60 футов; скорость цели −10 футов.'],
     'sacred-flame': ['dexterity', '1d8', 'radiant', 'Дистанция 60 футов; укрытие на три четверти и половину не помогает.'],
     'shocking-grasp': ['m', '1d8', 'lightning', 'Цель не может совершать провоцированные атаки до начала своего следующего хода.'],
-    'sorcerous-burst': ['r', '1d8', 'force', 'Дистанция 120 футов; тип на выбор: кислота, холод, огонь, электричество, яд, психический или звук.'],
+    'sorcerous-burst': ['r', '1d8', 'chosen', 'Дистанция 120 футов; тип на выбор: кислота, холод, огонь, электричество, яд, психический или звук.'],
     'starry-wisp': ['r', '1d8', 'radiant', 'Дистанция 60 футов.'], 'thorn-whip': ['m', '1d6', 'piercing', 'Дистанция 30 футов; подтягивает цель до 10 футов.'],
     thunderclap: ['constitution', '1d6', 'thunder', 'Все существа в пределах 5 футов.'], 'toll-the-dead': ['wisdom', '1d8', 'necrotic', 'Дистанция 60 футов; 1к12, если у цели не все хиты.'],
     'vicious-mockery': ['wisdom', '1d6', 'psychic', 'Дистанция 60 футов; помеха на следующую атаку цели.'], 'word-of-radiance': ['constitution', '1d6', 'radiant', 'Выбранные существа в пределах 5 футов.']
@@ -405,14 +405,16 @@
         if (style === 'thrown_weapon' && has(weapon, 'thrown') && !has(weapon, 'ranged')) row(weapon, {id: `${id}-thrown`, label: `${weapon.label} (метание)`, ability, proficient, thrown: true});
       }
       const pactWeapon = invocationOf(c) === 'pact-of-the-blade' ? one(c, 'pact_weapon', pactWeapons()) : null;
-      if (pactWeapon) row(WEAPONS[pactWeapon], {id: `pact-${pactWeapon}`, label: `Оружие договора: ${WEAPONS[pactWeapon].label.toLocaleLowerCase('ru')}`, ability: m('charisma') >= m('strength') ? 'charisma' : 'strength', proficient: true, notes: ['Урон обычного типа, некротический, психический или излучением — на выбор.']});
+      // The pact lets Charisma replace Strength or Dexterity; the weapon's own options stay available.
+      const pactAbility = pactWeapon && ['charisma', 'strength', ...(has(WEAPONS[pactWeapon], 'finesse') ? ['dexterity'] : [])].reduce((best, id) => m(id) > m(best) ? id : best);
+      if (pactWeapon) row(WEAPONS[pactWeapon], {id: `pact-${pactWeapon}`, label: `Оружие договора: ${WEAPONS[pactWeapon].label.toLocaleLowerCase('ru')}`, ability: pactAbility, proficient: true, notes: ['Урон обычного типа, некротический, психический или излучением — на выбор.']});
       const unarmedAbility = martialArts && m('dexterity') > m('strength') ? 'dexterity' : 'strength', unarmedDie = martialArts || style === 'unarmed' ? '1d6' : feats.includes('tavern-brawler') ? '1d4' : '1';
       result.attacks.push({id: 'unarmed', label: 'Безоружный удар', type: 'bludgeoning', group: 'unarmed', properties: [], ability: unarmedAbility, proficient: true, attackBonus: pb + m(unarmedAbility), damageBonus: m(unarmedAbility), damage: unarmedDie === '1' ? String(Math.max(0, 1 + m(unarmedAbility))) : dice(unarmedDie, m(unarmedAbility)),
         notes: [...(style === 'unarmed' ? ['Без оружия и щита в руках кость урона становится к8.'] : []), `Вместо урона — захват или толчок: спасбросок Силы или Ловкости, Сл ${8 + pb + m(unarmedAbility)}.`]});
       const rows = result.spells.filter(spell => own(CANTRIP_ATTACKS, spell.id) && spell.ability);
       for (const spell of rows) {
         const [kind, damage, type, note] = CANTRIP_ATTACKS[spell.id], modifier = m(spell.ability);
-        const base = {id: `cantrip-${spell.id}`, label: spell.label, type, damageTypeText: spell.id === 'sorcerous-burst' ? 'выбранного типа' : DAMAGE_TEXT[type], group: 'spell', ability: spell.ability, proficient: true, cantrip: true, cantripId: spell.id, damageBonus: 0, damage, notes: [note]};
+        const base = {id: `cantrip-${spell.id}`, label: spell.label, type, damageTypeText: DAMAGE_TEXT[type], group: 'spell', ability: spell.ability, proficient: true, cantrip: true, cantripId: spell.id, damageBonus: 0, damage, notes: [note]};
         if (kind === 'r' || kind === 'm') result.attacks.push({...base, properties: [kind === 'r' ? 'ranged' : 'melee'], attackBonus: pb + modifier});
         else result.attacks.push({...base, properties: [], save: {ability: kind, short: SHORT[kind], dc: 8 + pb + modifier}});
       }

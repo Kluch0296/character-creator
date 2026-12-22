@@ -129,6 +129,10 @@ test('2024: pact weapon attacks with Charisma, kits carry the chosen tool and th
   const warlock = resolve(create({class: 'warlock', race: 'orc', background: 'charlatan', creation_invocation: 'pact-of-the-blade', creation_pact_weapon: 'greatsword'}));
   const row = attack(warlock, 'pact-greatsword');
   assert.deepEqual([row.ability, row.attackBonus], ['charisma', 2 + warlock.stats.modifiers.charisma]);
+  const abilities = {strength: 8, dexterity: 16, constitution: 12, intelligence: 10, wisdom: 10, charisma: 13};
+  const agile = weapon => attack(resolve(create({class: 'warlock', race: 'orc', background: 'farmer', abilities, creation_invocation: 'pact-of-the-blade', creation_pact_weapon: weapon})), `pact-${weapon}`);
+  assert.deepEqual([agile('rapier').ability, agile('rapier').attackBonus, agile('rapier').damage], ['dexterity', 5, '1d8+3']);
+  assert.equal(agile('longsword').ability, 'charisma');
   const c = create({class: 'monk', background: 'soldier', creation_background_equipment: 'a', creation_equipment: 'a'}), {extras} = resolve(c);
   assert.ok(extras.equipment.some(item => item.id === c.proficiencyChoices['background:soldier:0:0']));
   assert.ok(extras.equipment.some(item => item.id === c.proficiencyChoices['class:monk:1:0']));
@@ -156,6 +160,12 @@ test('2024 export: the sheet is marked 2024, has no 2014 spell cards and keeps t
   for (const spell of extras.spells) assert.ok(text.includes(spell.label), spell.id);
   assert.match(text, /карточку добавьте вручную/);
   assert.doesNotMatch(text, /undefined|NaN|\[object/);
+});
+
+test('2024 export: Sorcerous Burst leaves its damage type to the player', () => {
+  const c = create({class: 'sorcerer', creation_cantrips: ['sorcerous-burst', 'light', 'mending', 'message']}), {extras, stats} = resolve(c);
+  const [file] = buildLssExport(c, {}, stats, extras), row = JSON.parse(file.data).weaponsList.find(item => item.name.value === 'Чародейский выброс');
+  assert.equal(row.dmgType.value, 'на выбор');
 });
 
 test('editions: an unknown saved id opens the default edition and drafts never share a key', () => {
