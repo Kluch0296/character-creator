@@ -207,18 +207,17 @@ function loadScript(dom, configData) {
     document: dom.document,
     window: dom.window,
     navigator: {},
-    fetch: async () => ({
-      ok: true,
-      status: 200,
-      json: async () => configData
-    }),
+    fetch: async url => {
+      const data = typeof configData === 'function' ? configData(url) : configData;
+      return { ok: !!data, status: data ? 200 : 404, json: async () => data };
+    },
     URL,
     Blob,
     setTimeout,
     clearTimeout
   };
   vm.createContext(context);
-  for (const name of ['rules.js', 'levelup-data.js', 'levelup-rules.js', 'creation-options.js', 'lss-export.js', 'lss-import.js', 'spell-info.js', 'wizard-steps.js', 'wizard-ui.js', 'levelup-ui.js']) {
+  for (const name of ['rules.js', 'levelup-data.js', 'levelup-rules.js', 'creation-options.js', 'lss-export.js', 'lss-import.js', 'spell-info.js', 'rules-2024.js', 'spells-2024.js', 'creation-2024.js', 'editions.js', 'wizard-steps.js', 'wizard-ui.js', 'levelup-ui.js']) {
     vm.runInContext(fs.readFileSync(path.join(projectRoot, name), 'utf8'), context, { filename: name });
   }
   const script = fs.readFileSync(path.join(projectRoot, 'script.js'), 'utf8');
@@ -2109,4 +2108,78 @@ test('LSS banner: malformed report fields are ignored and recognised items never
   vm.runInContext(`character.lssImport.report = {field: 'name'}; character.lssImport.sourceName = {bad: 1}; renderPage();`, context);
   assert.deepEqual(labels(), [], 'an object report is ignored');
   assert.equal(dom.root.textContent.includes('Безымянный герой'), true, 'a non-string source name falls back to the default');
+});
+
+/* ---------- Editions ---------- */
+
+const editionConfigs = url => JSON.parse(fs.readFileSync(path.join(projectRoot, url), 'utf8'));
+const pickEdition = async (dom, id) => { dom.root.querySelector(`[data-edition="${id}"]`).click(); await flush(); await flush(); };
+
+test('edition switch: each edition keeps its own hero and the choice survives a reload', async () => {
+  const dom = createDOM(), context = loadScript(dom, editionConfigs);
+  await flush();
+  vm.runInContext("character.class = 'artificer'; character.name = 'Старый'; renderPage()", context);
+  await pickEdition(dom, '2024');
+  assert.equal(vm.runInContext('config.meta.edition', context), 'D&D 5e 2024');
+  assert.equal(vm.runInContext('character.name', context), undefined);
+  assert.ok(!dom.root.textContent.includes('Изобретатель'));
+  assert.ok(!dom.root.textContent.includes('Загрузить из LSS'));
+  vm.runInContext("character.class = 'bard'; character.name = 'Новый'; renderPage()", context);
+  await pickEdition(dom, '2014');
+  assert.deepEqual(JSON.parse(vm.runInContext('JSON.stringify([character.name, character.class])', context)), ['Старый', 'artificer']);
+  assert.ok(dom.root.textContent.includes('Загрузить из LSS'));
+  await pickEdition(dom, '2024');
+  const reloaded = loadScript(dom, editionConfigs);
+  await flush();
+  assert.deepEqual(JSON.parse(vm.runInContext('JSON.stringify([activeEdition().id, character.name, character.class])', reloaded)), ['2024', 'Новый', 'bard']);
+  vm.runInContext('restartWizard()', reloaded);
+  assert.equal(JSON.parse(dom.window.localStorage.getItem('dnd-character-draft-v2')).character.name, 'Старый');
+});
+
+test('edition switch: a failed load or blocked storage never loses the hero', async () => {
+  const dom = createDOM(), context = loadScript(dom, url => url === 'config-2024.json' && dom.offline ? null : editionConfigs(url));
+  await flush();
+  dom.offline = true;
+  vm.runInContext("character.name = 'Старый'", context);
+  await pickEdition(dom, '2024');
+  assert.equal(vm.runInContext('activeEdition().id + character.name', context), '2014Старый');
+  assert.match(dom.root.textContent, /Не удалось открыть «Редакция 2024»/);
+  dom.offline = false;
+  dom.window.localStorage.setItem = () => { throw new Error('quota'); };
+  await pickEdition(dom, '2024');
+  vm.runInContext("character.name = 'Новый'", context);
+  await pickEdition(dom, '2014');
+  assert.equal(vm.runInContext('character.name', context), 'Старый');
+  await pickEdition(dom, '2024');
+  assert.equal(vm.runInContext('character.name', context), 'Новый');
+});
+
+test('2024 wizard: every step renders in its own terms, the result has no level-up and exports a 2024 sheet', async () => {
+  const dom = createDOM(), context = loadScript(dom, editionConfigs);
+  await flush();
+  await pickEdition(dom, '2024');
+  context.hero = require('./fixtures/characters-2024.js').create({ class: 'cleric', race: 'human', background: 'acolyte', name: 'Мира' });
+  vm.runInContext('character = JSON.parse(JSON.stringify(hero))', context);
+  const count = vm.runInContext('config.pages.length', context);
+  for (let index = 0; index <= count; index++) {
+    vm.runInContext(`currentPageIndex = ${index}; renderPage()`, context);
+    assert.doesNotMatch(dom.root.textContent, /[Рр]ас[ыуа](?![А-Яа-яё])|[Пп]одрас|undefined|NaN/, `step ${index}`);
+    assert.equal(!!dom.root.querySelector('.edition-switch'), index === 0);
+  }
+  assert.equal(vm.runInContext('findFirstInvalidPage()', context), null);
+  assert.doesNotMatch(dom.root.textContent, /Повысить до/);
+  assert.match(dom.root.textContent, /пока не поддерживается/);
+  assert.equal(vm.runInContext('getExportData()[0].edition', context), '2024');
+});
+
+test('2024 wizard: a new background clears the ability bonuses, a new species keeps them', async () => {
+  const dom = createDOM(), context = loadScript(dom, editionConfigs);
+  await flush();
+  await pickEdition(dom, '2024');
+  vm.runInContext("character = { level: 1, class: 'bard', race: 'orc', background: 'entertainer', abilityBonusPlan: 'two_one', abilityBonusChoices: { slot_0: 'charisma', slot_1: 'dexterity' } }; currentPageIndex = 2; renderPage()", context);
+  dom.root.querySelector('[data-value="dwarf"]').click();
+  assert.equal(vm.runInContext('character.race + character.abilityBonusPlan', context), 'dwarftwo_one');
+  vm.runInContext('currentPageIndex = 1; renderPage()', context);
+  dom.root.querySelector('[data-value="sage"]').click();
+  assert.equal(vm.runInContext('character.abilityBonusPlan', context), undefined);
 });

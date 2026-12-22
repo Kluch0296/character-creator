@@ -1,0 +1,583 @@
+{
+    "meta": {
+        "title": "Мастер персонажа",
+        "edition": "D&D 5e 2024",
+        "level": 1,
+        "description": "Создайте персонажа первого уровня по Книге игрока 2024 года: класс, предыстория, вид, характеристики, снаряжение и магия.",
+        "reference": "https://next.dnd.su/"
+    },
+    "flow": [
+        "class",
+        "background",
+        "race",
+        "abilities",
+        "mechanics",
+        "general",
+        "proficiencies"
+    ],
+    "pages": [
+        {
+            "id": "class",
+            "title": "Выберите класс",
+            "description": "Класс определяет главные способности героя и его роль в группе. Подкласс в этой редакции все получают на 3-м уровне.",
+            "elements": [
+                {
+                    "id": "class",
+                    "type": "buttons",
+                    "options": [
+                        {
+                            "label": "Бард",
+                            "value": "bard",
+                            "image": "img/bard.png",
+                            "source": "PH24",
+                            "description": "Магия, поддержка и широкий набор навыков.",
+                            "link": "https://next.dnd.su/class/bard/"
+                        },
+                        {
+                            "label": "Варвар",
+                            "value": "barbarian",
+                            "image": "img/barbarian.png",
+                            "source": "PH24",
+                            "description": "Стойкий боец ближнего боя, полагающийся на ярость.",
+                            "link": "https://next.dnd.su/class/barbarian/"
+                        },
+                        {
+                            "label": "Воин",
+                            "value": "fighter",
+                            "image": "img/fighter.png",
+                            "source": "PH24",
+                            "description": "Мастер оружия и доспехов; знает больше всех оружейных приёмов.",
+                            "link": "https://next.dnd.su/class/fighter/"
+                        },
+                        {
+                            "label": "Волшебник",
+                            "value": "wizard",
+                            "image": "img/wizard.png",
+                            "source": "PH24",
+                            "description": "Подготавливает обширный набор заклинаний из своей книги.",
+                            "link": "https://next.dnd.su/class/wizard/"
+                        },
+                        {
+                            "label": "Друид",
+                            "value": "druid",
+                            "image": "img/druid.png",
+                            "source": "PH24",
+                            "description": "Магия природы, лечение и, позже, превращения в зверей.",
+                            "link": "https://next.dnd.su/class/druid/"
+                        },
+                        {
+                            "label": "Жрец",
+                            "value": "cleric",
+                            "image": "img/cleric.png",
+                            "source": "PH24",
+                            "description": "Божественная магия, поддержка союзников и защита.",
+                            "link": "https://next.dnd.su/class/cleric/"
+                        },
+                        {
+                            "label": "Колдун",
+                            "value": "warlock",
+                            "image": "img/warlock.png",
+                            "source": "PH24",
+                            "description": "Магия договора и настраиваемые таинственные воззвания.",
+                            "link": "https://next.dnd.su/class/warlock/"
+                        },
+                        {
+                            "label": "Монах",
+                            "value": "monk",
+                            "image": "img/monk.png",
+                            "source": "PH24",
+                            "description": "Подвижный боец, для которого оружие — собственное тело.",
+                            "link": "https://next.dnd.su/class/monk/"
+                        },
+                        {
+                            "label": "Паладин",
+                            "value": "paladin",
+                            "image": "img/paladin.png",
+                            "source": "PH24",
+                            "description": "Бронированный воин с целительным касанием и магией с 1-го уровня.",
+                            "link": "https://next.dnd.su/class/paladin/"
+                        },
+                        {
+                            "label": "Плут",
+                            "value": "rogue",
+                            "image": "img/rogue.png",
+                            "source": "PH24",
+                            "description": "Скрытность, компетентность в навыках и точечный урон.",
+                            "link": "https://next.dnd.su/class/rogue/"
+                        },
+                        {
+                            "label": "Следопыт",
+                            "value": "ranger",
+                            "image": "img/ranger.png",
+                            "source": "PH24",
+                            "description": "Охотник и проводник, сочетающий оружие с магией природы.",
+                            "link": "https://next.dnd.su/class/ranger/"
+                        },
+                        {
+                            "label": "Чародей",
+                            "value": "sorcerer",
+                            "image": "img/sorcerer.png",
+                            "source": "PH24",
+                            "description": "Врождённая магия, которую можно ненадолго усилить.",
+                            "link": "https://next.dnd.su/class/sorcerer/"
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "id": "background",
+            "title": "Выберите предысторию",
+            "description": "Предыстория даёт прибавки к характеристикам, черту происхождения, два навыка, инструмент и часть снаряжения.",
+            "type": "buttons",
+            "options": [
+                {
+                    "label": "Артист",
+                    "value": "entertainer",
+                    "source": "PH24",
+                    "description": "Сила, Ловкость, Харизма. Навыки: Акробатика и Выступление. Черта: Музыкант.",
+                    "link": "https://next.dnd.su/backgrounds/895-entertainer/"
+                },
+                {
+                    "label": "Бродяга",
+                    "value": "wayfarer",
+                    "source": "PH24",
+                    "description": "Ловкость, Мудрость, Харизма. Навыки: Проницательность и Скрытность. Черта: Везучий.",
+                    "link": "https://next.dnd.su/backgrounds/906-wayfarer/"
+                },
+                {
+                    "label": "Дворянин",
+                    "value": "noble",
+                    "source": "PH24",
+                    "description": "Сила, Интеллект, Харизма. Навыки: История и Убеждение. Черта: Одарённый.",
+                    "link": "https://next.dnd.su/backgrounds/901-noble/"
+                },
+                {
+                    "label": "Моряк",
+                    "value": "sailor",
+                    "source": "PH24",
+                    "description": "Сила, Ловкость, Мудрость. Навыки: Акробатика и Восприятие. Черта: Дебошир.",
+                    "link": "https://next.dnd.su/backgrounds/903-sailor/"
+                },
+                {
+                    "label": "Мудрец",
+                    "value": "sage",
+                    "source": "PH24",
+                    "description": "Телосложение, Интеллект, Мудрость. Навыки: Магия и История. Черта: Посвящённый в магию (волшебник).",
+                    "link": "https://next.dnd.su/backgrounds/902-sage/"
+                },
+                {
+                    "label": "Отшельник",
+                    "value": "hermit",
+                    "source": "PH24",
+                    "description": "Телосложение, Мудрость, Харизма. Навыки: Медицина и Религия. Черта: Лекарь.",
+                    "link": "https://next.dnd.su/backgrounds/899-hermit/"
+                },
+                {
+                    "label": "Писарь",
+                    "value": "scribe",
+                    "source": "PH24",
+                    "description": "Ловкость, Интеллект, Мудрость. Навыки: Анализ и Восприятие. Черта: Одарённый.",
+                    "link": "https://next.dnd.su/backgrounds/904-scribe/"
+                },
+                {
+                    "label": "Послушник",
+                    "value": "acolyte",
+                    "source": "PH24",
+                    "description": "Интеллект, Мудрость, Харизма. Навыки: Проницательность и Религия. Черта: Посвящённый в магию (жрец).",
+                    "link": "https://next.dnd.su/backgrounds/862-acolyte/"
+                },
+                {
+                    "label": "Преступник",
+                    "value": "criminal",
+                    "source": "PH24",
+                    "description": "Ловкость, Телосложение, Интеллект. Навыки: Ловкость рук и Скрытность. Черта: Бдительный.",
+                    "link": "https://next.dnd.su/backgrounds/894-criminal/"
+                },
+                {
+                    "label": "Проводник",
+                    "value": "guide",
+                    "source": "PH24",
+                    "description": "Ловкость, Телосложение, Мудрость. Навыки: Скрытность и Выживание. Черта: Посвящённый в магию (друид).",
+                    "link": "https://next.dnd.su/backgrounds/898-guide/"
+                },
+                {
+                    "label": "Ремесленник",
+                    "value": "artisan",
+                    "source": "PH24",
+                    "description": "Сила, Ловкость, Интеллект. Навыки: Анализ и Убеждение. Черта: Мастеровой.",
+                    "link": "https://next.dnd.su/backgrounds/892-artisan/"
+                },
+                {
+                    "label": "Солдат",
+                    "value": "soldier",
+                    "source": "PH24",
+                    "description": "Сила, Ловкость, Телосложение. Навыки: Атлетика и Запугивание. Черта: Неистово атакующий.",
+                    "link": "https://next.dnd.su/backgrounds/905-soldier/"
+                },
+                {
+                    "label": "Стражник",
+                    "value": "guard",
+                    "source": "PH24",
+                    "description": "Сила, Интеллект, Мудрость. Навыки: Атлетика и Восприятие. Черта: Бдительный.",
+                    "link": "https://next.dnd.su/backgrounds/897-guard/"
+                },
+                {
+                    "label": "Торговец",
+                    "value": "merchant",
+                    "source": "PH24",
+                    "description": "Телосложение, Интеллект, Харизма. Навыки: Обращение с животными и Убеждение. Черта: Везучий.",
+                    "link": "https://next.dnd.su/backgrounds/900-merchant/"
+                },
+                {
+                    "label": "Фермер",
+                    "value": "farmer",
+                    "source": "PH24",
+                    "description": "Сила, Телосложение, Мудрость. Навыки: Обращение с животными и Природа. Черта: Крепкий.",
+                    "link": "https://next.dnd.su/backgrounds/896-farmer/"
+                },
+                {
+                    "label": "Шарлатан",
+                    "value": "charlatan",
+                    "source": "PH24",
+                    "description": "Ловкость, Телосложение, Харизма. Навыки: Обман и Ловкость рук. Черта: Одарённый.",
+                    "link": "https://next.dnd.su/backgrounds/893-charlatan/"
+                }
+            ]
+        },
+        {
+            "id": "race",
+            "title": "Выберите вид",
+            "description": "Вид определяет размер, скорость, чувства и особые умения. Характеристики от него не зависят: прибавки даёт предыстория.",
+            "type": "buttons",
+            "options": [
+                {
+                    "label": "Человек",
+                    "value": "human",
+                    "image": "img/human.png",
+                    "source": "PH24",
+                    "description": "Навык на выбор, вторая черта происхождения и героическое вдохновение после каждого долгого отдыха.",
+                    "link": "https://next.dnd.su/species/human/"
+                },
+                {
+                    "label": "Аасимар",
+                    "value": "aasimar",
+                    "image": "img/aasimar.png",
+                    "source": "PH24",
+                    "description": "Сопротивление излучению и некротическому урону, исцеляющее касание, заговор «Свет», тёмное зрение.",
+                    "link": "https://next.dnd.su/species/aasimar/"
+                },
+                {
+                    "label": "Гном",
+                    "value": "gnome",
+                    "image": "img/gnome.png",
+                    "source": "PH24",
+                    "description": "Преимущество на спасброски Интеллекта, Мудрости и Харизмы, тёмное зрение, магия рода.",
+                    "link": "https://next.dnd.su/species/gnome/",
+                    "suboptions": [
+                        {
+                            "label": "Лесной гном",
+                            "value": "forest-gnome",
+                            "description": "Заговор «Малая иллюзия», всегда подготовлен «Разговор с животными»"
+                        },
+                        {
+                            "label": "Скальный гном",
+                            "value": "rock-gnome",
+                            "description": "Заговоры «Починка» и «Фокусы», заводные устройства"
+                        }
+                    ]
+                },
+                {
+                    "label": "Голиаф",
+                    "value": "goliath",
+                    "image": "img/goliath.png",
+                    "source": "PH24",
+                    "description": "Скорость 35 футов, мощное телосложение и дар великаньего предка.",
+                    "link": "https://next.dnd.su/species/goliath/",
+                    "suboptions": [
+                        {
+                            "label": "Облачный великан",
+                            "value": "cloud",
+                            "description": "Телепортация на 30 футов бонусным действием"
+                        },
+                        {
+                            "label": "Огненный великан",
+                            "value": "fire",
+                            "description": "+1к10 урона огнём при попадании"
+                        },
+                        {
+                            "label": "Ледяной великан",
+                            "value": "frost",
+                            "description": "+1к6 урона холодом и замедление при попадании"
+                        },
+                        {
+                            "label": "Холмовой великан",
+                            "value": "hill",
+                            "description": "Сбивает цель с ног при попадании"
+                        },
+                        {
+                            "label": "Каменный великан",
+                            "value": "stone",
+                            "description": "Реакцией уменьшает полученный урон"
+                        },
+                        {
+                            "label": "Штормовой великан",
+                            "value": "storm",
+                            "description": "Реакцией отвечает уроном звуком"
+                        }
+                    ]
+                },
+                {
+                    "label": "Дварф",
+                    "value": "dwarf",
+                    "image": "img/dwarf.png",
+                    "source": "PH24",
+                    "description": "Тёмное зрение 120 футов, сопротивление яду, +1 хит за уровень и чувство вибрации на камне.",
+                    "link": "https://next.dnd.su/species/dwarf/"
+                },
+                {
+                    "label": "Драконорождённый",
+                    "value": "dragonborn",
+                    "image": "img/dragonborn.png",
+                    "source": "PH24",
+                    "description": "Оружие дыхания и сопротивление стихии предка, тёмное зрение.",
+                    "link": "https://next.dnd.su/species/dragonborn/"
+                },
+                {
+                    "label": "Орк",
+                    "value": "orc",
+                    "image": "img/orc.png",
+                    "source": "PH24",
+                    "description": "Рывок бонусным действием с временными хитами, стойкость при 0 хитов, тёмное зрение 120 футов.",
+                    "link": "https://next.dnd.su/species/orc/"
+                },
+                {
+                    "label": "Полурослик",
+                    "value": "halfling",
+                    "image": "img/halfling.png",
+                    "source": "PH24",
+                    "description": "Перебрасывает единицы на к20, храбр и умеет прятаться за более крупными существами.",
+                    "link": "https://next.dnd.su/species/halfling/"
+                },
+                {
+                    "label": "Тифлинг",
+                    "value": "tiefling",
+                    "image": "img/tiefling.png",
+                    "source": "PH24",
+                    "description": "Заговор «Чудотворство», сопротивление урону и магия наследия, тёмное зрение.",
+                    "link": "https://next.dnd.su/species/tiefling/",
+                    "suboptions": [
+                        {
+                            "label": "Бездна",
+                            "value": "abyssal",
+                            "description": "Сопротивление яду, заговор «Ядовитые брызги»"
+                        },
+                        {
+                            "label": "Хтоническое",
+                            "value": "chthonic",
+                            "description": "Сопротивление некротическому урону, заговор «Леденящее прикосновение»"
+                        },
+                        {
+                            "label": "Инфернальное",
+                            "value": "infernal",
+                            "description": "Сопротивление огню, заговор «Огненный снаряд»"
+                        }
+                    ]
+                },
+                {
+                    "label": "Эльф",
+                    "value": "elf",
+                    "image": "img/elf.png",
+                    "source": "PH24",
+                    "description": "Навык чутья, защита от очарования, транс вместо сна, тёмное зрение и магия рода.",
+                    "link": "https://next.dnd.su/species/elf/",
+                    "suboptions": [
+                        {
+                            "label": "Высший эльф",
+                            "value": "high_elf",
+                            "description": "Заговор волшебника, который можно менять после отдыха"
+                        },
+                        {
+                            "label": "Лесной эльф",
+                            "value": "wood_elf",
+                            "description": "Скорость 35 футов, заговор «Искусство друидов»"
+                        },
+                        {
+                            "label": "Дроу",
+                            "value": "drow",
+                            "description": "Тёмное зрение 120 футов, заговор «Пляшущие огоньки»"
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "id": "abilities",
+            "title": "Распределите характеристики",
+            "description": "Выберите способ определения базовых значений и распределите их. Прибавки предыстории добавляются отдельно.",
+            "type": "abilities",
+            "values": [
+                15,
+                14,
+                13,
+                12,
+                10,
+                8
+            ]
+        },
+        {
+            "id": "mechanics",
+            "title": "Умения, снаряжение и магия",
+            "description": "Выборы первого уровня из Книги игрока 2024 года: умения класса и вида, черты происхождения, снаряжение и заклинания. После них мастер посчитает владения.",
+            "type": "mechanics"
+        },
+        {
+            "id": "general",
+            "title": "Добавьте детали образа",
+            "description": "Имя обязательно, остальные детали можно оставить на потом и обсудить с Мастером.",
+            "elements": [
+                {
+                    "id": "name",
+                    "type": "text",
+                    "title": "Имя персонажа",
+                    "placeholder": "Например, Мирэль",
+                    "maxlength": 80
+                },
+                {
+                    "id": "gender",
+                    "type": "radio",
+                    "title": "Пол персонажа",
+                    "required": false,
+                    "options": [
+                        {
+                            "label": "Мужчина",
+                            "value": "male"
+                        },
+                        {
+                            "label": "Женщина",
+                            "value": "female"
+                        },
+                        {
+                            "label": "Другое",
+                            "value": "other"
+                        }
+                    ]
+                },
+                {
+                    "id": "alignment",
+                    "type": "radio",
+                    "title": "Мировоззрение",
+                    "required": false,
+                    "options": [
+                        {
+                            "value": "lawful-good",
+                            "label": "Законно-доброе"
+                        },
+                        {
+                            "value": "neutral-good",
+                            "label": "Нейтрально-доброе"
+                        },
+                        {
+                            "value": "chaotic-good",
+                            "label": "Хаотично-доброе"
+                        },
+                        {
+                            "value": "lawful-neutral",
+                            "label": "Законно-нейтральное"
+                        },
+                        {
+                            "value": "neutral",
+                            "label": "Нейтральное"
+                        },
+                        {
+                            "value": "chaotic-neutral",
+                            "label": "Хаотично-нейтральное"
+                        },
+                        {
+                            "value": "lawful-evil",
+                            "label": "Законно-злое"
+                        },
+                        {
+                            "value": "neutral-evil",
+                            "label": "Нейтрально-злое"
+                        },
+                        {
+                            "value": "chaotic-evil",
+                            "label": "Хаотично-злое"
+                        }
+                    ]
+                },
+                {
+                    "id": "personality",
+                    "type": "textarea",
+                    "title": "Черты характера",
+                    "placeholder": "Две привычки или особенности поведения",
+                    "maxlength": 2000,
+                    "required": false
+                },
+                {
+                    "id": "ideals",
+                    "type": "textarea",
+                    "title": "Идеалы",
+                    "placeholder": "Во что верит герой?",
+                    "maxlength": 2000,
+                    "required": false
+                },
+                {
+                    "id": "bonds",
+                    "type": "textarea",
+                    "title": "Привязанности",
+                    "placeholder": "Что или кого он хочет защитить?",
+                    "maxlength": 2000,
+                    "required": false
+                },
+                {
+                    "id": "flaws",
+                    "type": "textarea",
+                    "title": "Слабости",
+                    "placeholder": "Что может заставить его ошибиться?",
+                    "maxlength": 2000,
+                    "required": false
+                },
+                {
+                    "id": "age",
+                    "type": "text",
+                    "title": "Возраст",
+                    "placeholder": "Например, 27 лет",
+                    "required": false,
+                    "maxlength": 40
+                },
+                {
+                    "id": "height",
+                    "type": "text",
+                    "title": "Рост",
+                    "placeholder": "Например, 178 см",
+                    "required": false,
+                    "maxlength": 40
+                },
+                {
+                    "id": "weight",
+                    "type": "text",
+                    "title": "Вес",
+                    "placeholder": "Например, 72 кг",
+                    "required": false,
+                    "maxlength": 40
+                },
+                {
+                    "id": "concept",
+                    "type": "textarea",
+                    "title": "Характер, цель или заметка",
+                    "placeholder": "Коротко опишите, что движет героем",
+                    "required": false,
+                    "maxlength": 500
+                }
+            ]
+        },
+        {
+            "id": "proficiencies",
+            "title": "Выберите итоговые владения",
+            "description": "Класс, вид, предыстория и черты уже выбраны. Завершите оставшиеся выборы навыков, инструментов и языков.",
+            "type": "proficiencies"
+        }
+    ]
+}

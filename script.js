@@ -14,7 +14,12 @@ let lssAdvancementNotice = '';
 let lssPickMode = 'import';
 let lssFlash = '';
 
+let editionSwitching = false;
+let editionNotice = '';
+const editionStash = new Map();
+
 const STORAGE_KEY = 'dnd-character-draft-v2';
+const EDITION_KEY = 'dnd-character-edition';
 const DEFAULT_FLOW = ['class', 'race', 'background', 'abilities', 'mechanics', 'general', 'proficiencies'];
 const ABILITY_LABELS = [
   { id: 'strength', short: 'СИЛ', label: 'Сила' },
@@ -45,6 +50,98 @@ const FIELD_LABELS = {
   weight: 'Вес',
   concept: 'Заметка'
 };
+
+/* ---------- Rules edition ----------
+   Everything that differs between editions comes from editions.js; each edition keeps its own draft. */
+function activeEdition() { return Editions.current(); }
+function activeRules() { return activeEdition().rules; }
+function activeCreation() { return activeEdition().creation; }
+function activeSpells() { return activeEdition().spells; }
+function activeTerms() { return activeEdition().terms; }
+function advancementEnabled() { return typeof LevelUpRules !== 'undefined' && activeEdition().advancement; }
+function stepLabel(page) { return page.id === 'race' ? activeTerms().race : STEP_LABELS[page.id] || page.title; }
+
+function readSavedEdition() {
+  try { return window.localStorage.getItem(EDITION_KEY); } catch (error) { return null; }
+}
+
+async function fetchEditionConfig(edition) {
+  const response = await fetch(edition.configFile, { cache: 'no-store' });
+  if (response && response.ok === false) {
+    throw new Error(`Конфигурация недоступна (HTTP ${response.status || 'ошибка'})`);
+  }
+  return prepareConfig(await response.json());
+}
+
+function applyEditionConfig(prepared) {
+  config = prepared;
+  document.title = `${config.meta.title} — ${config.meta.edition}`;
+}
+
+// The new configuration is loaded first, so a failed request leaves the current hero on screen.
+async function switchEdition(id) {
+  const target = Editions.get(id);
+  if (!target || target === activeEdition() || editionSwitching) return;
+  editionSwitching = true;
+  editionNotice = '';
+  let prepared;
+  try {
+    prepared = await fetchEditionConfig(target);
+  } catch (error) {
+    editionNotice = `Не удалось открыть «${target.label}»: ${error.message || 'ошибка загрузки'}. Проверьте соединение и попробуйте ещё раз.`;
+    if (!lssImportSession) renderPage();
+    return;
+  } finally {
+    editionSwitching = false;
+  }
+  saveDraft();
+  cancelLiveRefresh();
+  editionStash.set(activeEdition().id, { character, currentPageIndex, lssOriginal, lssStorage, saved: draftSaved });
+  liveRefs = null;
+  lssImportSession = null;
+  lssLoadSequence++;
+  lastExportNotice = '';
+  lssFlash = '';
+  pickerState.clear();
+  Object.assign(raceViewState, { filter: 'all', query: '', sort: 'fit' });
+  Editions.select(target.id);
+  try { window.localStorage.setItem(EDITION_KEY, target.id); } catch (error) { /* the choice lasts until the page is closed */ }
+  applyEditionConfig(prepared);
+  restoreDraft();
+  // Without autosave the hero left in this edition lives only in memory.
+  const stash = editionStash.get(target.id);
+  if (stash && !stash.saved) { character = stash.character; currentPageIndex = stash.currentPageIndex; }
+  if (stash && stash.lssOriginal && !lssOriginal && character.lssImport?.importedAt === stash.lssOriginal.importedAt) { lssOriginal = stash.lssOriginal; lssStorage = stash.lssStorage; }
+  renderPage();
+  focusByKey(getApp(), `edition-${target.id}`);
+}
+
+function renderEditionSwitch(container) {
+  const section = createElement('section', 'edition-switch');
+  section.setAttribute('aria-labelledby', 'edition-switch-title');
+  const title = createElement('p', 'edition-switch__title', 'Редакция правил');
+  title.id = 'edition-switch-title';
+  section.appendChild(title);
+  const options = createElement('div', 'method-switch');
+  setAttributes(options, { role: 'group', 'aria-labelledby': 'edition-switch-title' });
+  Editions.list.forEach(edition => {
+    const selected = edition === activeEdition();
+    const button = createElement('button', 'method-option');
+    button.type = 'button';
+    setAttributes(button, { 'aria-pressed': selected ? 'true' : 'false', 'data-edition': edition.id, 'data-focus-key': `edition-${edition.id}` });
+    toggleClass(button, 'is-selected', selected);
+    button.appendChild(createElement('span', 'method-option__title', edition.label));
+    button.appendChild(createElement('span', 'method-option__hint', edition.hint));
+    button.addEventListener('click', () => switchEdition(edition.id));
+    options.appendChild(button);
+  });
+  section.appendChild(options);
+  const note = createElement('p', 'edition-switch__note', editionNotice || 'У каждой редакции свой черновик: при переключении герой не теряется.');
+  if (editionNotice) { note.setAttribute('role', 'alert'); toggleClass(note, 'is-error', true); }
+  editionNotice = '';
+  section.appendChild(note);
+  container.appendChild(section);
+}
 
 function createElement(tagName, className, text) {
   const node = document.createElement(tagName);
@@ -84,13 +181,9 @@ function renderLoading() {
 async function loadConfig() {
   renderLoading();
   try {
-    if (typeof LevelUpRules === 'undefined' || typeof LevelUpData === 'undefined' || typeof showAdvancement !== 'function' || typeof CharacterRules === 'undefined' || typeof CreationOptions === 'undefined' || typeof LssExport === 'undefined' || typeof LssImport === 'undefined' || typeof SpellInfo === 'undefined' || typeof renderMechanics !== 'function' || typeof renderCharacterSheet !== 'function') throw new Error('Не удалось загрузить модули правил. Обновите страницу или проверьте доступность файлов приложения.');
-    const response = await fetch('config.json', { cache: 'no-store' });
-    if (response && response.ok === false) {
-      throw new Error(`Конфигурация недоступна (HTTP ${response.status || 'ошибка'})`);
-    }
-    const data = await response.json();
-    config = prepareConfig(data);
+    if (typeof LevelUpRules === 'undefined' || typeof LevelUpData === 'undefined' || typeof showAdvancement !== 'function' || typeof CharacterRules === 'undefined' || typeof CreationOptions === 'undefined' || typeof LssExport === 'undefined' || typeof LssImport === 'undefined' || typeof SpellInfo === 'undefined' || typeof Editions === 'undefined' || Editions.list.some(edition => !edition.rules || !edition.creation || !edition.spells) || typeof renderMechanics !== 'function' || typeof renderCharacterSheet !== 'function') throw new Error('Не удалось загрузить модули правил. Обновите страницу или проверьте доступность файлов приложения.');
+    const edition = Editions.select(readSavedEdition());
+    applyEditionConfig(await fetchEditionConfig(edition));
     restoreDraft();
     renderPage();
   } catch (error) {
@@ -198,21 +291,22 @@ function renderLoadError(error) {
 }
 
 function restoreDraft() {
-  pruneLssOriginal();
+  if (activeEdition().lssImport) pruneLssOriginal();
+  else { lssOriginal = null; lssStorage = 'none'; }
   const base = { level: config.meta && config.meta.level ? config.meta.level : 1 };
   character = base;
   currentPageIndex = 0;
 
   try {
     if (typeof window === 'undefined' || !window.localStorage) return;
-    const raw = window.localStorage.getItem(STORAGE_KEY);
+    const raw = window.localStorage.getItem(activeEdition().storageKey);
     if (!raw) return;
     const draft = JSON.parse(raw);
     if (!draft || !draft.character || draft.edition !== config.meta.edition) return;
     if (typeof draft.character !== 'object' || Array.isArray(draft.character)) return;
     character = { ...base, ...draft.character };
     restoreLssOriginal();
-    if (typeof LevelUpRules !== 'undefined') {
+    if (advancementEnabled()) {
       const upgraded = LevelUpRules.upgradeLegacyFoundation(character, getAdvancementContext());
       if (upgraded !== character) {
         // Persist before validation can route an incomplete draft to editable creation.
@@ -267,7 +361,7 @@ function saveDraft(pageId) {
   if (!config) return;
   try {
     if (typeof window === 'undefined' || !window.localStorage) throw new Error('localStorage unavailable');
-    window.localStorage.setItem(STORAGE_KEY, JSON.stringify({
+    window.localStorage.setItem(activeEdition().storageKey, JSON.stringify({
       version: 3,
       edition: config.meta.edition,
       pageId: pageId || (config.pages[currentPageIndex] ? config.pages[currentPageIndex].id : 'result'),
@@ -282,9 +376,9 @@ function saveDraft(pageId) {
 }
 
 function clearDraft() {
-  clearLssOriginal();
+  if (activeEdition().lssImport) clearLssOriginal();
   try {
-    if (typeof window !== 'undefined' && window.localStorage) window.localStorage.removeItem(STORAGE_KEY);
+    if (typeof window !== 'undefined' && window.localStorage) window.localStorage.removeItem(activeEdition().storageKey);
   } catch (error) {
     // Нечего делать: локальное сохранение необязательно.
   }
@@ -294,7 +388,7 @@ function renderPage() {
   const app = getApp();
   if (!app || !config) return;
   if (lssImportSession) { renderLssImport(app); return; }
-  if (currentPageIndex >= config.pages.length && character.pendingAdvancement && typeof LevelUpRules!=='undefined') { showAdvancement(app); return; }
+  if (currentPageIndex >= config.pages.length && character.pendingAdvancement && advancementEnabled()) { showAdvancement(app); return; }
   if (currentPageIndex >= config.pages.length) {
     showResult(app);
     return;
@@ -338,6 +432,7 @@ function renderPage() {
   elements.forEach(element => renderElement(content, element));
   card.appendChild(content);
   const status = renderNavigation(card);
+  if (currentPageIndex === 0) renderEditionSwitch(main);
   renderLssImportNote(main, true);
   main.appendChild(card);
   renderScopeNote(main);
@@ -375,6 +470,7 @@ function renderHeader(container) {
   saveIndicatorNode = createElement('span', 'save-indicator');
   markDraftSaved(draftSaved);
   tools.appendChild(saveIndicatorNode);
+  if (activeEdition().lssImport) {
   const importInput = createElement('input');
   importInput.type = 'file';
   importInput.accept = '.json,application/json';
@@ -388,6 +484,7 @@ function renderHeader(container) {
   importButton.type = 'button';
   importButton.addEventListener('click', () => openLssPicker());
   tools.appendChild(importButton);
+  }
   const reset = createElement('button', 'header-button', 'Начать заново');
   reset.type = 'button';
   reset.addEventListener('click', confirmRestart);
@@ -417,8 +514,8 @@ function renderScopeNote(container) {
   const note = createElement('aside', 'scope-note');
   note.appendChild(createElement('span', 'scope-note__icon', 'i'));
   const copy = createElement('p');
-  copy.appendChild(document.createTextNode('Создание и прокачка до 3-го уровня, правила 2014 года. Доступность книг и дополнительных вариантов согласуйте с Мастером. Справка: '));
-  const link = createDndLink('https://5e14.dnd.su/newbie/character-creation/', 'правилам 5e14');
+  copy.appendChild(document.createTextNode(activeEdition().scope.text));
+  const link = createDndLink(activeEdition().scope.link, activeEdition().scope.linkLabel);
   if (link) copy.appendChild(link);
   copy.appendChild(document.createTextNode('.'));
   note.appendChild(copy);
@@ -443,7 +540,7 @@ function renderNavigation(container) {
   const actions = createElement('div', 'wizard-actions');
   if (currentPageIndex > 0) {
     const previous = config.pages[currentPageIndex - 1];
-    const previousLabel = STEP_LABELS[previous.id] || previous.title;
+    const previousLabel = stepLabel(previous);
     const back = createElement('button', 'secondary-button wizard-back');
     back.type = 'button';
     back.setAttribute('aria-label', `Назад: ${previousLabel}`);
@@ -467,7 +564,7 @@ function renderNavigation(container) {
     next.textContent = 'Создать карточку →';
   } else {
     const upcoming = config.pages[currentPageIndex + 1];
-    const upcomingLabel = STEP_LABELS[upcoming.id] || upcoming.title;
+    const upcomingLabel = stepLabel(upcoming);
     next.setAttribute('aria-label', `Далее: ${upcomingLabel}`);
     next.appendChild(document.createTextNode('Далее'));
     next.appendChild(createElement('span', 'nav-step-name', `: ${upcomingLabel}`));
@@ -526,6 +623,7 @@ function renderButtons(container, element) {
     const button = createChoiceButton(option, element.id);
     buttons.push({ button, option });
     button.addEventListener('click', () => {
+      if (element.id === activeEdition().bonusSource && character[element.id] !== option.value) resetAbilityBonusChoices();
       character[element.id] = option.value;
       updateSelection(option);
       clearValidationFor(element.id);
@@ -562,8 +660,15 @@ function createChoiceButton(option, groupId) {
   if (option.source) top.appendChild(createElement('span', 'source-badge', option.source));
   body.appendChild(top);
   if (option.description) body.appendChild(createElement('span', 'choice-card__description', option.description));
-  const classRule = groupId === 'class' ? CharacterRules.CLASSES[option.value] : null;
+  const classRule = groupId === 'class' ? activeRules().CLASSES[option.value] : null;
   const guide = groupId === 'class' ? getClassGuide(option.value) : null;
+  const backgroundAbilities = groupId === 'background' && activeRules().BACKGROUNDS[option.value]?.abilities;
+  const heroGuide = Array.isArray(backgroundAbilities) ? getClassGuide(character.class) : null;
+  if (heroGuide && heroGuide.primary.some(id => backgroundAbilities.includes(id))) {
+    const meta = createElement('span', 'choice-card__meta');
+    meta.appendChild(createElement('span', 'fit-chip', `★ для ${heroGuide.genitive}`));
+    body.appendChild(meta);
+  }
   if (classRule || guide) {
     const meta = createElement('span', 'choice-card__meta');
     if (classRule) meta.appendChild(createElement('span', 'meta-chip', `Кость хитов к${classRule.hitDie}`));
@@ -742,7 +847,7 @@ function renderField(field, container, options = {}) {
   }
 
   const onValueChanged = () => {
-    const profileSource = CharacterRules.RACES[character.race]?.abilities;
+    const profileSource = activeRules().RACES[character.race]?.abilities;
     if (profileSource && profileSource.variantField === field.id) resetAbilityBonusChoices();
     clearValidationFor(field.id);
     if (persist) saveDraft();
@@ -828,7 +933,7 @@ function addAbilityBonuses(target, additions) {
   return target;
 }
 
-function getAbilityBonusProfile() { return CharacterRules.abilityProfile(character); }
+function getAbilityBonusProfile() { return activeRules().abilityProfile(character); }
 
 function getSelectedAbilityBonusPlan(profile) {
   if (!profile || !profile.plans) return profile;
@@ -840,7 +945,7 @@ function getAbilityBonusChoiceSlots(profile) {
   return plan && Array.isArray(plan.choiceSlots) ? plan.choiceSlots : [];
 }
 
-function getRacialAbilityBonuses() { return CharacterRules.abilityBonuses(character); }
+function getRacialAbilityBonuses() { return activeRules().abilityBonuses(character); }
 
 function getFinalAbilityValue(abilityId) {
   const base = character.abilities && character.abilities[abilityId];
@@ -869,12 +974,13 @@ function renderAbilityBonusControls(container, onChange) {
   panel.setAttribute('aria-labelledby', 'racial-bonuses-title');
   const header = createElement('div', 'racial-bonuses__header');
   const titleGroup = createElement('div');
-  const title = createElement('h3', '', 'Бонусы расы');
+  const title = createElement('h3', '', activeTerms().bonusTitle);
   title.id = 'racial-bonuses-title';
   titleGroup.appendChild(title);
   const race = getSelectedRace();
   const subrace = race && race.suboptions ? race.suboptions.find(option => option.value === character.race_sub) : null;
-  titleGroup.appendChild(createElement('p', '', [race && race.label, subrace && subrace.label].filter(Boolean).join(' · ')));
+  const bonusOwner = activeEdition().bonusSource === 'background' ? [getSelectedOption('background', character.background)?.label] : [race && race.label, subrace && subrace.label];
+  titleGroup.appendChild(createElement('p', '', bonusOwner.filter(Boolean).join(' · ')));
   header.appendChild(titleGroup);
 
   const fixedEntries = Object.entries(profile.fixed || {});
@@ -932,6 +1038,7 @@ function renderAbilityBonusControls(container, onChange) {
       select.appendChild(empty);
       ABILITY_LABELS.forEach(ability => {
         if (profile.excludeFixed && profile.fixed && profile.fixed[ability.id]) return;
+        if (profile.allowed && !profile.allowed.includes(ability.id)) return;
         const option = createElement('option', '', ability.label);
         option.value = ability.id;
         select.appendChild(option);
@@ -970,7 +1077,7 @@ function validateCurrentPage() {
   const page = config.pages[currentPageIndex];
   if (!page) return [];
   const errors = [];
-  if (page.type === 'mechanics') return CreationOptions.validate(character, getCreationContext()).map(error => ({ ...error, id: error.id || error.field }));
+  if (page.type === 'mechanics') return activeCreation().validate(character, getCreationContext()).map(error => ({ ...error, id: error.id || error.field }));
   if (page.type === 'proficiencies') return getResolvedProficiencies().errors;
   const elements = page.elements || [page];
 
@@ -996,7 +1103,7 @@ function validateCurrentPage() {
     const race = getSelectedRace();
     if (race && race.suboptions && race.suboptions.length) {
       const valid = race.suboptions.some(option => option.value === character.race_sub);
-      if (!valid) errors.push({ id: 'race_sub', message: 'Выберите подрасу.' });
+      if (!valid) errors.push({ id: 'race_sub', message: activeTerms().chooseSubrace });
     }
 
     getActiveAdditionalFields().forEach(field => {
@@ -1028,7 +1135,7 @@ function findFirstInvalidPage() {
   } finally { currentPageIndex = previousIndex; }
 }
 
-function getAbilitiesValidationMessage() { return CharacterRules.validateAbilities(character, getCreationExtras())[0]?.message || ""; }
+function getAbilitiesValidationMessage() { return activeRules().validateAbilities(character, getCreationExtras())[0]?.message || ""; }
 
 function getPopupValidationMessage(field) {
   const fields = (field.additionalFields || []).filter(inner => inner.required !== false);
@@ -1134,7 +1241,7 @@ function getActiveAdditionalFields() {
 }
 
 function isDeferredRaceField(field) {
-  const deferred = typeof CharacterRules !== 'undefined' ? CharacterRules.DEFERRED_FIELD_IDS || [] : [];
+  const deferred = typeof CharacterRules !== 'undefined' ? activeRules().DEFERRED_FIELD_IDS || [] : [];
   if (deferred.includes(field.id)) return true;
   return field.type === 'popup' && (field.additionalFields || []).every(isDeferredRaceField);
 }
@@ -1169,7 +1276,7 @@ function getAllRaceSpecificFieldIds() {
 function clearAllRaceSpecificData() {
   getAllRaceSpecificFieldIds().forEach(id => delete character[id]);
   delete character.race_sub;
-  resetAbilityBonusChoices();
+  if (activeEdition().bonusSource === 'race') resetAbilityBonusChoices();
   activeAdditionalFieldIds = [];
 }
 
@@ -1177,7 +1284,7 @@ function clearSubraceAdditionalFields(race) {
   (race && race.suboptions ? race.suboptions : []).forEach(subrace => {
     flattenAdditionalFields(subrace.additionalFields).forEach(field => delete character[field.id]);
   });
-  resetAbilityBonusChoices();
+  if (activeEdition().bonusSource === 'race') resetAbilityBonusChoices();
   syncActiveAdditionalFieldIds();
 }
 
@@ -1278,8 +1385,8 @@ function showResult(container) {
   summary.appendChild(createElement('h3', '', 'Персонаж'));
   const summaryGrid = createElement('dl', 'summary-grid');
   appendDefinition(summaryGrid, 'Классы', classOption && characterClassLabel(character, getCreationExtras()));
-  appendDefinition(summaryGrid, 'Раса', race && race.label);
-  appendDefinition(summaryGrid, 'Подраса', subrace && subrace.label);
+  appendDefinition(summaryGrid, activeTerms().race, race && race.label);
+  appendDefinition(summaryGrid, activeTerms().subrace, subrace && subrace.label);
   appendDefinition(summaryGrid, 'Предыстория', background && background.label);
   appendDefinition(summaryGrid, 'Пол', getSelectedOption('gender', character.gender)?.label);
   appendDefinition(summaryGrid, 'Возраст', character.age);
@@ -1313,7 +1420,7 @@ function showResult(container) {
   const extras = getActiveAdditionalFields().filter(field => !isEmptyValue(character[field.id]));
   if (extras.length) {
     const extraSection = createElement('section', 'result-section');
-    extraSection.appendChild(createElement('h3', '', 'Выборы расы'));
+    extraSection.appendChild(createElement('h3', '', activeTerms().raceChoices));
     const list = createElement('ul', 'extra-list');
     extras.forEach(field => {
       const item = createElement('li');
@@ -1362,12 +1469,13 @@ function showResult(container) {
       source.appendChild(reload);
     }
   }
-  const missingCards = [...new Set(getCreationExtras().spells.filter(spell => !LssExport.SPELL_IDS[spell.id]).map(spell => spell.label))];
-  if (missingCards.length) source.appendChild(createElement('p', '', `В каталоге карточек LSS нет: ${missingCards.join(', ')}. Они сохранятся текстом в разделе «Атаки и заклинания»; карточки нужно добавить на сайте вручную.`));
+  const missingCards = [...new Set(getCreationExtras().spells.filter(spell => activeEdition().id !== '2014' || !LssExport.SPELL_IDS[spell.id]).map(spell => spell.label))];
+  if (missingCards.length && activeEdition().id !== '2014') source.appendChild(createElement('p', '', 'Карточки заклинаний 2024 года мастер пока не подставляет. Все заклинания сохранятся текстом в разделе «Атаки и заклинания»; карточки добавьте на сайте вручную.'));
+  else if (missingCards.length) source.appendChild(createElement('p', '', `В каталоге карточек LSS нет: ${missingCards.join(', ')}. Они сохранятся текстом в разделе «Атаки и заклинания»; карточки нужно добавить на сайте вручную.`));
   result.appendChild(source);
 
   // While a level-2 sheet is not restored yet, the export is not shown at all: it would be below the imported level.
-  const ledgerNow=typeof LevelUpRules!=='undefined'?LevelUpRules.inspect(character,getAdvancementContext()):null;
+  const ledgerNow=advancementEnabled()?LevelUpRules.inspect(character,getAdvancementContext()):null;
   const restoring=!!ledgerNow&&!ledgerNow.errors.length&&lssRestoreNeeded(ledgerNow);
   if(!restoring){
   const exportDetails = createElement('details', 'export-details');
@@ -1384,7 +1492,7 @@ function showResult(container) {
   const edit = createElement('button', 'secondary-button', '← Вернуться к редактированию');
   edit.type = 'button';
   edit.addEventListener('click', () => {
-    if(typeof LevelUpRules!=='undefined'&&!confirmProgressionResetForEdit(()=>{currentPageIndex=config.pages.length-1;renderPage();}))return;
+    if(advancementEnabled()&&!confirmProgressionResetForEdit(()=>{currentPageIndex=config.pages.length-1;renderPage();}))return;
     currentPageIndex = config.pages.length - 1;
     renderPage();
   });
@@ -1399,7 +1507,7 @@ function showResult(container) {
   restart.addEventListener('click', restartWizard);
   actions.appendChild(edit);
   let notes=[];
-  if(typeof LevelUpRules!=='undefined') {
+  if(advancementEnabled()) {
     const ledger=ledgerNow;
     // Warnings are already worded with human-readable group and option names (LevelUpRules.label). Only a saved key the rules no longer know at all (a vanished group) falls back to the key itself, so such a note may contain the raw key.
     notes=ledger.errors.length?[]:(ledger.warnings||[]).map(w=>w.message);
@@ -1411,6 +1519,7 @@ function showResult(container) {
     else if(ledger.state.level<3){const advance=createElement('button','primary-button',`Повысить до ${ledger.state.level+1}-го уровня`);advance.type='button';advance.addEventListener('click',startAdvancement);actions.appendChild(advance);}
     else status.textContent='Поддерживается прокачка до 3-го уровня включительно.';
   }
+  else status.textContent='Повышение уровня по правилам 2024 года пока не поддерживается: лист рассчитан на 1-й уровень.';
   actions.appendChild(copy);
   actions.appendChild(download);
   actions.appendChild(restart);
@@ -1438,8 +1547,8 @@ function appendDefinition(list, term, value) {
 
 function getExportData() {
   lastExportNotice = '';
-  if (typeof LevelUpRules !== 'undefined' && character.lssImport) { const ledger = LevelUpRules.inspect(character, getAdvancementContext()); if (!ledger.errors.length && lssRestoreNeeded(ledger)) throw new Error(`Сначала восстановите ${character.lssImport.sourceLevel}-й уровень из листа — иначе в LSS попадёт персонаж ниже исходного уровня.`); }
-  if(typeof LevelUpRules!=='undefined'){const errors=LevelUpRules.inspect(character,getAdvancementContext()).errors;if(errors.length)throw new Error(errors[0].message);if(character.pendingAdvancement?.foundation!==undefined&&character.pendingAdvancement.foundation!==LevelUpRules.foundation(character))throw new Error('Основные выборы изменились. Сначала явно сбросьте зависимую прокачку.');}
+  if (advancementEnabled() && character.lssImport) { const ledger = LevelUpRules.inspect(character, getAdvancementContext()); if (!ledger.errors.length && lssRestoreNeeded(ledger)) throw new Error(`Сначала восстановите ${character.lssImport.sourceLevel}-й уровень из листа — иначе в LSS попадёт персонаж ниже исходного уровня.`); }
+  if(advancementEnabled()){const errors=LevelUpRules.inspect(character,getAdvancementContext()).errors;if(errors.length)throw new Error(errors[0].message);if(character.pendingAdvancement?.foundation!==undefined&&character.pendingAdvancement.foundation!==LevelUpRules.foundation(character))throw new Error('Основные выборы изменились. Сначала явно сбросьте зависимую прокачку.');}
   const invalid = findFirstInvalidPage();
   if (invalid) throw new Error(`Персонаж не завершён: ${invalid.errors[0].message}`);
   const race = getSelectedRace();
@@ -1451,10 +1560,10 @@ function getExportData() {
     gender: getSelectedOption('gender', character.gender)?.label,
     alignment: getSelectedOption('alignment', character.alignment)?.label
   };
-  const subclassField = CreationOptions.getChoices(character, getCreationContext()).find(choice => ['creation_domain', 'creation_origin', 'creation_patron'].includes(choice.id));
+  const subclassField = activeCreation().getChoices(character, getCreationContext()).find(choice => ['creation_domain', 'creation_origin', 'creation_patron'].includes(choice.id));
   labels.subclass = subclassField?.options.find(option => option.value === character[subclassField.id])?.label;
-  if(typeof LevelUpRules!=='undefined') labels.subclass=getCreationExtras().subclass?.label||labels.subclass;
-  const generated = LssExport.buildLssExport(character, labels, getDerivedCharacter(), getCreationExtras());
+  if(advancementEnabled()) labels.subclass=getCreationExtras().subclass?.label||labels.subclass;
+  const generated = LssExport.buildLssExport(character, labels, getDerivedCharacter(), { ...getCreationExtras(), labels: activeRules().LABELS });
   const imported = character.lssImport;
   if (!lssOriginalMatches()) return generated;
   try { return LssExport.mergeLssExport(generated, lssOriginal.original, { baseline: imported.baseline }); }
@@ -1727,7 +1836,7 @@ function lssItemOpen(item, ids) {
     const ledger = typeof LevelUpRules !== 'undefined' ? LevelUpRules.inspect(character, getAdvancementContext()) : null;
     return !!ledger && lssRestoreNeeded(ledger);
   }
-  if (field === 'equipment') return CreationOptions.getChoices(character, getCreationContext()).some(group => group.section === 'equipment' && ids.has(group.id));
+  if (field === 'equipment') return activeCreation().getChoices(character, getCreationContext()).some(group => group.section === 'equipment' && ids.has(group.id));
   if (field.startsWith('proficiency:')) return ids.has(field.slice('proficiency:'.length));
   return ids.has(field);
 }

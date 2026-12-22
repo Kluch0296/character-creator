@@ -71,13 +71,16 @@
   function richText(lines) {
     return {value:{data:{type:'doc',content:[...new Set(lines.filter(Boolean).flatMap(line => String(line).split('\n')))].map(text => ({type:'paragraph',...(text ? {content:[{type:'text',text}]} : {})}))}}};
   }
-  function proficiencyText(p) {
+  function proficiencyText(p, names = rules?.LABELS) {
     return [['Языки','languages'],['Инструменты','tools'],['Оружие','weapons'],['Доспехи','armor'],['Компетентность','expertise']]
-      .map(([title,key]) => list(p[key]).length ? `${title}: ${p[key].map(id => rules?.LABELS[id] || id).join(', ')}` : '');
+      .map(([title,key]) => list(p[key]).length ? `${title}: ${p[key].map(id => names?.[id] || id).join(', ')}` : '');
   }
   /** Native LSS v2 export. Inputs are deliberately separate to prevent base scores replacing final scores. */
   function buildLssExport(character, labels = {}, derived = {}, options = {}) {
     if(options.progressionErrors?.length)throw new Error(options.progressionErrors[0].message);
+    const edition = options.edition === '2024' ? '2024' : '2014';
+    // Known card ids belong to the 2014 catalogue: a 2024 sheet lists its spells as text instead of pointing at cards of the other edition.
+    const cardIds = edition === '2014' ? SPELL_IDS : {};
     const p = derived.proficiencies || {};
     const abilities = derived.abilities || character.abilities || {};
     const classes=list(options.classes);
@@ -119,6 +122,10 @@
     if(options.charismaCheckBonus) for(const [name,skill] of Object.entries(data.skills)) {
       if(skill.baseStat==='cha') data.bonuses.push({id:`bonus-creator-fey-${name}`,label:'Потустороннее очарование',target:`skill.${name}`,expr:String(options.charismaCheckBonus),source:{kind:'user'}});
     }
+    for(const item of list(options.skillBonuses)) {
+      const name=item.skill.replaceAll('_',' ');
+      if(data.skills[name]) data.bonuses.push({id:`bonus-creator-skill-${name.replaceAll(' ','-')}`,label:item.label,target:`skill.${name}`,expr:String(item.value),source:{kind:'user'}});
+    }
     if(pools.length>1) {
       data.vitality['hit-die'].value='multiclass';
       data.vitality['hp-dice-multi']=Object.fromEntries(pools.map(p=>[`d${p.die}`,{max:p.count,current:p.count}]));
@@ -130,7 +137,7 @@
     // Only override initiative when a racial/feat bonus changes the normal DEX calculation.
     const dexMod=Math.floor((data.stats.dex.score-10)/2);
     if(Number.isFinite(derived.initiative) && derived.initiative!==dexMod) data.vitality.initiative={value:derived.initiative};
-    data.text.prof=richText(proficiencyText(p));
+    data.text.prof=richText(proficiencyText(p, options.labels));
     data.text.traits=richText([
       ...list(options.features).map(f=>typeof f==='string'?f:`${f.name || f.label}: ${f.description || ''}`),
       ...list(options.resources).map(r=>`${r.name}: ${r.max}; ${r.recovery||`восстановление после ${r.rest==='short-rest'?'короткого или долгого':'долгого'} отдыха`}.`),
@@ -161,7 +168,7 @@
     const spellLines=list(options.spells).map(spell=>{
       const stat=ABILITIES[spell.ability],modifier=stat?Math.floor((data.stats[stat].score-10)/2):null;
       const castingText=stat?`; ${ABILITY_NAMES[spell.ability]}, Сл ${8+data.proficiency+modifier}, атака ${formatBonus(data.proficiency+modifier)}`:'';
-      return `${spell.label || spell.name || spell.id} (${spell.level===0?'заговор':`${spell.level}-й уровень`}; ${spell.source || ''}; ${{cantrip:'заговор',known:'известно',prepared:'подготовлено',spellbook:'книга заклинаний',racial:'расовое',ritual:'ритуал',feat:'черта'}[spell.status] || spell.status || ''}${castingText}${spell.level===0&&cantripRows.has(spell.id+':'+spell.ability)?`; ${effectText(cantripRows.get(spell.id+':'+spell.ability))}`:''})${spell.usage?` — ${spell.usage}`:''}${SPELL_IDS[spell.id]?'':' — карточки нет в каталоге LSS, добавьте вручную'}`;
+      return `${spell.label || spell.name || spell.id} (${spell.level===0?'заговор':`${spell.level}-й уровень`}; ${spell.source || ''}; ${{cantrip:'заговор',known:'известно',prepared:'подготовлено',spellbook:'книга заклинаний',racial:edition==='2014'?'расовое':'от вида',ritual:'ритуал',feat:'черта',...(edition==='2014'?{}:{invocation:'воззвание'})}[spell.status] || spell.status || ''}${castingText}${spell.level===0&&cantripRows.has(spell.id+':'+spell.ability)?`; ${effectText(cantripRows.get(spell.id+':'+spell.ability))}`:''})${spell.usage?` — ${spell.usage}`:''}${cardIds[spell.id]?'':edition==='2024'?' — карточку добавьте вручную':' — карточки нет в каталоге LSS, добавьте вручную'}`;
     });
     data.text.attacks=richText([...attacks.filter(a=>!noRoll(a)).map(a=>a.cantrip?cantripLine(a):`${a.label || a.name}: атака ${formatBonus(a.attackBonus || 0)}, урон ${a.damage} ${DAMAGE[a.type] || a.type || ''}${a.notes?.length?`; ${a.notes.join('; ')}`:''}`),...spellLines]);
     const casting=options.spellcasting;
@@ -184,8 +191,8 @@
     for(const coin of ['cp','sp','gp','ep','pp']) {
       if(Number.isFinite(options.money?.[coin])) data.coins[coin]={value:options.money[coin]};
     }
-    const nativeSpells=list(options.spells).filter(s=>SPELL_IDS[s.id]);
-    const spellIds=items=>[...new Set(items.map(s=>SPELL_IDS[s.id]))];
+    const nativeSpells=list(options.spells).filter(s=>cardIds[s.id]);
+    const spellIds=items=>[...new Set(items.map(s=>cardIds[s.id]))];
     if(nativeSpells.length) data.spellsInfo.available={...(data.spellsInfo.available || {}),spells:spellIds(nativeSpells)};
     // Native manual grants survive LSS's automatic wizard recalculation and do not
     // consume class cantrip/preparation limits. Keep each spell's casting ability.
@@ -197,14 +204,14 @@
     const wizardBook=multiclass?list(options.spellcastingByClass).filter(c=>c.classId==='wizard').flatMap(c=>list(c.spellbook)):[];
     data.spellsInfo.abilities={};
     for(const spell of nativeSpells) {
-      const id=SPELL_IDS[spell.id];
+      const id=cardIds[spell.id];
       if(ABILITIES[spell.ability]&&!data.spellsInfo.abilities[id]) data.spellsInfo.abilities[id]=ABILITIES[spell.ability];
     }
-    return [{jsonType:'character',version:'2',edition:'2014',sheetEdition:'2014',tags:[],rooms:[],linkAccess:'none',
+    return [{jsonType:'character',version:'2',edition,sheetEdition:edition,tags:[],rooms:[],linkAccess:'none',
       disabledBlocks:{'info-left':[],'info-right':[],'subinfo-left':[],'subinfo-right':[],'notes-left':[],'notes-right':[]},
       spells:{mode:'cards',prepared:spellIds(nativeSpells.filter(s=>s.status!=='spellbook')),
         book:spellIds(nativeSpells.filter(s=>s.status==='spellbook'||wizardBook.includes(s.id)||(!multiclass&&character.class==='wizard'&&s.level>0&&['prepared','known'].includes(s.status)))),
-        slotless:spellIds(nativeSpells.filter(s=>s.slotless||['racial','ritual','feat'].includes(s.status))),edition:'2014',granted},data:JSON.stringify(data)}];
+        slotless:spellIds(nativeSpells.filter(s=>s.slotless||['racial','ritual','feat'].includes(s.status))),edition,granted},data:JSON.stringify(data)}];
   }
   // Merge of the generated sheet with the user's original LSS sheet (sanitized wrapper; data as an object or a JSON string).
   // Mechanics come from the generated export; what the user edits on the LSS site comes from the original.

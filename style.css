@@ -1448,6 +1448,34 @@ fieldset.form-field {
   color: var(--gold-bright);
 }
 
+.edition-switch {
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  margin-bottom: 14px;
+  background: var(--panel-soft);
+}
+
+.edition-switch__title {
+  margin: 0 0 10px;
+  font-size: 1rem;
+  font-weight: 800;
+}
+
+.edition-switch .method-switch {
+  margin-bottom: 8px;
+}
+
+.edition-switch__note {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 0.82rem;
+}
+
+.edition-switch__note.is-error {
+  color: var(--gold-bright);
+}
+
 .racial-bonuses {
   padding: 16px;
   border: 1px solid rgba(159, 134, 255, 0.3);

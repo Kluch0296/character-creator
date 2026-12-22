@@ -1,12 +1,12 @@
 /* Dynamic steps use the same state and DOM helpers as script.js. */
 function getCreationContext() {
-  const base = CharacterRules.finalAbilities(character);
-  const extras = CreationOptions.derive(character, { abilities: base });
-  return { abilities: CharacterRules.finalAbilities(character, extras) };
+  const base = activeRules().finalAbilities(character);
+  const extras = activeCreation().derive(character, { abilities: base });
+  return { abilities: activeRules().finalAbilities(character, extras) };
 }
 
 /* Rules derivation replays the whole advancement ledger, and one render asks for it many times.
-   Results are memoised by a snapshot of the only input (the character), so a changed character is a cache miss by itself.
+   Results are memoised by a snapshot of the only inputs (the rules edition and the character), so a changed character is a cache miss by itself.
    That is correct only while the rules modules (rules.js, creation-options.js, levelup-rules.js) are pure functions of the
    character apart from constant module data: a rule that read anything else (time, DOM, mutable module state) would be
    served stale from the cache. Callers get a private deep copy on hits and misses: the cache can never be poisoned by a
@@ -29,7 +29,7 @@ function memoizeForCharacter(compute, limit = 6) {
     let key;
     try {
       const { pendingAdvancement, lssImport, ...saved } = character;
-      key = JSON.stringify(saved);
+      key = activeEdition().id + JSON.stringify(saved);
     } catch (error) { return compute(); }
     if (typeof key !== 'string') return compute();
     if (cache.has(key)) {
@@ -47,13 +47,13 @@ function memoizeForCharacter(compute, limit = 6) {
 
 function computeCreationExtras() {
   const context = getCreationContext();
-  const extras = CreationOptions.derive(character, context);
-  const proficiencies = CharacterRules.resolveProficiencies(character, extras);
-  const base=CreationOptions.derive(character, { ...context, proficiencies });
-  if(typeof LevelUpRules==='undefined')return base;
+  const extras = activeCreation().derive(character, context);
+  const proficiencies = activeRules().resolveProficiencies(character, extras);
+  const base=activeCreation().derive(character, { ...context, proficiencies });
+  if(!advancementEnabled())return base;
   const progression=LevelUpRules.derive(character,{...context,baseExtras:base,proficiencies},base);
-  const finalProficiencies=CharacterRules.resolveProficiencies(character,progression);
-  const recalculated=CreationOptions.derive(character,{...context,proficiencies:finalProficiencies});
+  const finalProficiencies=activeRules().resolveProficiencies(character,progression);
+  const recalculated=activeCreation().derive(character,{...context,proficiencies:finalProficiencies});
   return LevelUpRules.derive(character,{...context,baseExtras:base,proficiencies},recalculated);
 }
 
@@ -61,11 +61,11 @@ const memoCreationExtras = memoizeForCharacter(computeCreationExtras);
 function getCreationExtras() { return memoCreationExtras(); }
 
 function getResolvedProficiencies() {
-  return CharacterRules.resolveProficiencies(character, getCreationExtras());
+  return activeRules().resolveProficiencies(character, getCreationExtras());
 }
 
 function getDerivedCharacter() {
-  return CharacterRules.derivedStats(character, getCreationExtras());
+  return activeRules().derivedStats(character, getCreationExtras());
 }
 
 function renderChoiceSelect(container, { id, label, options, value, onChange, description }) {
@@ -138,12 +138,12 @@ function normalizeChoiceSelection(choice) {
 
 function describeOption(option) {
   if (option.description) return option.description;
-  const weapon = CreationOptions.WEAPONS[option.value];
+  const weapon = activeCreation().WEAPONS[option.value];
   if (weapon) {
     const properties = (weapon.properties || []).map(id => WEAPON_PROPERTIES[id]).filter(Boolean);
     return [`${String(weapon.damage || '').replace('d', 'к')} ${DAMAGE_TYPES[weapon.type] || ''}`.trim(), ...properties].filter(Boolean).join(' · ');
   }
-  const armor = CreationOptions.ARMOR[option.value];
+  const armor = activeCreation().ARMOR[option.value];
   if (armor && armor.base) {
     const dex = armor.dex === null || armor.dex === Infinity ? ' + ЛОВ' : armor.dex ? ` + ЛОВ (макс. ${armor.dex})` : '';
     return [`КД ${armor.base}${dex}`, ARMOR_TYPES[armor.type], armor.strength ? `Сила ${armor.strength}` : '', armor.stealthDisadvantage ? 'помеха Скрытности' : ''].filter(Boolean).join(' · ');
@@ -152,7 +152,7 @@ function describeOption(option) {
 }
 
 function isSpellChoice(choice) {
-  return choice.section === 'spells' || (choice.options.length > 0 && choice.options.every(option => SpellInfo.get(option.value)));
+  return choice.section === 'spells' || (choice.options.length > 0 && choice.options.every(option => activeSpells().get(option.value)));
 }
 
 function afterChoiceChange(id, focusKey) {
@@ -177,7 +177,7 @@ function toggleChoiceValue(choice, state, value) {
 }
 
 function renderMechanics(container) {
-  const choices = CreationOptions.getChoices(character, getCreationContext());
+  const choices = activeCreation().getChoices(character, getCreationContext());
   const byId = new Map(choices.map(choice => [choice.id, choice]));
   const states = new Map(choices.map(choice => [choice.id, normalizeChoiceSelection(choice)]));
   const mergePrepared = byId.has('creation_spellbook') && byId.has('creation_prepared');
@@ -191,7 +191,7 @@ function renderMechanics(container) {
     if (!list.length) return;
     const block = createElement('section', `mechanics-section mechanics-section--${section.id}`);
     const heading = createElement('div', 'mechanics-section__heading');
-    heading.appendChild(createElement('h3', '', section.title));
+    heading.appendChild(createElement('h3', '', section.id === 'race' ? activeTerms().raceTraits : section.title));
     if (section.note) heading.appendChild(createElement('p', '', section.note));
     block.appendChild(heading);
     const body = createElement('div', 'mechanics-section__body');
@@ -338,7 +338,7 @@ function createOptionCard(choice, option, { selected, locked, multi }) {
 }
 
 function createSpellCard(choice, option, { selected, locked, prepare }) {
-  const info = SpellInfo.get(option.value);
+  const info = activeSpells().get(option.value);
   const card = createElement('div', `spell-card${info ? ` school-${info.school}` : ''}`);
   toggleClass(card, 'is-selected', selected);
   toggleClass(card, 'is-locked', locked);
@@ -395,7 +395,7 @@ function renderPickerFilters(choice, cards, spell) {
   const bar = createElement('div', 'picker-filters');
   let chips = null;
   if (spell) {
-    const kinds = Object.entries(SpellInfo.KINDS).map(([id, label]) => ({ id, label, count: cards.filter(({ option }) => SpellInfo.get(option.value)?.kind === id).length })).filter(kind => kind.count);
+    const kinds = Object.entries(activeSpells().KINDS).map(([id, label]) => ({ id, label, count: cards.filter(({ option }) => activeSpells().get(option.value)?.kind === id).length })).filter(kind => kind.count);
     if (kinds.length < 2 || !kinds.some(kind => kind.id === state.kind)) state.kind = 'all';
     if (kinds.length > 1) {
       chips = createElement('div', 'filter-chips');
@@ -442,7 +442,7 @@ function applyPickerFilter(choiceId, cards, spell, chips) {
   const state = pickerState.get(choiceId) || { kind: 'all', query: '' };
   const query = state.query.trim().toLocaleLowerCase('ru');
   cards.forEach(({ card, option }) => {
-    const info = spell ? SpellInfo.get(option.value) : null;
+    const info = spell ? activeSpells().get(option.value) : null;
     const kindMatch = !spell || state.kind === 'all' || (info && info.kind === state.kind);
     const haystack = `${option.label} ${info ? info.text : describeOption(option)}`.toLocaleLowerCase('ru');
     card.hidden = !(kindMatch && (!query || haystack.includes(query)));
@@ -457,8 +457,8 @@ function applyPickerFilter(choiceId, cards, spell, chips) {
 
 function proficiencyLabel(type, id) {
   if (type === 'save') return `Спасбросок: ${ABILITY_LABELS.find(ability => ability.id === id)?.label || id}`;
-  if (CharacterRules.labelFor) return CharacterRules.labelFor(type, id);
-  const catalog = { skill: CharacterRules.SKILLS, tool: CharacterRules.TOOLS, language: CharacterRules.LANGUAGES }[type];
+  if (activeRules().labelFor) return activeRules().labelFor(type, id);
+  const catalog = { skill: activeRules().SKILLS, tool: activeRules().TOOLS, language: activeRules().LANGUAGES }[type];
   const item = catalog?.[id];
   return typeof item === 'string' ? item : item?.label || id;
 }
@@ -473,7 +473,7 @@ function renderProficiencies(container) {
   }
   const overview = createElement('section', 'proficiency-overview');
   overview.appendChild(createElement('h3', '', 'Уже получено'));
-  const fixed = resolved.fixed || CharacterRules.getProficiencyPlan(character, getCreationExtras()).fixed;
+  const fixed = resolved.fixed || activeRules().getProficiencyPlan(character, getCreationExtras()).fixed;
   const grantGroups = [['save', 'Спасброски'], ['skill', 'Навыки'], ['tool', 'Инструменты'], ['language', 'Языки'], ['weapon', 'Оружие'], ['armor', 'Доспехи']];
   const grantGrid = createElement('div', 'grant-groups');
   [...grantGroups, ...[...new Set(fixed.map(grant => grant.type))].filter(type => !grantGroups.some(([id]) => id === type)).map(type => [type, type])].forEach(([type, title]) => {
@@ -496,7 +496,7 @@ function renderProficiencies(container) {
   for (const conflict of resolved.conflicts || []) {
     container.appendChild(createElement('p', 'conflict-note', typeof conflict === 'string' ? conflict : conflict.message || `Совпадение: ${proficiencyLabel(conflict.type, conflict.id)}. Выберите замену ниже.`));
   }
-  container.appendChild(createElement('p', 'choice-help', 'Навыки класса выбираются из списка класса. При совпадении выданных навыков или инструментов появляется отдельный выбор замены того же типа. Владение не складывается само с собой.'));
+  container.appendChild(createElement('p', 'choice-help', activeTerms().proficiencyHelp));
   const fields = createElement('div', 'mechanics-grid');
   const choices = character.proficiencyChoices || {};
   const slots = resolved.slots || [];
@@ -507,8 +507,8 @@ function renderProficiencies(container) {
     slots.filter(slot => slot.type === type).forEach(slot => {
       const options = slot.options.map(option => {
         const id = typeof option === 'string' ? option : option.value || option.id;
-        const actualType = CharacterRules.optionType(type, id);
-        const duplicate = (!slot.grantExpertise && fixed.some(grant => grant.type === actualType && grant.id === id)) || slots.some(other => other.id !== slot.id && !!other.grantExpertise === !!slot.grantExpertise && CharacterRules.optionType(other.type, choices[other.id]) === actualType && choices[other.id] === id);
+        const actualType = activeRules().optionType(type, id);
+        const duplicate = (!slot.grantExpertise && fixed.some(grant => grant.type === actualType && grant.id === id)) || slots.some(other => other.id !== slot.id && !!other.grantExpertise === !!slot.grantExpertise && activeRules().optionType(other.type, choices[other.id]) === actualType && choices[other.id] === id);
         return { value: id, label: (typeof option === 'object' && option.label || proficiencyLabel(type, id)) + (duplicate ? ' · уже выбрано' : ''), disabled: duplicate && choices[slot.id] !== id };
       });
       renderChoiceSelect(group, { id: slot.id, label: slot.label, description: slot.description, options, value: choices[slot.id], onChange(value) {
@@ -542,7 +542,7 @@ function renderMechanicalSummary(container) {
     if (Array.isArray(values)) appendDefinition(list, label, values.map(item => proficiencyLabel(type, typeof item === 'string' ? item : item.id)).join(', '));
   }
   section.appendChild(list);
-  const choices = CreationOptions.getChoices(character, getCreationContext());
+  const choices = activeCreation().getChoices(character, getCreationContext());
   const choiceList = createElement('dl', 'summary-grid');
   choices.forEach(choice => {
     const values = Array.isArray(character[choice.id]) ? character[choice.id] : [character[choice.id]];
@@ -571,7 +571,7 @@ function renderMechanicalSummary(container) {
     if(casting.pactSlots)details.push(`Магия договора: ${casting.pactSlots.count} × ${casting.pactSlots.level}-й круг; восстановление после короткого или долгого отдыха.`);
     appendResultList(container, 'Использование заклинаний', details);
   }
-  appendResultList(container, 'Заклинания и заговоры', (extras.spells || []).map(spell => `${spell.label || spell.id}${spell.ability ? ` · ${ABILITY_LABELS.find(a => a.id === spell.ability)?.label || spell.ability}` : ''} · ${spell.level ? `${spell.level}-й уровень` : 'заговор'} · ${spell.source}${spell.status ? ` · ${{prepared:'подготовлено',known:'известно',spellbook:'в книге',racial:'от расы',ritual:'ритуал',feat:'от черты',cantrip:'известно',invocation:'воззвание',feature:'от умения'}[spell.status] || spell.status}` : ''}${spell.usage ? ` · ${spell.usage}` : ''}`));
+  appendResultList(container, 'Заклинания и заговоры', (extras.spells || []).map(spell => `${spell.label || spell.id}${spell.ability ? ` · ${ABILITY_LABELS.find(a => a.id === spell.ability)?.label || spell.ability}` : ''} · ${spell.level ? `${spell.level}-й уровень` : 'заговор'} · ${spell.source}${spell.status ? ` · ${{prepared:'подготовлено',known:'известно',spellbook:'в книге',racial:activeTerms().raceSpell,ritual:'ритуал',feat:'от черты',cantrip:'известно',invocation:'воззвание',feature:'от умения'}[spell.status] || spell.status}` : ''}${spell.usage ? ` · ${spell.usage}` : ''}`));
   appendResultList(container, 'Ресурсы', (extras.resources || []).map(resource => `${resource.name}: максимум ${resource.max}; ${resource.recovery || `восстановление после ${resource.rest === 'short-rest' ? 'короткого или долгого' : 'долгого'} отдыха`}.`));
   appendResultList(container, 'Особенности и примечания', [...new Set([...(stats.notes || []), ...(extras.features || []).map(feature => `${feature.name}: ${feature.description}`)])]);
 }
