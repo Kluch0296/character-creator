@@ -677,6 +677,20 @@
     if (alignHit) { character.alignment = alignHit.value; add('alignment', 'Мировоззрение', 'recognized', alignHit.label, alignText); }
     else if (alignText) add('alignment', 'Мировоззрение', 'missing', '', alignText);
   }
+  // Our export appends the personality texts to text.background. They have fields of their own, so that tail is not part of the note.
+  // Only trailing lines of a text the sheet also holds in full are cut, in the exporter's order: nothing is lost and a new export writes them back.
+  function ownNote(background, texts) {
+    const lines = background.split('\n'), present = new Set(lines), order = new Map();
+    for (const text of texts) { const parts = text.split('\n').filter(Boolean); if (parts.every(part => present.has(part))) for (const part of parts) if (!order.has(part)) order.set(part, order.size); }
+    let end = lines.length;
+    for (let i = lines.length - 1, next = Infinity; i >= 0; i--) {
+      if (!lines[i]) continue;
+      const at = order.get(lines[i]);
+      if (at === undefined || at >= next) break;
+      next = at; end = i;
+    }
+    return lines.slice(0, end).join('\n').trim();
+  }
   function applyTexts(character, sheet, add) {
     const text = isObject(sheet.text) ? sheet.text : {};
     // Texts ----------------------------------------------------------------
@@ -692,9 +706,9 @@
       const value = plainText(text[key]);
       if (value) character[key] = value.slice(0, 2000);
     }
-    const concept = plainText(text.background).slice(0, 1000);
+    const background = plainText(text.background), concept = ownNote(background, ['personality', 'ideals', 'bonds', 'flaws'].map(key => plainText(text[key]))).slice(0, 1000);
     if (concept) character.concept = concept;
-    if (concept || character.personality) add('texts', 'Описание и черты', 'recognized', 'текст перенесён из LSS', 'LSS');
+    if (background || character.personality) add('texts', 'Описание и черты', 'recognized', 'текст перенесён из LSS', 'LSS');
   }
 
   /* Sheet -> creation draft (level 1, or the level-1 part of a level-2 sheet). Never mutates the entry.
@@ -1505,7 +1519,9 @@
         if (lost.length) add('spells_unplaced', 'Заклинания из листа без места в выборах', 'check', lost.map(index.label).join(', '), 'LSS: проверьте в мастере');
       }
     }
-    const cards = isObject(entry.wrapper?.spells) ? ['prepared', 'book', 'slotless'].reduce((n, key) => n + values(entry.wrapper.spells[key]).length, 0) : 0;
+    // One card may stand in several lists (a prepared spell of the book).
+    const cardLists = isObject(entry.wrapper?.spells) ? entry.wrapper.spells : {};
+    const cards = new Set([...['prepared', 'book', 'slotless'].flatMap(key => values(cardLists[key])), ...values(cardLists.granted).map(grant => grant?.id)].filter(id => typeof id === 'string' && id)).size;
     if (cards) add('spell_cards', 'Карточки заклинаний LSS', 'check', `${cards}: карточки 2024 мастеру неизвестны, заклинания взяты только из текста листа`, 'LSS');
     if (leftovers.length && character.race) add('race_extra', 'Вид: не распознано', 'check', leftovers.join(', '), entry.raceText);
 

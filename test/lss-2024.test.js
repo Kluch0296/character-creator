@@ -284,6 +284,9 @@ test('2024 LSS merge: own cards of a sheet without an edition mark are kept, tho
   assert.equal(X.lostCards2024(unmarked), 0);
   assert.deepEqual(X.mergeLssExport(exportOf(one), marked)[0].spells.prepared, []);
   assert.equal(X.lostCards2024(marked), 2);
+  // A card that is both in the book and prepared is one card.
+  const twice = structuredClone(sheet); twice.spells = {mode: 'cards', prepared: CARDS, book: CARDS, slotless: [CARDS[0]], granted: [{id: CARDS[1], source: 'manual'}]};
+  assert.match(I.recognize(read(twice).entries[0], deps).report.find(r => r.field === 'spell_cards').value, /^2: /);
   // Without an explicit edition the stored copy stays what 3.6.0 made of it.
   assert.equal(I.sanitizeWrapper({}, {}).edition, '2014');
 });
@@ -303,4 +306,19 @@ test('2024 LSS merge: untouched attack rows follow the level, edited ones stay t
   assert.equal(rows(merged)[label], '9к9');
   const ids = new Set(data(merged).weaponsList.map(row => row.id));
   for (const bonus of data(merged).bonuses) { const target = /^weapon\.(.+)\.attack$/.exec(bonus.target || ''); if (target) assert.ok(ids.has(target[1]), bonus.target); }
+});
+
+test('2024 LSS export: a hero without a casting class gets the ability of feat and species spells', () => {
+  const base = c => data(exportOf(c)).spellsInfo.base, abilities = {strength: 15, dexterity: 13, constitution: 14, intelligence: 12, wisdom: 10, charisma: 8};
+  const barbarian = () => create({class: 'barbarian', race: 'orc', background: 'sage', abilities});
+  const c = barbarian(), feat = state(c).extras.spells;
+  assert.ok(feat.length && !state(c).extras.spellcasting);
+  const code = {intelligence: 'int', wisdom: 'wis', charisma: 'cha'};
+  assert.equal(base(c).code, code[feat[0].ability]);
+  // Two different abilities: no single value is right, so none is written.
+  const {extras, stats} = state(c), out = X.buildLssExport(c, {class: 'Варвар'}, stats, {...extras, labels: R.LABELS, edition: '2024', spells: [...feat, {...feat[0], id: 'other', ability: 'strength'}]});
+  assert.ok(!data(out).spellsInfo.base.code);
+  // A caster keeps the ability of the class whatever the feat uses.
+  assert.equal(base(create({class: 'cleric', background: 'sage', abilities})).code, 'wis');
+  assert.ok(!base(create({class: 'barbarian', race: 'orc', background: 'soldier', abilities})).code);
 });

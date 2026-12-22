@@ -189,6 +189,11 @@
       const text=[...Object.entries(tiers).filter(([,n])=>n).map(([level,count])=>`${count} × ${level}-й круг (долгий отдых)`),pact?.count?`${pact.count} × ${pact.level}-й круг (короткий отдых)`:null].filter(Boolean).join('; ');
       if(text)data.text.attacks.value.data.content.push(...richText(['Ячейки: '+text+'.']).value.data.content);
     }
+    // 2024: a hero without a casting class still casts from a feat or species. LSS computes the DC from the base ability, so it is written when all these spells share one.
+    if(!casting && edition==='2024') {
+      const abilities=[...new Set(list(options.spells).map(spell=>spell.ability).filter(id=>ABILITIES[id]))];
+      if(abilities.length===1) data.spellsInfo.base={name:'base',code:ABILITIES[abilities[0]],value:ABILITY_NAMES[abilities[0]]};
+    }
     if(multiclass) {
       for(const c of list(options.spellcastingByClass)) {
         const text=`${c.label || c.classId} ${c.level}: ${ABILITY_NAMES[c.ability] || c.ability}; Сл ${c.saveDC}, атака ${formatBonus(c.attackBonus)}${c.preparedCount?`; подготовка ${c.preparedCount}`:''}${c.knownCount!==undefined?`; известно ${c.knownCount}`:''}${c.spellbook?.length?`; в книге ${c.spellbook.length}`:''}.`;
