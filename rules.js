@@ -234,27 +234,29 @@
     Object.entries(sub&&sub.abilities||{}).forEach(([id,value])=>{fixedBonuses[id]=(fixedBonuses[id]||0)+value;});
     return {...p,fixed:fixedBonuses};
   }
-  function abilityBonuses(character, extra = {}) {
-    const p = abilityProfile(character), result = {...(p && p.fixed)};
+  // `profile` lets another edition take its bonuses from elsewhere (2024: background); `profile.allowed` limits the abilities that may be chosen.
+  function abilityBonuses(character, extra = {}, profile = abilityProfile(character)) {
+    const p = profile, result = {...(p && p.fixed)};
     if (p && !p.missingVariant) {
       const plan = p.plans ? p.plans.find(v=>v.id===character.abilityBonusPlan) : p;
       const used = new Set();
       (plan && plan.choiceSlots || []).forEach((amount,i)=>{
         const id = character.abilityBonusChoices && character.abilityBonusChoices['slot_'+i];
-        if (!ABILITIES.includes(id) || (p.distinct && used.has(id)) || (p.excludeFixed && result[id])) return;
+        if (!ABILITIES.includes(id) || (p.distinct && used.has(id)) || (p.excludeFixed && result[id]) || (p.allowed && !p.allowed.includes(id))) return;
         used.add(id); result[id] = (result[id]||0)+amount;
       });
     }
     Object.entries(extra.abilityBonuses||{}).forEach(([id,n])=>{if(ABILITIES.includes(id)&&Number.isFinite(n)) result[id]=(result[id]||0)+n;});
     return result;
   }
-  function finalAbilities(character, extra = {}) {
-    const bonuses = abilityBonuses(character,extra);
+  function finalAbilities(character, extra = {}, profile = abilityProfile(character)) {
+    const bonuses = abilityBonuses(character,extra,profile);
     return Object.fromEntries(ABILITIES.map(id=>[id,Number.isFinite(character.abilities && character.abilities[id]) ? character.abilities[id]+(bonuses[id]||0) : null]));
   }
-  function validateAbilities(character, extra = {}) {
-    const errors=[], p=abilityProfile(character);
-    if(!p) return [{id:'race',message:'Выберите расу.'}];
+  const RACE_BONUSES = {missing:{id:'race',message:'Выберите расу.'},bonuses:'расовых бонусов',source:'выбранной расе'};
+  function validateAbilities(character, extra = {}, profile = abilityProfile(character), origin = RACE_BONUSES) {
+    const errors=[], p=profile;
+    if(!p) return [{...origin.missing}];
     if(p.missingVariant) errors.push({id:p.variantField,message:'Выберите вариант человека.'});
     const base = ABILITIES.map(id=>character.abilities && character.abilities[id]);
     const method=character.abilityMethod||character.abilitiesMethod||'standard';
@@ -262,20 +264,20 @@
       const costs={8:0,9:1,10:2,11:3,12:4,13:5,14:7,15:9};
       if(base.some(v=>!Number.isInteger(v)||!Object.hasOwn(costs,v))||base.reduce((sum,v)=>sum+(costs[v]||0),0)>27) errors.push({id:'abilities',message:'Покупка характеристик: значения от 8 до 15, суммарная стоимость не более 27 очков.'});
     } else if(method==='manual') {
-      if(base.some(v=>!Number.isInteger(v)||v<3||v>18))errors.push({id:'abilities',message:'Введите шесть целых значений от 3 до 18 до расовых бонусов.'});
+      if(base.some(v=>!Number.isInteger(v)||v<3||v>18))errors.push({id:'abilities',message:`Введите шесть целых значений от 3 до 18 до ${origin.bonuses}.`});
     } else if(method!=='standard'&&method!=='standard_array') {
       errors.push({id:'abilities',message:'Неизвестный способ определения характеристик.'});
     } else if(base.some(v=>!Number.isInteger(v)) || base.slice().sort((a,b)=>a-b).join(',')!=='8,10,12,13,14,15') errors.push({id:'abilities',message:'Распределите стандартный набор 15, 14, 13, 12, 10, 8 ровно по одному разу.'});
     const plan=p.plans ? p.plans.find(v=>v.id===character.abilityBonusPlan) : p;
-    if(!plan) errors.push({id:'abilityBonusPlan',message:'Выберите схему расовых бонусов.'});
+    if(!plan) errors.push({id:'abilityBonusPlan',message:`Выберите схему ${origin.bonuses}.`});
     const used=new Set(), slots=plan && plan.choiceSlots || [];
     slots.forEach((amount,i)=>{
       const id=character.abilityBonusChoices && character.abilityBonusChoices['slot_'+i];
-      if(!ABILITIES.includes(id)||(p.distinct&&used.has(id))||(p.excludeFixed&&p.fixed[id])) errors.push({id:'abilityBonusChoices',message:'Выберите разные допустимые характеристики для расовых бонусов.'});
+      if(!ABILITIES.includes(id)||(p.distinct&&used.has(id))||(p.excludeFixed&&p.fixed[id])||(p.allowed&&!p.allowed.includes(id))) errors.push({id:'abilityBonusChoices',message:`Выберите разные допустимые характеристики для ${origin.bonuses}.`});
       used.add(id);
     });
-    Object.keys(character.abilityBonusChoices||{}).forEach(id=>{if(!slots.some((_,i)=>id==='slot_'+i)) errors.push({id:'abilityBonusChoices',message:'Сохранённый бонус больше не относится к выбранной расе.'});});
-    if(Object.values(finalAbilities(character,extra)).some(v=>v>20)) errors.push({id:'abilities',message:'Характеристика не может превышать 20.'});
+    Object.keys(character.abilityBonusChoices||{}).forEach(id=>{if(!slots.some((_,i)=>id==='slot_'+i)) errors.push({id:'abilityBonusChoices',message:`Сохранённый бонус больше не относится к ${origin.source}.`});});
+    if(Object.values(finalAbilities(character,extra,p)).some(v=>v>20)) errors.push({id:'abilities',message:'Характеристика не может превышать 20.'});
     return errors;
   }
 
@@ -285,7 +287,10 @@
     if(type==='weaponOrTool') return Object.hasOwn(WEAPONS,id)?'weapon':'tool';
     return type;
   }
-  function basicPlan(character, extra = {}) {
+  // Everything edition-specific that proficiency resolution needs. replaceDuplicates: 2014 lets you swap a skill or tool granted twice; PHB 2024 has no such rule.
+  const CATALOG = {RACES,CLASSES,BACKGROUNDS,LABELS,race:'Раса',subrace:'Подраса',missingSubrace:'Выберите подрасу.',replaceDuplicates:true,rogueToolExpertise:true};
+  function basicPlan(character, extra = {}, catalog = CATALOG) {
+    const {RACES,CLASSES,BACKGROUNDS,LABELS}=catalog;
     const plan={fixed:[],slots:[],conflicts:[],errors:[]};
     const addChoices = (choices,source,prefix)=> (choices||[]).forEach((c,index)=>{
       for(let i=0;i<(c.count||1);i++) plan.slots.push({id:`${prefix}:${index}:${i}`,type:c.type,label:c.label||`${source}: ${c.type==='language'?'язык':c.type==='tool'?'инструмент':c.type==='weapon'?'оружие':'владение'} ${(c.count||1)>1?i+1:''}`.trim(),source,options:[...c.options],expertise:!!c.expertise});
@@ -298,11 +303,11 @@
       (data.saves||[]).forEach(id=>plan.fixed.push({type:'save',id,source}));
       addChoices([...(data.choices||[]),...(data.toolChoices||[])],source,prefix);
     };
-    add(RACES[character.race],'Раса','race:'+character.race);
+    add(RACES[character.race],catalog.race,'race:'+character.race);
     const r=RACES[character.race];
     if(r&&r.subraces) {
-      if(!Object.hasOwn(r.subraces,character.race_sub)) plan.errors.push({id:'race_sub',message:'Выберите подрасу.'});
-      else add(r.subraces[character.race_sub],'Подраса','subrace:'+character.race_sub);
+      if(!Object.hasOwn(r.subraces,character.race_sub)) plan.errors.push({id:'race_sub',message:catalog.missingSubrace});
+      else add(r.subraces[character.race_sub],catalog.subrace,'subrace:'+character.race_sub);
     }
     if(character.race==='human'&&character.human_feature==='human_alt') addChoices([choice('skill',allSkills)],'Вариантный человек','human-alt');
     add(CLASSES[character.class],'Класс','class:'+character.class);
@@ -316,7 +321,7 @@
     const seen=new Map(), duplicateCounts=new Map();
     plan.fixed.forEach(g=>{
       const key=g.type+':'+g.id;
-      if(seen.has(key)&&!g.noReplacement&&(g.type==='skill'||g.type==='tool')) {
+      if(catalog.replaceDuplicates&&seen.has(key)&&!g.noReplacement&&(g.type==='skill'||g.type==='tool')) {
         const duplicateNumber=(duplicateCounts.get(key)||0)+1;
         duplicateCounts.set(key,duplicateNumber);
         const slot={id:`replacement:${key}:${duplicateNumber}`,type:g.type,source:g.source,options:g.type==='skill'?allSkills:allTools,label:`Повторное владение «${LABELS[g.id]}»: замена`};
@@ -327,8 +332,8 @@
     plan.fixed=[...seen.values()];
     return plan;
   }
-  function resolveProficiencies(character,extra = {}) {
-    const plan=basicPlan(character,extra), result={...plan,skills:[],tools:[],languages:[],weapons:[],armor:[],savingThrows:[],expertise:[],grants:[...plan.fixed]};
+  function resolveProficiencies(character,extra = {},catalog = CATALOG) {
+    const {LABELS}=catalog, plan=basicPlan(character,extra,catalog), result={...plan,skills:[],tools:[],languages:[],weapons:[],armor:[],savingThrows:[],expertise:[],grants:[...plan.fixed]};
     const seen=new Set(), choices={...character.proficiencyChoices||{},...extra.progressionProficiencyChoices||{}};
     const add = g=>{const key=g.type+':'+g.id;if(!seen.has(key)&&collection[g.type]){seen.add(key);result[collection[g.type]].push(g.id);}};
     plan.fixed.forEach(add);
@@ -343,7 +348,7 @@
       if(s.grantExpertise){expertiseGrants.add(type+':'+id);result.expertise.push(id);}
     });
     let expertiseSlots=plan.slots.filter(s=>s.expertise||s.type==='expertise');
-    if(character.class==='rogue') expertiseSlots.push(...[0,1].map(i=>({id:'class:rogue:expertise:'+i,type:'expertise',expertise:true,source:'Компетентность плута',label:`Компетентность плута ${i+1}`,options:[...result.skills,...result.tools.filter(id=>id==='thieves_tools')]})));
+    if(character.class==='rogue') expertiseSlots.push(...[0,1].map(i=>({id:'class:rogue:expertise:'+i,type:'expertise',expertise:true,source:'Компетентность плута',label:`Компетентность плута ${i+1}`,options:[...result.skills,...result.tools.filter(id=>catalog.rogueToolExpertise&&id==='thieves_tools')]})));
     // Independent expertise grants do not invalidate previously selected expertise.
     const expertSeen=new Set();
     expertiseSlots=expertiseSlots.map(s=>({...s,expertise:true,options:s.options.filter(id=>result.skills.includes(id)||result.tools.includes(id))}));
@@ -357,7 +362,7 @@
     Object.keys(choices).forEach(id=>{if(!result.slots.some(s=>s.id===id)&&choices[id])result.errors.push({id,message:'Сохранённое владение больше не относится к текущему персонажу. Удалите устаревший выбор.'});});
     return result;
   }
-  function getProficiencyPlan(character,extra = {}) {const r=resolveProficiencies(character,extra);return {fixed:r.fixed,slots:r.slots,conflicts:r.conflicts,errors:r.errors};}
+  function getProficiencyPlan(character,extra = {},catalog = CATALOG) {const r=resolveProficiencies(character,extra,catalog);return {fixed:r.fixed,slots:r.slots,conflicts:r.conflicts,errors:r.errors};}
   function subraceHpBonus(character) {const r=RACES[character.race],sub=r?.subraces&&Object.hasOwn(r.subraces,character.race_sub)&&r.subraces[character.race_sub];return sub?.hpBonus||0;}
   // PHB p.15 errata: "add the total (minimum of 1)", where the total is the Hit Die + CON; minimum applies to die + CON only; per-level bonuses (Hill Dwarf, Tough, Draconic Resilience) are separate max-HP increases.
   function levelHp(raw,constitution,bonus) {return Math.max(1,raw+constitution)+bonus;}
@@ -397,5 +402,5 @@
   }
   // Russian noun form for a count: forms = [1, 2-4, 5+] e.g. ['хит','хита','хитов'].
   const ruPlural=(n,forms)=>{const m=Math.abs(Math.trunc(Number(n)))%100,d=m%10;return m>10&&m<20?forms[2]:d===1?forms[0]:d>1&&d<5?forms[1]:forms[2];};
-  return {ABILITIES,SKILLS,SKILL_ABILITIES,TOOLS,ARTISAN_TOOLS,INSTRUMENTS,GAMING_SETS,LANGUAGES,CHOICE_LANGUAGES,WEAPONS,SIMPLE_WEAPONS,MARTIAL_WEAPONS,ARMOR,LABELS,RACES,CLASSES,BACKGROUNDS,DEFERRED_FIELD_IDS,abilityProfile,abilityBonuses,finalAbilities,validateAbilities,getProficiencyPlan,resolveProficiencies,derivedStats,subraceHpBonus,levelHp,optionType,labelFor,ruPlural};
+  return {ABILITIES,SKILLS,SKILL_ABILITIES,TOOLS,ARTISAN_TOOLS,INSTRUMENTS,GAMING_SETS,LANGUAGES,CHOICE_LANGUAGES,WEAPONS,SIMPLE_WEAPONS,MARTIAL_WEAPONS,ARMOR,LABELS,RACES,CLASSES,BACKGROUNDS,DEFERRED_FIELD_IDS,CATALOG,abilityProfile,abilityBonuses,finalAbilities,validateAbilities,getProficiencyPlan,resolveProficiencies,derivedStats,subraceHpBonus,levelHp,optionType,labelFor,ruPlural};
 });

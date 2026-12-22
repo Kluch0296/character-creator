@@ -157,6 +157,7 @@ function getClassGuide(classId) {
   if (!guide) return null;
   return {
     ...guide,
+    tip: activeEdition().classTips[classId] || guide.tip,
     primary: guide.primary || guide.order.slice(0, 1),
     secondary: guide.secondary || guide.order.slice(1, 3)
   };
@@ -270,7 +271,7 @@ function raceDarkvision(rule) {
 const VARIABLE_SIZE_RACES = ['harengon', 'owlin', 'hadozee', 'plasmoid', 'thri-kreen'];
 
 function raceSize(raceId, rule) {
-  if (!VARIABLE_SIZE_RACES.includes(raceId)) return rule.size === 'small' ? 'small' : 'medium';
+  if (!rule.sizeChoice && !(activeEdition().id === '2014' && VARIABLE_SIZE_RACES.includes(raceId))) return rule.size === 'small' ? 'small' : 'medium';
   return character.race === raceId && ['small', 'medium'].includes(character.creation_size) ? character.creation_size : 'choice';
 }
 
@@ -345,7 +346,7 @@ function getStepSummary(page, index, errors, complete) {
 function getStepStates(complete) {
   const states = config.pages.map((page, index) => {
     const errors = complete ? [] : validatePageAt(index);
-    return { page, index, errors, valid: errors.length === 0, label: STEP_LABELS[page.id] || page.title };
+    return { page, index, errors, valid: errors.length === 0, label: stepLabel(page) };
   });
   const firstInvalid = states.findIndex(step => !step.valid);
   states.forEach(step => {
@@ -388,7 +389,7 @@ function fillStepper(nav, steps, complete) {
     button.setAttribute('aria-label', `${step.label}${step.summary ? `: ${step.summary}` : ''}`);
     button.setAttribute('title', `${step.label}${step.summary ? ` — ${step.summary}` : ''}`);
     button.addEventListener('click', () => {
-      if(typeof LevelUpRules!=='undefined'&&currentPageIndex>=config.pages.length&&!confirmProgressionResetForEdit(()=>{currentPageIndex=step.index;renderPage();scrollToPageTop();}))return;
+      if(advancementEnabled()&&currentPageIndex>=config.pages.length&&!confirmProgressionResetForEdit(()=>{currentPageIndex=step.index;renderPage();scrollToPageTop();}))return;
       currentPageIndex = step.index;
       renderPage();
       scrollToPageTop();
@@ -504,7 +505,7 @@ function dependsOnMissingAbility(read) {
   const probe = value => {
     character = { ...original, abilities: { ...(original.abilities || {}), ...Object.fromEntries(missing.map(id => [id, value])) } };
     try {
-      return read(CharacterRules.derivedStats(character, getCreationExtras()));
+      return read(activeRules().derivedStats(character, getCreationExtras()));
     } finally {
       character = original;
     }
@@ -541,8 +542,8 @@ function renderCharacterSheet(aside, steps, view = {}) {
   let profs = null;
   try {
     extras = view.extras || getCreationExtras();
-    stats = view.stats || CharacterRules.derivedStats(model, extras);
-    profs = CharacterRules.resolveProficiencies(model, extras);
+    stats = view.stats || activeRules().derivedStats(model, extras);
+    profs = activeRules().resolveProficiencies(model, extras);
   } catch (error) {
     extras = null;
   }
@@ -577,7 +578,7 @@ function renderCharacterSheet(aside, steps, view = {}) {
   const name = (model.name || '').trim();
   copy.appendChild(createElement('h3', `sheet-name${name ? '' : ' is-placeholder'}`, name ? softHyphenate(name) : 'Без имени'));
   const line = [plainLabel(subrace ? subrace.label : race && race.label), classOption && characterClassLabel(model, extras)].filter(Boolean);
-  copy.appendChild(createElement('p', 'sheet-line', line.length ? line.join(' · ') : 'Класс и раса ещё не выбраны'));
+  copy.appendChild(createElement('p', 'sheet-line', line.length ? line.join(' · ') : activeTerms().nothingChosen));
   if (background) copy.appendChild(createElement('p', 'sheet-line sheet-line--muted', plainLabel(background.label)));
   hero.appendChild(copy);
 
@@ -707,14 +708,17 @@ function renderCharacterSheet(aside, steps, view = {}) {
 
 /* ---------- Race step ---------- */
 
+function raceSource(option) { return option.source || RACE_SOURCES[option.value] || ''; }
+
 function renderRaceSelection(container, element) {
-  const guide = getClassGuide(character.class);
+  // When ability bonuses come from the background, no species fits a class better than another.
+  const guide = activeEdition().bonusSource === 'race' ? getClassGuide(character.class) : null;
   const wrapper = createElement('div', 'race-selector');
   registerFieldNode('race', wrapper);
 
   const entries = element.options.map(option => {
-    const rule = CharacterRules.RACES[option.value] || {};
-    return { option, rule, source: RACE_SOURCES[option.value] || '', fit: getRaceFit(rule, guide) };
+    const rule = activeRules().RACES[option.value] || {};
+    return { option, rule, source: raceSource(option), fit: getRaceFit(rule, guide) };
   });
   const filters = [
     { id: 'all', label: 'Все', test: () => true },
@@ -722,7 +726,7 @@ function renderRaceSelection(container, element) {
     { id: 'phb', label: 'Книга игрока', test: entry => entry.source === 'PHB' },
     { id: 'darkvision', label: 'Тёмное зрение', test: entry => raceDarkvision(entry.rule) > 0 },
     { id: 'fly', label: 'Полёт', test: entry => !!entry.rule.fly }
-  ].filter(Boolean);
+  ].filter(filter => filter && (filter.id === 'all' || filter.id === 'fit' || entries.some(filter.test)));
   if (!filters.some(filter => filter.id === raceViewState.filter)) raceViewState.filter = 'all';
 
   const toolbar = createElement('div', 'race-toolbar');
@@ -731,16 +735,16 @@ function renderRaceSelection(container, element) {
   searchIcon.setAttribute('aria-hidden', 'true');
   const search = createElement('input');
   search.type = 'search';
-  search.placeholder = 'Найти расу или черту';
+  search.placeholder = activeTerms().raceSearch;
   search.value = raceViewState.query;
-  search.setAttribute('aria-label', 'Поиск по расам');
+  search.setAttribute('aria-label', activeTerms().raceSearchLabel);
   searchLabel.appendChild(searchIcon);
   searchLabel.appendChild(search);
   toolbar.appendChild(searchLabel);
 
   const chips = createElement('div', 'filter-chips');
   chips.setAttribute('role', 'group');
-  chips.setAttribute('aria-label', 'Фильтры рас');
+  chips.setAttribute('aria-label', activeTerms().raceFilters);
   const chipNodes = filters.map(filter => {
     const chip = createElement('button', `filter-chip${filter.id === 'fit' ? ' filter-chip--fit' : ''}`);
     chip.type = 'button';
@@ -779,7 +783,7 @@ function renderRaceSelection(container, element) {
   const listPane = createElement('div', 'race-list-pane');
   const grid = createElement('div', 'race-grid');
   grid.setAttribute('role', 'group');
-  grid.setAttribute('aria-label', 'Расы');
+  grid.setAttribute('aria-label', activeTerms().races);
   const counter = createElement('p', 'race-counter');
   counter.setAttribute('aria-live', 'polite');
   const empty = createElement('div', 'race-empty');
@@ -795,7 +799,7 @@ function renderRaceSelection(container, element) {
   empty.appendChild(resetFilters);
   const details = createElement('aside', 'race-details');
   details.setAttribute('aria-live', 'polite');
-  details.setAttribute('aria-label', 'Выбранная раса');
+  details.setAttribute('aria-label', activeTerms().selectedRace);
   let cards = [];
 
   const updateButtons = selectedValue => {
@@ -910,14 +914,14 @@ function renderEmptyRaceDetails(panel) {
   panel.innerHTML = '';
   panel.classList.add('is-empty');
   panel.appendChild(createElement('span', 'details-mark', '✦'));
-  panel.appendChild(createElement('h3', '', 'Выберите расу'));
-  panel.appendChild(createElement('p', '', 'Здесь появятся бонусы, подраса, особенности и обязательные дополнительные выборы.'));
+  panel.appendChild(createElement('h3', '', activeTerms().chooseRace));
+  panel.appendChild(createElement('p', '', activeTerms().raceHint));
 }
 
 function updateRaceDetails(panel, raceOption) {
   panel.innerHTML = '';
   panel.classList.remove('is-empty');
-  const rule = CharacterRules.RACES[raceOption.value] || {};
+  const rule = activeRules().RACES[raceOption.value] || {};
   const guide = getClassGuide(character.class);
   const fit = getRaceFit(rule, guide);
 
@@ -942,7 +946,7 @@ function updateRaceDetails(panel, raceOption) {
   }
   const copy = createElement('div', 'race-hero__copy');
   const kicker = createElement('p', 'details-kicker', 'Выбрано');
-  if (RACE_SOURCES[raceOption.value]) kicker.appendChild(createElement('span', 'source-badge', RACE_SOURCES[raceOption.value]));
+  if (raceSource(raceOption)) kicker.appendChild(createElement('span', 'source-badge', raceSource(raceOption)));
   copy.appendChild(kicker);
   copy.appendChild(createElement('h3', '', softHyphenate(raceOption.label)));
   if (raceOption.description) copy.appendChild(createElement('p', 'race-description', raceOption.description));
@@ -954,7 +958,7 @@ function updateRaceDetails(panel, raceOption) {
   if (raceOption.suboptions && raceOption.suboptions.length) {
     const section = createElement('section', 'details-section subrace-section');
     registerFieldNode('race_sub', section);
-    section.appendChild(createElement('h4', '', 'Подраса'));
+    section.appendChild(createElement('h4', '', activeTerms().subrace));
     const options = createElement('div', 'subrace-options');
     raceOption.suboptions.forEach(option => {
       const optionRule = rule.subraces ? rule.subraces[option.value] : null;
@@ -987,7 +991,7 @@ function updateRaceDetails(panel, raceOption) {
       options.appendChild(button);
     });
     section.appendChild(options);
-    const subLink = subrace && createDndLink(subrace.link, 'Подробнее о подрасе ↗');
+    const subLink = subrace && createDndLink(subrace.link, activeTerms().subraceLink);
     if (subLink) section.appendChild(subLink);
     panel.appendChild(section);
   }
@@ -1001,7 +1005,7 @@ function updateRaceDetails(panel, raceOption) {
   const traits = createElement('section', 'details-section');
   traits.appendChild(createElement('h4', '', 'Вы получите'));
   const bonusRow = createElement('div', 'race-card__chips');
-  const profile = CharacterRules.abilityProfile({ ...character, race: raceOption.value });
+  const profile = activeEdition().bonusSource === 'race' ? activeRules().abilityProfile({ ...character, race: raceOption.value }) : null;
   Object.entries(profile && profile.fixed || {}).forEach(([id, amount]) => bonusRow.appendChild(createElement('span', `bonus-chip bonus-chip--${guide && guide.primary.includes(id) ? 'key' : 'base'}`, `${abilityInfo(id).short} ${signedValue(amount)}`)));
   if (profile && (profile.choiceSlots || profile.plans)) bonusRow.appendChild(createElement('span', 'bonus-chip bonus-chip--muted', 'остальное — на шаге характеристик'));
   if (bonusRow.children.length) traits.appendChild(bonusRow);
@@ -1087,7 +1091,7 @@ function renderAbilities(container) {
   }
   wrapper.appendChild(board);
   refresh();
-  wrapper.appendChild(createElement('p', 'abilities-footnote', `${method === 'standard' ? 'Каждое значение набора используется ровно один раз. ' : ''}Итог и модификатор учитывают бонусы расы и выбранной черты.`));
+  wrapper.appendChild(createElement('p', 'abilities-footnote', `${method === 'standard' ? 'Каждое значение набора используется ровно один раз. ' : ''}${activeTerms().bonusFootnote}`));
   container.appendChild(wrapper);
 }
 
@@ -1181,11 +1185,11 @@ function assignStandardValue(abilityId, value) {
 
 function abilityEffectText(id, finalValue, casting, stats) {
   const modifier = finalValue === undefined ? null : Math.floor((finalValue - 10) / 2);
-  const classRule = CharacterRules.CLASSES[character.class];
+  const classRule = activeRules().CLASSES[character.class];
   const parts = [];
   if (casting && casting.ability === id) parts.push(modifier === null ? 'Сл и атака заклинаний' : `Сл заклинаний ${10 + modifier}, атака заклинанием ${signedValue(modifier + 2)}`);
   if (id === 'constitution' && classRule && modifier !== null && stats && Number.isFinite(stats.hp)) parts.push(`хиты на 1-м уровне: ${stats.hp}`);
-  if (id === 'dexterity' && modifier !== null) parts.push(`инициатива ${signedValue(modifier)}`);
+  if (id === 'dexterity' && modifier !== null) parts.push(`инициатива ${signedValue(activeEdition().id !== '2014' && stats ? stats.initiative : modifier)}`);
   parts.push(ABILITY_EFFECTS[id]);
   if (classRule && (classRule.saves || []).includes(id)) parts.push('спасбросок с владением');
   return parts.join('; ');
@@ -1200,13 +1204,13 @@ function fillAbilityBoard(board, method, onChange) {
   let stats = null;
   try {
     extras = getCreationExtras();
-    stats = CharacterRules.derivedStats(character, extras);
+    stats = activeRules().derivedStats(character, extras);
   } catch (error) {
     extras = {};
   }
   const extraBonuses = extras.abilityBonuses || {};
   const race = getSelectedRace();
-  const raceName = plainLabel((getSelectedSubrace(race) || race || {}).label) || 'раса';
+  const raceName = plainLabel((activeEdition().bonusSource === 'background' ? getSelectedOption('background', character.background) : getSelectedSubrace(race) || race)?.label) || activeTerms().bonusFallback;
   const methodInfo = ABILITY_METHODS.find(item => item.value === method);
   const free = STANDARD_ARRAY.filter(value => !ABILITY_LABELS.some(ability => abilities[ability.id] === value));
   const placing = method === 'standard' && abilityPick !== null;
