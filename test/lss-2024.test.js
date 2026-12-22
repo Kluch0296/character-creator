@@ -322,3 +322,16 @@ test('2024 LSS export: a hero without a casting class gets the ability of feat a
   assert.equal(base(create({class: 'cleric', background: 'sage', abilities})).code, 'wis');
   assert.ok(!base(create({class: 'barbarian', race: 'orc', background: 'soldier', abilities})).code);
 });
+
+test('2024 LSS merge: a user bonus of a swapped cantrip does not move to its replacement', () => {
+  const one = create(HERO), two = levelUp(one, 'wizard', {picks: {cantrip_remove: 'fire-bolt', cantrip_add: 'ray-of-frost'}});
+  const plain = data(exportOf(one)), old = plain.weaponsList.find(row => row.id.startsWith('weapon-creator-spell-')), kept = plain.weaponsList.find(row => row !== old);
+  const bonus = (id, row) => ({id, label: 'Дар', target: `weapon.${row.id}.attack`, expr: '2', source: {kind: 'user'}});
+  const sheet = edit(sheetOf(exportOf(one)), d => { d.bonuses.push(bonus('user-old', old), bonus('user-kept', kept)); });
+  const merged = data(X.mergeLssExport(exportOf(two), sheet, {baseline: baselineOf(one)}));
+  assert.ok(!merged.weaponsList.some(row => row.id === old.id));
+  assert.deepEqual(merged.bonuses.filter(b => b.id.startsWith('user-')), [bonus('user-kept', kept)]);
+  // While the attack stays, so does its bonus.
+  const same = data(X.mergeLssExport(exportOf(levelUp(one, 'wizard')), sheet, {baseline: baselineOf(one)}));
+  assert.deepEqual(same.bonuses.filter(b => b.id.startsWith('user-')).map(b => b.id), ['user-old', 'user-kept']);
+});
