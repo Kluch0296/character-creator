@@ -459,13 +459,15 @@
     // ('weapon-creator-' id) and is dropped when it is a native LSS row (that row carries its own modifier). A generated id taken by a user row is renumbered.
     const rowName = row => row?.name?.value ?? (typeof row?.name === 'string' ? row.name : '');
     let ownRows = list(ownData.weaponsList).filter(row => isObject(row));
+    // Ids of all original rows stay reserved, removed ones too: a user bonus aimed at a removed attack must not land on its replacement.
+    const ownById = new Set(ownRows.map(row => row.id));
     // 2024: a row of ours the user did not touch follows the level (a new damage bonus, a swapped cantrip); an edited one is kept.
     if(is2024 && Array.isArray(pick(baseline,'rows'))) {
       const written = new Map(baseline.rows.filter(isObject).map(row => [normName(rowName(row)), row])), next = new Map(list(data.weaponsList).map(row => [normName(rowName(row)), row]));
       const untouched = row => { const base = fromCreator(row) && written.get(normName(rowName(row))); return base && Object.entries(base).every(([key, value]) => JSON.stringify(row[key]) === JSON.stringify(value)); };
       ownRows = ownRows.flatMap(row => { if(!untouched(row)) return [row]; const now = next.get(normName(rowName(row))); return now ? [{...row, ...mergeClone(now), id:row.id}] : []; });
     }
-    const ownById = new Set(ownRows.map(row => row.id));
+    const keptIds = new Set(ownRows.map(row => row.id)), removedTargets = [...ownById].filter(id => !keptIds.has(id)).map(id => `weapon.${id}.`);
     const ownByName = new Map();
     for(const row of ownRows) { const key = normName(rowName(row)); if(!ownByName.has(key)) ownByName.set(key, row); }
     const genRows = list(data.weaponsList);
@@ -490,7 +492,7 @@
       addedRows.push({...row, id});
     }
     const isCreatorBonus = bonus => typeof bonus?.id === 'string' && bonus.id.startsWith('bonus-creator-');
-    const ownBonuses = list(ownData.bonuses).filter(bonus => isObject(bonus) && !isCreatorBonus(bonus)).map(bonus => mergeClone(bonus));
+    const ownBonuses = list(ownData.bonuses).filter(bonus => isObject(bonus) && !isCreatorBonus(bonus) && !removedTargets.some(target => String(bonus.target ?? '').startsWith(target))).map(bonus => mergeClone(bonus));
     const genBonuses = list(data.bonuses).flatMap(bonus => {
       const weapon = /^weapon\.(.+)\.attack$/.exec(String(bonus?.target ?? ''));
       if(!weapon) return [bonus];
