@@ -1473,9 +1473,11 @@ function showResult(container) {
       source.appendChild(reload);
     }
   }
-  const missingCards = [...new Set(getCreationExtras().spells.filter(spell => activeEdition().id !== '2014' || !LssExport.SPELL_IDS[spell.id]).map(spell => spell.label))];
-  if (missingCards.length && activeEdition().id !== '2014') source.appendChild(createElement('p', '', character.lssImport && lssOriginalMatches() ? lssCardsNote(lssOriginal.original) : 'Карточки заклинаний 2024 года мастер пока не подставляет. Все заклинания сохранятся текстом в разделе «Атаки и заклинания»; карточки добавьте на сайте вручную.'));
-  else if (missingCards.length) source.appendChild(createElement('p', '', `В каталоге карточек LSS нет: ${missingCards.join(', ')}. Они сохранятся текстом в разделе «Атаки и заклинания»; карточки нужно добавить на сайте вручную.`));
+  const cardIds = LssExport.spellCardIds(activeEdition().id), heroSpells = getCreationExtras().spells;
+  const missingCards = [...new Set(heroSpells.filter(spell => !cardIds[spell.id]).map(spell => spell.label))];
+  if (activeEdition().lssCardsNote && character.lssImport && lssOriginalMatches()) source.appendChild(createElement('p', '', lssCardsNote(lssOriginal.original)));
+  if (missingCards.length) source.appendChild(createElement('p', '', `В каталоге карточек LSS нет: ${missingCards.join(', ')}. Они сохранятся текстом в разделе «Атаки и заклинания»; карточки нужно добавить на сайте вручную.`));
+  if (missingCards.length && activeEdition().lssTextNote && !heroSpells.some(spell => cardIds[spell.id])) source.appendChild(createElement('p', '', activeEdition().lssTextNote));
   result.appendChild(source);
 
   // While a level-2 sheet is not restored yet, the export is not shown at all: it would be below the imported level.
@@ -1568,7 +1570,7 @@ function buildCreatorExport() {
 // Which of the sheet's own spell cards survive the export.
 function lssCardsNote(original) {
   const lost = original ? LssExport.lostCards2024(original) : 0;
-  return lost ? `Карточки заклинаний 2024 года мастер не подставляет: заклинания выгружаются текстом. Карточки из каталога 2014 года в лист 2024 не переносятся (в вашем листе: ${lost}) — добавьте нужные на сайте.` : activeEdition().lssCardsNote;
+  return lost ? `${activeEdition().lssCardsNote} Карточки каталога 2014 года и свои карточки с листа другой редакции в лист 2024 не переносятся (в вашем листе: ${lost}) — добавьте нужные на сайте.` : activeEdition().lssCardsNote;
 }
 
 function getExportData() {
@@ -1580,7 +1582,7 @@ function getExportData() {
   const generated = buildCreatorExport();
   const imported = character.lssImport;
   if (!lssOriginalMatches()) return generated;
-  try { return LssExport.mergeLssExport(generated, lssOriginal.original, { baseline: imported.baseline }); }
+  try { return LssExport.mergeLssExport(generated, lssOriginal.original, { baseline: imported.cards ? { ...imported.baseline, cards: [...(imported.baseline?.cards || []), ...imported.cards] } : imported.baseline }); }
   catch (error) { lastExportNotice = 'Не удалось объединить с исходным листом — выгружен лист без пользовательских данных LSS.'; return generated; }
 }
 
@@ -1625,8 +1627,7 @@ const LSS_NOTE_RELOAD = 'Исходный лист из LSS не найден в
 
 function lssDeps() {
   const classic = activeEdition().id === '2014';
-  // Spell card ids are known for the 2014 catalogue only: a 2024 sheet never gets them.
-  return {edition: activeEdition().id, config, rules: activeRules(), creation: activeCreation(), levelup: activeLevelUp(), spellIds: classic ? LssExport.SPELL_IDS : {}, spellData: classic ? LevelUpData.spells : activeSpells().SPELLS};
+  return {edition: activeEdition().id, config, rules: activeRules(), creation: activeCreation(), levelup: activeLevelUp(), spellIds: LssExport.spellCardIds(activeEdition().id), spellData: classic ? LevelUpData.spells : activeSpells().SPELLS};
 }
 
 // Each edition keeps the copy of its own imported sheet beside its own draft.
@@ -1746,8 +1747,8 @@ function syncLssBaseline() {
     try { weapons = JSON.parse(LssExport.buildLssExport(character, {}, derived, getCreationExtras())[0].data).weaponsList.map(row => row.name.value); }
     catch (error) { weapons = undefined; }
   }
-  // 2024 also keeps the exact lines and rows, so that a merge replaces only what the exporter itself wrote.
-  let written = lss.baseline?.lines ? {lines: lss.baseline.lines, rows: lss.baseline.rows} : null;
+  // 2024 also keeps the exact lines, rows and card ids, so that a merge replaces only what the exporter itself wrote.
+  let written = lss.baseline?.lines ? {lines: lss.baseline.lines, rows: lss.baseline.rows, ...(lss.baseline.cards ? {cards: lss.baseline.cards} : {})} : null;
   if (!written && activeEdition().id === '2024') { try { written = LssExport.creatorBaseline(buildCreatorExport()); } catch (error) { written = null; } }
   const baseline = {ac: derived.ac ?? derived.armorClass, speed: derived.speed, ...(weapons ? {weapons} : {}), ...(written || {})};
   if (lss.baseline && lss.baseline.ac === baseline.ac && lss.baseline.speed === baseline.speed && JSON.stringify(lss.baseline.weapons) === JSON.stringify(baseline.weapons) && !!lss.baseline.lines === !!baseline.lines) return;

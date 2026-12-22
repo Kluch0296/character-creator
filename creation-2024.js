@@ -471,7 +471,7 @@
         for (const id of group.selected) push(id, SPELLS[id].level ? {ability, source, status: 'feat', usage: 'Без ячейки 1 раз / долгий отдых', limitExempt: true} : {ability, source, status: 'cantrip', limitExempt: true});
       }
       const invocation = omitClass ? null : invocationOf(c), free = {'armor-of-shadows': ['mage-armor', 'Без ячейки, только на себя'], 'pact-of-the-chain': ['find-familiar', 'Без ячейки, действием «Магия»']}[invocation];
-      if (free) push(free[0], {ability: 'charisma', source: `Воззвание: ${INVOCATIONS[invocation][0]}`, status: 'invocation', usage: free[1], limitExempt: true});
+      if (free) push(free[0], {ability: 'charisma', source: `Воззвание: ${INVOCATIONS[invocation][0]}`, status: 'invocation', usage: free[1], limitExempt: true, slotless: true});
       for (const id of [...picks.selected('tome_cantrips'), ...picks.selected('tome_rituals')]) push(id, {ability: 'charisma', source: 'Книга теней', status: 'invocation', limitExempt: true});
     }
   }

@@ -254,7 +254,7 @@
   /* ---------- A2: recognition of a sheet as a creation draft, the level-2 restore plan and HP inference ----------
      Dependencies are injected (see depsOf). Browser: LssImport.recognize(entry, {config, rules: CharacterRules, creation: CreationOptions,
      levelup: LevelUpRules, spellIds: LssExport.SPELL_IDS, spellData: LevelUpData.spells}). Node: spellData defaults to levelup-data.js.
-     The 2024 edition passes {edition: '2024', config, rules, creation, levelup, spellIds: {}, spellData: the 2024 spell cards}; see the 2024 section below. */
+     The 2024 edition passes {edition: '2024', config, rules, creation, levelup, spellIds: LssExport.SPELL_IDS_2024, spellData: the 2024 spell cards}; see the 2024 section below. */
   const ABILITY_IDS = ['strength', 'dexterity', 'constitution', 'intelligence', 'wisdom', 'charisma'];
   const ABILITY_CODES = {str: 'strength', dex: 'dexterity', con: 'constitution', int: 'intelligence', wis: 'wisdom', cha: 'charisma'};
   const STANDARD_SCORES = [8, 10, 12, 13, 14, 15];
@@ -1053,8 +1053,8 @@
   }
 
   /* ---------- 2024 ----------
-     The same two steps for the 2024 rules. The sheet is read by names only (2024 card ids are unknown and 2014 ids mean nothing here):
-     spells by their Russian label or English name, features by the «Умение: Выбор» lines our export writes, everything else by labels.
+     The same two steps for the 2024 rules. Spells are read by their Russian label or English name in the text and by
+     their cards of the 2024 catalogue (2014 ids mean nothing here), features by the «Умение: Выбор» lines our export writes, everything else by labels.
      What the sheet does not answer stays unset and is listed. */
   const ABILITY_LABELS_2024 = {сила: 'strength', ловкость: 'dexterity', телосложение: 'constitution', интеллект: 'intelligence', мудрость: 'wisdom', харизма: 'charisma'};
   const ABILITY_NAMES_2024 = {strength: 'Сила', dexterity: 'Ловкость', constitution: 'Телосложение', intelligence: 'Интеллект', wisdom: 'Мудрость', charisma: 'Харизма'};
@@ -1115,10 +1115,46 @@
         const status = STATUSES.includes(statusText) ? statusText : /подготовлен/i.test(line) ? 'подготовлено' : null;
         if (source !== null && category(source) === 'other' && !STATUSES.includes(statusText)) source = null;
         const ability = ours && parts[3] ? ABILITY_LABELS_2024[normalizeLabel(parts[3].split(',')[0])] || null : null;
-        out.push({id, cat: category(source), source, status, ability});
+        // Older exports ask for the card on every line: a card of such a spell was added by hand and says nothing about the rest.
+        out.push({id, cat: category(source), source, status, ability, ...(ours && !/— карточк(?:у добавьте|и нет в каталоге)/.test(full) ? {carded: true} : {})});
       }
     }
     return out;
+  }
+
+  /* Cards of the 2024 catalogue laid over the spell lines. The cards are the sheet's current state: on the site the player prepares another spell of the
+     book, removes a card or adds one, and the text of our export stays as it was. Returns {lines, total, known, extra}: `known` are our ids of the
+     recognised cards, `extra` those that no line names. The `granted` list is never read as «given by a feature»: our export of a multiclass hero grants every card. */
+  function cardLines2024(entry, lines, parts, D) {
+    const spells = isObject(entry.wrapper?.spells) ? entry.wrapper.spells : {};
+    const abilities = isObject(entry.sheet?.spellsInfo?.abilities) ? entry.sheet.spellsInfo.abilities : {};
+    const reverse = new Map(Object.entries(D.spellIds).map(([ours, lss]) => [lss, ours]));
+    const ids = {prepared: values(spells.prepared), book: values(spells.book), slotless: values(spells.slotless), granted: values(spells.granted).map(grant => (isObject(grant) ? grant.id : grant))};
+    const has = Object.fromEntries(Object.entries(ids).map(([key, list]) => [key, new Set(list.map(id => reverse.get(id)).filter(Boolean))]));
+    const known = unique([...has.prepared, ...has.book, ...has.slotless, ...has.granted]), seen = new Set(known);
+    const total = unique(Object.values(ids).flat().filter(id => typeof id === 'string' && id)).length;
+    if (!known.length) return {lines, total, known, extra: []};
+    const count = new Map();
+    for (const line of lines) count.set(line.id, (count.get(line.id) || 0) + 1);
+    const status = id => (!D.spellData[id]?.level ? 'заговор' : has.prepared.has(id) ? 'подготовлено' : has.book.has(id) ? 'книга заклинаний' : null);
+    const out = lines.map(line => {
+      if (!line.carded || !Object.hasOwn(D.spellIds, line.id)) return line;
+      if (!seen.has(line.id)) return {...line, status: null, removed: true};
+      // One line, so the card belongs to that source: the lists tell a prepared spell from one that is only in the book.
+      return line.cat === 'class' && count.get(line.id) === 1 && ['подготовлено', 'книга заклинаний'].includes(line.status) && status(line.id) ? {...line, status: status(line.id)} : line;
+    });
+    const extra = known.filter(id => !count.has(id)), level = id => D.spellData[id]?.level || 0;
+    for (const id of extra) {
+      const code = abilities[Object.hasOwn(D.spellIds, id) ? D.spellIds[id] : ''];
+      const line = {id, cat: null, source: null, status: status(id), ability: Object.hasOwn(ABILITY_CODES, code) ? ABILITY_CODES[code] : null, card: true};
+      // A card does not name its class: on a multiclass sheet it counts only when one of the classes has the spell on its list.
+      if (parts.length > 1) {
+        const owners = parts.filter(part => part.id && D.creation.spellList(part.id, level(id)).includes(id));
+        Object.assign(line, owners.length === 1 ? {cat: 'class', source: normalizeLabel(owners[0].optionLabel || owners[0].label)} : {cat: 'other'});
+      }
+      out.push(line);
+    }
+    return {lines: out, total, known, extra};
   }
 
   /* Options named by lines «Умение: Выбор: описание» (our export), or by lines headed by the choice's own name (free text).
@@ -1293,19 +1329,21 @@
         const shared = name === 'spellbook' || name === 'prepared';
         const usable = line => options.has(line.id) && (shared || !taken.has(line))
           && !(name === 'prepared' && line.status === 'книга заклинаний') && !(cat === 'class' && !ownClass && line.cat === null);
-        const tagged = spells.filter(line => line.cat === cat && usable(line));
+        const tagged = spells.filter(line => line.cat === cat && usable(line) && !line.removed);
         // A sheet of our own export names every source: free-text lines only serve sheets that do not.
         const free = spells.filter(line => line.cat === null && usable(line) && !species.has(line.id));
         const spare = spells.filter(line => line.cat === null && usable(line) && species.has(line.id));
         if (name === 'prepared') free.sort((a, b) => Number(b.status === 'подготовлено') - Number(a.status === 'подготовлено'));
         const pool = [];
-        for (const line of [...tagged, ...free, ...spare]) if (!pool.some(x => x.id === line.id)) pool.push(line);
+        // A spell whose card was removed on the site is taken only when nothing else fills the place.
+        const gone = tagged.length + free.length < g.count ? spells.filter(line => line.cat === cat && usable(line) && line.removed) : [];
+        for (const line of [...tagged, ...free, ...gone, ...spare]) if (!pool.some(x => x.id === line.id)) pool.push(line);
         const picks = pool.slice(0, g.count);
         if (!shared) for (const line of picks) taken.add(line);
         if (!picks.length) continue;
         const ids = picks.map(line => line.id);
         const value = g.count === 1 ? ids[0] : ids;
-        rows.set(g.id, {label: g.label, ids, lines: picks, exact: ids.length === g.count && pool.length === g.count && picks.every(line => line.cat === cat)});
+        rows.set(g.id, {label: g.label, ids, lines: picks, exact: ids.length === g.count && pool.length === g.count && picks.every(line => line.cat === cat && !line.removed)});
         if (sameList(character[g.id], value)) continue;
         character[g.id] = value;
         changed = true;
@@ -1376,7 +1414,8 @@
     const ev = sheetProficiencies(sheet, D);
     const classLabels = unique([...cls.parts.map(p => p.optionLabel || p.label), character.class ? C.CLASS_LABELS?.[character.class] : ''].filter(Boolean).map(normalizeLabel));
     const index = spellIndex2024(D);
-    const sheetSpells = spellLines2024(sheet, classLabels, index);
+    const cards = cardLines2024(entry, spellLines2024(sheet, classLabels, index), cls.parts, D);
+    const sheetSpells = cards.lines;
     const multiclass = cls.parts.length > 1;
     const startLabel = normalizeLabel(cls.start ? cls.start.optionLabel || cls.start.label : '');
     // A multiclass sheet names the class of each line: the other class's lines are not candidates of the level-1 choices.
@@ -1515,14 +1554,12 @@
       // Level 1: a spell of the sheet that no choice and no source holds is shown, not dropped in silence.
       if (sourceLevel === 1) {
         const held = new Set([...C.derive(character, context()).spells.map(s => s.id), ...choicesNow().filter(g => g.section === 'spells').flatMap(g => values(character[g.id]))]);
-        const lost = unique(spells.map(s => s.id).filter(id => !held.has(id)));
+        const lost = unique(spells.filter(s => !s.removed).map(s => s.id).filter(id => !held.has(id)));
         if (lost.length) add('spells_unplaced', 'Заклинания из листа без места в выборах', 'check', lost.map(index.label).join(', '), 'LSS: проверьте в мастере');
       }
     }
-    // One card may stand in several lists (a prepared spell of the book).
-    const cardLists = isObject(entry.wrapper?.spells) ? entry.wrapper.spells : {};
-    const cards = new Set([...['prepared', 'book', 'slotless'].flatMap(key => values(cardLists[key])), ...values(cardLists.granted).map(grant => grant?.id)].filter(id => typeof id === 'string' && id)).size;
-    if (cards) add('spell_cards', 'Карточки заклинаний LSS', 'check', `${cards}: карточки 2024 мастеру неизвестны, заклинания взяты только из текста листа`, 'LSS');
+    if (cards.total) add('spell_cards', 'Карточки заклинаний LSS', cards.known.length === cards.total && !cards.extra.length ? 'recognized' : 'check',
+      `${cards.total}: распознано ${cards.known.length}${cards.known.length < cards.total ? ', остальных нет среди карточек мастера 2024 года' : ''}${cards.extra.length ? `; только карточкой, без строки в тексте: ${cards.extra.map(index.label).join(', ')}` : ''}`, 'LSS');
     if (leftovers.length && character.race) add('race_extra', 'Вид: не распознано', 'check', leftovers.join(', '), entry.raceText);
 
     let restore = null;
@@ -1535,7 +1572,7 @@
         classLabel: restoreLabel,
         hpMax: finite(hpMax) ? hpMax : null,
         spellIds: unique(sheetSpells.map(s => s.id)),
-        spells: sheetSpells.map(s => ({id: s.id, cat: s.cat, source: s.source || null, status: s.status, ability: s.ability})).slice(0, MAX_ITEMS),
+        spells: sheetSpells.map(s => ({id: s.id, cat: s.cat, source: s.source || null, status: s.status, ability: s.ability, ...(s.card ? {card: true} : {})})).slice(0, MAX_ITEMS),
         skillIds: [...ev.skills], expertiseIds: [...ev.expertise], languageIds: [...ev.languages], toolIds: [...ev.tools],
         pactWeapons: pactWeaponNames(sheet, lines, Object.entries(C.weaponChoices).map(([value, item]) => ({value, label: item.label}))),
         lines: lines.map(line => line.slice(0, MAX_LINE)).slice(0, 4 * MAX_ITEMS)
@@ -1543,7 +1580,11 @@
       if (restore.classId) add('restore', 'Уровень 2 из листа', 'check', `${restoreLabel}: выборы 2-го уровня восстановятся при повышении`, entry.classText);
       else add('restore', 'Уровень 2 из листа', 'missing', 'Второй класс не распознан — выберите класс при повышении', entry.classText);
     }
-    return finishImport(entry, character, report, restore, '2024');
+    const result = finishImport(entry, character, report, restore, '2024');
+    // Cards our export had put on the sheet: a merge replaces these and keeps the ones the player added.
+    const own = unique(sheetSpells.filter(s => s.carded && Object.hasOwn(D.spellIds, s.id)).map(s => D.spellIds[s.id])).slice(0, MAX_ITEMS);
+    if (own.length) character.lssImport.cards = own;
+    return result;
   }
 
   /* 2024 restore plan. The engine seeds defaults (the current prepared list, «Не заменять»); the sheet's evidence is laid over them,
@@ -1618,6 +1659,8 @@
         if (/(?:_remove|_add|style_change)$/.test(g.id) && !/(^|:)book_add$/.test(g.id)) continue;
         if ((g.section === 'spells') !== spellPhase || set.has(g.id) || /(^|:)subclass$/.test(g.id)) continue;
         let cands = unique(candidates(g)).filter(id => g.options.some(o => o.value === id));
+        // Cards without a line may be extra (a scroll copied into the book): when all do not fit, the spells the text names are the answer.
+        if (g.section === 'spells' && cands.length > g.count) cands = cands.filter(id => !sheetSpells.some(s => s.card && s.id === id));
         // The slots of one feat are interchangeable: they take the sheet's extra proficiencies in turn.
         const family = /^(proficiency:.*):\d+$/.exec(g.id)?.[1];
         const siblings = family ? groups.filter(h => h.id.startsWith(family + ':') && !set.has(h.id)).length : 0;

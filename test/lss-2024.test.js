@@ -5,7 +5,7 @@ const R = require('../rules-2024.js'), C = require('../creation-2024.js'), L = r
 const X = require('../lss-export.js'), I = require('../lss-import.js'), config = require('../config-2024.json');
 const {create, levelUp, state, context} = require('./fixtures/level-2024.js');
 
-const deps = {edition: '2024', config, rules: R, creation: C, levelup: L, spellIds: {}, spellData: S.SPELLS};
+const deps = {edition: '2024', config, rules: R, creation: C, levelup: L, spellIds: X.SPELL_IDS_2024, spellData: S.SPELLS};
 const list = v => v === undefined || v === null || v === '' ? [] : [v].flat();
 const page = id => config.pages.find(p => p.id === id);
 const ALL = {strength: 14, dexterity: 14, constitution: 14, intelligence: 14, wisdom: 14, charisma: 14};
@@ -35,12 +35,11 @@ function levels({hero, steps}) {
   return [one, two, levelUp(two, ...steps[1])];
 }
 
-test('2024 LSS export of levels 1-3: no 2014 card ids, spells as text, hit dice and class line follow the levels', () => {
+test('2024 LSS export of levels 1-3: no 2014 card ids, every spell in the text, hit dice and class line follow the levels', () => {
   for (const [name, spec] of Object.entries(HEROES)) for (const [index, hero] of levels(spec).entries()) {
     const level = index + 1, where = `${name} ${level}`, out = exportOf(hero), d = data(out), json = JSON.stringify(out), {extras} = state(hero);
     assert.equal(out[0].edition, '2024', where);
     assert.equal(out[0].sheetEdition, '2024', where);
-    for (const key of ['prepared', 'book', 'slotless', 'granted']) assert.deepEqual(out[0].spells[key], [], `${where} ${key}`);
     for (const id of Object.values(X.SPELL_IDS)) assert.ok(!json.includes(id), `${where}: 2014 card ${id}`);
     assert.doesNotMatch(json, /undefined|NaN|\[object/, where);
     assert.equal(d.info.level.value, level, where);
@@ -57,8 +56,8 @@ test('2024 LSS export of levels 1-3: no 2014 card ids, spells as text, hit dice 
     for (const spell of extras.spells) {
       const own = lines.filter(t => t.startsWith(`${spell.label}:`) || t.startsWith(`${spell.label} (`));
       assert.ok(own.length, `${where}: no line for ${spell.label}`);
-      // A damage cantrip is a weapon line; every other spell asks for its card to be added by hand.
-      if (spell.level > 0) assert.ok(own.some(t => t.endsWith('карточку добавьте вручную')), `${where}: ${own}`);
+      // Only a spell without an official card asks for it to be added by hand.
+      assert.equal(own.some(t => t.endsWith('карточки нет в каталоге LSS, добавьте вручную')), !X.SPELL_IDS_2024[spell.id], `${where}: ${own}`);
     }
     for (const rows of [d.weaponsList, d.bonuses]) assert.equal(new Set(rows.map(r => r.id)).size, rows.length, where);
     if (extras.spellcasting?.pactSlots) assert.ok(lines.some(t => /^Ячейки:.*короткий отдых/.test(t)), where);
@@ -148,8 +147,10 @@ function assertUserData(merged, generated, where) {
   const names = d.weaponsList.map(row => row.name.value);
   assert.equal(new Set(names).size, names.length, `${where}: ${names}`);
   for (const rows of [d.weaponsList, d.bonuses]) assert.equal(new Set(rows.map(r => r.id)).size, rows.length, where);
-  assert.deepEqual(merged[0].spells.prepared, [OWN_CARD], where);
-  assert.deepEqual(merged[0].spells.granted, [{id: OWN_CARD, source: 'manual'}], where);
+  // Exactly the cards of the new level, then the user's one: nothing stale, nothing doubled.
+  assert.deepEqual(merged[0].spells.prepared, [...generated[0].spells.prepared, OWN_CARD], where);
+  assert.deepEqual(merged[0].spells.granted, [...generated[0].spells.granted, {id: OWN_CARD, source: 'manual'}], where);
+  for (const key of ['book', 'slotless']) assert.deepEqual(merged[0].spells[key], generated[0].spells[key], `${where} ${key}`);
   assert.equal(d.spellsInfo.abilities[OWN_CARD], 'cha', where);
   assert.deepEqual(merged[0].tags, ['кампания'], where);
   for (const id of Object.values(X.SPELL_IDS)) assert.ok(!JSON.stringify(merged).includes(id), `${where}: 2014 card`);
@@ -280,9 +281,10 @@ test('2024 LSS merge: own cards of a sheet without an edition mark are kept, tho
   const entryOf = change => { const copy = structuredClone(sheet); change(copy); const e = read(copy).entries[0]; return I.recognize(e, deps).character.lssImport.original; };
   const unmarked = entryOf(w => { delete w.edition; delete w.sheetEdition; }), marked = entryOf(w => { w.edition = w.sheetEdition = '2014'; });
   const spells = X.mergeLssExport(exportOf(one), unmarked)[0].spells;
-  assert.deepEqual([spells.prepared, spells.book], [[CARDS[0]], [CARDS[1]]]);
+  const ours = exportOf(one)[0].spells;
+  assert.deepEqual([spells.prepared, spells.book], [[...ours.prepared, CARDS[0]], [...ours.book, CARDS[1]]]);
   assert.equal(X.lostCards2024(unmarked), 0);
-  assert.deepEqual(X.mergeLssExport(exportOf(one), marked)[0].spells.prepared, []);
+  assert.deepEqual(X.mergeLssExport(exportOf(one), marked)[0].spells.prepared, ours.prepared);
   assert.equal(X.lostCards2024(marked), 2);
   // A card that is both in the book and prepared is one card.
   const twice = structuredClone(sheet); twice.spells = {mode: 'cards', prepared: CARDS, book: CARDS, slotless: [CARDS[0]], granted: [{id: CARDS[1], source: 'manual'}]};
@@ -321,4 +323,239 @@ test('2024 LSS export: a hero without a casting class gets the ability of feat a
   // A caster keeps the ability of the class whatever the feat uses.
   assert.equal(base(create({class: 'cleric', background: 'sage', abilities})).code, 'wis');
   assert.ok(!base(create({class: 'barbarian', race: 'orc', background: 'soldier', abilities})).code);
+});
+
+/* ---------- Spell cards of the 2024 catalogue ---------- */
+
+const ID = X.SPELL_IDS_2024, OURS = new Map(Object.entries(ID).map(([ours, lss]) => [lss, ours])), NO_CARD = 'карточки нет в каталоге LSS, добавьте вручную';
+const ours = list => list.map(id => OURS.get(id) || id);
+const cardsOf = out => ({...Object.fromEntries(['prepared', 'book', 'slotless'].map(key => [key, ours(out[0].spells[key])])), granted: ours(out[0].spells.granted.map(g => g.id))});
+const sorted = list => [...list].sort();
+const recognized = sheet => I.recognize(read([sheet].flat()).entries[0], deps);
+
+test('SPELL_IDS_2024 covers exactly the SRD 2024 spells of circles 0-2 from the official LSS catalogue', () => {
+  // Fixture: [lssSlug, lssId, level, englishName] read from the catalogue the LSS app itself requests (2026-12-22).
+  const catalogue = require('./fixtures/lss-catalog-2024-0-2.json');
+  const ALIASES = {'hideous-laughter': 'tashas-hideous-laughter', 'floating-disk': 'tensers-floating-disk', 'acid-arrow': 'melfs-acid-arrow', 'arcanists-magic-aura': 'nystuls-magic-aura'};
+  assert.deepEqual([0, 1, 2].map(level => catalogue.filter(row => row[2] === level).length), [27, 57, 57]);
+  for (const [slug, id, level, name] of catalogue) {
+    const own = ALIASES[slug] || slug;
+    assert.equal(ID[own], id, slug);
+    assert.equal(S.SPELLS[own].level, level, slug);
+    assert.equal(name.toLowerCase().replace(/['’]/g, '').replace(/[^a-z]+/g, '-'), slug);
+    assert.match(id, /^[0-9a-f]{24}$/);
+  }
+  assert.equal(OURS.size, 141);
+  assert.equal(Object.keys(ID).length, 141);
+  const old = new Set(Object.values(X.SPELL_IDS));
+  assert.ok(Object.values(ID).every(id => !old.has(id)), 'the two catalogues share no id');
+  assert.deepEqual(Object.keys(S.SPELLS).filter(id => !ID[id]).sort(), ('arcane-vigor armor-of-agathys arms-of-hadar beast-sense blade-ward cloud-of-daggers compelled-duel cordon-of-arrows crown-of-madness friends '
+    + 'hail-of-thorns mind-sliver summon-beast thorn-whip thunderclap thunderous-smite toll-the-dead witch-bolt word-of-radiance wrathful-smite').split(' '));
+  assert.equal(X.spellCardIds('2014'), X.SPELL_IDS);
+  assert.equal(X.spellCardIds('2024'), ID);
+});
+
+test('2024 cards: every class at levels 1-3 gets each card it has once, and only ids of its own catalogue', () => {
+  const old = Object.values(X.SPELL_IDS);
+  const heroes = [...Object.values(HEROES).flatMap(levels), ...Object.keys(R.CLASSES).flatMap(id => { const one = create({class: id, race: 'gnome', background: 'sage', abilities: {...ALL}}), two = levelUp(one); return [one, two, levelUp(two)]; })];
+  for (const hero of heroes) {
+    const where = `${hero.class} ${state(hero).extras.classes.map(k => k.id + k.level)}`, out = exportOf(hero), {spells} = out[0], info = data(out).spellsInfo, own = state(hero).extras.spells.filter(s => ID[s.id]);
+    const lists = cardsOf(out), available = ours(info.available?.spells || []);
+    assert.deepEqual(sorted(available), sorted(new Set(own.map(s => s.id))), where);
+    for (const [key, list] of Object.entries(lists)) { assert.equal(new Set(list).size, list.length, `${where} ${key}`); for (const id of list) assert.ok(available.includes(id), `${where} ${key} ${id}`); }
+    assert.deepEqual(sorted(new Set([...lists.prepared, ...lists.book])), sorted(available), where);
+    for (const s of own) assert.equal(lists.prepared.includes(s.id), own.some(o => o.id === s.id && o.status !== 'spellbook'), `${where} ${s.id}`);
+    assert.deepEqual(sorted(lists.book), sorted((state(hero).extras.spellcastingByClass || [state(hero).extras.spellcasting]).flatMap(c => c?.spellbook || []).filter(id => ID[id])), where);
+    for (const id of lists.granted) assert.ok(lists.prepared.includes(id), `${where}: a spell that is not prepared is never granted (${id})`);
+    assert.deepEqual(sorted(Object.keys(info.abilities).map(id => OURS.get(id))), sorted(available), where);
+    assert.ok(!old.some(id => JSON.stringify(out).includes(id)), where);
+    assert.equal(spells.mode, available.length || !state(hero).extras.spells.length ? 'cards' : 'text', where);
+    assert.equal(spells.edition, '2024');
+  }
+});
+
+test('2024 cards: the wizard book, prepared spells, species and feat spells', () => {
+  const book = ['shield', 'sleep', 'alarm', 'witch-bolt', 'identify', 'grease'];
+  const c = create({class: 'wizard', race: 'gnome', background: 'sage', creation_cantrips: ['fire-bolt', 'light', 'toll-the-dead'], creation_spellbook: book, creation_prepared: ['shield', 'sleep', 'witch-bolt', 'alarm'],
+    creation_background_magic_cantrips: ['mage-hand', 'message'], creation_background_magic_spell: 'mage-armor'});
+  const out = exportOf(c), cards = cardsOf(out), lines = texts(data(out).text.attacks);
+  assert.deepEqual(sorted(cards.book), sorted(book.filter(id => id !== 'witch-bolt')));
+  assert.deepEqual(sorted(cards.prepared), sorted(['fire-bolt', 'light', 'shield', 'sleep', 'alarm', 'minor-illusion', 'speak-with-animals', 'mage-hand', 'message', 'mage-armor']));
+  // Gnome and Magic Initiate spells are outside the class limits, yet slots may pay for them: LSS must not mark them as slotless.
+  assert.deepEqual(sorted(cards.granted), sorted(['minor-illusion', 'speak-with-animals', 'mage-hand', 'message', 'mage-armor']));
+  assert.deepEqual(cards.slotless, []);
+  assert.deepEqual(lines.filter(t => t.endsWith(NO_CARD)).map(t => t.split(' (')[0]), ['toll-the-dead', 'witch-bolt'].map(id => S.SPELLS[id].label));
+  // A levelled hero lists the feat first: a spell of both the feat and the class is cast with the class ability.
+  const both = levelUp(create({...HERO, race: 'human', background: 'acolyte', creation_spellbook: book, creation_human_feat: 'magic-initiate', creation_human_magic_list: 'wizard', creation_human_magic_cantrips: ['mage-hand', 'message'], creation_human_magic_spell: 'shield', creation_human_magic_ability: 'charisma'}), 'wizard');
+  assert.ok(state(both).extras.spells.filter(s => s.id === 'shield').length > 1);
+  assert.equal(data(exportOf(both)).spellsInfo.abilities[ID.shield], 'int');
+});
+
+test('2024 cards: only spells that never take a slot are slotless', () => {
+  const warlock = create({class: 'warlock', creation_invocation: 'armor-of-shadows', creation_cantrips: ['eldritch-blast', 'mage-hand'], creation_prepared: ['armor-of-agathys', 'charm-person']});
+  const cards = cardsOf(exportOf(warlock));
+  assert.deepEqual(cards.slotless, ['mage-armor']);
+  assert.deepEqual(cards.granted, ['mage-armor']);
+  assert.deepEqual(sorted(cards.prepared), ['charm-person', 'eldritch-blast', 'mage-armor', 'mage-hand']);
+  assert.deepEqual(data(exportOf(warlock)).spellsPact, {'slots-1': {value: 1}});
+  assert.deepEqual(cardsOf(exportOf(levelUp(warlock, 'warlock', {picks: {invocations: ['misty-visions', 'mask-of-many-faces']}}))).slotless.sort(), ['disguise-self', 'mage-armor', 'silent-image']);
+  // The wizard levels of the same hero can cast Mage Armor with a slot.
+  const mixed = levelUp(create({class: 'warlock', abilities: {...ALL}, creation_invocation: 'armor-of-shadows'}), 'wizard', {picks: {'wizard:creation_spellbook': ['mage-armor', 'sleep', 'shield', 'alarm', 'identify', 'grease'], 'wizard:creation_prepared': ['mage-armor', 'sleep', 'shield', 'alarm']}});
+  assert.deepEqual(cardsOf(exportOf(mixed)).slotless, []);
+  const tome = cardsOf(exportOf(create({class: 'warlock', creation_invocation: 'pact-of-the-tome'})));
+  assert.deepEqual(tome.slotless, []);
+  const shadow = levelUp(levelUp(create({class: 'monk'})), 'monk', {subclass: 'shadow'});
+  assert.deepEqual(cardsOf(exportOf(shadow)).slotless, ['darkness']);
+  const wild = levelUp(levelUp(create({class: 'barbarian', race: 'dwarf', background: 'soldier'})), 'barbarian', {subclass: 'wild-heart'});
+  assert.deepEqual(cardsOf(exportOf(wild)), {prepared: ['speak-with-animals'], book: [], slotless: ['speak-with-animals'], granted: ['speak-with-animals']});
+});
+
+test('2024 cards: a multiclass hero with a wizard shows the book; what is not prepared is not granted', () => {
+  const [, two, three] = levels(HEROES.wizardCleric), second = levelUp(create({class: 'cleric', abilities: {...ALL}}), 'wizard');
+  for (const hero of [two, three, second]) {
+    const out = exportOf(hero), cards = cardsOf(out), wizard = state(hero).extras.spellcastingByClass.find(c => c.classId === 'wizard');
+    assert.equal(data(out).spellsInfo.available.classes[0], 'wizard');
+    assert.deepEqual(sorted(data(out).spellsInfo.available.classes), ['cleric', 'wizard']);
+    assert.deepEqual(sorted(cards.book), sorted(wizard.spellbook.filter(id => ID[id])));
+    assert.deepEqual(sorted(cards.granted), sorted(cards.prepared));
+    assert.ok(cards.book.some(id => !cards.prepared.includes(id)));
+    const abilities = data(out).spellsInfo.abilities;
+    for (const id of cards.book.filter(id => !state(hero).extras.spells.some(s => s.id === id && s.ability !== 'intelligence'))) assert.equal(abilities[ID[id]], 'int', id);
+    assert.ok(Object.values(abilities).includes('wis'));
+  }
+});
+
+const BARE = {class: 'paladin', background: 'soldier', race: 'dwarf', creation_prepared: ['compelled-duel', 'wrathful-smite']};
+test('2024 cards: a caster without a single card opens in the text mode, where LSS shows the slots', () => {
+  const c = create(BARE), out = exportOf(c), empty = {prepared: [], book: [], slotless: [], granted: []};
+  assert.equal(out[0].spells.mode, 'text');
+  assert.deepEqual(cardsOf(out), empty);
+  assert.deepEqual(data(out).spells, {'slots-1': {value: 2}});
+  assert.equal(texts(data(out).text.attacks).filter(t => t.endsWith(NO_CARD)).length, 2);
+  // One card is enough for the card mode; a hero without spells keeps the default.
+  assert.equal(exportOf(levelUp(c))[0].spells.mode, 'cards');
+  assert.equal(exportOf(create({class: 'fighter', background: 'soldier', race: 'dwarf'}))[0].spells.mode, 'cards');
+  // The user's own card on such a sheet switches the merged one to cards.
+  const sheet = sheetOf(out);
+  assert.equal(X.mergeLssExport(out, sheet)[0].spells.mode, 'text');
+  sheet.spells.prepared.push(ID.bless);
+  assert.equal(X.mergeLssExport(out, sheet)[0].spells.mode, 'cards');
+  // Spells typed on the spell tab are visible only in the text mode, so such a sheet keeps it.
+  const typed = edit(sheetOf(exportOf(levelUp(c))), (d, w) => { w.spells.mode = 'text'; d.text['spells-level-1'] = {value: {data: {type: 'doc', content: [paragraph('Моя кара')]}}}; });
+  assert.equal(X.mergeLssExport(exportOf(levelUp(c)), typed)[0].spells.mode, 'text');
+  typed.spells.mode = 'cards';
+  assert.equal(X.mergeLssExport(exportOf(levelUp(c)), typed)[0].spells.mode, 'cards');
+});
+
+const WIZARD = {...HERO, race: 'dwarf', background: 'soldier', creation_spellbook: ['shield', 'sleep', 'alarm', 'identify', 'grease', 'jump'], creation_prepared: ['shield', 'sleep', 'alarm', 'identify']};
+const swap = (list, from, to) => list.map(id => id === ID[from] ? ID[to] : id);
+test('2024 import: the cards tell what is prepared now, what was added and what was removed', () => {
+  const sheet = sheetOf(exportOf(create(WIZARD)));
+  assert.deepEqual(sorted(recognized(sheet).character.creation_prepared), sorted(WIZARD.creation_prepared));
+  assert.equal(recognized(sheet).report.find(r => r.field === 'spell_cards').status, 'recognized');
+  // Another book spell is prepared on the site; the text is still the old one.
+  const other = structuredClone(sheet);
+  other.spells.prepared = swap(other.spells.prepared, 'shield', 'grease');
+  const seen = recognized(other).character;
+  assert.deepEqual(sorted(seen.creation_prepared), sorted(['grease', 'sleep', 'alarm', 'identify']));
+  assert.deepEqual(sorted(seen.creation_spellbook), sorted(WIZARD.creation_spellbook));
+  // A cleric swaps a prepared card for one the text does not name.
+  const cleric = create({class: 'cleric', race: 'dwarf', background: 'soldier', creation_prepared: ['bless', 'command', 'cure-wounds', 'sanctuary']}), changed = sheetOf(exportOf(cleric));
+  changed.spells.prepared = swap(changed.spells.prepared, 'bless', 'bane');
+  const {character, report} = recognized(changed);
+  assert.deepEqual(sorted(character.creation_prepared), ['bane', 'command', 'cure-wounds', 'sanctuary']);
+  assert.match(report.find(r => r.field === 'spell_cards').value, new RegExp(`без строки в тексте: ${S.SPELLS.bane.label}$`));
+  // A removed card with nothing in its place: the text still answers, marked for a check.
+  changed.spells.prepared = changed.spells.prepared.filter(id => id !== ID.bane);
+  const short = recognized(changed);
+  assert.deepEqual(sorted(short.character.creation_prepared), sorted(cleric.creation_prepared));
+  assert.equal(short.report.find(r => r.field === 'creation_prepared').status, 'check');
+});
+
+test('2024 import: a sheet with cards and no spell text is read by its cards', () => {
+  const source = create(WIZARD), sheet = edit(sheetOf(exportOf(source)), d => { d.text.attacks.value.data.content = []; d.weaponsList = []; });
+  sheet.spells.prepared.push(OWN_CARD, X.SPELL_IDS.bless);
+  const {character, report} = recognized(sheet);
+  for (const key of ['creation_cantrips', 'creation_spellbook', 'creation_prepared']) assert.deepEqual(sorted(character[key]), sorted(source[key]), key);
+  assert.match(report.find(r => r.field === 'spell_cards').value, /^11: распознано 9, остальных нет/);
+});
+
+// What the wizard wrote before it knew the 2024 cards: no ids and another ending of the spell lines.
+const oldSheet = hero => edit(sheetOf(exportOf(hero)), (d, sheet) => {
+  sheet.spells = {mode: 'cards', prepared: [], book: [], slotless: [], edition: '2024', granted: []};
+  if (d.spellsInfo.available) delete d.spellsInfo.available.spells;
+  d.spellsInfo.abilities = {};
+  const labels = new Map(state(hero).extras.spells.map(s => [s.label, s]));
+  for (const p of d.text.attacks.value.data.content) { const t = p.content?.[0]; if (t && labels.has(t.text.split(' (')[0])) t.text = `${t.text.replace(` — ${NO_CARD}`, '')} — карточку добавьте вручную`; }
+});
+test('2024 import: sheets exported before the cards still load, level up and get their cards', () => {
+  for (const [name, spec] of Object.entries(HEROES)) {
+    const [one, two, three] = levels(spec), sheet = oldSheet(two), {hero, original, meta} = importHero(sheet, one), restored = restore(hero);
+    assert.deepEqual(view(restored), view(two), name);
+    assert.equal(meta.cards, undefined, name);
+    const merged = X.mergeLssExport(exportOf(three), original, {baseline: baselineOf(restored)});
+    assert.deepEqual(merged[0].spells, exportOf(three)[0].spells, name);
+    for (const key of SECTIONS) assert.deepEqual(texts(data(merged).text[key]), texts(data(exportOf(three)).text[key]), `${name} ${key}: no old line is left as the user's`);
+  }
+  // Cards added by hand to such a sheet do not turn the other lines into removed spells.
+  const old = oldSheet(create(WIZARD));
+  old.spells.prepared = [ID.shield, ID.grease];
+  assert.deepEqual(sorted(recognized(old).character.creation_prepared), sorted(WIZARD.creation_prepared));
+});
+
+test('2024 restore: the cards of a multiclass sheet are not taken as already given', () => {
+  const one = create({class: 'wizard', race: 'dwarf', background: 'soldier', abilities: {...ALL}}), two = levelUp(one, 'cleric'), sheet = sheetOf(exportOf(two));
+  const {hero, meta} = importHero(sheet, one), restored = restore(hero), cleric = h => state(h).extras.spellcastingByClass.find(c => c.classId === 'cleric');
+  assert.deepEqual(sorted(cleric(restored).prepared), sorted(cleric(two).prepared));
+  assert.deepEqual(sorted(cleric(restored).cantrips), sorted(cleric(two).cantrips));
+  assert.deepEqual(sorted(meta.cards), sorted(data(exportOf(two)).spellsInfo.available.spells));
+  // Without the text the cards still answer for the spells only one of the classes has; a card both could have is only reported.
+  const mute = edit(structuredClone(sheet), d => { d.text.attacks.value.data.content = []; });
+  const {character, report} = recognized(mute), byClass = character.lssImport.restore.spells;
+  const lists = {wizard: C.spellList('wizard', 0).concat(C.spellList('wizard', 1)), cleric: C.spellList('cleric', 0).concat(C.spellList('cleric', 1))};
+  assert.ok(byClass.some(s => s.cat === 'class' && s.source === 'жрец') && byClass.some(s => s.cat === 'other'));
+  for (const s of byClass) assert.equal(s.cat, lists.wizard.includes(s.id) !== lists.cleric.includes(s.id) ? 'class' : 'other', s.id);
+  assert.match(report.find(r => r.field === 'spell_cards').value, /только карточкой/);
+});
+
+test('2024 restore: a scroll copied into the book on the site is not taken for a spell of the level', () => {
+  const one = create(WIZARD), two = levelUp(one, 'wizard', {picks: {book_add: ['detect-magic', 'feather-fall']}}), sheet = sheetOf(exportOf(two));
+  sheet.spells.book.push(ID['magic-missile']);
+  const {hero, original, meta} = importHero(sheet, one), restored = restore(hero), book = h => state(h).extras.spellcasting.spellbook;
+  assert.deepEqual(sorted(book(restored)), sorted(book(two)));
+  const three = levelUp(restored, 'wizard', {subclass: 'evoker'}), merged = X.mergeLssExport(exportOf(three), original, {baseline: {...baselineOf(restored), cards: meta.cards}});
+  assert.deepEqual(merged[0].spells.book, [...new Set([...exportOf(three)[0].spells.book, ID['magic-missile']])]);
+});
+
+test('2024 merge: our old cards leave with their spells, the cards the user added stay', () => {
+  const one = create(WIZARD), sheet = addUserData(exportOf(one)), HIGH = '698197aaaaaaaaaaaaaaaaaa';
+  sheet.spells.prepared.push(ID.web, HIGH); sheet.spells.book.push(ID.web);
+  const {character} = recognized(sheet), original = character.lssImport.original;
+  const two = levelUp(one, 'wizard', {picks: {cantrip_remove: 'fire-bolt', cantrip_add: 'ray-of-frost'}});
+  const merge = (to, baseline) => X.mergeLssExport(exportOf(to), original, {baseline});
+  // The sheet names its own cards (lssImport.cards) and so does the export at its level (baseline.cards): either is enough.
+  for (const baseline of [baselineOf(one), {...baselineOf(one), cards: character.lssImport.cards}]) {
+    const merged = merge(two, baseline), gen = exportOf(two)[0].spells;
+    assert.deepEqual(merged[0].spells.prepared, [...gen.prepared, OWN_CARD, ID.web, HIGH]);
+    assert.deepEqual(merged[0].spells.book, [...gen.book, ID.web]);
+    assert.ok(!merged[0].spells.prepared.includes(ID['fire-bolt']));
+    assert.deepEqual(X.mergeLssExport(exportOf(two), sheetOf(merged), {baseline}), merged, 'merging again changes nothing');
+  }
+  // Without any record of what we wrote nothing is thrown away.
+  assert.ok(merge(two, {})[0].spells.prepared.includes(ID['fire-bolt']));
+  // A card the user added by hand becomes ours once the hero learns the spell: one card, by our lists.
+  const manual = sheetOf(exportOf(one)); manual.spells.prepared.push(ID.light, ID['ray-of-frost']); manual.spells.granted.push({id: ID['ray-of-frost'], source: 'manual'});
+  assert.deepEqual(X.mergeLssExport(exportOf(two), manual, {baseline: baselineOf(one)})[0].spells, exportOf(two)[0].spells);
+});
+
+test('2024 merge: the edition mark decides only for unknown cards, 2014 cards are counted and never slip in', () => {
+  const one = create(WIZARD), sheet = sheetOf(exportOf(one));
+  sheet.spells.prepared.push(X.SPELL_IDS.bless, X.SPELL_IDS.web, ID.web, OWN_CARD);
+  assert.equal(X.lostCards2024(sheet), 2);
+  const kept = X.mergeLssExport(exportOf(one), sheet)[0].spells.prepared;
+  assert.deepEqual(kept.slice(-2), [ID.web, OWN_CARD]);
+  assert.ok(!kept.includes(X.SPELL_IDS.bless) && !kept.includes(X.SPELL_IDS.web));
+  sheet.edition = sheet.sheetEdition = '2014';
+  assert.equal(X.lostCards2024(sheet), 3);
+  assert.deepEqual(X.mergeLssExport(exportOf(one), sheet)[0].spells.prepared.slice(-1), [ID.web]);
 });

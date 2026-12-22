@@ -357,3 +357,22 @@ test('2014 screens keep their own wording', async () => {
   assert.ok(dom.root.querySelectorAll('a').some(link => String(link.href).includes('5e14.dnd.su')));
   assert.ok(!dom.root.querySelectorAll('a').some(link => String(link.href).includes('next.dnd.su')));
 });
+
+test('2024 LSS in the interface: the final screen names the spells without a card and what happens to the sheet\'s own cards', async () => {
+  const app = await boot(), {dom, context} = app, note = 'В каталоге карточек LSS нет: ';
+  const line = () => dom.root.querySelector('.result-source').querySelectorAll('p').map(p => p.textContent);
+  await importSheet(app, sheetText(create({class: 'paladin', race: 'dwarf', background: 'soldier', creation_prepared: ['compelled-duel', 'wrathful-smite']}), 5));
+  const texts = line();
+  assert.ok(texts.some(t => t.startsWith(`${note}Вызов на дуэль, Гневная кара.`)), texts.join('\n'));
+  assert.ok(texts.some(t => t.includes('в текстовом режиме')), texts.join('\n'));
+  assert.ok(texts.some(t => t.startsWith('Мастер подставляет карточки')), texts.join('\n'));
+  assert.equal(json(context, 'getExportData()')[0].spells.mode, 'text');
+  // One card is enough: the hint about the text mode goes away, the list of missing cards stays.
+  levelByClicking(app);
+  assert.ok(line().some(t => t.startsWith(note)) && !line().some(t => t.includes('в текстовом режиме')), line().join('\n'));
+  const [sheet] = json(context, 'getExportData()');
+  assert.equal(sheet.spells.mode, 'cards');
+  assert.ok(sheet.spells.prepared.includes(X.SPELL_IDS_2024['divine-smite']));
+  evaluate(context, `lssOriginal.original.spells.prepared = ['${X.SPELL_IDS.bless}']; renderPage()`);
+  assert.ok(line().some(t => t.includes('(в вашем листе: 1)')), line().join('\n'));
+});

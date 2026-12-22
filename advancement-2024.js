@@ -472,14 +472,14 @@
       if (warrior) cs.styleCantrips.forEach(id => push(id, {ability: warrior.ability, source: `Боевой стиль: ${warrior.label}`, status: 'cantrip', limitExempt: true}));
       for (const id of cs.invocations) {
         const item = invocation(id), spell = item?.spell || own(INVOCATION_SPELLS, id);
-        if (spell) push(spell.id, {ability: 'charisma', source: `Воззвание: ${item.label}`, status: 'invocation', usage: spell.usage, limitExempt: true});
+        if (spell) push(spell.id, {ability: 'charisma', source: `Воззвание: ${item.label}`, status: 'invocation', usage: spell.usage, limitExempt: true, slotless: true});
       }
       [...cs.tome, ...cs.rituals].forEach(id => push(id, {ability: 'charisma', source: 'Книга теней', status: 'invocation', limitExempt: true}));
       // A spell that is already always prepared only gains the usage text.
-      for (const {id, usage, ability: by, status} of extraSpells) {
+      for (const {id, usage, ability: by, status, slotless} of extraSpells) {
         const known = list.find(spell => spell.id === id && spell.usage?.startsWith(ALWAYS));
         if (known) { if (usage) known.usage = `${known.usage}. ${usage}`; if (by) known.ability = by; }
-        else push(id, {ability: by || ability || 'wisdom', status: status || 'feature', limitExempt: true, ...(usage ? {usage} : {})});
+        else push(id, {ability: by || ability || 'wisdom', status: status || 'feature', limitExempt: true, ...(usage ? {usage} : {}), ...(slotless ? {slotless} : {})});
       }
       spells.push(...list);
       if (type && full) byClass.push({classId: cls, label: source, level, type, ability, attackBonus: pb + m(ability), saveDC: 8 + pb + m(ability), ...(type === 'pact' ? {pactSlots: {...PACT[level - 1]}} : {slotTiers: {...TIERS[type][level - 1]}}),

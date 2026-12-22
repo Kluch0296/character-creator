@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const R = require('../rules-2024.js'), C = require('../creation-2024.js'), S = require('../spells-2024.js'), Editions = require('../editions.js'), {buildLssExport} = require('../lss-export.js');
+const R = require('../rules-2024.js'), C = require('../creation-2024.js'), S = require('../spells-2024.js'), Editions = require('../editions.js'), {buildLssExport, SPELL_IDS} = require('../lss-export.js');
 const config = require('../config-2024.json'), config2014 = require('../config.json');
 const {create, resolve} = require('./fixtures/characters-2024.js');
 const page = (id, source = config) => source.pages.find(item => item.id === id);
@@ -153,12 +153,12 @@ test('2024 export: the sheet is marked 2024, has no 2014 spell cards and keeps t
   const c = create({class: 'cleric', race: 'human', background: 'acolyte', creation_order: 'thaumaturge'}), {extras, stats} = resolve(c);
   const [file] = buildLssExport(c, {class: 'Жрец', race: 'Человек'}, stats, {...extras, labels: R.LABELS}), data = JSON.parse(file.data);
   assert.deepEqual([file.edition, file.sheetEdition, file.spells.edition], ['2024', '2024', '2024']);
-  assert.deepEqual([file.spells.prepared, file.spells.book, file.spells.granted], [[], [], []]);
+  assert.ok(file.spells.prepared.length);
+  for (const id of Object.values(SPELL_IDS)) assert.ok(!JSON.stringify(file).includes(id), id);
   assert.equal(data.vitality['hp-max'].value, stats.hp);
   assert.deepEqual(data.bonuses.filter(item => item.id.startsWith('bonus-creator-skill-')).map(item => item.target), ['skill.arcana', 'skill.religion']);
   const text = JSON.stringify(data.text);
   for (const spell of extras.spells) assert.ok(text.includes(spell.label), spell.id);
-  assert.match(text, /карточку добавьте вручную/);
   assert.doesNotMatch(text, /undefined|NaN|\[object/);
 });
 
