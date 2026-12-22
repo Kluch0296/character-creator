@@ -217,7 +217,7 @@ function loadScript(dom, configData) {
     clearTimeout
   };
   vm.createContext(context);
-  for (const name of ['rules.js', 'levelup-data.js', 'levelup-rules.js', 'creation-options.js', 'lss-export.js', 'lss-import.js', 'spell-info.js', 'rules-2024.js', 'spells-2024.js', 'creation-2024.js', 'editions.js', 'wizard-steps.js', 'wizard-ui.js', 'levelup-ui.js']) {
+  for (const name of ['rules.js', 'levelup-data.js', 'levelup-rules.js', 'creation-options.js', 'lss-export.js', 'lss-import.js', 'spell-info.js', 'rules-2024.js', 'spells-2024.js', 'creation-2024.js', 'classes-2024.js', 'advancement-2024.js', 'editions.js', 'wizard-steps.js', 'wizard-ui.js', 'levelup-ui.js']) {
     vm.runInContext(fs.readFileSync(path.join(projectRoot, name), 'utf8'), context, { filename: name });
   }
   const script = fs.readFileSync(path.join(projectRoot, 'script.js'), 'utf8');
@@ -2123,7 +2123,7 @@ test('edition switch: each edition keeps its own hero and the choice survives a 
   assert.equal(vm.runInContext('config.meta.edition', context), 'D&D 5e 2024');
   assert.equal(vm.runInContext('character.name', context), undefined);
   assert.ok(!dom.root.textContent.includes('Изобретатель'));
-  assert.ok(!dom.root.textContent.includes('Загрузить из LSS'));
+  assert.ok(dom.root.textContent.includes('Загрузить из LSS'));
   vm.runInContext("character.class = 'bard'; character.name = 'Новый'; renderPage()", context);
   await pickEdition(dom, '2014');
   assert.deepEqual(JSON.parse(vm.runInContext('JSON.stringify([character.name, character.class])', context)), ['Старый', 'artificer']);
@@ -2169,7 +2169,7 @@ test('edition switch: a failed load or blocked storage never loses the hero', as
   assert.equal(vm.runInContext('character.name', context), 'Новый');
 });
 
-test('2024 wizard: every step renders in its own terms, the result has no level-up and exports a 2024 sheet', async () => {
+test('2024 wizard: every step renders in its own terms, the result offers level 2 and exports a 2024 sheet', async () => {
   const dom = createDOM(), context = loadScript(dom, editionConfigs);
   await flush();
   await pickEdition(dom, '2024');
@@ -2182,8 +2182,8 @@ test('2024 wizard: every step renders in its own terms, the result has no level-
     assert.equal(!!dom.root.querySelector('.edition-switch'), index === 0 || index === count);
   }
   assert.equal(vm.runInContext('findFirstInvalidPage()', context), null);
-  assert.doesNotMatch(dom.root.textContent, /Повысить до/);
-  assert.match(dom.root.textContent, /пока не поддерживается/);
+  assert.match(dom.root.textContent, /Повысить до 2-го/);
+  assert.doesNotMatch(dom.root.textContent, /пока не поддерживается/);
   assert.equal(vm.runInContext('getExportData()[0].edition', context), '2024');
 });
 

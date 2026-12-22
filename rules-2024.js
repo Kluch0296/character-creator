@@ -129,24 +129,32 @@
     const race = own(RACES, character.race) || {}, sub = race.subraces && own(race.subraces, character.race_sub) || {}, raceData = {...race, ...sub};
     const klassData = own(CLASSES, character.class) || {}, proficiencies = resolveProficiencies(character, extra);
     const level = extra.effectiveLevel || 1, bonus = proficiencyBonus(level);
-    const hp = klassData.hitDie ? base.levelHp(klassData.hitDie, modifiers.constitution, (race.hpBonus || 0) + (extra.hpBonus || 0)) : null;
+    // The starting class gives its maximum die; every later level adds its own roll, and per-level bonuses apply to each of them.
+    const perLevel = (race.hpBonus || 0) + (extra.hpBonus || 0);
+    const hp = klassData.hitDie ? (extra.hpContributions || []).reduce((sum, item) => sum + base.levelHp(item.raw, modifiers.constitution, perLevel), base.levelHp(klassData.hitDie, modifiers.constitution, perLevel)) + (extra.hpFlat || 0) : null;
     const worn = extra.armor, shield = !!extra.shield;
     const acOptions = [{label: 'Без доспеха', value: 10 + modifiers.dexterity}];
-    if (character.class === 'barbarian') acOptions.push({label: 'Защита без доспехов варвара', value: 10 + modifiers.dexterity + modifiers.constitution});
-    if (character.class === 'monk' && !shield) acOptions.push({label: 'Защита без доспехов монаха', value: 10 + modifiers.dexterity + modifiers.wisdom});
+    const defenses = [extra.unarmoredDefense || character.class].flat();
+    if (defenses.includes('barbarian')) acOptions.push({label: 'Защита без доспехов варвара', value: 10 + modifiers.dexterity + modifiers.constitution});
+    if (defenses.includes('monk') && !shield) acOptions.push({label: 'Защита без доспехов монаха', value: 10 + modifiers.dexterity + modifiers.wisdom});
+    for (const formula of extra.acFormulas || []) if (formula.shield !== false || !shield) acOptions.push({label: formula.label, value: formula.abilities.reduce((sum, id) => sum + modifiers[id], 10)});
     let ac = Math.max(...acOptions.map(option => option.value));
     if (worn) ac = Number(worn.base) + (worn.dexterity === false ? 0 : Math.min(modifiers.dexterity, worn.dexterityCap === undefined ? Infinity : worn.dexterityCap));
     ac += (shield ? 2 : 0) + (extra.acBonus || 0);
     const saves = Object.fromEntries(ABILITIES.map(id => [id, modifiers[id] + (proficiencies.savingThrows.includes(id) ? bonus : 0)]));
     const skillBonus = id => (extra.skillBonuses || []).filter(item => item.skill === id).reduce((sum, item) => sum + item.value, 0);
-    const skills = Object.fromEntries(allSkills.map(id => [id, modifiers[SKILL_ABILITIES[id]] + (proficiencies.skills.includes(id) ? bonus * (proficiencies.expertise.includes(id) ? 2 : 1) : 0) + skillBonus(id)]));
-    const speed = Math.max(0, (raceData.speed || 30) - (worn && worn.type === 'heavy' && worn.strength && abilities.strength < worn.strength ? 10 : 0));
+    const untrained = extra.jackOfAllTrades ? Math.floor(bonus / 2) : 0, charisma = id => SKILL_ABILITIES[id] === 'charisma' ? extra.charismaCheckBonus || 0 : 0;
+    const skills = Object.fromEntries(allSkills.map(id => [id, modifiers[SKILL_ABILITIES[id]] + (proficiencies.skills.includes(id) ? bonus * (proficiencies.expertise.includes(id) ? 2 : 1) : untrained) + skillBonus(id) + charisma(id)]));
+    const speed = Math.max(0, (raceData.speed || 30) + (extra.speedBonus || 0) + (!worn && !shield ? extra.unarmoredSpeedBonus || 0 : 0) - (worn && worn.type === 'heavy' && worn.strength && abilities.strength < worn.strength ? 10 : 0));
     const size = race.sizeChoice && ['small', 'medium'].includes(character.creation_size) ? character.creation_size : race.size || 'medium';
     const spellAbility = extra.spellcasting?.ability || klassData.spellAbility || null;
-    return {abilities, modifiers, proficiencies, proficiencyBonus: bonus, level, hitDice: level, hitDicePools: [{die: klassData.hitDie, count: level}], hitDie: klassData.hitDie || null, hp, maxHp: hp, ac, armorClass: ac, acOptions,
-      speed, swim: 0, climb: 0, fly: 0, darkvision: raceData.darkvision || 0, initiative: modifiers.dexterity + (extra.initiativeProficiency ? bonus : 0), saves, savingThrows: saves, skills,
+    // From character level 3 the species notes stop announcing what that level brings; what waits for level 5 stays.
+    const speciesNotes = [...(race.notes || []), ...(sub.notes || [])], notes = level < 3 ? speciesNotes
+      : speciesNotes.filter(note => !/станет доступно на 3-м уровне/.test(note)).map(note => note.replace(/На 3-м уровне персонажа — «[^»]+», на 5-м/, 'На 5-м уровне персонажа'));
+    return {abilities, modifiers, proficiencies, proficiencyBonus: bonus, level, hitDice: level, hitDicePools: extra.hitDicePools || [{die: klassData.hitDie, count: level}], hitDie: klassData.hitDie || null, hp, maxHp: hp, ac, armorClass: ac, acOptions,
+      speed, swim: 0, climb: extra.climbSpeed ? speed : 0, fly: 0, darkvision: (raceData.darkvision || 0) + (extra.darkvisionBonus || 0), initiative: modifiers.dexterity + (extra.initiativeProficiency ? bonus : 0) + (extra.initiativeBonus || 0), saves, savingThrows: saves, skills,
       passivePerception: 10 + skills.perception, passiveInvestigation: 10 + skills.investigation, spellAbility, spellSaveDc: spellAbility ? 8 + bonus + modifiers[spellAbility] : null, spellAttack: spellAbility ? bonus + modifiers[spellAbility] : null,
-      carryingCapacity: abilities.strength === null ? null : abilities.strength * 15 * (race.powerfulBuild ? 2 : 1), size, notes: [...(race.notes || []), ...(sub.notes || []), ...(extra.notes || [])]};
+      carryingCapacity: abilities.strength === null ? null : abilities.strength * 15 * (race.powerfulBuild ? 2 : 1), size, notes: [...notes, ...(extra.notes || [])]};
   }
   return {ABILITIES, SKILLS, SKILL_ABILITIES, TOOLS, ARTISAN_TOOLS, INSTRUMENTS, GAMING_SETS, LANGUAGES, STANDARD_LANGUAGES, RARE_LANGUAGES, WEAPONS, ARMOR, LABELS, RACES, CLASSES, BACKGROUNDS, DEFERRED_FIELD_IDS: [], CATALOG,
     abilityProfile, abilityBonuses, finalAbilities, validateAbilities, getProficiencyPlan, resolveProficiencies, derivedStats, proficiencyBonus, levelHp: base.levelHp, optionType: base.optionType, labelFor, ruPlural: base.ruPlural};

@@ -1,16 +1,28 @@
 /* Pending advancement is saved beside, never over, the committed character. */
 function computeAdvancementContext() {
   const abilities=getCreationContext().abilities;
-  const creation=CreationOptions.derive(character,{abilities});
-  return {abilities,baseExtras:creation,proficiencies:CharacterRules.resolveProficiencies(character,creation)};
+  const creation=activeCreation().derive(character,{abilities});
+  return {abilities,baseExtras:creation,proficiencies:activeRules().resolveProficiencies(character,creation)};
 }
 
 const memoAdvancementContext = memoizeForCharacter(computeAdvancementContext);
 function getAdvancementContext() { return memoAdvancementContext(); }
 
+// Editions with prefilled groups settle a draft after every change: stale answers go, unanswered groups get their default.
+function normalizePending(plan, context) {
+  const rules = activeLevelUp();
+  return rules.normalize ? rules.normalize(character, plan, context) : plan;
+}
+
+function advancementSubclassLabel(extra) {
+  const multiclass = (extra.classes || []).length > 1;
+  return (extra.subclasses || []).map(item => multiclass ? `${extra.classes.find(x => x.id === item.classId)?.label || item.classId}: ${item.label}` : item.label).join(' / ') || extra.subclass?.label || '';
+}
+
 function startAdvancement() {
   try {
-    character.pendingAdvancement=LevelUpRules.begin(character,getAdvancementContext());
+    const context=getAdvancementContext();
+    character.pendingAdvancement=normalizePending(activeLevelUp().begin(character,context),context);
     character.pendingAdvancement.step=0;
     saveDraft('result');renderPage();scrollToPageTop();
   } catch(error) { showValidationErrors([{id:'advancement',message:error.message}]); }
@@ -26,8 +38,11 @@ function advancementSelection(p, id) {
 }
 
 function refreshAdvancement(p, context, focusKey, groupId) {
-  const active = new Set(LevelUpRules.getChoices(character, p, context).map(group => group.id));
-  for (const key of Object.keys(p.choices)) if (!active.has(key)) delete p.choices[key];
+  if (activeLevelUp().normalize) character.pendingAdvancement = normalizePending(p, context);
+  else {
+    const active = new Set(activeLevelUp().getChoices(character, p, context).map(group => group.id));
+    for (const key of Object.keys(p.choices)) if (!active.has(key)) delete p.choices[key];
+  }
   saveDraft('result');renderPage();
   if (focusKey) {
     const target=getApp().querySelector(`[data-focus-key="${focusKey}"]`);
@@ -46,10 +61,25 @@ function advancementField(container, g, p, context) {
   counter.setAttribute('aria-live', 'polite');field.appendChild(counter);
   if (g.description) field.appendChild(createElement('p', 'choice-help', g.description));
   field.appendChild(createElement('p', 'pick-hint', g.count === 1 ? 'Выберите карточку. Повторное нажатие снимает выбор.' : `Выберите ${g.count}. Нажмите выбранную карточку, чтобы снять выбор.`));
+  // A group that starts from what the hero already has: say how to change it and allow going back.
+  if (g.default !== undefined && g.default !== 'none' && g.default.length) {
+    const initial = Array.isArray(g.default) ? g.default : [g.default];
+    field.appendChild(createElement('p', 'choice-help', 'Отмечено то, что у героя есть сейчас. Чтобы заменить, снимите один пункт и отметьте другой.'));
+    if (initial.length !== selected.length || initial.some(id => !selected.includes(id))) {
+      const restore = createElement('button', 'text-button advancement-restore', 'Вернуть прежний выбор');
+      restore.type = 'button';restore.setAttribute('data-focus-key', `restore:${g.id}`);
+      restore.addEventListener('click', () => {
+        p.choices[g.id] = Array.isArray(g.default) ? [...g.default] : g.default;
+        refreshAdvancement(p, context, `restore:${g.id}`, g.id);
+      });field.appendChild(restore);
+    }
+  }
   // Selected choices stay removable even when a filter hides their original card.
   const selectedRow = createElement('div', 'advancement-selected');
   selectedRow.setAttribute('aria-label', `Выбрано: ${g.label}`);
   for (const value of selected) {
+    // «Не заменять» is the resting state of a swap group: there is nothing to remove.
+    if (value === 'none' && g.default === 'none') continue;
     const option = g.options.find(item => item.value === value);
     const clear = createElement('button', 'advancement-selected__clear', `${option?.label || value} ×`);
     clear.type = 'button';clear.setAttribute('aria-label', `Снять выбор: ${option?.label || value}`);
@@ -80,12 +110,12 @@ function advancementField(container, g, p, context) {
   applyPickerFilter(g.id, cards, spell, filters.chips);
   const picked=g.options.find(o=>selected.includes(o.value)&&o.url);
   const link=createElement('a','reference-link',picked?`Подробнее: ${plainLabel(picked.label)} ↗`:'Правила класса ↗');
-  link.href=picked?.url||`https://5e14.dnd.su/class/${LevelUpData.references[p.classId || character.class]}/`;
+  link.href=picked?.url||activeEdition().classUrl(p.classId || character.class);
   link.target='_blank';link.rel='noopener noreferrer';field.appendChild(link);container.appendChild(field);
 }
 
 function advancementClassCard(option, p, context) {
-  const selected = option.value === (p.classId || character.class), die = CharacterRules.CLASSES[option.value]?.hitDie;
+  const selected = option.value === (p.classId || character.class), die = activeRules().CLASSES[option.value]?.hitDie;
   const item = createElement('div', `advancement-class${selected ? ' is-selected' : ''}${option.level ? ' is-owned' : ''}${option.eligible ? '' : ' is-unavailable'}`);
   const button = createElement('button', 'advancement-class__pick');button.type = 'button';button.disabled = !option.eligible;
   button.setAttribute('aria-pressed', selected ? 'true' : 'false');button.setAttribute('data-focus-key', `advancement-class:${option.value}`);
@@ -105,7 +135,7 @@ function advancementClassCard(option, p, context) {
   const check = createElement('span', 'pick-card__check advancement-class__check', selected ? '✓' : '');check.setAttribute('aria-hidden', 'true');button.appendChild(check);
   button.addEventListener('click', () => {
     if (selected) return;
-    character.pendingAdvancement = LevelUpRules.selectClass(character, p, option.value, context);character.pendingAdvancement.step = 0;
+    character.pendingAdvancement = normalizePending(activeLevelUp().selectClass(character, p, option.value, context), context);character.pendingAdvancement.step = 0;
     saveDraft('result');renderPage();focusByKey(getApp(), `advancement-class:${option.value}`);
   });
   item.appendChild(button);
@@ -114,7 +144,7 @@ function advancementClassCard(option, p, context) {
 }
 
 function advancementClassPicker(card, p, context, options) {
-  card.appendChild(createElement('p', 'choice-help', 'Продолжите текущий класс или возьмите первый уровень другого. Мультиклассирование — опциональное правило, согласуйте его с Мастером.'));
+  card.appendChild(createElement('p', 'choice-help', activeEdition().multiclassNote));
   const fresh = options.filter(option => !option.level);
   const groups = [
     ['Ваши классы', options.filter(option => option.level), ''],
@@ -132,10 +162,10 @@ function advancementClassPicker(card, p, context, options) {
 }
 
 function advancementHp(p, context) {
-  if (LevelUpRules.hpGain) return LevelUpRules.hpGain(character,p,context);
-  const die=CharacterRules.CLASSES[p.classId || character.class]?.hitDie,raw=p.hp?.value;
+  if (activeLevelUp().hpGain) return activeLevelUp().hpGain(character,p,context);
+  const die=activeRules().CLASSES[p.classId || character.class]?.hitDie,raw=p.hp?.value;
   const constitution=Math.floor((context.abilities.constitution-10)/2),bonus=context.baseExtras.hpBonus||0;
-  return {die,raw,constitution,bonus,gain:CharacterRules.levelHp(raw,constitution,bonus)};
+  return {die,raw,constitution,bonus,gain:activeRules().levelHp(raw,constitution,bonus)};
 }
 
 // The 1-HP minimum applies to die + CON, so the formula shows it whenever it kicks in.
@@ -155,7 +185,7 @@ function advancementHpField(card, p, context, onChange) {
     button.addEventListener('click',()=>{if(p.hp.mode===id)return;p.hp={mode:id,value:id==='average'?average:null};delete p.lssHpInferred;saveDraft('result');renderPage();focusByKey(getApp(),id==='roll'?'advancement-hp-roll':`advancement-hp:${id}`);});
     modes.appendChild(button);
   };
-  mode('average',`Среднее: +${averageGain.gain} ${CharacterRules.ruPlural(averageGain.gain,['хит','хита','хитов'])}`,`${average} + ТЕЛ ${signedValue(averageGain.constitution)}${hpFloorNote(averageGain)}${averageGain.bonus ? ` + бонусы ${averageGain.bonus}` : ''} · без броска`);
+  mode('average',`Среднее: +${averageGain.gain} ${activeRules().ruPlural(averageGain.gain,['хит','хита','хитов'])}`,`${average} + ТЕЛ ${signedValue(averageGain.constitution)}${hpFloorNote(averageGain)}${averageGain.bonus ? ` + бонусы ${averageGain.bonus}` : ''} · без броска`);
   mode('roll','Свой бросок',`Бросьте к${die} и введите результат`);
   field.appendChild(modes);
   if (p.hp.mode==='roll') {const caption=createElement('label','field-label','Результат броска');caption.htmlFor='advancement-hp-roll';field.appendChild(caption);const input=createElement('input','mechanic-select advancement-hp-roll');input.type='number';input.id='advancement-hp-roll';input.min=1;input.max=die;input.step=1;input.inputMode='numeric';input.value=p.hp.value??'';input.setAttribute('data-focus-key','advancement-hp-roll');input.addEventListener('input',()=>{p.hp.value=input.value.trim()===''?null:Number(input.value);delete p.lssHpInferred;saveDraft('result');updateStrip();onChange();});field.appendChild(input);}
@@ -164,7 +194,7 @@ function advancementHpField(card, p, context, onChange) {
     const hp=advancementHp(p,context),valid=Number.isInteger(hp.raw)&&hp.raw>=1&&hp.raw<=die;strip.textContent='';strip.classList.remove('is-invalid');
     if(!valid){strip.classList.add('is-invalid');strip.textContent=`Введите целый бросок от 1 до ${die}.`;return;}
     const formula=createElement('span','advancement-hp-strip__formula',`${hp.raw} кость + (${signedValue(hp.constitution)}) ТЕЛ${hpFloorNote(hp)}${hp.bonus ? ` + ${hp.bonus} бонусы` : ''} = `);
-    formula.appendChild(createElement('strong','advancement-hp-strip__gain',`+${hp.gain} ${CharacterRules.ruPlural(hp.gain,['хит','хита','хитов'])}`));strip.appendChild(formula);
+    formula.appendChild(createElement('strong','advancement-hp-strip__gain',`+${hp.gain} ${activeRules().ruPlural(hp.gain,['хит','хита','хитов'])}`));strip.appendChild(formula);
     strip.appendChild(createElement('span','advancement-hp-strip__total',`Максимум хитов: ${before} → ${before+hp.gain}`));
   };updateStrip();
   card.appendChild(field);
@@ -181,13 +211,13 @@ function showAdvancement(container) {
   const steps=['Класс','Хиты','Умения и владения','Заклинания','Проверка'];
   if (p.version===1 && p.uiVersion!==2) {p.step=Number.isInteger(p.step)?p.step+1:0;p.uiVersion=2;}
   const step=Number.isInteger(p.step)&&p.step>=0&&p.step<steps.length?p.step:0;
-  const classOptions=LevelUpRules.classOptions(character,context),selectedClass=classOptions.find(option=>option.value===(p.classId||character.class));
+  const classOptions=activeLevelUp().classOptions(character,context),selectedClass=classOptions.find(option=>option.value===(p.classId||character.class));
   const head=createElement('header','advancement-head');
   head.appendChild(createElement('p','advancement-eyebrow',`Общий уровень ${p.from} → ${p.to} · шаг ${step+1} из ${steps.length}`));
   const heading=createElement('h2','advancement-title',steps[step]);heading.tabIndex=-1;head.appendChild(heading);
   const chips=createElement('div','advancement-chips');
   if(selectedClass)chips.appendChild(createElement('span','advancement-chip advancement-chip--class',`${plainLabel(selectedClass.label)} ${selectedClass.level ? `${selectedClass.level} → ${selectedClass.nextLevel}` : '· новый класс'}`));
-  chips.appendChild(createElement('span','advancement-chip',`Кость хитов к${CharacterRules.CLASSES[p.classId||character.class]?.hitDie}`));
+  chips.appendChild(createElement('span','advancement-chip',`Кость хитов к${activeRules().CLASSES[p.classId||character.class]?.hitDie}`));
   chips.appendChild(createElement('span','advancement-chip advancement-chip--muted','Исходный герой сохранён до подтверждения'));
   head.appendChild(chips);card.appendChild(head);if(character.lssImport&&Number.isInteger(character.lssImport.sourceLevel)&&p.to<=character.lssImport.sourceLevel)card.appendChild(createElement('p','lss-import-note lss-import-note--advancement','Восстановление уровня из листа LSS: проверьте выборы.'));if(lssAdvancementNotice){card.appendChild(createElement('p','lss-import-note lss-import-note--advancement',lssAdvancementNotice));lssAdvancementNotice='';}
   const progress=createElement('ol','advancement-progress');progress.setAttribute('aria-label','Шаги повышения');
@@ -199,23 +229,23 @@ function showAdvancement(container) {
     target.appendChild(index);target.appendChild(createElement('span','advancement-progress__name',name));item.appendChild(target);progress.appendChild(item);
   });card.appendChild(progress);
   // Per-render values are computed once: this page re-renders on every card click, and each rules call replays the ledger.
-  const transition=LevelUpRules.transition(character,p,context),errors=transition.errors;
-  const groups=step>=2?LevelUpRules.getChoices(character,p,context):[];
+  const transition=activeLevelUp().transition(character,p,context),errors=transition.errors;
+  const groups=step>=2?activeLevelUp().getChoices(character,p,context):[];
   const aside=createElement('aside','character-sheet advancement-sheet');aside.setAttribute('aria-label','Лист персонажа при повышении');
   // The saved hero does not depend on the pending draft, and the preview depends only on the transition state.
   let committedExtras=null,previewCache=null;
-  const savedExtras=()=>committedExtras||(committedExtras=LevelUpRules.derive(character,context,context.baseExtras));
-  const previewExtras=state=>{if(previewCache?.state!==state)previewCache={state,extras:LevelUpRules.derive(character,context,context.baseExtras,state)};return previewCache.extras;};
+  const savedExtras=()=>committedExtras||(committedExtras=activeLevelUp().derive(character,context,context.baseExtras));
+  const previewExtras=state=>{if(previewCache?.state!==state)previewCache={state,extras:activeLevelUp().derive(character,context,context.baseExtras,state)};return previewCache.extras;};
   const renderSheet=current=>{
     const extras=current.errors.length?savedExtras():previewExtras(current.state);
-    const stats=CharacterRules.derivedStats(character,extras),hp=advancementHp(p,context);
+    const stats=activeRules().derivedStats(character,extras),hp=advancementHp(p,context);
     const eligible=!!selectedClass?.eligible;
     const validHp=eligible&&Number.isInteger(hp.raw)&&hp.raw>=1&&hp.raw<=hp.die&&(p.hp.mode==='roll'||p.hp.mode==='average'&&hp.raw===hp.die/2+1);
     if (current.errors.length&&validHp) {stats.hp+=hp.gain;stats.maxHp=stats.hp;}
     renderCharacterSheet(aside,null,{character,extras,stats,label:current.errors.length?(validHp?'Предпросмотр хитов':'Сохранённый герой'):'Предпросмотр повышения',note:current.errors.length?(validHp?'Умения и магия показывают сохранённого героя, пока выборы не завершены. Хиты учитывают допустимую прибавку.':'Укажите допустимые класс, хиты и решения. До проверки здесь показан сохранённый герой.'):'Все решения проверены. Изменения применятся после подтверждения.'});
   };
   // The HP input changes the draft without a re-render, so only that path recomputes the transition.
-  const updateSheet=()=>renderSheet(LevelUpRules.transition(character,p,context));
+  const updateSheet=()=>renderSheet(activeLevelUp().transition(character,p,context));
   renderSheet(transition);
   if(step===0){
     advancementClassPicker(card,p,context,classOptions);
@@ -228,13 +258,13 @@ function showAdvancement(container) {
   } else {
     if(errors.length){const list=createElement('ul','validation-summary');list.setAttribute('role','alert');errors.forEach(e=>list.appendChild(createElement('li','',e.message)));card.appendChild(list);}
     else {
-      const extra=previewExtras(transition.state),after=CharacterRules.derivedStats(character,extra),before=getDerivedCharacter();
-      const review=createElement('dl','summary-grid');appendDefinition(review,'Общий уровень',`${p.from} → ${p.to}`);appendDefinition(review,'Классы',characterClassLabel(character,extra));appendDefinition(review,'Максимум хитов',`${before.hp} → ${after.hp} (+${advancementHp(p,context).gain})`);appendDefinition(review,'Кости хитов',characterHitDiceLabel(after,extra));const multiclass=(extra.classes||[]).length>1;appendDefinition(review,'Подклассы',(extra.subclasses||[]).map(item=>multiclass?`${extra.classes.find(x=>x.id===item.classId)?.label||item.classId}: ${item.label}`:item.label).join(' / ')||extra.subclass?.label||'—');
+      const extra=previewExtras(transition.state),after=activeRules().derivedStats(character,extra),before=getDerivedCharacter();
+      const review=createElement('dl','summary-grid');appendDefinition(review,'Общий уровень',`${p.from} → ${p.to}`);appendDefinition(review,'Классы',characterClassLabel(character,extra));appendDefinition(review,'Максимум хитов',`${before.hp} → ${after.hp} (+${advancementHp(p,context).gain})`);appendDefinition(review,'Кости хитов',characterHitDiceLabel(after,extra));appendDefinition(review,'Подклассы',advancementSubclassLabel(extra)||'—');
       const slots=Object.entries(extra.spellcasting?.slotTiers||{}).map(([level,count])=>`${count} × ${level}-й круг`);if(extra.spellcasting?.pactSlots) slots.push(`${extra.spellcasting.pactSlots.count} × ${extra.spellcasting.pactSlots.level}-й круг (договор, короткий отдых)`);appendDefinition(review,'Ячейки',slots.join('; ')||'—');card.appendChild(review);
       appendResultList(card,'Ресурсы',(extra.resources||[]).map(x=>`${x.name}: ${x.max}, ${x.recovery||(x.rest==='short-rest'?'короткий или долгий':'долгий')+' отдых'}`));
       appendResultList(card,'Новые решения',groups.map(g=>g.label+': '+(Array.isArray(p.choices[g.id])?p.choices[g.id]:[p.choices[g.id]]).map(id=>g.options.find(o=>o.value===id)?.label||id).join(', ')));
       appendResultList(card,'Умения',(extra.features||[]).map(f=>f.name+': '+f.description));
-      if((extra.classes||[]).some(x=>x.id==='druid'&&x.level>=2)||(extra.subclasses||[]).some(s=>['stars','armorer','artillerist','drakewarden','lunar','beast'].includes(s.id))||(extra.features||[]).some(f=>f.name==='Предмет договора'&&/^(Клинок|Цепь):/.test(f.description||'')))card.appendChild(createElement('p','choice-help','Формы Дикого облика, звёздные формы, облик зверя (укус, когти или хвост), модель доспеха, пушка, эссенция дракончика, формы оружия/фамильяра и лунная фаза выбираются при применении или отдыхе по своим правилам.'));
+      const formsNote=activeEdition().formsNote(extra);if(formsNote)card.appendChild(createElement('p','choice-help',formsNote));
     }
   }
   const actions=createElement('div','result-actions');
@@ -242,7 +272,7 @@ function showAdvancement(container) {
   button('Отменить повышение','text-button',cancelAdvancement);
   if(step>0)button('← Назад','secondary-button',()=>{p.step=step-1;saveDraft('result');renderPage();scrollToPageTop();});
   if(step<4)button('Далее →','primary-button',()=>{p.step=step+1;saveDraft('result');renderPage();scrollToPageTop();});
-  else {const commit=button('Применить повышение','primary-button',()=>{try{character=LevelUpRules.commit(character,(({lssHpInferred,...plan})=>plan)(p),context);syncLssBaseline();saveDraft('result');renderPage();scrollToPageTop();}catch(e){showValidationErrors([{id:'advancement',message:e.message}]);}});commit.disabled=errors.length>0;}
+  else {const commit=button('Применить повышение','primary-button',()=>{try{character=activeLevelUp().commit(character,(({lssHpInferred,...plan})=>plan)(p),context);syncLssBaseline();saveDraft('result');renderPage();scrollToPageTop();}catch(e){showValidationErrors([{id:'advancement',message:e.message}]);}});commit.disabled=errors.length>0;}
   card.appendChild(actions);layout.appendChild(card);layout.appendChild(aside);main.appendChild(layout);shell.appendChild(main);container.appendChild(shell);heading.focus({preventScroll:true});
 }
 
@@ -254,7 +284,7 @@ function confirmProgressionResetForEdit(onConfirm=()=>renderPage()) {
   const title=createElement('h2','','Сбросить прокачку для редактирования?');title.id='progression-reset-title';dialog.appendChild(title);
   dialog.appendChild(createElement('p','','Редактирование исходных выборов сбросит повышения до 1-го уровня. Имя, характеристики, снаряжение и решения создания сохранятся. Пока вы не подтвердите, герой останется прежним.'));
   const actions=createElement('div','result-actions'),cancel=createElement('button','secondary-button','Оставить героя'),confirm=createElement('button','primary-button','Сбросить прокачку и продолжить');cancel.type=confirm.type='button';
-  const dismiss=()=>{overlay.remove();previousFocus?.focus({preventScroll:true});};cancel.addEventListener('click',dismiss);confirm.addEventListener('click',()=>{character=LevelUpRules.reset(character);saveDraft('result');overlay.remove();onConfirm();});
+  const dismiss=()=>{overlay.remove();previousFocus?.focus({preventScroll:true});};cancel.addEventListener('click',dismiss);confirm.addEventListener('click',()=>{character=activeLevelUp().reset(character);saveDraft('result');overlay.remove();onConfirm();});
   dialog.addEventListener('keydown',event=>{if(event.key==='Escape'){event.preventDefault();dismiss();}if(event.key==='Tab'){event.preventDefault();(document.activeElement===cancel?confirm:cancel).focus();}});
   actions.appendChild(cancel);actions.appendChild(confirm);dialog.appendChild(actions);overlay.appendChild(dialog);getApp().appendChild(overlay);cancel.focus();return false;
 }

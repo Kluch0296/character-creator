@@ -174,5 +174,5 @@ test('editions: an unknown saved id opens the default edition and drafts never s
   assert.equal(Editions.select('__proto__').id, '2014');
   assert.equal(new Set(Editions.list.map(item => item.storageKey)).size, 2);
   assert.deepEqual(Object.keys(Editions.get('2014').terms).sort(), Object.keys(Editions.get('2024').terms).sort());
-  assert.equal(Editions.get('2024').advancement, false);
+  assert.equal(Editions.get('2024').advancement, true);
 });

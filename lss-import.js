@@ -1,6 +1,7 @@
 /* Long Story Short (LSS) import, part A1: reads a downloaded sheet file and prepares it for the wizard.
    Accepts an array of wrappers, one wrapper or a bare sheet; marks which characters can be imported
-   (level 1-2, data readable) and which warnings apply (edition label); cleans wrappers and extracts plain
+   (level 1-2, data readable) and which warnings apply (edition label: the file's `edition` is an LSS account setting,
+   so it is only ever a warning and never chooses the rules; the rules come from the caller's edition); cleans wrappers and extracts plain
    text from TipTap documents, HTML strings and plain strings. Loads nothing at load time.
    Output is plain text only: the UI must render these strings with textContent, never innerHTML.
    Every regex here is linear or bounded: the file is untrusted and may be up to MAX_FILE_CHARS. */
@@ -196,7 +197,7 @@
   }
   const isCharacterLike = o => o.jsonType === 'character' || (o.jsonType === undefined && ('data' in o || 'info' in o || 'stats' in o));
 
-  function makeEntry(item, index) {
+  function makeEntry(item, index, edition) {
     const sheet = readSheet(item);
     const info = isObject(sheet?.info) ? sheet.info : {};
     const classText = cap(plainText(info.charClass));
@@ -210,9 +211,9 @@
     const hasInfoLevel = Number.isFinite(infoNum);
     const rawLevel = hasInfoLevel ? infoNum : classSum;
     const level = Number.isInteger(rawLevel) && rawLevel >= 1 ? rawLevel : null;
-    const sourceEdition = scalar(item.sheetEdition, '') || scalar(item.edition, '') || SUPPORTED_EDITION;
-    const mismatch = [item.edition, item.sheetEdition].map(v => scalar(v, '')).find(v => v !== '' && v !== SUPPORTED_EDITION);
-    const warnings = mismatch ? [{code: 'edition_mismatch', message: `Лист отмечен в LSS редакцией ${mismatch}. Мастер работает по правилам 2014 и выгрузит лист редакции 2014 — проверьте распознанные выборы.`}] : [];
+    const sourceEdition = scalar(item.sheetEdition, '') || scalar(item.edition, '') || edition;
+    const mismatch = [item.edition, item.sheetEdition].map(v => scalar(v, '')).find(v => v !== '' && v !== edition);
+    const warnings = mismatch ? [{code: 'edition_mismatch', message: `Лист отмечен в LSS редакцией ${mismatch}. Мастер работает по правилам ${edition} и выгрузит лист редакции ${edition} — проверьте распознанные выборы.`}] : [];
     let support;
     if (!sheet) support = {ok: false, code: 'corrupt', message: 'Данные листа повреждены: их не удалось прочитать. Скачайте лист из LSS заново.'};
     else if (level === null) support = {ok: false, code: 'level_unknown', message: 'Не удалось определить уровень персонажа. Проверьте лист в LSS и скачайте его заново.'};
@@ -232,7 +233,8 @@
   /* File -> {entries, errors}. Errors are file-level only (too_large, not_json, empty, not_character);
      per-character problems are reported in entry.support and entry.warnings.
      A leading BOM is ignored. Blank text or an empty array is `empty`; a non-empty array with no character is `not_character`. */
-  function readLssFile(text) {
+  function readLssFile(text, {edition = SUPPORTED_EDITION} = {}) {
+    const current = edition === '2024' ? '2024' : SUPPORTED_EDITION;
     const fileError = code => ({entries: [], errors: [{code, message: FILE_ERRORS[code]}]});
     if (typeof text !== 'string') return fileError('not_json');
     if (text.length > MAX_FILE_CHARS) return fileError('too_large');
@@ -244,13 +246,14 @@
     const items = Array.isArray(parsed) ? parsed : [parsed];
     if (!items.length) return fileError('empty');
     const entries = [];
-    items.forEach((item, index) => { if (isObject(item) && isCharacterLike(item)) entries.push(makeEntry(item, index)); });
+    items.forEach((item, index) => { if (isObject(item) && isCharacterLike(item)) entries.push(makeEntry(item, index, current)); });
     return entries.length ? {entries, errors: []} : fileError('not_character');
   }
 
   /* ---------- A2: recognition of a sheet as a creation draft, the level-2 restore plan and HP inference ----------
      Dependencies are injected (see depsOf). Browser: LssImport.recognize(entry, {config, rules: CharacterRules, creation: CreationOptions,
-     levelup: LevelUpRules, spellIds: LssExport.SPELL_IDS, spellData: LevelUpData.spells}). Node: spellData defaults to levelup-data.js. */
+     levelup: LevelUpRules, spellIds: LssExport.SPELL_IDS, spellData: LevelUpData.spells}). Node: spellData defaults to levelup-data.js.
+     The 2024 edition passes {edition: '2024', config, rules, creation, levelup, spellIds: {}, spellData: the 2024 spell cards}; see the 2024 section below. */
   const ABILITY_IDS = ['strength', 'dexterity', 'constitution', 'intelligence', 'wisdom', 'charisma'];
   const ABILITY_CODES = {str: 'strength', dex: 'dexterity', con: 'constitution', int: 'intelligence', wis: 'wisdom', cha: 'charisma'};
   const STANDARD_SCORES = [8, 10, 12, 13, 14, 15];
@@ -292,6 +295,10 @@
   // Spell data: deps.spellData, then the browser global LevelUpData, then (Node only) levelup-data.js.
   function depsOf(deps) {
     const d = deps || {};
+    if (d.edition === '2024') {
+      if (!d.config || !d.rules || !d.creation) throw new Error('LssImport: нужны зависимости правил 2024: config, rules, creation.');
+      return {edition: '2024', config: d.config, rules: d.rules, creation: d.creation, levelup: d.levelup, spellIds: d.spellIds || {}, spellData: d.spellData || {}};
+    }
     if (!d.config || !d.rules || !d.creation || !d.levelup || !d.spellIds) throw new Error('LssImport: нужны зависимости правил: config, rules, creation, levelup, spellIds.');
     let spellData = d.spellData || globalThis.LevelUpData?.spells;
     if (!spellData && typeof module === 'object' && module.exports) spellData = require('./levelup-data.js').spells;
@@ -422,6 +429,7 @@
     return hit !== null ? hit : raw;
   }
 
+  const unique = list => [...new Set(list)];
   const sortedKey = list => [...list].sort().join(',');
 
   /* Classes of the sheet. The starting class is the one whose saving throws match the sheet (single known part: that one).
@@ -475,7 +483,7 @@
      then variant order, then plan order, then the plan that puts bonuses into the highest final scores. */
   function solveAbilities(draft, finals, D) {
     const candidates = [];
-    const features = draft.race === 'human' ? ['human_stats', 'human_alt'] : [null];
+    const features = draft.race === 'human' && D.edition !== '2024' ? ['human_stats', 'human_alt'] : [null];
     features.forEach((feature, featureIndex) => {
       const probe = {...draft, ...(feature ? {human_feature: feature} : {})};
       const profile = D.rules.abilityProfile(probe);
@@ -488,6 +496,7 @@
           for (const combo of combos) for (const id of ABILITY_IDS) {
             if (profile.distinct && combo.includes(id)) continue;
             if (profile.excludeFixed && profile.fixed?.[id]) continue;
+            if (profile.allowed && !profile.allowed.includes(id)) continue;
             next.push([...combo, id]);
           }
           combos = next;
@@ -516,13 +525,17 @@
     const best = candidates[0];
     if (!best) {
       // No valid split: keep the final values minus the fixed bonuses of the first variant; the wizard shows them for a check.
-      const profile = D.rules.abilityProfile({...draft, ...(draft.race === 'human' ? {human_feature: 'human_stats'} : {})});
+      const human = draft.race === 'human' && D.edition !== '2024';
+      const profile = D.rules.abilityProfile({...draft, ...(human ? {human_feature: 'human_stats'} : {})});
       const abilities = Object.fromEntries(ABILITY_IDS.map(id => [id, finite(finals[id]) ? finals[id] - (profile?.fixed?.[id] || 0) : undefined]));
-      return {abilities, method: 'manual', check: true, feature: draft.race === 'human' ? 'human_stats' : null, plan: null, choices: {}, unresolved: true};
+      return {abilities, method: 'manual', check: true, feature: human ? 'human_stats' : null, plan: null, choices: {}, unresolved: true};
     }
     const choices = {};
     best.combo.forEach((id, i) => { choices['slot_' + i] = id; });
-    return {abilities: best.base, method: ['standard', 'point_buy', 'manual'][best.tier], check: candidates.length > 1 || best.combo.length > 0,
+    // A background's +1 to all three gives one base in every slot order: only different bases of the best tier are a real doubt.
+    const doubt = D.edition === '2024' ? new Set(candidates.filter(x => x.tier === best.tier).map(x => ABILITY_IDS.map(id => x.base[id]).join(','))).size > 1
+      : candidates.length > 1 || best.combo.length > 0;
+    return {abilities: best.base, method: ['standard', 'point_buy', 'manual'][best.tier], check: doubt,
       feature: best.feature, plan: best.plan, choices, unresolved: false};
   }
 
@@ -650,6 +663,39 @@
     return prof;
   }
 
+  // Alignment and the free texts are read the same way in both editions.
+  function applyAlignment(character, info, D, add) {
+    const alignments = optionsOf(D.config, 'general', 'alignment');
+    const alignText = plainText(info.alignment);
+    // Stems: words of the label (hyphen = space), first three letters, «истинно» dropped: «Законно-доброе» = «Законно доброе».
+    const alignStems = s => String(s ?? '').toLowerCase().replace(/ё/g, 'е').split(/[\s\-—–]+/).filter(w => w && w !== 'истинно').map(w => w.slice(0, 3)).sort().join(' ');
+    const alignKey = alignStems(alignText);
+    const alignHit = matchOption(alignText, alignments, 99).option
+      || (ALIGNMENT_ABBR[normalizeLabel(alignText)] ? alignments.find(o => o.value === ALIGNMENT_ABBR[normalizeLabel(alignText)]) : null)
+      || (alignKey ? alignments.find(o => alignStems(o.label) === alignKey) : null);
+    if (alignHit) { character.alignment = alignHit.value; add('alignment', 'Мировоззрение', 'recognized', alignHit.label, alignText); }
+    else if (alignText) add('alignment', 'Мировоззрение', 'missing', '', alignText);
+  }
+  function applyTexts(character, sheet, add) {
+    const text = isObject(sheet.text) ? sheet.text : {};
+    // Texts ----------------------------------------------------------------
+    const name = plainText(sheet.name);
+    if (name) { character.name = name.slice(0, 80); add('name', 'Имя персонажа', 'recognized', character.name, 'LSS'); }
+    else add('name', 'Имя персонажа', 'missing', 'заполните в мастере', 'LSS');
+    const subInfo = isObject(sheet.subInfo) ? sheet.subInfo : {};
+    for (const key of ['age', 'height', 'weight']) {
+      const value = plainText(subInfo[key]).slice(0, 40);
+      if (value) character[key] = value;
+    }
+    for (const key of ['personality', 'ideals', 'bonds', 'flaws']) {
+      const value = plainText(text[key]);
+      if (value) character[key] = value.slice(0, 2000);
+    }
+    const concept = plainText(text.background).slice(0, 1000);
+    if (concept) character.concept = concept;
+    if (concept || character.personality) add('texts', 'Описание и черты', 'recognized', 'текст перенесён из LSS', 'LSS');
+  }
+
   /* Sheet -> creation draft (level 1, or the level-1 part of a level-2 sheet). Never mutates the entry.
      Unknown things stay unset and are listed in the report. */
   function recognize(entry, deps) {
@@ -657,6 +703,7 @@
       throw new Error(entry?.support?.message || 'Этот лист нельзя импортировать.');
     }
     const D = depsOf(deps);
+    if (D.edition === '2024') return recognize2024(entry, D);
     const sheet = isObject(entry.sheet) ? entry.sheet : {};
     const info = isObject(sheet.info) ? sheet.info : {};
     const text = isObject(sheet.text) ? sheet.text : {};
@@ -696,16 +743,7 @@
     else add('background', 'Предыстория', 'missing', '', bgText);
     if (bg.remainder) leftovers.push(bg.remainder);
 
-    const alignments = optionsOf(D.config, 'general', 'alignment');
-    const alignText = plainText(info.alignment);
-    // Stems: words of the label (hyphen = space), first three letters, «истинно» dropped: «Законно-доброе» = «Законно доброе».
-    const alignStems = s => String(s ?? '').toLowerCase().replace(/ё/g, 'е').split(/[\s\-—–]+/).filter(w => w && w !== 'истинно').map(w => w.slice(0, 3)).sort().join(' ');
-    const alignKey = alignStems(alignText);
-    const alignHit = matchOption(alignText, alignments, 99).option
-      || (ALIGNMENT_ABBR[normalizeLabel(alignText)] ? alignments.find(o => o.value === ALIGNMENT_ABBR[normalizeLabel(alignText)]) : null)
-      || (alignKey ? alignments.find(o => alignStems(o.label) === alignKey) : null);
-    if (alignHit) { character.alignment = alignHit.value; add('alignment', 'Мировоззрение', 'recognized', alignHit.label, alignText); }
-    else if (alignText) add('alignment', 'Мировоззрение', 'missing', '', alignText);
+    applyAlignment(character, info, D, add);
 
     // Abilities ----------------------------------------------------------
     const stats = isObject(sheet.stats) ? sheet.stats : null;
@@ -726,22 +764,7 @@
       add('abilities', 'Характеристики', solved.unresolved || solved.check ? 'check' : 'recognized', `${label}: ${shown} (до расовых бонусов)`, 'Итоговые значения LSS');
     } else add('abilities', 'Характеристики', 'missing', '', 'stats');
 
-    // Texts ----------------------------------------------------------------
-    const name = plainText(sheet.name);
-    if (name) { character.name = name.slice(0, 80); add('name', 'Имя персонажа', 'recognized', character.name, 'LSS'); }
-    else add('name', 'Имя персонажа', 'missing', 'заполните в мастере', 'LSS');
-    const subInfo = isObject(sheet.subInfo) ? sheet.subInfo : {};
-    for (const key of ['age', 'height', 'weight']) {
-      const value = plainText(subInfo[key]).slice(0, 40);
-      if (value) character[key] = value;
-    }
-    for (const key of ['personality', 'ideals', 'bonds', 'flaws']) {
-      const value = plainText(text[key]);
-      if (value) character[key] = value.slice(0, 2000);
-    }
-    const concept = plainText(text.background).slice(0, 1000);
-    if (concept) character.concept = concept;
-    if (concept || character.personality) add('texts', 'Описание и черты', 'recognized', 'текст перенесён из LSS', 'LSS');
+    applyTexts(character, sheet, add);
 
     // Creation choices -----------------------------------------------------
     const ev = sheetProficiencies(sheet, D);
@@ -885,10 +908,14 @@
       else add('restore', 'Уровень 2 из листа', 'missing', 'Второй класс не распознан — выберите класс при повышении', entry.classText);
     }
 
+    return finishImport(entry, character, report, restore);
+  }
+
+  function finishImport(entry, character, report, restore) {
     const original = sanitizeWrapper(entry.wrapper, entry.sheet);
     character.lssImport = {
       version: 1,
-      sourceLevel,
+      sourceLevel: entry.level,
       sourceName: entry.name,
       sourceEdition: entry.sourceEdition,
       importedAt: new Date().toISOString(),
@@ -908,6 +935,7 @@
     const restore = character?.lssImport?.restore;
     if (!restore) throw new Error('Нет данных для восстановления 2-го уровня: лист не 2-го уровня или не распознан.');
     if (!restore.classId) throw new Error('В листе не распознан класс 2-го уровня: выберите повышение вручную.');
+    if (D.edition === '2024') return restorePlan2024(character, context, D);
     const L = D.levelup;
     let p = L.begin(character, context);
     if (restore.classId !== character.class) p = L.selectClass(character, p, restore.classId, context);
@@ -1007,6 +1035,596 @@
     }
     if (!Number.isInteger(raw) || raw < 1 || raw > die) return null;
     return {mode: raw === die / 2 + 1 ? 'average' : 'roll', value: raw};
+  }
+
+  /* ---------- 2024 ----------
+     The same two steps for the 2024 rules. The sheet is read by names only (2024 card ids are unknown and 2014 ids mean nothing here):
+     spells by their Russian label or English name, features by the «Умение: Выбор» lines our export writes, everything else by labels.
+     What the sheet does not answer stays unset and is listed. */
+  const ABILITY_LABELS_2024 = {сила: 'strength', ловкость: 'dexterity', телосложение: 'constitution', интеллект: 'intelligence', мудрость: 'wisdom', харизма: 'charisma'};
+  const ABILITY_NAMES_2024 = {strength: 'Сила', dexterity: 'Ловкость', constitution: 'Телосложение', intelligence: 'Интеллект', wisdom: 'Мудрость', charisma: 'Харизма'};
+  // Longest part of a line that is parsed: the rest of a long line is description.
+  const MAX_LINE = 400;
+  const MAX_ITEMS = 200;
+
+  // Spell names of the 2024 catalogue: the Russian label and the English name, which is the id with spaces.
+  function spellIndex2024(D) {
+    const names = new Map(), labels = new Map();
+    const put = (name, id) => { const n = normalizeLabel(name); if (n && !names.has(n)) names.set(n, id); };
+    for (const [id, label] of Object.entries(D.creation.SPELL_NAMES || {})) labels.set(id, label);
+    for (const [id, spell] of Object.entries(D.spellData)) if (spell?.label) labels.set(id, spell.label);
+    for (const [id, label] of labels) { put(label, id); put(id.replace(/-/g, ' '), id); }
+    return {names, label: id => labels.get(id) || id};
+  }
+
+  /* Spell lines of a sheet: {id, cat, status, ability}. cat is the kind of source our export names (class, feat, tome, species,
+     invocation, other) or null for a free-text line. spells-level-N blocks may list bare names; the attacks block needs a spell word
+     or a bracketed English name, since weapons share names with spells («Дубинка»). */
+  function spellLines2024(sheet, classLabels, index) {
+    const out = [];
+    const find = name => index.names.get(normalizeLabel(name));
+    const category = source => !source ? null : classLabels.includes(source) ? 'class' : source.startsWith('посвященный в магию') || source.startsWith('черта') ? 'feat'
+      : source === 'книга теней' ? 'tome' : source === 'вид' ? 'species' : source.startsWith('воззвание') ? 'invocation' : source.startsWith('боевой стиль') ? 'style' : 'other';
+    const STATUSES = ['заговор', 'подготовлено', 'книга заклинаний', 'от вида', 'черта', 'воззвание', 'ритуал', 'умение', 'известно'];
+    const blocks = [...Object.keys(sheet.text || {}).filter(k => /^spells-level-\d+$/.test(k)).sort(), 'attacks'];
+    for (const key of blocks) {
+      const loose = key !== 'attacks';
+      for (const full of textLines(sheet.text?.[key]).slice(0, 10 * MAX_ITEMS)) {
+        const line = full.slice(0, MAX_LINE);
+        const list = /^(заговоры|заклинания|подготовленные|подготовлено|книга)[^:(]{0,40}:/i.exec(line);
+        if (list) {
+          const head = normalizeLabel(list[1]);
+          const status = head.startsWith('подготовл') ? 'подготовлено' : head === 'книга' ? 'книга заклинаний' : null;
+          for (const token of full.slice(list[0].length).split(/[,;]/).slice(0, MAX_ITEMS)) {
+            const id = find(token.slice(0, MAX_LABEL).replace(/[\s.]+$/, ''));
+            if (id) out.push({id, cat: null, status, ability: null});
+          }
+          continue;
+        }
+        // A spells block of free text may list bare names: «Щит, Доспехи мага».
+        if (loose && /[,;]/.test(line) && !/[([:]/.test(line)) {
+          for (const token of full.split(/[,;]/).slice(0, MAX_ITEMS)) { const id = find(token.slice(0, MAX_LABEL).replace(/[\s.]+$/, '')); if (id) out.push({id, cat: null, status: null, ability: null}); }
+          continue;
+        }
+        const open = line.indexOf('(');
+        const cut = line.search(/[([:—]/);
+        const bracket = /\[([^[\]]{2,80})\]/.exec(line);
+        const id = (bracket && find(bracket[1])) || find(cut < 0 ? line : line.slice(0, cut));
+        if (!id) continue;
+        const parts = open < 0 ? [] : line.slice(open + 1).split(';', 4);
+        const level = normalizeLabel((parts[0] || '').split(')')[0]);
+        const ours = /^(?:заговор|\d\s?й уровень|\d уровень)$/.test(level) && parts.length > 2;
+        if (!ours && !loose && !(bracket && find(bracket[1])) && !/заговор|уровень|круг/i.test(parts.join(';').split(')')[0])) continue;
+        let source = ours ? normalizeLabel(parts[1]) : null;
+        const statusText = ours ? normalizeLabel(parts[2].split(')')[0]) : '';
+        const status = STATUSES.includes(statusText) ? statusText : /подготовлен/i.test(line) ? 'подготовлено' : null;
+        if (source !== null && category(source) === 'other' && !STATUSES.includes(statusText)) source = null;
+        const ability = ours && parts[3] ? ABILITY_LABELS_2024[normalizeLabel(parts[3].split(',')[0])] || null : null;
+        out.push({id, cat: category(source), source, status, ability});
+      }
+    }
+    return out;
+  }
+
+  /* Options named by lines «Умение: Выбор: описание» (our export), or by lines headed by the choice's own name (free text).
+     Returns values in line order, each once; a line names at most the longest matching option. */
+  function namedOptions(lines, prefixes, options) {
+    const named = lineMatcher(prefixes, options);
+    return [...new Set(lines.map(named).filter(value => value !== null))];
+  }
+  // The same for one line at a time, with the option names prepared once: line -> value or null.
+  function lineMatcher(prefixes, options) {
+    const heads = prefixes.map(normalizeLabel);
+    // A bound choice («Мучительный взрыв: Мистический заряд») needs its name at the start and its target anywhere in the line.
+    const known = options.filter(o => o.value !== 'none').map(o => {
+      const [head, target] = String(o.value).includes(':') ? String(o.label).split(/: (.*)/) : [o.label];
+      return {value: o.value, need: target ? normalizeLabel(target) : '',
+        names: [normalizeLabel(head), normalizeLabel(String(o.value).split(':')[0].replace(/[-_]/g, ' '))].filter(n => n.length >= 3)};
+    });
+    return full => {
+      const line = full.slice(0, MAX_LINE);
+      const colon = line.indexOf(':');
+      const prefixed = colon > 0 && heads.includes(normalizeLabel(line.slice(0, colon)));
+      const body = prefixed ? line.slice(colon + 1) : line;
+      const whole = normalizeLabel(body);
+      const head = normalizeLabel(body.split(/[:—(.[]/)[0]);
+      // «Божественный орден (Защитник)», «Боевой стиль — Оборона».
+      const tail = prefixed ? null : /^([^:—(]{3,60})[:—(]\s*([^:—().;]{3,60})/.exec(body);
+      const second = tail && heads.includes(normalizeLabel(tail[1])) ? normalizeLabel(tail[2]) : null;
+      let best = null, size = 0;
+      for (const o of known) for (const n of o.names) {
+        if (n.length + o.need.length <= size || !(head === n || whole === n || second === n || (prefixed && whole.startsWith(n + ' ')))) continue;
+        if (o.need && !(' ' + whole + ' ').includes(' ' + o.need + ' ')) continue;
+        best = o.value;
+        size = n.length + o.need.length;
+      }
+      return best;
+    };
+  }
+
+  // «Черта: Бдительный: … (Человек)», or a free line headed by the feat's name; `origin` is the grant our export names in the last parentheses.
+  function featMentions(lines, D) {
+    const options = Object.entries(D.creation.FEATS).map(([value, feat]) => ({value, label: feat.label}));
+    const named = lineMatcher(['Черта'], options);
+    const out = [];
+    for (const line of lines) {
+      const id = named(line);
+      if (!id) continue;
+      const end = line.trimEnd();
+      const open = end.endsWith(')') ? end.lastIndexOf('(') : -1;
+      const note = open < 0 ? '' : normalizeLabel(end.slice(open + 1, -1).slice(0, 80));
+      const list = ['cleric', 'druid', 'wizard'].find(c => note === normalizeLabel(D.creation.CLASS_LABELS?.[c] || ''));
+      out.push({id, origin: note === 'человек' ? 'human' : note === 'предыстория' ? 'background' : null, list: list || null});
+    }
+    return out;
+  }
+
+  // Weapon labels of the «Оружейное мастерство: A — приём; B — приём» lines.
+  function masteryNames(lines, options) {
+    const byName = new Map();
+    for (const o of options) for (const n of [o.label, o.value.replace(/-/g, ' ')]) byName.set(normalizeLabel(n), o.value);
+    const found = [];
+    for (const line of lines) {
+      const m = /(?:оружейное мастерство|weapon mastery)/i.exec(line.slice(0, MAX_LINE));
+      if (!m) continue;
+      for (const token of line.slice(m.index + m[0].length, m.index + MAX_LINE).split(/[:;,.]/)) {
+        const id = byName.get(normalizeLabel(token.split(/[—–(]|\s-\s/)[0]));
+        if (id && !found.includes(id)) found.push(id);
+      }
+    }
+    return found;
+  }
+
+  // Pact weapon: «Оружие договора: кинжал» (attack line or weapon row).
+  function pactWeaponNames(sheet, lines, options) {
+    const rows = values(sheet.weaponsList).map(w => (isObject(w) ? plainText(w.name) : ''));
+    const found = [];
+    for (const line of [...lines, ...textLines(sheet.text?.attacks), ...rows]) {
+      const m = /^оружие договора\s*:\s*([^:(]{2,60})/i.exec(line.slice(0, MAX_LINE));
+      if (!m) continue;
+      const hit = options.find(o => normalizeLabel(o.label) === normalizeLabel(m[1]));
+      if (hit && !found.includes(hit.value)) found.push(hit.value);
+    }
+    return found;
+  }
+
+  // Equipment lines «Предмет × 2» as a sorted multiset of normalized names.
+  function sheetItems(sheet) {
+    const items = new Map();
+    for (const full of textLines(sheet.text?.equipment).slice(0, MAX_ITEMS)) {
+      const line = full.slice(0, MAX_LABEL);
+      const m = /[×xх]\s*(\d{1,4})$/.exec(line);
+      const name = normalizeLabel(m ? line.slice(0, m.index) : line);
+      if (name) items.set(name, (items.get(name) || 0) + (m ? Number(m[1]) : 1));
+    }
+    return items;
+  }
+  const itemKey = entries => [...entries].map(([name, count]) => `${name}*${count}`).sort().join('|');
+
+  /* Starting kits are taken only when the sheet lists exactly the items and the gold of one pair of packages.
+     Returns null, or {sure}: false when two instruments could have come from either source. */
+  function matchEquipment(character, sheet, D, ev) {
+    const items = sheetItems(sheet);
+    const gold = num(fieldValue(sheet.coins?.gp));
+    const wanted = itemKey(items);
+    const groups = D.creation.getChoices(character, creationContext(character, D));
+    const optionsFor = id => groups.find(g => g.id === id)?.options.map(o => o.value) || [];
+    const classKits = optionsFor('creation_equipment'), bgKits = optionsFor('creation_background_equipment');
+    if (!classKits.length || !bgKits.length || !finite(gold)) return null;
+    const toolsIn = ids => ids.filter(id => items.has(normalizeLabel(D.rules.TOOLS[id] || '')));
+    const instruments = [undefined, ...toolsIn(D.rules.INSTRUMENTS)], sets = [undefined, ...toolsIn(D.rules.GAMING_SETS)];
+    // The tool a kit takes from a proficiency choice (background tool, monk tool) is the one the sheet lists.
+    const backgroundSlot = `background:${character.background}:0:0`, classSlot = 'class:monk:1:0';
+    const listed = [undefined, ...toolsIn([...ev.tools])];
+    const hits = [];
+    let trials = 0;
+    for (const kit of classKits) for (const bgKit of bgKits) for (const instrument of instruments) for (const set of sets) for (const tool of listed) for (const own of character.class === 'monk' ? listed : [undefined]) {
+      if (++trials > 3000) return null;
+      if (tool && tool === own) continue;
+      const trial = {...character, creation_equipment: kit, creation_background_equipment: bgKit, creation_instrument: instrument, creation_gaming_set: set,
+        proficiencyChoices: {...character.proficiencyChoices, ...(tool ? {[backgroundSlot]: tool} : {}), ...(own ? {[classSlot]: own} : {})}};
+      const list = D.creation.getEquipment(trial);
+      if (itemKey(new Map(list.map(i => [normalizeLabel(i.label), i.quantity]))) !== wanted) continue;
+      if (D.creation.derive(trial, creationContext(trial, D)).money.gp !== gold) continue;
+      const needed = new Set(D.creation.getChoices(trial, creationContext(trial, D)).map(g => g.id));
+      const fields = {creation_equipment: kit, creation_background_equipment: bgKit,
+        ...(instrument && needed.has('creation_instrument') ? {creation_instrument: instrument} : {}), ...(set && needed.has('creation_gaming_set') ? {creation_gaming_set: set} : {})};
+      hits.push({kits: `${kit} ${bgKit}`, fields, slots: [[backgroundSlot, tool], [classSlot, own]].filter(([, value]) => value), key: JSON.stringify([fields, tool, own])});
+    }
+    if (new Set(hits.map(h => h.kits)).size !== 1) return null;
+    const [{fields, slots}] = hits;
+    Object.assign(character, fields);
+    const fits = () => D.rules.resolveProficiencies(character, D.creation.derive(character, creationContext(character, D))).slots;
+    for (const [id, tool] of slots) {
+      if (!fits().some(s => s.id === id && s.options.includes(tool))) continue;
+      for (const [other, value] of Object.entries(character.proficiencyChoices)) if (value === tool && other !== id) delete character.proficiencyChoices[other];
+      character.proficiencyChoices[id] = tool;
+    }
+    // Trials that differ only by a tool the kit does not use are one answer.
+    return {sure: new Set(hits.map(h => JSON.stringify([h.fields, D.creation.getEquipment({...character, ...h.fields, proficiencyChoices: {...character.proficiencyChoices, ...Object.fromEntries(h.slots)}})]))).size === 1};
+  }
+
+  // Worn armour and shield are proven by the sheet's armour class when only one combination gives it.
+  function matchArmor(character, sheet, D) {
+    const ac = num(fieldValue(sheet.vitality?.ac));
+    const groups = D.creation.getChoices(character, creationContext(character, D));
+    const armor = groups.find(g => g.id === 'creation_worn_armor'), shield = groups.find(g => g.id === 'creation_shield_equipped');
+    if (!armor && !shield) return;
+    const hits = [];
+    for (const worn of armor ? armor.options.map(o => o.value) : [null]) for (const held of shield ? shield.options.map(o => o.value) : [null]) {
+      const trial = {...character, ...(worn ? {creation_worn_armor: worn} : {}), ...(held ? {creation_shield_equipped: held} : {})};
+      if (D.rules.derivedStats(trial, D.creation.derive(trial, creationContext(trial, D))).ac === ac) hits.push({worn, held});
+    }
+    const only = field => new Set(hits.map(h => h[field])).size === 1 ? hits[0][field] : null;
+    if (armor && only('worn')) character.creation_worn_armor = only('worn');
+    if (shield && only('held')) character.creation_shield_equipped = only('held');
+  }
+
+  /* Spell groups filled from the sheet's spell lines: lines naming the group's source first, then free-text lines.
+     Returns {rows: Map(group id -> report data), used: ids}. */
+  function fillSpells2024(character, spells, D, ownClass) {
+    const species = new Set(D.creation.raceSpells(character).map(s => s.id));
+    const rows = new Map();
+    for (let pass = 0; pass < 6; pass++) {
+      let changed = false;
+      const taken = new Set();
+      rows.clear();
+      const groups = D.creation.getChoices(character, creationContext(character, D)).filter(g => g.section === 'spells');
+      for (const g of groups) {
+        const name = g.id.replace(/^creation_/, '');
+        const cat = /_magic_(?:cantrips|spell)$/.test(name) ? 'feat' : name.startsWith('tome_') ? 'tome' : 'class';
+        const options = new Set(g.options.map(o => o.value));
+        // The spellbook and the prepared list share lines; every other group takes its own line.
+        const shared = name === 'spellbook' || name === 'prepared';
+        const usable = line => options.has(line.id) && (shared || !taken.has(line))
+          && !(name === 'prepared' && line.status === 'книга заклинаний') && !(cat === 'class' && !ownClass && line.cat === null);
+        const tagged = spells.filter(line => line.cat === cat && usable(line));
+        // A sheet of our own export names every source: free-text lines only serve sheets that do not.
+        const free = spells.filter(line => line.cat === null && usable(line) && !species.has(line.id));
+        const spare = spells.filter(line => line.cat === null && usable(line) && species.has(line.id));
+        if (name === 'prepared') free.sort((a, b) => Number(b.status === 'подготовлено') - Number(a.status === 'подготовлено'));
+        const pool = [];
+        for (const line of [...tagged, ...free, ...spare]) if (!pool.some(x => x.id === line.id)) pool.push(line);
+        const picks = pool.slice(0, g.count);
+        if (!shared) for (const line of picks) taken.add(line);
+        if (!picks.length) continue;
+        const ids = picks.map(line => line.id);
+        const value = g.count === 1 ? ids[0] : ids;
+        rows.set(g.id, {label: g.label, ids, lines: picks, exact: ids.length === g.count && pool.length === g.count && picks.every(line => line.cat === cat)});
+        if (sameList(character[g.id], value)) continue;
+        character[g.id] = value;
+        changed = true;
+      }
+      if (!changed) break;
+    }
+    return rows;
+  }
+
+  function recognize2024(entry, D) {
+    const C = D.creation;
+    const sheet = isObject(entry.sheet) ? entry.sheet : {};
+    const info = isObject(sheet.info) ? sheet.info : {};
+    const text = isObject(sheet.text) ? sheet.text : {};
+    const sourceLevel = entry.level;
+    const report = [];
+    const add = (field, label, status, value, source = '') => report.push({field, label, status, value: String(value ?? '').replace(EMOJI, '').replace(/\s+/g, ' ').trim(), source: String(source ?? '')});
+    const character = {level: 1, proficiencyChoices: {}};
+    const context = () => creationContext(character, D);
+    const choicesNow = () => C.getChoices(character, context());
+    const lines = [...textLines(text.traits), ...textLines(text.features)].slice(0, 10 * MAX_ITEMS);
+
+    if (Array.isArray(entry.warnings) && entry.warnings.some(w => w?.code === 'edition_mismatch')) add('edition', 'Редакция листа', 'check', entry.sourceEdition, 'LSS');
+
+    const cls = resolveClasses(entry, sheet, D);
+    if (cls.start) character.class = cls.start.id;
+    add('class', 'Класс', cls.status, cls.parts.map(p => p.level ? `${p.optionLabel || p.label} ${p.level}` : (p.optionLabel || p.label)).join(' / '), entry.classText);
+    for (const part of cls.unknown) add('class_part', 'Класс не распознан', 'missing', part.label, entry.classText);
+
+    // Species and lineage. 2014 race names that 2024 does not have simply match nothing.
+    const raceText = String(entry.raceText || '').slice(0, MAX_LABEL);
+    const race = resolveRace(raceText.replace(/(^|[\s(—–-])(?:наследие|род)(?=$|[\s):])/gi, '$1').trim(), D.config);
+    if (race.race) {
+      character.race = race.race.value;
+      if (race.sub) character.race_sub = race.sub.value;
+      add('race', 'Вид', race.status, [race.race.label, race.sub?.label].filter(Boolean).join(' — '), entry.raceText);
+    } else if (race.ambiguous) add('race', 'Вид', 'check', `несколько видов с наследием: ${race.ambiguous.join(', ')}`, entry.raceText);
+    else add('race', 'Вид', 'missing', '', entry.raceText);
+    if (race.race?.suboptions?.length && !race.sub) add('race_sub', 'Наследие', 'missing', '', entry.raceText);
+    const leftovers = [...race.leftovers];
+
+    const bgText = entry.backgroundText || '';
+    const bg = matchWithRemainder(bgText, optionsOf(D.config, 'background'), 4);
+    if (bg.option) { character.background = bg.option.value; add('background', 'Предыстория', bg.status, bg.option.label, bgText); }
+    else add('background', 'Предыстория', 'missing', '', bgText);
+
+    applyAlignment(character, info, D, add);
+
+    const stats = isObject(sheet.stats) ? sheet.stats : null;
+    if (stats) {
+      const finals = {};
+      for (const [code, id] of Object.entries(ABILITY_CODES)) finals[id] = num(fieldValue(stats[code]?.score ?? stats[code]));
+      const solved = solveAbilities({race: character.race, race_sub: character.race_sub, background: character.background}, finals, D);
+      character.abilities = solved.abilities;
+      character.abilityMethod = solved.method;
+      if (solved.plan) character.abilityBonusPlan = solved.plan;
+      if (Object.keys(solved.choices).length) character.abilityBonusChoices = solved.choices;
+      const shown = ABILITY_IDS.map(id => `${finite(solved.abilities[id]) ? solved.abilities[id] : '?'}`).join(', ');
+      const method = solved.method === 'standard' ? 'Стандартный набор' : solved.method === 'point_buy' ? 'Покупка характеристик' : 'Вручную';
+      const note = !character.background ? ' — это итоговые значения листа: после выбора предыстории вычтите её прибавки' : solved.unresolved ? ' — прибавки предыстории не сходятся с листом' : ' (до прибавок предыстории)';
+      add('abilities', 'Характеристики', solved.unresolved || solved.check ? 'check' : 'recognized', `${method}: ${shown}${note}`, 'Итоговые значения LSS');
+      if (!solved.unresolved) add('abilityBonusChoices', 'Прибавки предыстории', solved.check ? 'check' : 'recognized',
+        Object.entries(D.rules.abilityBonuses(character)).map(([id, n]) => `${ABILITY_NAMES_2024[id]} +${n}`).join(', '), 'Итоговые значения LSS');
+    } else add('abilities', 'Характеристики', 'missing', '', 'stats');
+
+    applyTexts(character, sheet, add);
+
+    const ev = sheetProficiencies(sheet, D);
+    const classLabels = unique([...cls.parts.map(p => p.optionLabel || p.label), character.class ? C.CLASS_LABELS?.[character.class] : ''].filter(Boolean).map(normalizeLabel));
+    const index = spellIndex2024(D);
+    const sheetSpells = spellLines2024(sheet, classLabels, index);
+    const multiclass = cls.parts.length > 1;
+    const startLabel = normalizeLabel(cls.start ? cls.start.optionLabel || cls.start.label : '');
+    // A multiclass sheet names the class of each line: the other class's lines are not candidates of the level-1 choices.
+    const spells = multiclass ? sheetSpells.map(s => (s.cat === 'class' && s.source !== startLabel ? {...s, cat: 'other'} : s)) : sheetSpells;
+    const feats = featMentions(lines, D);
+    const notes = new Map();
+    const set = (g, ids, status, source) => {
+      character[g.id] = g.count === 1 ? ids[0] : ids;
+      notes.set(g.id, {label: g.label, status, source, value: ids.map(id => g.options.find(o => o.value === id)?.label || id).join(', ')});
+    };
+
+    if (character.class) {
+      // Invocation and order first: they decide which further groups exist. Only unset groups are visited, to a fixed point.
+      const answer = g => {
+        const name = g.id.replace(/^creation_/, '');
+        const sure = (ids, source = 'LSS') => { if (!ids.length) return false; const picks = ids.slice(0, g.count); set(g, picks, ids.length === g.count ? 'recognized' : 'check', source); return true; };
+        if (name === 'order') return sure(namedOptions(lines, ['Божественный орден', 'Природный орден'], g.options), 'LSS: черты');
+        if (name === 'style') return sure(namedOptions(lines, ['Боевой стиль'], g.options), 'LSS: черты');
+        if (name === 'invocation') {
+          const ids = namedOptions(lines, ['Воззвание', 'Таинственное воззвание'], g.options);
+          // A level-2 sheet lists three invocations: the one the sheet's own data proves goes to level 1.
+          const proven = ids.find(id => (id === 'pact-of-the-tome' && spells.some(s => s.cat === 'tome')) || (id === 'pact-of-the-blade' && lines.concat(textLines(text.attacks)).some(l => /^оружие договора/i.test(l))));
+          return sure(proven ? [proven, ...ids.filter(id => id !== proven)] : ids, 'LSS: черты');
+        }
+        if (name === 'pact_weapon') return sure(pactWeaponNames(sheet, lines, g.options));
+        if (name === 'weapon_mastery') return sure(masteryNames(lines, g.options), 'LSS: черты');
+        if (name === 'size') {
+          const line = lines.map(l => /^(?:размер|size)\s*:\s*(маленьк|средн|small|medium)/i.exec(l.slice(0, 80))).find(Boolean);
+          return line ? sure([/^(?:маленьк|small)/i.test(line[1]) ? 'small' : 'medium']) : false;
+        }
+        if (name === 'dragonborn_ancestry') {
+          const own = padLines(lines.filter(l => /наследие драконов|драконье наследие|draconic ancestry/i.test(l.slice(0, 80))).map(l => l.slice(0, MAX_LINE)));
+          const hit = (o, list) => list.some(line => line.includes(' ' + normalizeLabel(o.label) + ' '));
+          let found = g.options.filter(o => hit(o, own));
+          if (found.length !== 1) found = g.options.filter(o => leftovers.some(part => matchOption(part, [o], 4).option));
+          if (found.length !== 1) return false;
+          const at = leftovers.findIndex(part => matchOption(part, found, 4).option);
+          if (at >= 0) leftovers.splice(at, 1);
+          return sure([found[0].value], 'LSS: черты');
+        }
+        if (name === 'high_elf_cantrip') return sure(unique(spells.filter(s => s.cat === 'species' && g.options.some(o => o.value === s.id)).map(s => s.id)));
+        if (name === 'racial_spell_ability') {
+          const found = unique(spells.filter(s => s.cat === 'species' && s.ability).map(s => s.ability));
+          return found.length === 1 ? sure(found) : false;
+        }
+        if (name === 'human_feat') {
+          let found = feats.filter(f => f.origin === 'human');
+          if (!found.length) {
+            // Without the grant named: the feat lines minus the background's one.
+            const rest = feats.filter(f => f.origin !== 'background');
+            const own = D.rules.BACKGROUNDS[character.background]?.feat;
+            const at = rest.length === feats.length ? rest.findIndex(f => f.id === own) : -1;
+            if (at >= 0) rest.splice(at, 1);
+            found = rest;
+          }
+          const ids = unique(found.map(f => f.id)).filter(id => g.options.some(o => o.value === id));
+          if (ids.length !== 1) return false;
+          set(g, ids, found[0].origin === 'human' ? 'recognized' : 'check', 'LSS: черты');
+          return true;
+        }
+        if (name === 'human_magic_list') {
+          const named = feats.find(f => f.id === 'magic-initiate' && f.list && g.options.some(o => o.value === f.list));
+          if (named) return sure([named.list], 'LSS: черты');
+          // The spells of the background's Magic Initiate are set aside first; the rest must fit one list only.
+          const rest = spells.filter(s => s.cat === 'feat');
+          const bgList = D.rules.BACKGROUNDS[character.background]?.featList;
+          if (bgList) for (const [level, room] of [[0, 2], [1, 1]]) for (let n = 0; n < room; n++) {
+            const at = rest.findIndex(s => C.spellList(bgList, level).includes(s.id));
+            if (at >= 0) rest.splice(at, 1);
+          }
+          const fit = rest.length ? g.options.filter(o => rest.every(s => [...C.spellList(o.value, 0), ...C.spellList(o.value, 1)].includes(s.id))) : [];
+          return fit.length === 1 ? sure([fit[0].value], 'LSS: заклинания') : false;
+        }
+        return false;
+      };
+      const nonSpell = () => {
+        let changed = false;
+        for (const g of choicesNow()) if (g.section !== 'spells' && g.section !== 'equipment' && !values(character[g.id]).length && answer(g)) changed = true;
+        return changed;
+      };
+      for (let round = 0; round < 4 && nonSpell(); round++);
+    }
+
+    // Spells. The class groups of a multiclass sheet take only lines that name the starting class.
+    const rows = character.class ? fillSpells2024(character, spells, D, !multiclass) : new Map();
+    // The ability of each Magic Initiate is written on its spell lines.
+    for (const g of character.class ? choicesNow() : []) {
+      const owner = /^creation_(.+)_magic_ability$/.exec(g.id)?.[1];
+      if (!owner || values(character[g.id]).length) continue;
+      const found = unique([`creation_${owner}_magic_cantrips`, `creation_${owner}_magic_spell`].flatMap(id => (rows.get(id)?.lines || []).map(line => line.ability)).filter(Boolean));
+      if (found.length === 1) set(g, found, 'recognized', 'LSS');
+    }
+    for (const [id, row] of rows) {
+      const rest = sourceLevel === 2 && !row.exact ? ' Остальные заклинания листа учитываются при восстановлении 2-го уровня.' : '';
+      notes.set(id, {label: row.label, status: row.exact ? 'recognized' : 'check', source: 'LSS', value: row.ids.map(index.label).join(', ') + (row.exact ? '' : ' — проверьте заклинания.') + rest});
+    }
+
+    // Values that are no longer offered are dropped.
+    for (const g of choicesNow()) {
+      const selected = values(character[g.id]);
+      if (!selected.length) continue;
+      const valid = selected.filter(id => g.options.some(o => o.value === id));
+      if (valid.length === selected.length) continue;
+      if (valid.length) character[g.id] = g.count === 1 ? valid[0] : valid;
+      else { delete character[g.id]; notes.delete(g.id); }
+    }
+
+    let prof = placeProficiencies(character, ev, D);
+    const kits = character.class && character.background ? matchEquipment(character, sheet, D, ev) : null;
+    if (kits) {
+      prof = placeProficiencies(character, ev, D);
+      // A level-2 armour class may include a second class's formula or the Defense style: then it proves nothing about level 1.
+      const defense = !(character.class === 'fighter' && !multiclass) && namedOptions(lines, ['Боевой стиль'], [{value: 'defense', label: C.STYLES.defense[0]}]).length > 0;
+      if (sourceLevel === 1 || (!defense && !['barbarian', 'monk'].includes(cls.second?.id))) matchArmor(character, sheet, D);
+      for (const g of choicesNow()) {
+        const selected = values(character[g.id]);
+        if (g.section === 'equipment' && selected.length) notes.set(g.id, {label: g.label, status: kits.sure || !/instrument/.test(g.id) ? 'recognized' : 'check', source: 'LSS: снаряжение', value: selected.map(id => g.options.find(o => o.value === id)?.label || id).join(', ')});
+      }
+    }
+    for (const [id, note] of notes) if (values(character[id]).length) add(id, note.label, note.status, note.value, note.source);
+
+    const names = list => list.map(id => D.rules.LABELS[id] || id).join(', ');
+    const placed = new Set([...prof.skills, ...prof.tools, ...prof.languages]);
+    const unplaced = [...ev.all].filter(id => !placed.has(id));
+    const proven = list => list.filter(id => ev.all.has(id));
+    if (proven(prof.skills).length) add('skills', 'Навыки', [...ev.skills].some(id => !placed.has(id)) ? 'check' : 'recognized', names(proven(prof.skills)), 'LSS');
+    if (proven(prof.tools).length) add('tools', 'Инструменты', 'recognized', names(proven(prof.tools)), 'LSS');
+    if (proven(prof.languages).length) add('languages', 'Языки', 'recognized', names(proven(prof.languages)), 'LSS');
+    if (unplaced.length) add('proficiencies_unplaced', 'Владения из листа без места в выборах', 'check', names(unplaced), 'LSS: проверьте в мастере');
+    for (const slot of prof.slots) if (!character.proficiencyChoices[slot.id]) add('proficiency:' + slot.id, slot.label, 'missing', '', 'LSS: в листе нет подходящего владения');
+
+    if (character.class) {
+      const open = choicesNow().filter(g => !g.optional && values(character[g.id]).length < g.count);
+      if (open.some(g => g.section === 'equipment')) add('equipment', 'Снаряжение', 'missing', 'выберите стартовый комплект — инвентарь из LSS сохранится при выгрузке', 'LSS');
+      for (const g of open) if (g.section !== 'equipment' && !values(character[g.id]).length) add(g.id, g.label, 'missing', '', 'LSS: в листе нет этого выбора');
+      // Level 1: a spell of the sheet that no choice and no source holds is shown, not dropped in silence.
+      if (sourceLevel === 1) {
+        const held = new Set([...C.derive(character, context()).spells.map(s => s.id), ...choicesNow().filter(g => g.section === 'spells').flatMap(g => values(character[g.id]))]);
+        const lost = unique(spells.map(s => s.id).filter(id => !held.has(id)));
+        if (lost.length) add('spells_unplaced', 'Заклинания из листа без места в выборах', 'check', lost.map(index.label).join(', '), 'LSS: проверьте в мастере');
+      }
+    }
+    const cards = isObject(entry.wrapper?.spells) ? ['prepared', 'book', 'slotless'].reduce((n, key) => n + values(entry.wrapper.spells[key]).length, 0) : 0;
+    if (cards) add('spell_cards', 'Карточки заклинаний LSS', 'check', `${cards}: карточки 2024 мастеру неизвестны, заклинания взяты только из текста листа`, 'LSS');
+    if (leftovers.length && character.race) add('race_extra', 'Вид: не распознано', 'check', leftovers.join(', '), entry.raceText);
+
+    let restore = null;
+    if (sourceLevel === 2) {
+      const restoreClass = multiclass ? cls.second : cls.start;
+      const restoreLabel = restoreClass ? restoreClass.optionLabel || restoreClass.label : '';
+      const hpMax = num(fieldValue(sheet.vitality?.['hp-max']));
+      restore = {
+        classId: restoreClass?.id || null,
+        classLabel: restoreLabel,
+        hpMax: finite(hpMax) ? hpMax : null,
+        spellIds: unique(sheetSpells.map(s => s.id)),
+        spells: sheetSpells.map(s => ({id: s.id, cat: s.cat, source: s.source || null, status: s.status, ability: s.ability})).slice(0, MAX_ITEMS),
+        skillIds: [...ev.skills], expertiseIds: [...ev.expertise], languageIds: [...ev.languages], toolIds: [...ev.tools],
+        pactWeapons: pactWeaponNames(sheet, lines, Object.entries(C.weaponChoices).map(([value, item]) => ({value, label: item.label}))),
+        lines: lines.map(line => line.slice(0, MAX_LINE)).slice(0, 4 * MAX_ITEMS)
+      };
+      if (restore.classId) add('restore', 'Уровень 2 из листа', 'check', `${restoreLabel}: выборы 2-го уровня восстановятся при повышении`, entry.classText);
+      else add('restore', 'Уровень 2 из листа', 'missing', 'Второй класс не распознан — выберите класс при повышении', entry.classText);
+    }
+    return finishImport(entry, character, report, restore);
+  }
+
+  /* 2024 restore plan. The engine seeds defaults (the current prepared list, «Не заменять»); the sheet's evidence is laid over them,
+     normalize running after every change. A group takes its candidates only when they all fit; a swap is never guessed. */
+  function restorePlan2024(character, context, D) {
+    const restore = character.lssImport.restore;
+    const L = D.levelup;
+    if (!L) throw new Error('LssImport: нужна зависимость правил повышения уровня 2024.');
+    const normalize = p => (L.normalize ? L.normalize(character, p, context) : p);
+    let p = L.begin(character, context);
+    if (restore.classId !== character.class) p = L.selectClass(character, p, restore.classId, context);
+    const state = L.inspect(character, context).state;
+    const lines = restore.lines || [];
+    const classLabel = normalizeLabel(restore.classLabel);
+    // A multiclass sheet names the class of every spell line: lines of the other class are not candidates.
+    const multiclass = restore.classId !== character.class;
+    const sheetSpells = restore.spells || [];
+    const species = new Set(D.creation.raceSpells(character).map(s => s.id));
+    // What this class already has: a second class may prepare a spell the first one has too.
+    const held = new Set(multiclass ? [] : [...values(state.known), ...values(state.book), ...values(state.cantrips)]);
+    const featHeld = new Set(Object.values(state.feats || {}).flatMap(feat => [...values(feat.cantrips), ...values(feat.spell)]));
+    const proficiencies = context.proficiencies || {};
+    const set = new Set();
+    const spellCandidates = (name, options) => {
+      const lineIds = test => unique(sheetSpells.filter(s => options.has(s.id) && test(s)).map(s => s.id));
+      const fromClass = s => (s.cat === 'class' && (!multiclass || s.source === classLabel)) || (s.cat === null && !species.has(s.id));
+      if (name === 'prepared') {
+        const marked = lineIds(s => fromClass(s) && s.status === 'подготовлено');
+        return marked.length ? marked : lineIds(s => fromClass(s) && s.status !== 'книга заклинаний');
+      }
+      if (name === 'style_cantrips') return lineIds(s => s.cat === 'style' || s.cat === null);
+      if (name === 'tome_cantrips' || name === 'tome_rituals') return lineIds(s => s.cat === 'tome' || s.cat === null);
+      // Magic Initiate taken as a lesson: the feat lines the origin feats do not hold.
+      if (/^lesson_.*_magic_(?:cantrips|spell)$/.test(name)) return lineIds(s => s.cat === 'feat' && !featHeld.has(s.id));
+      // A swap is never guessed.
+      if (/_(?:add|remove)$/.test(name) && name !== 'book_add') return [];
+      return lineIds(s => fromClass(s) && !held.has(s.id));
+    };
+    const candidates = g => {
+      const name = g.id.replace(/^[a-z]+:(?=creation_|entry_|proficiency:)/, '').replace(/^creation_/, '');
+      const options = new Set(g.options.map(o => o.value).filter(v => v !== 'none'));
+      const all = (...tables) => options.size > 0 && [...options].every(id => tables.some(table => Object.hasOwn(table, id)));
+      if (g.section === 'spells') return spellCandidates(name, options);
+      if (name === 'invocation' || name === 'invocations') return namedOptions(lines, ['Воззвание', 'Таинственное воззвание'], g.options).filter(id => !values(state.invocations).includes(id));
+      if (name === 'metamagic') return namedOptions(lines, ['Метамагия'], g.options);
+      if (name === 'maneuvers') return namedOptions(lines, ['Приём'], g.options);
+      if (name === 'style') return namedOptions(lines, ['Боевой стиль'], g.options);
+      if (name === 'order') return namedOptions(lines, ['Божественный орден', 'Природный орден'], g.options);
+      if (name === 'pact_weapon') return restore.pactWeapons || [];
+      if (name === 'weapon_mastery') return masteryNames(lines, g.options);
+      if (/_magic_(?:list|ability)$/.test(name)) {
+        const found = sheetSpells.filter(s => s.cat === 'feat' && !featHeld.has(s.id));
+        if (name.endsWith('_ability')) return unique(found.map(s => s.ability).filter(Boolean));
+        const fit = found.length ? [...options].filter(list => found.every(s => [...D.creation.spellList(list, 0), ...D.creation.spellList(list, 1)].includes(s.id))) : [];
+        return fit.length === 1 ? fit : [];
+      }
+      const expert = /expert|компетент|scholar/i.test(`${name} ${g.label}`);
+      if (all(D.rules.SKILLS)) {
+        const have = new Set(expert ? proficiencies.expertise || [] : proficiencies.skills || []);
+        return (expert ? restore.expertiseIds : restore.skillIds || []).filter(id => options.has(id) && !have.has(id));
+      }
+      if (all(D.rules.SKILLS, D.rules.TOOLS, D.rules.LANGUAGES)) {
+        const have = new Set([...(proficiencies.skills || []), ...(proficiencies.tools || []), ...(proficiencies.languages || [])]);
+        return [...(restore.skillIds || []), ...(restore.toolIds || []), ...(restore.languageIds || [])].filter(id => options.has(id) && !have.has(id));
+      }
+      return namedOptions(lines, [g.label], g.options);
+    };
+    const step = spellPhase => {
+      let changed = false;
+      const groups = L.getChoices(character, p, context);
+      for (const g of groups) {
+        if (/(?:_remove|_add|style_change)$/.test(g.id) && !/(^|:)book_add$/.test(g.id)) continue;
+        if ((g.section === 'spells') !== spellPhase || set.has(g.id) || /(^|:)subclass$/.test(g.id)) continue;
+        let cands = unique(candidates(g)).filter(id => g.options.some(o => o.value === id));
+        // The slots of one feat are interchangeable: they take the sheet's extra proficiencies in turn.
+        const family = /^(proficiency:.*):\d+$/.exec(g.id)?.[1];
+        const siblings = family ? groups.filter(h => h.id.startsWith(family + ':') && !set.has(h.id)).length : 0;
+        if (family && cands.length <= siblings) cands = cands.slice(0, g.count);
+        if (!cands.length || cands.length > g.count) continue;
+        const current = values(p.choices[g.id]);
+        // A partly listed prefilled list keeps the current spells in its free places.
+        if (cands.length < g.count) cands = [...cands, ...current.filter(id => !cands.includes(id))].slice(0, g.count);
+        set.add(g.id);
+        const value = g.count === 1 ? cands[0] : cands;
+        if (sameList(p.choices[g.id], value)) continue;
+        p = normalize({...p, choices: {...p.choices, [g.id]: value}});
+        changed = true;
+        break;
+      }
+      return changed;
+    };
+    for (let round = 0; round < 60; round++) if (!step(false) && !step(true)) break;
+
+    const base = L.derive(character, context, context.baseExtras || {});
+    const hpBefore = D.rules.derivedStats(character, base).hp;
+    const info = L.hpGain(character, p, context);
+    const inferred = inferHpRoll({hpMax: restore.hpMax, hpBefore, constitutionMod: info.constitution, bonus: info.bonus, die: info.die});
+    return {...p, hp: inferred || {mode: 'average', value: info.die / 2 + 1}, lssHpInferred: !!inferred, step: 0};
   }
 
   return {MAX_FILE_CHARS, MAX_STORED_CHARS, readLssFile, num, plainText, htmlToText, normalizeLabel, sanitizeWrapper, classLevels,

@@ -18,7 +18,6 @@ let editionSwitching = false;
 let editionNotice = '';
 const editionStash = new Map();
 
-const STORAGE_KEY = 'dnd-character-draft-v2';
 const EDITION_KEY = 'dnd-character-edition';
 const DEFAULT_FLOW = ['class', 'race', 'background', 'abilities', 'mechanics', 'general', 'proficiencies'];
 const ABILITY_LABELS = [
@@ -58,7 +57,8 @@ function activeRules() { return activeEdition().rules; }
 function activeCreation() { return activeEdition().creation; }
 function activeSpells() { return activeEdition().spells; }
 function activeTerms() { return activeEdition().terms; }
-function advancementEnabled() { return typeof LevelUpRules !== 'undefined' && activeEdition().advancement; }
+function activeLevelUp() { return activeEdition().levelup; }
+function advancementEnabled() { return !!activeLevelUp() && activeEdition().advancement; }
 function stepLabel(page) { return page.id === 'race' ? activeTerms().race : STEP_LABELS[page.id] || page.title; }
 
 function readSavedEdition() {
@@ -102,6 +102,7 @@ async function switchEdition(id) {
   lssLoadSequence++;
   lastExportNotice = '';
   lssFlash = '';
+  lssAdvancementNotice = '';
   pickerState.clear();
   Object.assign(raceViewState, { filter: 'all', query: '', sort: 'fit' });
   Editions.select(target.id);
@@ -181,7 +182,7 @@ function renderLoading() {
 async function loadConfig() {
   renderLoading();
   try {
-    if (typeof LevelUpRules === 'undefined' || typeof LevelUpData === 'undefined' || typeof showAdvancement !== 'function' || typeof CharacterRules === 'undefined' || typeof CreationOptions === 'undefined' || typeof LssExport === 'undefined' || typeof LssImport === 'undefined' || typeof SpellInfo === 'undefined' || typeof Editions === 'undefined' || Editions.list.some(edition => !edition.rules || !edition.creation || !edition.spells) || typeof renderMechanics !== 'function' || typeof renderCharacterSheet !== 'function') throw new Error('Не удалось загрузить модули правил. Обновите страницу или проверьте доступность файлов приложения.');
+    if (typeof LevelUpRules === 'undefined' || typeof LevelUpData === 'undefined' || typeof showAdvancement !== 'function' || typeof CharacterRules === 'undefined' || typeof CreationOptions === 'undefined' || typeof LssExport === 'undefined' || typeof LssImport === 'undefined' || typeof SpellInfo === 'undefined' || typeof Classes2024 === 'undefined' || typeof LevelUpRules2024 === 'undefined' || typeof Editions === 'undefined' || Editions.list.some(edition => !edition.rules || !edition.creation || !edition.spells || !edition.levelup) || typeof renderMechanics !== 'function' || typeof renderCharacterSheet !== 'function') throw new Error('Не удалось загрузить модули правил. Обновите страницу или проверьте доступность файлов приложения.');
     const edition = Editions.select(readSavedEdition());
     applyEditionConfig(await fetchEditionConfig(edition));
     restoreDraft();
@@ -307,12 +308,12 @@ function restoreDraft() {
     character = { ...base, ...draft.character };
     restoreLssOriginal();
     if (advancementEnabled()) {
-      const upgraded = LevelUpRules.upgradeLegacyFoundation(character, getAdvancementContext());
+      const upgraded = activeLevelUp().upgradeLegacyFoundation(character, getAdvancementContext());
       if (upgraded !== character) {
         // Persist before validation can route an incomplete draft to editable creation.
         character = upgraded;
         try {
-          window.localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...draft, character }));
+          window.localStorage.setItem(activeEdition().storageKey, JSON.stringify({ ...draft, character }));
           markDraftSaved(true);
         } catch (error) {
           markDraftSaved(false);
@@ -323,19 +324,19 @@ function restoreDraft() {
       // The migration is best-effort: a malformed ledger must never reach the outer catch, which would discard the hero.
       try {
         const entries = character.advancement?.entries;
-        if (!character.creation_campaign_permission && LevelUpRules.subclass(character)?.restrictions
+        if (activeEdition().legacyMigrations && !character.creation_campaign_permission && activeLevelUp().subclass(character)?.restrictions
           && Array.isArray(entries)
           && entries.some(entry => entry && typeof entry === 'object' && (!entry.classId || entry.classId === character.class) && entry.choices?.campaign_permission === 'yes')) {
           character = { ...character, creation_campaign_permission: 'yes' };
           try {
-            window.localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...draft, character }));
+            window.localStorage.setItem(activeEdition().storageKey, JSON.stringify({ ...draft, character }));
             markDraftSaved(true);
           } catch (error) {
             markDraftSaved(false);
           }
         }
       } catch (error) {
-        // Skip the migration; damaged ledgers are reported by LevelUpRules.inspect.
+        // Skip the migration; damaged ledgers are reported by inspect.
       }
     }
     if (draft.pageId === 'result') {
@@ -1387,6 +1388,7 @@ function showResult(container) {
   summary.appendChild(createElement('h3', '', 'Персонаж'));
   const summaryGrid = createElement('dl', 'summary-grid');
   appendDefinition(summaryGrid, 'Классы', classOption && characterClassLabel(character, getCreationExtras()));
+  if (activeEdition().showSubclasses) appendDefinition(summaryGrid, 'Подклассы', advancementSubclassLabel(getCreationExtras()));
   appendDefinition(summaryGrid, activeTerms().race, race && race.label);
   appendDefinition(summaryGrid, activeTerms().subrace, subrace && subrace.label);
   appendDefinition(summaryGrid, 'Предыстория', background && background.label);
@@ -1472,12 +1474,12 @@ function showResult(container) {
     }
   }
   const missingCards = [...new Set(getCreationExtras().spells.filter(spell => activeEdition().id !== '2014' || !LssExport.SPELL_IDS[spell.id]).map(spell => spell.label))];
-  if (missingCards.length && activeEdition().id !== '2014') source.appendChild(createElement('p', '', 'Карточки заклинаний 2024 года мастер пока не подставляет. Все заклинания сохранятся текстом в разделе «Атаки и заклинания»; карточки добавьте на сайте вручную.'));
+  if (missingCards.length && activeEdition().id !== '2014') source.appendChild(createElement('p', '', character.lssImport && lssOriginalMatches() ? activeEdition().lssCardsNote : 'Карточки заклинаний 2024 года мастер пока не подставляет. Все заклинания сохранятся текстом в разделе «Атаки и заклинания»; карточки добавьте на сайте вручную.'));
   else if (missingCards.length) source.appendChild(createElement('p', '', `В каталоге карточек LSS нет: ${missingCards.join(', ')}. Они сохранятся текстом в разделе «Атаки и заклинания»; карточки нужно добавить на сайте вручную.`));
   result.appendChild(source);
 
   // While a level-2 sheet is not restored yet, the export is not shown at all: it would be below the imported level.
-  const ledgerNow=advancementEnabled()?LevelUpRules.inspect(character,getAdvancementContext()):null;
+  const ledgerNow=advancementEnabled()?activeLevelUp().inspect(character,getAdvancementContext()):null;
   const restoring=!!ledgerNow&&!ledgerNow.errors.length&&lssRestoreNeeded(ledgerNow);
   if(!restoring){
   const exportDetails = createElement('details', 'export-details');
@@ -1511,7 +1513,7 @@ function showResult(container) {
   let notes=[];
   if(advancementEnabled()) {
     const ledger=ledgerNow;
-    // Warnings are already worded with human-readable group and option names (LevelUpRules.label). Only a saved key the rules no longer know at all (a vanished group) falls back to the key itself, so such a note may contain the raw key.
+    // Warnings are already worded with human-readable group and option names (the level-up rules' label). Only a saved key the rules no longer know at all (a vanished group) falls back to the key itself, so such a note may contain the raw key.
     notes=ledger.errors.length?[]:(ledger.warnings||[]).map(w=>w.message);
     if(ledger.errors.length) {
       status.textContent='Журнал повышения требует исправления: '+ledger.errors[0].message;
@@ -1521,7 +1523,6 @@ function showResult(container) {
     else if(ledger.state.level<3){const advance=createElement('button','primary-button',`Повысить до ${ledger.state.level+1}-го уровня`);advance.type='button';advance.addEventListener('click',startAdvancement);actions.appendChild(advance);}
     else status.textContent='Поддерживается прокачка до 3-го уровня включительно.';
   }
-  else status.textContent='Повышение уровня по правилам 2024 года пока не поддерживается: лист рассчитан на 1-й уровень.';
   actions.appendChild(copy);
   actions.appendChild(download);
   actions.appendChild(restart);
@@ -1549,8 +1550,8 @@ function appendDefinition(list, term, value) {
 
 function getExportData() {
   lastExportNotice = '';
-  if (advancementEnabled() && character.lssImport) { const ledger = LevelUpRules.inspect(character, getAdvancementContext()); if (!ledger.errors.length && lssRestoreNeeded(ledger)) throw new Error(`Сначала восстановите ${character.lssImport.sourceLevel}-й уровень из листа — иначе в LSS попадёт персонаж ниже исходного уровня.`); }
-  if(advancementEnabled()){const errors=LevelUpRules.inspect(character,getAdvancementContext()).errors;if(errors.length)throw new Error(errors[0].message);if(character.pendingAdvancement?.foundation!==undefined&&character.pendingAdvancement.foundation!==LevelUpRules.foundation(character))throw new Error('Основные выборы изменились. Сначала явно сбросьте зависимую прокачку.');}
+  if (advancementEnabled() && character.lssImport) { const ledger = activeLevelUp().inspect(character, getAdvancementContext()); if (!ledger.errors.length && lssRestoreNeeded(ledger)) throw new Error(`Сначала восстановите ${character.lssImport.sourceLevel}-й уровень из листа — иначе в LSS попадёт персонаж ниже исходного уровня.`); }
+  if(advancementEnabled()){const errors=activeLevelUp().inspect(character,getAdvancementContext()).errors;if(errors.length)throw new Error(errors[0].message);if(character.pendingAdvancement?.foundation!==undefined&&character.pendingAdvancement.foundation!==activeLevelUp().foundation(character))throw new Error('Основные выборы изменились. Сначала явно сбросьте зависимую прокачку.');}
   const invalid = findFirstInvalidPage();
   if (invalid) throw new Error(`Персонаж не завершён: ${invalid.errors[0].message}`);
   const race = getSelectedRace();
@@ -1602,9 +1603,8 @@ function downloadCharacterData() {
 
 /* ---------- Long Story Short import ----------
    The sheet is read into memory and shown on its own screen; the draft changes only after «Начать проверку».
-   The sheet copy (up to about 1 MB) is kept out of the draft: lssOriginal in memory, persisted once under LSS_ORIGINAL_KEY. */
+   The sheet copy (up to about 1 MB) is kept out of the draft: lssOriginal in memory, persisted once per edition under lssOriginalKey(). */
 const LSS_CHIPS = {recognized: ['is-recognized', 'распознано'], check: ['is-check', 'проверьте'], missing: ['is-missing', 'выберите']};
-const LSS_ORIGINAL_KEY = `${STORAGE_KEY}:lss-original`;
 const LSS_TOO_LARGE = 'Файл слишком большой для листа персонажа. Скачайте лист из LSS заново.';
 const LSS_NOTE_QUOTA = 'Исходный лист слишком большой для сохранения в браузере: после перезагрузки страницы заметки и снаряжение из него не перенесутся.';
 const LSS_NOTE_OVERSIZED = 'Лист слишком большой — JSON выгрузится без заметок, снаряжения и монет из LSS; не удаляйте старый лист.';
@@ -1613,8 +1613,13 @@ const LSS_NOTE_UNAVAILABLE = 'Браузер не сохраняет черно�
 const LSS_NOTE_RELOAD = 'Исходный лист из LSS не найден в браузере: JSON выгрузится без заметок и снаряжения из LSS. Прикрепите лист снова — персонаж не изменится.';
 
 function lssDeps() {
-  return {config, rules: CharacterRules, creation: CreationOptions, levelup: LevelUpRules, spellIds: LssExport.SPELL_IDS, spellData: LevelUpData.spells};
+  const classic = activeEdition().id === '2014';
+  // Spell card ids are known for the 2014 catalogue only: a 2024 sheet never gets them.
+  return {edition: activeEdition().id, config, rules: activeRules(), creation: activeCreation(), levelup: activeLevelUp(), spellIds: classic ? LssExport.SPELL_IDS : {}, spellData: classic ? LevelUpData.spells : activeSpells().SPELLS};
 }
+
+// Each edition keeps the copy of its own imported sheet beside its own draft.
+function lssOriginalKey() { return `${activeEdition().storageKey}:lss-original`; }
 
 function lssRestoreNeeded(ledger) {
   const lss = character.lssImport;
@@ -1653,22 +1658,22 @@ function persistLssOriginal() {
   try { storage = window.localStorage; } catch (error) { storage = null; }
   if (!lssOriginal) {
     lssStorage = 'none';
-    try { if (storage) storage.removeItem(LSS_ORIGINAL_KEY); } catch (error) { /* nothing stored */ }
+    try { if (storage) storage.removeItem(lssOriginalKey()); } catch (error) { /* nothing stored */ }
     return;
   }
   try {
-    storage.setItem(LSS_ORIGINAL_KEY, JSON.stringify(lssOriginal));
+    storage.setItem(lssOriginalKey(), JSON.stringify(lssOriginal));
     lssStorage = 'stored';
   } catch (error) {
     lssStorage = isLssQuotaError(error) ? 'quota' : 'unavailable';
-    try { if (storage) storage.removeItem(LSS_ORIGINAL_KEY); } catch (ignored) { /* nothing stored */ }
+    try { if (storage) storage.removeItem(lssOriginalKey()); } catch (ignored) { /* nothing stored */ }
   }
 }
 
 function clearLssOriginal() {
   lssOriginal = null;
   lssStorage = 'none';
-  try { if (window.localStorage) window.localStorage.removeItem(LSS_ORIGINAL_KEY); } catch (error) { /* nothing stored */ }
+  try { if (window.localStorage) window.localStorage.removeItem(lssOriginalKey()); } catch (error) { /* nothing stored */ }
 }
 
 // A copy is kept only while the main draft refers to it: an unreadable draft, another edition or a draft without lssImport leaves it orphaned.
@@ -1677,14 +1682,14 @@ function pruneLssOriginal() {
   lssStorage = 'none';
   let keep = false;
   try {
-    const raw = window.localStorage.getItem(STORAGE_KEY);
+    const raw = window.localStorage.getItem(activeEdition().storageKey);
     const draft = raw ? JSON.parse(raw) : null;
     keep = !!(draft && draft.character && typeof draft.character === 'object' && draft.character.lssImport && config && draft.edition === config.meta.edition);
   } catch (error) {
     keep = false;
   }
   if (keep) return;
-  try { window.localStorage.removeItem(LSS_ORIGINAL_KEY); } catch (error) { /* nothing stored */ }
+  try { window.localStorage.removeItem(lssOriginalKey()); } catch (error) { /* nothing stored */ }
 }
 
 // Loads the copy saved for this exact import. A draft from the earlier format that still holds the copy inside lssImport is moved out of the draft.
@@ -1703,7 +1708,7 @@ function restoreLssOriginal() {
   }
   let stored = null, raw = null;
   try {
-    raw = window.localStorage.getItem(LSS_ORIGINAL_KEY);
+    raw = window.localStorage.getItem(lssOriginalKey());
     stored = raw ? JSON.parse(raw) : null;
   } catch (error) {
     stored = null;
@@ -1713,14 +1718,14 @@ function restoreLssOriginal() {
     lssStorage = 'stored';
   } else if (raw !== null) {
     // Stored for another import (or unreadable): it can never be merged with this draft.
-    try { window.localStorage.removeItem(LSS_ORIGINAL_KEY); } catch (error) { /* nothing stored */ }
+    try { window.localStorage.removeItem(lssOriginalKey()); } catch (error) { /* nothing stored */ }
   }
 }
 
 function syncLssBaseline() {
   const lss = character.lssImport;
-  if (!lss || typeof LevelUpRules === 'undefined') return;
-  const ledger = LevelUpRules.inspect(character, getAdvancementContext());
+  if (!lss || !activeLevelUp()) return;
+  const ledger = activeLevelUp().inspect(character, getAdvancementContext());
   if (ledger.errors.length || ledger.state.level !== lss.sourceLevel) return;
   const derived = getDerivedCharacter();
   // Weapon names are recorded once per import, from the export at the source level: choices made later (equipment, level-ups) must not
@@ -1751,7 +1756,7 @@ async function openLssFile(file, mode = 'import') {
   try {
     result = file.size > LssImport.MAX_FILE_CHARS * 2
       ? {entries: [], errors: [{code: 'too_large', message: LSS_TOO_LARGE}]}
-      : LssImport.readLssFile(await file.text());
+      : LssImport.readLssFile(await file.text(), {edition: activeEdition().id});
   } catch (error) {
     result = {entries: [], errors: [{code: 'read', message: 'Не удалось прочитать файл. Скачайте лист из LSS заново.'}]};
   }
@@ -1835,7 +1840,7 @@ function lssOpenErrorIds() {
 function lssItemOpen(item, ids) {
   const field = String(item.field || '');
   if (field === 'restore') {
-    const ledger = typeof LevelUpRules !== 'undefined' ? LevelUpRules.inspect(character, getAdvancementContext()) : null;
+    const ledger = activeLevelUp() ? activeLevelUp().inspect(character, getAdvancementContext()) : null;
     return !!ledger && lssRestoreNeeded(ledger);
   }
   if (field === 'equipment') return activeCreation().getChoices(character, getCreationContext()).some(group => group.section === 'equipment' && ids.has(group.id));
@@ -1893,7 +1898,8 @@ function renderLssAttach(card, session) {
 function restoreLssLevel(status) {
   try {
     if (!lssRestorePlanAvailable()) throw new Error('План восстановления недоступен.');
-    character.pendingAdvancement = LssImport.buildRestorePlan(character, getAdvancementContext(), lssDeps());
+    const context = getAdvancementContext();
+    character.pendingAdvancement = normalizePending(LssImport.buildRestorePlan(character, context, lssDeps()), context);
     saveDraft('result');
     renderPage();
     scrollToPageTop();
@@ -2068,6 +2074,7 @@ function renderLssReview(card, session) {
   const body = createElement('section', 'result-section lss-import-review');
   body.appendChild(createElement('h3', '', entry.name || 'Безымянный герой'));
   body.appendChild(createElement('p', 'result-subtitle', `${entry.classText || 'класс не указан'} · ${entry.raceText || 'раса не указана'} · ${entry.level ? `${entry.level}-й уровень` : 'уровень не определён'}`));
+  if (activeEdition().lssCardsNote) body.appendChild(createElement('p', 'lss-import-hint', activeEdition().lssCardsNote));
   (entry.warnings || []).forEach(warning => body.appendChild(createElement('p', 'result-status result-warnings', warning.message)));
   if (lssDraftHasData()) body.appendChild(createElement('p', 'result-status result-warnings', 'Текущий черновик будет заменён загруженным персонажем.'));
   if (entry.level === 2) body.appendChild(createElement('p', 'lss-import-hint', 'После проверки 1-го уровня мастер предложит восстановить 2-й уровень из листа.'));
