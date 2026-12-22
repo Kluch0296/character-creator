@@ -274,7 +274,10 @@
     /^(?:Род [^:]{1,60}|(?:Инфернальное|Хтоническое) наследие|Наследие Бездны): .{0,600}На 3-м уровне персонажа — «/,
     /^Небесное откровение станет доступно на 3-м уровне персонажа\.$/
   ];
-  const isCreatorLine = (text, is2024) => CREATOR_LINE.some(shape => shape.test(text)) || (is2024 && CREATOR_LINE_2024.some(shape => shape.test(text)));
+  const isCreatorLine = (text, shapes2024) => CREATOR_LINE.some(shape => shape.test(text)) || (shapes2024 && CREATOR_LINE_2024.some(shape => shape.test(text)));
+  // «Черта: …» and the like are common first words: a 2024 sheet compares them together with the name that follows.
+  const PREFIXED_LINE = /^(?:Боевой стиль|Воззвание|Метамагия|Приём|Черта|Божественный орден|Природный орден|Оружейное мастерство|Первичный спутник|Созвездие): /;
+  const lineKey = (text, is2024) => is2024 && PREFIXED_LINE.test(text) ? normText(text.split(':').slice(0,2).join(':')) : paragraphKey(text);
   // Native LSS text may be an HTML string or a TipTap document with extra ids and marks.
   const HTML_NAMED = {nbsp:' ',amp:'&',lt:'<',gt:'>',quot:'"',laquo:'«',raquo:'»',mdash:'—',ndash:'–',hellip:'…'};
   const decodeEntities = text => text.replace(/&(#[xX][0-9a-fA-F]{1,6}|#\d{1,7}|[a-zA-Z]{2,8});/g, (whole, body) => {
@@ -306,19 +309,34 @@
   }
   const paragraphNode = text => ({type:'paragraph',content:[{type:'text',text}]});
   // Generated paragraphs (plus extraLines) first, then the user's own paragraphs that follow the marker.
-  function mergeOwnText(generatedBlock, originalBlock, extraLines = [], is2024 = false) {
+  // origin2024 (2024 sheets only) = {lines, ownExport}: the paragraphs our exporter wrote at the sheet's source level, and whether the sheet came from it.
+  function mergeOwnText(generatedBlock, originalBlock, extraLines = [], origin2024 = null) {
     const block = mergeClone(generatedBlock || {value:{data:{type:'doc',content:[]}}});
     const generated = [...blockParagraphs(generatedBlock), ...extraLines];
-    const keys = new Set(generated.map(paragraphKey)), texts = new Set(generated.map(normText));
+    const is2024 = !!origin2024, before = origin2024?.lines || [], shapes2024 = is2024 && origin2024.ownExport && !origin2024.lines;
+    const keys = new Set([...generated, ...(origin2024?.ownExport ? before : [])].map(text => lineKey(text, is2024))), texts = new Set(generated.map(normText)), old = new Set(before.map(normText));
     let own = blockParagraphs(originalBlock);
     const marker = own.lastIndexOf(MERGE_MARKER);
     if(marker >= 0) own = own.slice(marker + 1);
     // Before the marker a paragraph is the user's only if no generated shape or key claims it. After the marker it was the user's already,
     // so it stays unless it is an exact copy of generated text; this keeps lines such as «Оружие: …» the user wrote below the marker.
-    own = own.filter(text => text !== MERGE_MARKER && (marker >= 0 ? !texts.has(normText(text)) : !isCreatorLine(text, is2024) && !keys.has(paragraphKey(text)) && !texts.has(normText(text))));
+    own = own.filter(text => text !== MERGE_MARKER && (marker >= 0 ? !texts.has(normText(text)) : !isCreatorLine(text, shapes2024) && !keys.has(lineKey(text, is2024)) && !texts.has(normText(text)) && !old.has(normText(text))));
     block.value.data.content.push(...extraLines.map(paragraphNode));
     if(own.length) block.value.data.content.push(paragraphNode(MERGE_MARKER), ...own.map(paragraphNode));
     return block;
+  }
+  // What our exporter writes at the sheet's source level, kept with a 2024 import: only an exact copy of it may be replaced later.
+  function creatorBaseline(generated) {
+    const data = JSON.parse((Array.isArray(generated) ? generated[0] : generated).data);
+    return {lines: Object.fromEntries(['prof','traits','attacks'].map(key => [key, blockParagraphs(data.text[key])])), rows: list(data.weaponsList).map(({id, ...row}) => row)};
+  }
+  // Cards of the original sheet that a merge into a sheet of this edition leaves behind (another edition or a 2014 catalogue id).
+  const cardEditions = raw => [raw?.sheetEdition, raw?.edition, pick(raw?.spells,'edition')].filter(value => value !== undefined && value !== null && value !== '');
+  const sameCardEdition = (raw, edition) => { const found = cardEditions(raw); return (edition !== '2024' || found.length > 0) && found.every(value => String(value) === edition); };
+  function lostCards2024(original) {
+    const cards = isObject(original?.spells) ? original.spells : {}, ids = new Set([...['prepared','book','slotless'].flatMap(key => list(pick(cards,key))), ...list(pick(cards,'granted')).map(grant => grant?.id)].filter(id => typeof id === 'string' && id));
+    const catalogue = new Set(Object.values(SPELL_IDS));
+    return sameCardEdition(original, '2024') ? [...ids].filter(id => catalogue.has(id)).length : ids.size;
   }
   // options.baseline = {ac, speed, weapons}: what our exporter computed for this character at the sheet's source level. ac and speed decide whether the
   // sheet value was overridden; weapons (the names of our weapon rows) decide whether a missing generated row was deleted on the site or is new since import.
@@ -363,15 +381,23 @@
     }
     for(const key of ['coins','resources']) if(isObject(ownData[key])) data[key] = mergeClone(ownData[key]);
     for(const key of ['conditions','attunementsList']) if(Array.isArray(ownData[key])) data[key] = mergeClone(ownData[key]);
+    const baseLines = pick(baseline,'lines'), fromCreator = row => typeof row?.id === 'string' && row.id.startsWith('weapon-creator-');
+    const origin2024 = is2024 ? {ownExport: list(ownData.weaponsList).some(fromCreator), lines: isObject(baseLines) ? Object.fromEntries(['prof','traits','attacks'].map(key => [key, list(pick(baseLines,key)).filter(line => typeof line === 'string')])) : null} : null;
     const ownText = isObject(ownData.text) ? ownData.text : {};
     for(const key of Object.keys(ownText)) if(!MERGE_UNSAFE_KEYS.has(key) && !['prof','traits','attacks'].includes(key) && isObject(ownText[key])) data.text[key] = mergeClone(ownText[key]);
-    for(const key of ['prof','traits','attacks']) data.text[key] = mergeOwnText(data.text[key], pick(ownText,key), key === 'traits' ? checks : [], is2024);
+    for(const key of ['prof','traits','attacks']) data.text[key] = mergeOwnText(data.text[key], pick(ownText,key), key === 'traits' ? checks : [], origin2024 && {...origin2024, lines: origin2024.lines?.[key]});
     // Unknown user keys (hiddenName, casterClass, weapons, bonusesSkills …) survive; a legacy skill map under `abilities` is replaced by `skills`.
     for(const key of Object.keys(ownData)) if(!generatedKeys.has(key) && !MERGE_UNSAFE_KEYS.has(key) && !['createdAt','updatedAt'].includes(key) && ownData[key] !== undefined && !(key === 'abilities' && isObject(ownData[key]) && Object.hasOwn(ownData[key],'athletics'))) data[key] = mergeClone(ownData[key]);
     // Weapons: a generated row whose name the user already has is not re-added; its bonus follows the user's row when that row is ours
     // ('weapon-creator-' id) and is dropped when it is a native LSS row (that row carries its own modifier). A generated id taken by a user row is renumbered.
     const rowName = row => row?.name?.value ?? (typeof row?.name === 'string' ? row.name : '');
-    const ownRows = list(ownData.weaponsList).filter(row => isObject(row));
+    let ownRows = list(ownData.weaponsList).filter(row => isObject(row));
+    // 2024: a row of ours the user did not touch follows the level (a new damage bonus, a swapped cantrip); an edited one is kept.
+    if(is2024 && Array.isArray(pick(baseline,'rows'))) {
+      const written = new Map(baseline.rows.filter(isObject).map(row => [normName(rowName(row)), row])), next = new Map(list(data.weaponsList).map(row => [normName(rowName(row)), row]));
+      const untouched = row => { const base = fromCreator(row) && written.get(normName(rowName(row))); return base && Object.entries(base).every(([key, value]) => JSON.stringify(row[key]) === JSON.stringify(value)); };
+      ownRows = ownRows.flatMap(row => { if(!untouched(row)) return [row]; const now = next.get(normName(rowName(row))); return now ? [{...row, ...mergeClone(now), id:row.id}] : []; });
+    }
     const ownById = new Set(ownRows.map(row => row.id));
     const ownByName = new Map();
     for(const row of ownRows) { const key = normName(rowName(row)); if(!ownByName.has(key)) ownByName.set(key, row); }
@@ -411,8 +437,7 @@
     // 2024 sheet, whose catalogue ids we do not know). They move only between sheets of one edition.
     const nativeIds = new Set(Object.values(SPELL_IDS));
     const isCustom = id => typeof id === 'string' && id !== '' && !nativeIds.has(id) && !MERGE_UNSAFE_KEYS.has(id);
-    const editions = [raw.sheetEdition, raw.edition, pick(raw.spells,'edition')].filter(value => value !== undefined && value !== null && value !== '');
-    const carriesCards = is2024 ? editions.length > 0 && editions.every(value => String(value) === '2024') : editions.every(value => String(value) === '2014');
+    const carriesCards = sameCardEdition(raw, is2024 ? '2024' : '2014');
     const cards = mergeClone(source.spells || {});
     const carried = new Set();
     if(carriesCards) {
@@ -442,5 +467,5 @@
     wrapper.data = JSON.stringify(data);
     return [wrapper];
   }
-  return {buildLssExport,richText,SPELL_IDS,MERGE_MARKER,mergeLssExport};
+  return {buildLssExport,richText,SPELL_IDS,MERGE_MARKER,mergeLssExport,creatorBaseline,lostCards2024};
 });

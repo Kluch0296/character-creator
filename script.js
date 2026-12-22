@@ -1474,7 +1474,7 @@ function showResult(container) {
     }
   }
   const missingCards = [...new Set(getCreationExtras().spells.filter(spell => activeEdition().id !== '2014' || !LssExport.SPELL_IDS[spell.id]).map(spell => spell.label))];
-  if (missingCards.length && activeEdition().id !== '2014') source.appendChild(createElement('p', '', character.lssImport && lssOriginalMatches() ? activeEdition().lssCardsNote : 'Карточки заклинаний 2024 года мастер пока не подставляет. Все заклинания сохранятся текстом в разделе «Атаки и заклинания»; карточки добавьте на сайте вручную.'));
+  if (missingCards.length && activeEdition().id !== '2014') source.appendChild(createElement('p', '', character.lssImport && lssOriginalMatches() ? lssCardsNote(lssOriginal.original) : 'Карточки заклинаний 2024 года мастер пока не подставляет. Все заклинания сохранятся текстом в разделе «Атаки и заклинания»; карточки добавьте на сайте вручную.'));
   else if (missingCards.length) source.appendChild(createElement('p', '', `В каталоге карточек LSS нет: ${missingCards.join(', ')}. Они сохранятся текстом в разделе «Атаки и заклинания»; карточки нужно добавить на сайте вручную.`));
   result.appendChild(source);
 
@@ -1548,12 +1548,8 @@ function appendDefinition(list, term, value) {
   list.appendChild(item);
 }
 
-function getExportData() {
-  lastExportNotice = '';
-  if (advancementEnabled() && character.lssImport) { const ledger = activeLevelUp().inspect(character, getAdvancementContext()); if (!ledger.errors.length && lssRestoreNeeded(ledger)) throw new Error(`Сначала восстановите ${character.lssImport.sourceLevel}-й уровень из листа — иначе в LSS попадёт персонаж ниже исходного уровня.`); }
-  if(advancementEnabled()){const errors=activeLevelUp().inspect(character,getAdvancementContext()).errors;if(errors.length)throw new Error(errors[0].message);if(character.pendingAdvancement?.foundation!==undefined&&character.pendingAdvancement.foundation!==activeLevelUp().foundation(character))throw new Error('Основные выборы изменились. Сначала явно сбросьте зависимую прокачку.');}
-  const invalid = findFirstInvalidPage();
-  if (invalid) throw new Error(`Персонаж не завершён: ${invalid.errors[0].message}`);
+// The hero's own sheet, before it is merged with an imported one.
+function buildCreatorExport() {
   const race = getSelectedRace();
   const labels = {
     class: getCreationExtras().classes?.length > 1 ? characterClassLabel(character, getCreationExtras()) : getSelectedOption('class', character.class)?.label,
@@ -1566,7 +1562,22 @@ function getExportData() {
   const subclassField = activeCreation().getChoices(character, getCreationContext()).find(choice => ['creation_domain', 'creation_origin', 'creation_patron'].includes(choice.id));
   labels.subclass = subclassField?.options.find(option => option.value === character[subclassField.id])?.label;
   if(advancementEnabled()) labels.subclass=getCreationExtras().subclass?.label||labels.subclass;
-  const generated = LssExport.buildLssExport(character, labels, getDerivedCharacter(), { ...getCreationExtras(), labels: activeRules().LABELS });
+  return LssExport.buildLssExport(character, labels, getDerivedCharacter(), { ...getCreationExtras(), labels: activeRules().LABELS });
+}
+
+// Which of the sheet's own spell cards survive the export.
+function lssCardsNote(original) {
+  const lost = original ? LssExport.lostCards2024(original) : 0;
+  return lost ? `Карточки заклинаний 2024 года мастер не подставляет: заклинания выгружаются текстом. Карточки из каталога 2014 года в лист 2024 не переносятся (в вашем листе: ${lost}) — добавьте нужные на сайте.` : activeEdition().lssCardsNote;
+}
+
+function getExportData() {
+  lastExportNotice = '';
+  if (advancementEnabled() && character.lssImport) { const ledger = activeLevelUp().inspect(character, getAdvancementContext()); if (!ledger.errors.length && lssRestoreNeeded(ledger)) throw new Error(`Сначала восстановите ${character.lssImport.sourceLevel}-й уровень из листа — иначе в LSS попадёт персонаж ниже исходного уровня.`); }
+  if(advancementEnabled()){const errors=activeLevelUp().inspect(character,getAdvancementContext()).errors;if(errors.length)throw new Error(errors[0].message);if(character.pendingAdvancement?.foundation!==undefined&&character.pendingAdvancement.foundation!==activeLevelUp().foundation(character))throw new Error('Основные выборы изменились. Сначала явно сбросьте зависимую прокачку.');}
+  const invalid = findFirstInvalidPage();
+  if (invalid) throw new Error(`Персонаж не завершён: ${invalid.errors[0].message}`);
+  const generated = buildCreatorExport();
   const imported = character.lssImport;
   if (!lssOriginalMatches()) return generated;
   try { return LssExport.mergeLssExport(generated, lssOriginal.original, { baseline: imported.baseline }); }
@@ -1735,8 +1746,11 @@ function syncLssBaseline() {
     try { weapons = JSON.parse(LssExport.buildLssExport(character, {}, derived, getCreationExtras())[0].data).weaponsList.map(row => row.name.value); }
     catch (error) { weapons = undefined; }
   }
-  const baseline = {ac: derived.ac ?? derived.armorClass, speed: derived.speed, ...(weapons ? {weapons} : {})};
-  if (lss.baseline && lss.baseline.ac === baseline.ac && lss.baseline.speed === baseline.speed && JSON.stringify(lss.baseline.weapons) === JSON.stringify(baseline.weapons)) return;
+  // 2024 also keeps the exact lines and rows, so that a merge replaces only what the exporter itself wrote.
+  let written = lss.baseline?.lines ? {lines: lss.baseline.lines, rows: lss.baseline.rows} : null;
+  if (!written && activeEdition().id === '2024') { try { written = LssExport.creatorBaseline(buildCreatorExport()); } catch (error) { written = null; } }
+  const baseline = {ac: derived.ac ?? derived.armorClass, speed: derived.speed, ...(weapons ? {weapons} : {}), ...(written || {})};
+  if (lss.baseline && lss.baseline.ac === baseline.ac && lss.baseline.speed === baseline.speed && JSON.stringify(lss.baseline.weapons) === JSON.stringify(baseline.weapons) && !!lss.baseline.lines === !!baseline.lines) return;
   character = {...character, lssImport: {...lss, baseline}};
   saveDraft('result');
 }
@@ -1854,7 +1868,7 @@ function lssAttachCheck(entry) {
   if (!entry) return {same: false, canAttach: false, levelMismatch: false, nameMismatch: false, tooLarge: false, original: null};
   const levelMismatch = entry.level !== lss.sourceLevel;
   const nameMismatch = LssImport.normalizeLabel(entry.name) !== LssImport.normalizeLabel(lss.sourceName || '');
-  const original = LssImport.sanitizeWrapper(entry.wrapper, entry.sheet);
+  const original = LssImport.sanitizeWrapper(entry.wrapper, entry.sheet, activeEdition().id);
   const tooLarge = JSON.stringify(original).length > LssImport.MAX_STORED_CHARS;
   return {same: !levelMismatch && !nameMismatch, canAttach: !tooLarge && !levelMismatch, levelMismatch, nameMismatch, tooLarge, original};
 }
@@ -2074,7 +2088,7 @@ function renderLssReview(card, session) {
   const body = createElement('section', 'result-section lss-import-review');
   body.appendChild(createElement('h3', '', entry.name || 'Безымянный герой'));
   body.appendChild(createElement('p', 'result-subtitle', `${entry.classText || 'класс не указан'} · ${entry.raceText || 'раса не указана'} · ${entry.level ? `${entry.level}-й уровень` : 'уровень не определён'}`));
-  if (activeEdition().lssCardsNote) body.appendChild(createElement('p', 'lss-import-hint', activeEdition().lssCardsNote));
+  if (activeEdition().lssCardsNote) body.appendChild(createElement('p', 'lss-import-hint', lssCardsNote(LssImport.sanitizeWrapper(entry.wrapper, entry.sheet, activeEdition().id))));
   (entry.warnings || []).forEach(warning => body.appendChild(createElement('p', 'result-status result-warnings', warning.message)));
   if (lssDraftHasData()) body.appendChild(createElement('p', 'result-status result-warnings', 'Текущий черновик будет заменён загруженным персонажем.'));
   if (entry.level === 2) body.appendChild(createElement('p', 'lss-import-hint', 'После проверки 1-го уровня мастер предложит восстановить 2-й уровень из листа.'));

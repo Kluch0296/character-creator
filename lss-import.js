@@ -174,15 +174,16 @@
 
   /* Wrapper reduced to an allowlist. `sheet` (already parsed) wins over wrapper.data; data is copied and
      stripped of its service keys. `id` keys inside nested data (weaponsList, bonuses) are kept. */
-  function sanitizeWrapper(wrapper, sheet) {
+  // A sheet without an edition mark is taken to be of the edition it is imported into.
+  function sanitizeWrapper(wrapper, sheet, edition = SUPPORTED_EDITION) {
     const w = isObject(wrapper) ? wrapper : {};
     let data = sheet !== undefined ? sheet : w.data;
     if (typeof data === 'string') data = parseObject(data);
     return {
       jsonType: scalar(w.jsonType, 'character'),
       version: scalar(w.version, '2'),
-      edition: scalar(w.edition, SUPPORTED_EDITION),
-      sheetEdition: scalar(w.sheetEdition, SUPPORTED_EDITION),
+      edition: scalar(w.edition, edition),
+      sheetEdition: scalar(w.sheetEdition, edition),
       tags: Array.isArray(w.tags) ? copyDeep(w.tags, 0, ID_KEYS) : [],
       disabledBlocks: isObject(w.disabledBlocks) ? copyDeep(w.disabledBlocks, 0, SERVICE_KEYS) : {},
       spells: isObject(w.spells) ? copyDeep(w.spells, 0, ID_KEYS) : {},
@@ -911,8 +912,8 @@
     return finishImport(entry, character, report, restore);
   }
 
-  function finishImport(entry, character, report, restore) {
-    const original = sanitizeWrapper(entry.wrapper, entry.sheet);
+  function finishImport(entry, character, report, restore, edition) {
+    const original = sanitizeWrapper(entry.wrapper, entry.sheet, edition);
     character.lssImport = {
       version: 1,
       sourceLevel: entry.level,
@@ -1526,7 +1527,7 @@
       if (restore.classId) add('restore', 'Уровень 2 из листа', 'check', `${restoreLabel}: выборы 2-го уровня восстановятся при повышении`, entry.classText);
       else add('restore', 'Уровень 2 из листа', 'missing', 'Второй класс не распознан — выберите класс при повышении', entry.classText);
     }
-    return finishImport(entry, character, report, restore);
+    return finishImport(entry, character, report, restore, '2024');
   }
 
   /* 2024 restore plan. The engine seeds defaults (the current prepared list, «Не заменять»); the sheet's evidence is laid over them,

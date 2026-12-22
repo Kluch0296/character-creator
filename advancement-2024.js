@@ -149,6 +149,8 @@
   // --- Choices -------------------------------------------------------------------------------------------------
   // Cantrips from the species and origin feats: class cantrip groups leave them out, as at creation.
   const knownCantrips = (env, state) => [...C.raceSpells(env.c).map(spell => spell.id), ...Object.values(state.feats).flatMap(feat => feat.cantrips)];
+  // Book of Shadows spells must not be prepared already, whatever class, feat or species they come from.
+  const preparedAlready = (env, state) => uniq([...C.speciesProgress(heroOf(env.c, state), {abilities: env.abilities}, Math.min(3, state.level + 1)).spells.map(spell => spell.id), ...knownCantrips(env, state), ...Object.values(state.feats).flatMap(feat => arr(feat.spell)), ...Object.entries(state.classStates).flatMap(([id, cs]) => [...cs.cantrips, ...cs.extraCantrips, ...cs.styleCantrips, ...cs.prepared, ...granted(env, id, cs.level, cs.subclass, cs.picks, state.level)])]);
   const heldStyles = state => Object.values(state.classStates).map(cs => cs.style).filter(Boolean);
 
   function choiceList(env, state, p) {
@@ -180,7 +182,8 @@
     for (const group of C.classChoices(q)) {
       let options = group.options;
       if (group.id === 'creation_weapon_mastery') options = options.filter(o => !mastered.includes(o.value) && (!['paladin', 'ranger', 'rogue'].includes(cls) || weapons.includes(C.WEAPONS[o.value].group) || weapons.includes(o.value.replaceAll('-', '_'))));
-      if (group.id === 'creation_cantrips' || group.id === 'creation_tome_cantrips') options = options.filter(o => !knownCantrips(env, state).includes(o.value));
+      if (group.id === 'creation_cantrips') options = options.filter(o => !knownCantrips(env, state).includes(o.value));
+      if (group.id === 'creation_tome_cantrips' || group.id === 'creation_tome_rituals') options = options.filter(o => !preparedAlready(env, state).includes(o.value));
       if (group.id === 'creation_style') options = options.filter(o => !styles.includes(o.value));
       add(prefix + group.id, group.label, options, group.count, group.section, group.description);
     }
@@ -214,7 +217,7 @@
     const list = type === 'third' ? 'wizard' : cls, current = cs.prepared.filter(id => !always.includes(id));
     const gone = removed('cantrip_remove'), cantrips = type === 'third' && !cs.cantrips.length ? arr(choices.third_cantrips) : uniq([...swap(cs.cantrips, gone, []), ...arr(choices.cantrip_add)]);
 
-    if (cls === 'warlock') invocationGroups(env, state, cs, level, choices, cantrips, others, current, add, replacement, removed);
+    if (cls === 'warlock') invocationGroups(env, state, cs, level, choices, cantrips, always, current, add, replacement, removed);
 
     // Cantrips.
     if (CANTRIP_SWAP.includes(cls) && cs.cantrips.length) {
@@ -252,11 +255,11 @@
       if (removed('spell_remove')) add('spell_add', 'Новое заклинание взамен', free.filter(id => !arr(choices.learn).includes(id)), 1, 'spells');
     }
 
-    // Only the Illusionist replaces a subclass cantrip that is already known; others can use the ordinary swap of the same level.
+    // A class cantrip that the subclass now grants frees its place; the Illusionist also replaces one known from elsewhere.
     const bonus = always.filter(id => SPELLS[id].level === 0);
-    const taken = [...cantrips, ...others];
-    const doubled = level === 3 && sub === 'illusionist' ? bonus.filter(id => taken.includes(id)) : [];
-    if (doubled.length) add('illusion_cantrip', `Другой заговор вместо уже известного (${doubled.map(spellName).join(', ')})`, spellList(cls, 0).filter(id => !taken.includes(id) && !bonus.includes(id) && !others.includes(id)), doubled.length, 'spells');
+    const taken = sub === 'illusionist' ? [...cantrips, ...others] : cantrips;
+    const doubled = level === 3 && type !== 'third' ? bonus.filter(id => taken.includes(id)) : [];
+    if (doubled.length) add(cls === 'wizard' ? 'illusion_cantrip' : 'bonus_cantrip', `Другой заговор вместо уже известного (${doubled.map(spellName).join(', ')})`, spellList(cls, 0).filter(id => !taken.includes(id) && !bonus.includes(id) && !others.includes(id) && !cs.tome.includes(id) && !arr(choices.tome_cantrips).includes(id)), doubled.length, 'spells');
 
     // Choices of the class and subclass themselves.
     const k = helpers(env, cls, level, total, sub, picks, prof, {equipment: equipmentOf(env), choose: (id, title, options, count = 1, extra = {}) => add(id, title, options, count, extra.section || 'class', extra.description)});
@@ -266,7 +269,7 @@
   function equipmentOf(env) { const base = env.base(); return {armor: base.armor || null, shield: !!base.shield}; }
 
   const finalInvocations = (cs, choices) => [...swap(cs.invocations, choices.invocation_remove, choices.invocation_add), ...arr(choices.invocations)];
-  function invocationGroups(env, state, cs, level, choices, cantrips, others, prepared, add, replacement, removed) {
+  function invocationGroups(env, state, cs, level, choices, cantrips, always, prepared, add, replacement, removed) {
     const gone = removed('invocation_remove'), kept = cs.invocations.filter(id => id !== gone), tomeKept = kept.includes('pact-of-the-tome');
     const gained = [...arr(choices.invocations), ...(gone ? arr(choices.invocation_add) : [])];
     const known = uniq([...cantrips, ...(tomeKept ? cs.tome : gained.includes('pact-of-the-tome') ? arr(choices.tome_cantrips) : [])]);
@@ -290,8 +293,9 @@
     if (gone) add('invocation_add', 'Новое воззвание взамен', free.filter(o => !arr(choices.invocations).includes(o.value)), 1);
     if (gained.includes('pact-of-the-blade')) add('pact_weapon', 'Оружие договора', Object.values(C.WEAPONS).filter(w => !w.properties.includes('ranged')).map(w => ({value: w.id, ...C.weaponChoices[w.id]})), 1);
     if (gained.includes('pact-of-the-tome')) {
-      const every = lvl => Object.values(SPELLS).filter(s => s.level === lvl);
-      add('tome_cantrips', 'Книга теней: три заговора из любых списков', every(0).map(s => s.id).filter(id => !cantrips.includes(id) && !others.includes(id)), 3, 'spells');
+      const {warlock: self, ...rest} = state.classStates, held = [...preparedAlready(env, {...state, classStates: rest}), ...always];
+      const every = lvl => Object.values(SPELLS).filter(s => s.level === lvl && !held.includes(s.id));
+      add('tome_cantrips', 'Книга теней: три заговора из любых списков', every(0).map(s => s.id).filter(id => !cantrips.includes(id)), 3, 'spells');
       add('tome_rituals', 'Книга теней: два ритуала 1-го круга из любых списков', every(1).filter(s => s.ritual && !prepared.includes(s.id) && !arr(choices.learn).includes(s.id) && choices.spell_add !== s.id).map(s => s.id), 2, 'spells');
     }
     const fresh = lessonsOf(gained);
@@ -299,7 +303,7 @@
     const isFresh = key => fresh.some(feat => lessonAnswer(key, feat));
     const answers = Object.fromEntries(Object.entries(choices).filter(([key]) => isFresh(key)));
     const hero = heroOf(env.c, state, {lessons: fresh, answers});
-    for (const group of C.lessonChoices(hero, {taken: [...cantrips, ...others]})) if (isFresh(group.id)) add(group.id, group.label, group.options, group.count, group.section, group.description);
+    for (const group of C.lessonChoices(hero, {taken: [...cantrips, ...knownCantrips(env, state)]})) if (isFresh(group.id)) add(group.id, group.label, group.options, group.count, group.section, group.description);
     const prof = profOf(env, state), held = [...prof.skills, ...prof.tools], chosen = [];
     for (const slot of C.derive(hero, {abilities: env.abilities, omitClass: true}).proficiencySlots) {
       const id = `proficiency:${slot.id}`;
@@ -313,7 +317,8 @@
   function magicGroups(env, state, cls, choices, replacement, add, removed) {
     if (!Object.keys(state.feats).length) return;
     const gone = choices.invocation_remove, lost = cls === 'warlock' && gone && gone !== 'none' ? lessonsOf(arr(gone)).map(lessonKey) : [];
-    const known = [...knownCantrips(env, state), ...Object.values(state.classStates).flatMap(cs => [...cs.cantrips, ...cs.extraCantrips, ...cs.styleCantrips, ...cs.tome])];
+    const known = [...knownCantrips(env, state), ...Object.values(state.classStates).flatMap(cs => [...cs.cantrips, ...cs.extraCantrips, ...cs.styleCantrips, ...cs.tome]),
+      ...Object.entries(choices).flatMap(([key, value]) => /cantrip/.test(key) && !key.includes('_magic_') ? arr(value) : [])];
     for (const feat of C.originFeats(heroOf(env.c, state))) {
       const current = own(state.feats, feat.owner);
       if (!current || !feat.list || lost.includes(feat.owner)) continue;
@@ -350,7 +355,7 @@
       const always = granted(env, cls, cs.level, cs.subclass, cs.picks, p.to);
       cs.prepared = cs.prepared.filter(id => !always.includes(id));
       // A replacement for a class pick takes its place; one for a cantrip known from elsewhere is an extra cantrip.
-      const kept = cs.cantrips.filter(id => !always.includes(id)), spare = arr(ch.illusion_cantrip), freed = cs.cantrips.length - kept.length;
+      const kept = cs.cantrips.filter(id => !always.includes(id)), spare = [...arr(ch.illusion_cantrip), ...arr(ch.bonus_cantrip)], freed = cs.cantrips.length - kept.length;
       cs.cantrips = uniq([...kept, ...spare.slice(0, freed)]);
       cs.extraCantrips = [...cs.extraCantrips, ...spare.slice(freed)];
     }
@@ -559,6 +564,8 @@
       const unmet = unmetRequirements(env.abilities, [...Object.keys(state.classStates), cls]);
       if (unmet.length) return fail('classId', unmet.join('; '));
     }
+    // A damaged save may hold a one-item list where a single value belongs.
+    p = {...p, choices: Object.fromEntries(Object.entries(p.choices).map(([key, value]) => [key, Array.isArray(value) && value.length === 1 ? value[0] : value]))};
     const groups = choiceList(env, state, p), errors = [];
     for (const g of groups) {
       const selected = arr(p.choices[g.id]);

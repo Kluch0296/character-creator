@@ -185,12 +185,12 @@
     const background = own(rules.BACKGROUNDS, c.background), result = [];
     if (background) result.push({owner: 'background', id: background.feat, list: background.featList || null, source: 'Предыстория'});
     if (c.race === 'human') { const id = one(c, 'human_feat', humanFeats(c)); if (id) result.push({owner: 'human', id, list: null, source: 'Человек'}); }
-    for (const id of lessonIds(c)) result.push({owner: `lesson_${id.replaceAll('-', '_')}`, id, list: null, source: 'Урок Первых'});
+    for (const id of lessonIds(c)) result.push({owner: `lesson_${id.replaceAll('-', '_')}`, id, list: null, source: 'Уроки древних'});
     return result.map(feat => feat.id === 'magic-initiate' && !feat.list ? {...feat, list: one(c, `${feat.owner}_magic_list`, magicLists(c, feat.owner))} : feat);
   }
   const lessonIds = c => picked(c, 'lesson_feats', Object.keys(FEATS));
   const isLesson = owner => !!owner?.startsWith('lesson_');
-  const ownerSuffix = owner => isLesson(owner) ? 'урок Первых' : owner === 'human' ? 'черта человека' : 'черта предыстории';
+  const ownerSuffix = owner => isLesson(owner) ? 'уроки древних' : owner === 'human' ? 'черта человека' : 'черта предыстории';
   const humanFeats = c => Object.keys(FEATS).filter(id => id !== own(rules.BACKGROUNDS, c.background)?.feat || ['skilled', 'magic-initiate'].includes(id));
   // A repeated Magic Initiate needs another list: a lesson also has to avoid the list the human feat took.
   const magicLists = (c, owner) => ['cleric', 'druid', 'wizard'].filter(id => id !== own(rules.BACKGROUNDS, c.background)?.featList
@@ -342,13 +342,14 @@
     const pactAbility = pactWeapon && ['charisma', 'strength', ...(has(WEAPONS[pactWeapon], 'finesse') ? ['dexterity'] : [])].reduce((best, id) => m(id) > m(best) ? id : best);
     if (pactWeapon) row(WEAPONS[pactWeapon], {id: `pact-${pactWeapon}`, label: `Оружие договора: ${WEAPONS[pactWeapon].label.toLocaleLowerCase('ru')}`, ability: pactAbility, proficient: true, notes: ['Урон обычного типа, некротический, психический или излучением — на выбор.']});
     let unarmedAbility = martialArts && m('dexterity') > m('strength') ? 'dexterity' : 'strength', unarmedDie = martialArts || styles.includes('unarmed') ? '1d6' : feats.includes('tavern-brawler') ? '1d4' : '1';
-    // Class features (another die, another ability) improve the same strike.
+    // Class features (another die with its own ability) replace the strike as a whole. Only Martial Arts lets Dexterity set the grapple DC.
+    const gripAbility = unarmedAbility;
     for (const extra of input.unarmed || []) {
-      if (extra.die && dieAverage(extra.die) > dieAverage(unarmedDie)) unarmedDie = extra.die;
-      if (extra.ability && m(extra.ability) > m(unarmedAbility)) unarmedAbility = extra.ability;
+      const die = extra.die || unarmedDie, ability = extra.ability || unarmedAbility;
+      if (dieAverage(die) + m(ability) > dieAverage(unarmedDie) + m(unarmedAbility)) { unarmedDie = die; unarmedAbility = ability; }
     }
     result.push({id: 'unarmed', label: 'Безоружный удар', type: 'bludgeoning', group: 'unarmed', properties: [], ability: unarmedAbility, proficient: true, attackBonus: pb + m(unarmedAbility), damageBonus: m(unarmedAbility), damage: unarmedDie === '1' ? String(Math.max(0, 1 + m(unarmedAbility))) : dice(unarmedDie, m(unarmedAbility)),
-      notes: [...(styles.includes('unarmed') ? ['Без оружия и щита в руках кость урона становится к8.'] : []), `Вместо урона — захват или толчок: спасбросок Силы или Ловкости, Сл ${8 + pb + m(unarmedAbility)}.`, ...(input.unarmed || []).map(extra => extra.note).filter(Boolean)]});
+      notes: [...(styles.includes('unarmed') ? ['Без оружия и щита в руках кость урона становится к8.'] : []), `Вместо урона — захват или толчок: спасбросок Силы или Ловкости, Сл ${8 + pb + m(gripAbility)}.`, ...(input.unarmed || []).map(extra => extra.note).filter(Boolean)]});
     let rows = (input.spells || []).filter(spell => own(CANTRIP_ATTACKS, spell.id) && spell.ability);
     if (input.distinct) rows = rows.filter((spell, index) => rows.findIndex(other => other.id === spell.id && other.ability === spell.ability) === index);
     for (const spell of rows) {
@@ -417,7 +418,7 @@
         if (feat.id === 'tough') result.hpBonus += 2;
         if (feat.id === 'lucky') resource('Очки удачи', pb);
         if (feat.id === 'tavern-brawler') grant('weapon', 'improvised', `Черта: ${label}`);
-        const source = {source: `Черта: ${label}`}, tag = isLesson(feat.owner) ? ' (урок Первых)' : '';
+        const source = {source: `Черта: ${label}`}, tag = isLesson(feat.owner) ? ' (уроки древних)' : '';
         if (feat.id === 'skilled') slot(`${feat.owner}-skilled`, 'skillOrTool', [...Object.keys(rules.SKILLS), ...Object.keys(rules.TOOLS)], `Одарённый${tag}: навык или инструмент`, 3, source);
         if (feat.id === 'crafter') slot(`${feat.owner}-crafter`, 'tool', FAST_CRAFTING, `Мастеровой${tag}: инструменты`, 3, source);
         if (feat.id === 'musician') slot(`${feat.owner}-musician`, 'tool', rules.INSTRUMENTS, `Музыкант${tag}: инструмент`, 3, source);
