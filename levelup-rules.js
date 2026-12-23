@@ -525,14 +525,16 @@
    }
   }
  }
- function dedicatedWeaponAttacks(e,a){
+ // A dedicated weapon gains Dexterity and, from monk level 5, the Martial Arts die; the ordinary row stays.
+ function dedicatedWeaponAttacks(e,a,level,kensei){
   if(e.armor||e.shield||!e.attacks)return;
   for(const attack of [...e.attacks]){
    const props=attack.properties||[];
-   if(!['simple','martial'].includes(attack.group)||!attack.proficient||attack.ability!=='strength'||attack.thrownVariant||attack.hexWarrior||attack.battleReady||['heavy','special'].some(x=>props.includes(x))||mod(a.dexterity)<=mod(a.strength))continue;
+   if(!['simple','martial'].includes(attack.group)||!attack.proficient||attack.thrownVariant||attack.hexWarrior||attack.battleReady||['heavy','special'].some(x=>props.includes(x))||isMonkWeapon(attack,kensei))continue;
    const id=attack.id+'-dedicated';if(e.attacks.some(x=>x.id===id))continue;
-   const shift=mod(a.dexterity)-mod(a.strength);
-   e.attacks.push({...withDamage(attack,attack.damageBonus+shift),id,label:(attack.label||attack.name||attack.id)+' (специальное оружие)',ability:'dexterity',attackBonus:attack.attackBonus+shift,dedicatedWeapon:true,notes:['Только если это единственное оружие, назначенное специальным после короткого или долгого отдыха; исходная атака остаётся доступной.',...(attack.notes||[])]});
+   const shift=attack.ability==='strength'?Math.max(0,mod(a.dexterity)-mod(a.strength)):0,damage=level>=5?martialDamage(attack.damage):attack.damage;
+   if(!shift&&damage===attack.damage)continue;
+   e.attacks.push({...withDamage({...attack,damage},attack.damageBonus+shift),id,label:(attack.label||attack.name||attack.id)+' (специальное оружие)',ability:shift?'dexterity':attack.ability,attackBonus:attack.attackBonus+shift,dedicatedWeapon:true,notes:['Только если это единственное оружие, назначенное специальным после короткого или долгого отдыха; исходная атака остаётся доступной.',...(attack.notes||[])]});
   }
  }
  function publishedOptions(ids,known=[]){const missing=ids.filter(id=>!known.includes(id));return missing.length?missing:ids;}
@@ -718,7 +720,9 @@
   const remove=(ids)=>add('versatility_remove','Что заменить',named(ids),1,'class','TCE');
   if(kind==='cantrip'){
    const known=new Set([...old.cantrips,...knownElsewhere(context),...arr(p.choices.new_cantrip)]);
-   remove(old.cantrips);add('versatility_add','Новый заговор',spellList(c.class,0,c,s,true).filter(id=>!known.has(id)),1,'spells','TCE');
+   const invocations=old.invocations.filter(id=>id!==p.choices.invocation_remove).concat(arr(p.choices.invocation_add),arr(p.choices.invocation_new));
+   const needed=D.options.filter(o=>invocations.includes(o.id)).flatMap(o=>o.prerequisite.flatMap(q=>q.spell||[])).map(name=>name.split('#')[0].replaceAll(' ','-'));
+   remove(old.cantrips.filter(id=>!needed.includes(id)));add('versatility_add','Новый заговор',spellList(c.class,0,c,s,true).filter(id=>!known.has(id)),1,'spells','TCE');
   }else if(kind==='expertise'){
    const profs=context.proficiencies||R.resolveProficiencies(c);
    add('versatility_remove','Навык, теряющий компетентность',arr(old.choices.expertise),1,'proficiencies','TCE');
@@ -1404,7 +1408,7 @@
    if(sc?.id==='battle-smith'){
     const hp=2+mod(a.intelligence)+5*s.level,hit=pb+mod(a.intelligence);
     resource('steel-defender','Стальной защитник: хиты',hp);
-    feature('Стальной защитник','Средний конструкт, БМ +'+pb+'. КД '+(13+pb)+' (природный доспех). Хиты '+hp+' (2 + модификатор Интеллекта + 5 × уровень изобретателя), кости хитов '+s.level+'к8; скорость 40 футов. СИЛ 14, ЛОВ 12, ТЕЛ 14, ИНТ 4, МДР 10, ХАР 6. Спасброски: ЛОВ +'+(1+pb)+', ТЕЛ +'+(2+pb)+'. Навыки: Атлетика +'+(2+pb)+', Восприятие +'+(2*pb)+'. Иммунитет: яд; состояния отравления, очарования и истощения. Тёмное зрение 60 футов, пассивное Восприятие '+(10+2*pb)+'; понимает ваши языки. Бдительность: нельзя застать врасплох. Исполненный силы удар (действие): рукопашная атака оружием, бонус атаки '+(hit>=0?'+':'')+hit+' (бонус атаки заклинаниями изобретателя), одна видимая цель в 5 футах; 1к8+'+pb+' силового урона при попадании. Ремонт (действие, 3/день): восстановить 2к8 + '+pb+' '+R.ruPlural(pb,['хит','хита','хитов'])+' себе, одному конструкту или предмету в 5 футах. Отражение атаки (реакция): помеха одному броску атаки видимого существа в 5 футах по цели, кроме защитника. '+FEATURE_RULES['steel-defender'][1]);
+    feature('Стальной защитник','Средний конструкт, БМ +'+pb+'. КД 15 (природный доспех). Хиты '+hp+' (2 + модификатор Интеллекта + 5 × уровень изобретателя), кости хитов '+s.level+'к8; скорость 40 футов. СИЛ 14, ЛОВ 12, ТЕЛ 14, ИНТ 4, МДР 10, ХАР 6. Спасброски: ЛОВ +'+(1+pb)+', ТЕЛ +'+(2+pb)+'. Навыки: Атлетика +'+(2+pb)+', Восприятие +'+(2*pb)+'. Иммунитет: яд; состояния отравления, очарования и истощения. Тёмное зрение 60 футов, пассивное Восприятие '+(10+2*pb)+'; понимает ваши языки. Бдительность: нельзя застать врасплох. Исполненный силы удар (действие): рукопашная атака оружием, бонус атаки '+(hit>=0?'+':'')+hit+' (бонус атаки заклинаниями изобретателя), одна видимая цель в 5 футах; 1к8+'+pb+' силового урона при попадании. Ремонт (действие, 3/день): восстановить 2к8 + '+pb+' '+R.ruPlural(pb,['хит','хита','хитов'])+' себе, одному конструкту или предмету в 5 футах. Отражение атаки (реакция): помеха одному броску атаки видимого существа в 5 футах по цели, кроме защитника. '+FEATURE_RULES['steel-defender'][1]);
    }
    if(sc?.id==='armorer'){gain('armor','heavy');resource('defensive-field','Защитное поле',2+Math.floor((Math.max(1,s.level)-1)/4),'long-rest');}if(sc?.id==='battle-smith'){gain('weapon','martial');if(e.attacks)battleReady(e.attacks,a,s.infusions);}
    if(sc?.id==='swords'){gain('armor','medium');gain('weapon','scimitar');}
@@ -1467,7 +1471,7 @@
    }
    if(style==='thrown-weapon-fighting'&&e.attacks)thrownStyle(e.attacks,a);
    if(c.class==='warlock'&&sc?.id==='fiend'){e.features=e.features.filter(f=>!f.name.startsWith('Покровитель:'));feature('Благословение тёмного','При снижении враждебного существа до 0 хитов получаете '+Math.max(1,s.level+mod(a.charisma))+' '+R.ruPlural(Math.max(1,s.level+mod(a.charisma)),['временный хит','временных хита','временных хитов'])+'.',sc.source,1);}
-   const CHOICE_LABELS={style:'Боевой стиль',metamagic:'Метамагия',totem:'Дух тотема',storm_environment:'Среда ауры бури',divine_damage:'Божественная ярость',giant_cantrip:'Заговор Великана',giant_language:'Язык Великана',expertise:'Компетентность',subclass_skills:'Навыки подкласса',swords_style:'Стиль Коллегии Мечей',bonus_cantrip:'Дополнительный заговор',bladesinger_weapon:'Оружие Песни клинка',illusion_cantrip:'Дополнительный заговор школы Иллюзии',maneuvers:'Боевые приёмы',artisan_tool:'Ремесленный инструмент',arcane_shots:'Мистические выстрелы',archer_skill:'Навык мистического лучника',archer_cantrip:'Заговор мистического лучника',runes:'Руны',discipline:'Стихийная дисциплина',kensei_melee:'Рукопашное оружие кэнсэя',kensei_ranged:'Дальнобойное оружие кэнсэя',kensei_tool:'Путь кисти',dragon_language:'Язык Драконьего ученика',hunter_prey:'Добыча охотника',companion_rules:'Правила спутника',companion:'Спутник',fey_skill:'Навык Странника фей',swarm:'Облик роя',gaming_set:'Игровой набор',languages:'Языки',specialist_tool:'Инструмент специальности',land:'Земля круга',pact:'Предмет договора'};
+   const CHOICE_LABELS={style:'Боевой стиль',metamagic:'Метамагия',totem:'Дух тотема',storm_environment:'Среда ауры бури',divine_damage:'Божественная ярость: вид урона',giant_cantrip:'Заговор Великана',giant_language:'Язык Великана',expertise:'Компетентность',subclass_skills:'Навыки подкласса',swords_style:'Стиль Коллегии Мечей',bonus_cantrip:'Дополнительный заговор',bladesinger_weapon:'Оружие Песни клинка',illusion_cantrip:'Дополнительный заговор школы Иллюзии',maneuvers:'Боевые приёмы',artisan_tool:'Ремесленный инструмент',arcane_shots:'Мистические выстрелы',archer_skill:'Навык мистического лучника',archer_cantrip:'Заговор мистического лучника',runes:'Руны',discipline:'Стихийная дисциплина',kensei_melee:'Рукопашное оружие кэнсэя',kensei_ranged:'Дальнобойное оружие кэнсэя',kensei_tool:'Путь кисти',dragon_language:'Язык Драконьего ученика',hunter_prey:'Добыча охотника',companion_rules:'Правила спутника',companion:'Спутник',fey_skill:'Навык Странника фей',swarm:'Облик роя',gaming_set:'Игровой набор',languages:'Языки',specialist_tool:'Инструмент специальности',land:'Земля круга',pact:'Предмет договора'};
    for(const [key,value] of Object.entries(s.choices))if(CHOICE_LABELS[key])feature(CHOICE_LABELS[key],arr(value).map(id=>label(id)+(OPTION_RULES[id]?': '+OPTION_RULES[id]:'')).join('; '));
   }
   const m=magic(c,s,a);
@@ -1677,7 +1681,7 @@
   const inspected=providedState?{state:providedState,errors:[]}:inspect(c,context),s=inspected.state;
   const hero=restyled(c,s.classStates?s.classStates[c.class].state:s),applied=applyAdvances(hero,context,base,heroAdvances(s),s.level);
   c=hero;context=applied.context;base=applied.base;
-  if(!s.classStates){const single=deriveSingle(c,context,base,s),abilities=context.abilities||R.finalAbilities(c,base);if(s.level>1)weaponProficiencies(c,single,false);if(c.class==='monk')martialDie(single,s.level);if(s.choices?.['variant_dedicated-weapon']==='yes')dedicatedWeaponAttacks(single,abilities);subclassAttacks(single,abilities);cantripAttacks(single,abilities,arr(s.invocations),c);return finishHero(c,single,s);}
+  if(!s.classStates){const single=deriveSingle(c,context,base,s),abilities=context.abilities||R.finalAbilities(c,base);if(s.level>1)weaponProficiencies(c,single,false);const kensei=kenseiWeapons(s.choices);if(c.class==='monk')martialDie(single,s.level,abilities,kensei);if(s.choices?.['variant_dedicated-weapon']==='yes')dedicatedWeaponAttacks(single,abilities,s.level,kensei);subclassAttacks(single,abilities);cantripAttacks(single,abilities,arr(s.invocations),c);return finishHero(c,single,s);}
   const primary=s.classStates[c.class],e=deriveSingle(c,context,base,primary.state);
   e.classes=Object.entries(s.classStates).filter(([id])=>R.CLASSES[id]).map(([id,x])=>({id,label:NAMES[id],level:x.state.level}));e.effectiveLevel=s.level;e.progressionErrors=inspected.errors;
   e.hitDicePools=Object.entries(e.classes.reduce((pool,x)=>{const die=R.CLASSES[x.id].hitDie;pool[die]=(pool[die]||0)+x.level;return pool;},{})).map(([die,count])=>({die:Number(die),count}));
@@ -1708,6 +1712,9 @@
    if(part.subclass)e.subclasses.push({...part.subclass,classId:cls});
    if(part.spellcasting)e.spellcastingByClass.push({classId:cls,label:NAMES[cls],level:x.state.level,...part.spellcasting});
   }
+  // PHB multiclassing: a second Channel Divinity adds options, not uses.
+  const channel=e.resources.filter(r=>/(^|:)channel-divinity$/.test(r.id));
+  if(channel.length>1){const {classId,...first}=channel[0];e.resources=e.resources.filter(r=>!channel.includes(r));e.resources.push({...first,id:'channel-divinity',max:Math.max(...channel.map(r=>r.max))});}
   const ordinary=e.spellcastingByClass.filter(x=>x.classId!=='warlock'),pact=e.spellcastingByClass.find(x=>x.classId==='warlock')?.pactSlots;
   let tiers=ordinary[0]?.slotTiers||{};
   if(ordinary.length>1){const casterLevel=ordinary.reduce((sum,x)=>sum+(x.third?Math.floor(x.level/3):['paladin','ranger'].includes(x.classId)?Math.floor(x.level/2):x.classId==='artificer'?Math.ceil(x.level/2):x.level),0);tiers=MULTICLASS_SLOTS[casterLevel]||{};}
@@ -1721,8 +1728,9 @@
   }
   weaponProficiencies(c,e,true);
   const abilities=context.abilities||R.finalAbilities(c,base);
-  if(s.classStates.monk)martialDie(e,s.classStates.monk.state.level);
-  if(s.classStates.monk?.state.choices['variant_dedicated-weapon']==='yes')dedicatedWeaponAttacks(e,abilities);
+  const monk=s.classStates.monk?.state,kensei=kenseiWeapons(monk?.choices);
+  if(monk)martialDie(e,monk.level,abilities,kensei);
+  if(monk?.choices['variant_dedicated-weapon']==='yes')dedicatedWeaponAttacks(e,abilities,monk.level,kensei);
   subclassAttacks(e,abilities);cantripAttacks(e,abilities,arr(s.classStates.warlock?.state.invocations),c);
   return finishHero(c,e,s);
  }
@@ -1738,16 +1746,36 @@
    if(allowed)attack.notes=(attack.notes||[]).filter(note=>!note.startsWith('Нет владения'));
   }
  }
- // Martial Arts die grows to d6 at monk level 5 for unarmed strikes and weaker monk weapons.
- function martialDie(e,level){
-  if(level<5||e.armor||e.shield)return;
+ // Monk weapons: shortswords, simple melee weapons that are neither two-handed nor heavy, and the kensei's own (TCE).
+ const weaponId=attack=>String(attack.id).replace(/-thrown$/,'').replaceAll('-','_');
+ function isMonkWeapon(attack,kensei){
+  const props=attack.properties||[];
+  return attack.id==='shortsword'||kensei.includes(weaponId(attack))||(attack.group==='simple'&&!['two-handed','heavy','ranged'].some(x=>props.includes(x)));
+ }
+ const kenseiWeapons=choices=>[...arr(choices?.kensei_melee),...arr(choices?.kensei_ranged)].map(id=>id.replaceAll('-','_'));
+ // The Martial Arts die of monk level 5 replaces a smaller one (d4 or a flat 1).
+ const martialDamage=damage=>damage.replace(/^(1d4(?!\d)|1(?![\dd]))/,'1d6');
+ // Unarmed strikes include the natural weapons of a species; a kensei weapon follows Dexterity like other monk weapons.
+ function martialDie(e,level,a,kensei){
+  if(e.armor||e.shield)return;
   for(const attack of e.attacks||[]){
-   const props=attack.properties||[],monk=attack.group==='unarmed'||attack.id==='shortsword'||(attack.group==='simple'&&!props.includes('two-handed')&&!props.includes('heavy')&&!props.includes('ranged'))||(attack.id==='dart');
-   if(!monk)continue;
-   const die=/^1d(\d+)/.exec(attack.damage);
-   if(die&&Number(die[1])<6)attack.damage=attack.damage.replace(/^1d\d+/,'1d6');
-   else if(!die&&attack.group==='unarmed')attack.damage='1d6'+(attack.damageBonus>=0?'+':'')+attack.damageBonus;
+   const unarmed=attack.group==='unarmed'||attack.group==='natural';
+   if(!unarmed&&!isMonkWeapon(attack,kensei))continue;
+   if(kensei.includes(weaponId(attack))&&attack.ability==='strength'&&mod(a.dexterity)>mod(a.strength)){
+    const shift=mod(a.dexterity)-mod(a.strength);
+    Object.assign(attack,withDamage(attack,attack.damageBonus+shift),{ability:'dexterity',attackBonus:attack.attackBonus+shift});
+   }
+   if(level>=5)attack.damage=martialDamage(attack.damage);
   }
+ }
+ // Creation-time and subclass texts whose numbers change with the level of their class.
+ function classLevelTexts(c,e,s){
+  const level=cls=>s.classStates?s.classStates[cls]?.state.level||0:c.class===cls?s.level:0;
+  e.features=(e.features||[]).map(f=>{
+   if(level('monk')>=5&&f.description.includes('Боевые искусства: к4'))return {...f,description:f.description.replace('Боевые искусства: к4','Боевые искусства: к6')};
+   if(level('druid')>=4&&f.name==='Формы круга')return {...f,description:'Дикий облик доступен до ПО 1; с 4-го уровня друида доступны формы со скоростью плавания, полёт пока недоступен.'};
+   return f;
+  });
  }
  // Attack rows and spellcasting numbers are built with proficiency +2; the total level's bonus is applied here, once.
  function finishHero(c,e,s){
@@ -1755,6 +1783,7 @@
   if(records.some(x=>x.feat==='martial-adept')&&!e.resources.some(x=>x.id==='martial-adept'))e.resources.push({id:'martial-adept',name:'Воинский адепт: кость превосходства (к6)',max:1,rest:'short-rest'});
   if(s.simic)simicEnhancement(c,e,s);
   if(c.race==='verdan'&&s.level>=5)e.sizeOverride='medium';
+  classLevelTexts(c,e,s);
   if(!extra)return e;
   for(const attack of e.attacks||[]){
    if(attack.proficient&&attack.attackBonus!==undefined)attack.attackBonus+=extra;

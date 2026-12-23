@@ -37,6 +37,10 @@ function exportOf(c) {
   };
   const wrapper = clone(X.buildLssExport(c, labels, stats, extras)[0]);
   wrapper.disabledBlocks._id = '6acff6dd4ee5a75e133287c9';
+  // These tests read the text of the sheet: the creator's mark, which would answer everything, is taken off.
+  const data = JSON.parse(wrapper.data);
+  delete data.creatorSnapshot;
+  wrapper.data = JSON.stringify(data);
   return {hpMax: stats.hp, text: JSON.stringify([wrapper])};
 }
 const entryOf = text => {
@@ -276,11 +280,11 @@ test('recognize refuses unsupported and corrupt entries with an error', () => {
   const c = F.create('fighter', null, {abilities: standard, abilityMethod: 'standard'});
   const level3 = JSON.parse(exportOf(c).text);
   const data = JSON.parse(level3[0].data);
-  data.info.level.value = 3;
+  data.info.level.value = L.maxLevel + 1;
   level3[0].data = JSON.stringify(data);
   const entry3 = entryOf(JSON.stringify(level3));
   assert.equal(entry3.support.ok, false);
-  assert.throws(() => I.recognize(entry3, deps), /3-го уровня/);
+  assert.throws(() => I.recognize(entry3, deps), /6-го уровня/);
   const corrupt = entryOf(JSON.stringify([{jsonType: 'character', data: '{broken', info: {}}]));
   assert.equal(corrupt.support.ok, false);
   assert.throws(() => I.recognize(corrupt, deps), /./);

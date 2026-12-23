@@ -45,11 +45,11 @@
     grappler:{label:'Борец',requires:['strength',13],text:'Преимущество на атаки захваченного вами существа; действие для попытки удержать его (оба становитесь опутанными).'},
     'great-weapon-master':{label:'Мастер большого оружия',text:'После критического попадания или убийства рукопашным оружием — бонусная атака; знакомое тяжёлое оружие допускает −5 к атаке ради +10 урона.'},
     healer:{label:'Лекарь',text:'Комплект целителя стабилизирует с восстановлением 1 хита; действие и заряд восстанавливают 1к6 + 4 + число костей хитов (раз на короткий/долгий отдых для цели).'},
-    'heavily-armored':{label:'Тяжелобронированный',fixed:'strength',armorPrerequisite:'medium',armor:['heavy']},
+    'heavily-armored':{label:'Тяжелобронированный',fixed:'strength',armorPrerequisite:'medium',armor:['heavy'],text:'+1 к Силе; владение тяжёлыми доспехами.'},
     'heavy-armor-master':{label:'Мастер тяжёлых доспехов',fixed:'strength',armorPrerequisite:'heavy',text:'В тяжёлых доспехах −3 дробящего, колющего и рубящего урона от немагического оружия.'},
     'inspiring-leader':{label:'Воодушевляющий лидер',requires:['charisma',13],text:'После 10 минут речи до шести союзников получают временные хиты: 1 + модификатор Харизмы, один раз между отдыхами для каждой цели.'},
     'keen-mind':{label:'Отличная память',fixed:'intelligence',text:'Знание севера, времени до заката/рассвета и точная память о событиях последнего месяца.'},
-    'lightly-armored':{label:'Легкобронированный',ability:['strength','dexterity'],armor:['light']},
+    'lightly-armored':{label:'Легкобронированный',ability:['strength','dexterity'],armor:['light'],text:'+1 к Силе или Ловкости; владение лёгкими доспехами.'},
     linguist:{label:'Лингвист',fixed:'intelligence',text:'Три дополнительных языка; создание шифров.'},
     lucky:{label:'Везунчик',text:'3 очка удачи на долгий отдых: дополнительная к20 для атаки, проверки, спасброска либо атаки против вас.'},
     'mage-slayer':{label:'Убийца магов',text:'Реакция-атака на заклинание в 5 футах; помеха концентрации после вашего урона; преимущество на спасброски от заклинаний существ в 5 футах.'},
@@ -57,7 +57,7 @@
     'martial-adept':{label:'Воинский адепт',text:'Два приёма мастера боевых искусств и одна кость превосходства к6 на короткий/долгий отдых.'},
     'medium-armor-master':{label:'Мастер средних доспехов',armorPrerequisite:'medium',text:'Средние доспехи не дают помеху Скрытности; предел бонуса Ловкости к КД увеличен с 2 до 3.'},
     mobile:{label:'Подвижный',text:'+10 футов скорости; после рукопашной атаки цель не совершает по вам провоцированную атаку в этот ход; Рывок игнорирует дополнительные затраты труднопроходимой местности.'},
-    'moderately-armored':{label:'Среднебронированный',ability:['strength','dexterity'],armorPrerequisite:'light',armor:['medium','shield']},
+    'moderately-armored':{label:'Среднебронированный',ability:['strength','dexterity'],armorPrerequisite:'light',armor:['medium','shield'],text:'+1 к Силе или Ловкости; владение средними доспехами и щитами.'},
     'mounted-combatant':{label:'Верховой боец',text:'Преимущество рукопашных атак по меньшим пешим целям; перенаправление атак с ездового животного; улучшенные спасброски Ловкости животного.'},
     observant:{label:'Внимательный',ability:['intelligence','wisdom'],text:'+5 к пассивным Восприятию и Анализу; чтение по губам на известном языке.'},
     'polearm-master':{label:'Мастер древкового оружия',text:'Бонусная атака обратным концом глефы, алебарды, боевого посоха или копья (к4); провоцированная атака при входе в вашу досягаемость подходящего древкового оружия.'},
@@ -149,9 +149,9 @@
     const merged=new Map(); all.forEach(([id,quantity])=>merged.set(id,(merged.get(id)||0)+quantity));
     return [...merged].map(([id,quantity])=>({id,label:ITEMS[id]||catalogs().TOOLS?.[id]||id,quantity}));
   }
-  // The two name tables are static, so they are merged once per engine: every derive() asks for the engine.
-  let namedEngine=null;
-  function levelup() { const api=typeof module==='object'&&module.exports ? require('./levelup-rules') : (typeof LevelUpRules!=='undefined'?LevelUpRules:null); if(api&&api!==namedEngine){api.setSpellNames(SPELL_NAMES);namedEngine=api;}return api; }
+  // The names are exchanged once per engine: the exchange walks both catalogues and level-up rules are asked for on every derivation.
+  let named=null;
+  function levelup() { const api=typeof module==='object'&&module.exports ? require('./levelup-rules') : (typeof LevelUpRules!=='undefined'?LevelUpRules:null); if(api&&api!==named){api.setSpellNames(SPELL_NAMES);named=api;}return api; }
   function getChoices(c={},context={}) {
     const a=context.abilities||c.abilities||{};
     const result=[];
