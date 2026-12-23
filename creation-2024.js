@@ -194,21 +194,27 @@
     const background = own(rules.BACKGROUNDS, c.background), result = [];
     if (background) result.push({owner: 'background', id: background.feat, list: background.featList || null, source: 'Предыстория'});
     if (c.race === 'human') { const id = one(c, 'human_feat', humanFeats(c)); if (id) result.push({owner: 'human', id, list: null, source: 'Человек'}); }
-    for (const id of levelFeatIds(c)) result.push({owner: `level_${id.replaceAll('-', '_')}`, id, list: null, source: '4-й уровень'});
+    const taken = {};
+    levelFeatIds(c).forEach((id, i) => {
+      const n = taken[id] = (taken[id] || 0) + 1, level = values(c.creation_level_feat_levels)[i] || 4;
+      result.push({owner: `level_${id.replaceAll('-', '_')}${n > 1 ? `_${n}` : ''}`, id, list: null, source: `${level}-й уровень`, level});
+    });
     for (const id of lessonIds(c)) result.push({owner: `lesson_${id.replaceAll('-', '_')}`, id, list: null, source: 'Уроки древних'});
     return result.map(feat => feat.id === 'magic-initiate' && !feat.list ? {...feat, list: one(c, `${feat.owner}_magic_list`, magicLists(c, feat.owner))} : feat);
   }
   const lessonIds = c => picked(c, 'lesson_feats', Object.keys(FEATS));
-  const levelFeatIds = c => picked(c, 'level_feats', Object.keys(FEATS));
+  // Feats of class levels, in the order they were taken; a repeatable one may stand twice.
+  const levelFeatIds = c => values(c.creation_level_feats).filter(id => Object.keys(FEATS).includes(id));
   const isLesson = owner => !!owner?.startsWith('lesson_');
   const isLevel = owner => !!owner?.startsWith('level_');
-  const ownerSuffix = owner => isLesson(owner) ? 'уроки древних' : isLevel(owner) ? 'черта 4-го уровня' : owner === 'human' ? 'черта человека' : 'черта предыстории';
+  const ownerSuffix = (owner, level) => isLesson(owner) ? 'уроки древних' : isLevel(owner) ? `черта ${level || 4}-го уровня` : owner === 'human' ? 'черта человека' : 'черта предыстории';
   const humanFeats = c => Object.keys(FEATS).filter(id => id !== own(rules.BACKGROUNDS, c.background)?.feat || ['skilled', 'magic-initiate'].includes(id));
   // A repeated Magic Initiate needs another list: a lesson also has to avoid the list the human feat took.
   const magicLists = (c, owner) => ['cleric', 'druid', 'wizard'].filter(id => id !== own(rules.BACKGROUNDS, c.background)?.featList
     && !((isLesson(owner) || isLevel(owner)) && c.race === 'human' && one(c, 'human_feat', humanFeats(c)) === 'magic-initiate' && id === c.creation_human_magic_list)
-    && !(isLesson(owner) && levelFeatIds(c).includes('magic-initiate') && id === c.creation_level_magic_initiate_magic_list)
-    && !(isLevel(owner) && lessonIds(c).includes('magic-initiate') && id === c.creation_lesson_magic_initiate_magic_list));
+    && !(isLesson(owner) && levelFeatIds(c).includes('magic-initiate') && [c.creation_level_magic_initiate_magic_list, c.creation_level_magic_initiate_2_magic_list].includes(id))
+    && !(isLevel(owner) && lessonIds(c).includes('magic-initiate') && id === c.creation_lesson_magic_initiate_magic_list)
+    && !(owner === 'level_magic_initiate_2' && id === c.creation_level_magic_initiate_magic_list));
   // Skilled is repeatable and so is Magic Initiate with another list; everything else can be held once.
   function lessonFeats(c = {}) {
     const lessons = lessonIds(c), held = originFeats(c).map(feat => feat.id);
@@ -229,7 +235,7 @@
       } else group('prepared', 'Подготовленные заклинания 1-го круга', free(spellList(c.class, 1)), casting.preparedCount);
     }
     for (const feat of originFeats(c)) if (feat.id === 'magic-initiate' && feat.list) {
-      const suffix = ownerSuffix(feat.owner);
+      const suffix = ownerSuffix(feat.owner, feat.level);
       keep(group(`${feat.owner}_magic_cantrips`, `Посвящённый в магию (${suffix}): заговоры`, free(spellList(feat.list, 0)), 2, {feat}));
       group(`${feat.owner}_magic_spell`, `Посвящённый в магию (${suffix}): заклинание 1-го круга`, spellList(feat.list, 1), 1, {feat});
     }
@@ -289,7 +295,7 @@
     const result = [], add = (...args) => result.push(choose(...args));
     if (c.race === 'human') add('human_feat', 'Гибкий: черта происхождения человека', humanFeats(c), named(FEATS), 'feat', 1, 'Ещё одна черта дана предысторией. Повторно можно взять только «Одарённого» и «Посвящённого в магию» с другим списком.');
     for (const feat of originFeats(c)) if (feat.id === 'magic-initiate') {
-      const suffix = ownerSuffix(feat.owner);
+      const suffix = ownerSuffix(feat.owner, feat.level);
       if (feat.owner !== 'background') add(`${feat.owner}_magic_list`, `Посвящённый в магию (${suffix}): список заклинаний`, magicLists(c, feat.owner), CLASSES, 'feat');
       add(`${feat.owner}_magic_ability`, `Посвящённый в магию (${suffix}): базовая характеристика`, MENTAL, ABILITIES, 'feat');
     }
@@ -438,7 +444,7 @@
         if (feat.id === 'tough') result.hpBonus += 2;
         if (feat.id === 'lucky') resource('Очки удачи', pb);
         if (feat.id === 'tavern-brawler') grant('weapon', 'improvised', `Черта: ${label}`);
-        const source = {source: `Черта: ${label}`}, tag = isLesson(feat.owner) ? ' (уроки древних)' : isLevel(feat.owner) ? ' (4-й уровень)' : '';
+        const source = {source: `Черта: ${label}`}, tag = isLesson(feat.owner) ? ' (уроки древних)' : isLevel(feat.owner) ? ` (${feat.level}-й уровень)` : '';
         if (feat.id === 'skilled') slot(`${feat.owner}-skilled`, 'skillOrTool', [...Object.keys(rules.SKILLS), ...Object.keys(rules.TOOLS)], `Одарённый${tag}: навык или инструмент`, 3, source);
         if (feat.id === 'crafter') slot(`${feat.owner}-crafter`, 'tool', FAST_CRAFTING, `Мастеровой${tag}: инструменты`, 3, source);
         if (feat.id === 'musician') slot(`${feat.owner}-musician`, 'tool', rules.INSTRUMENTS, `Музыкант${tag}: инструмент`, 3, source);

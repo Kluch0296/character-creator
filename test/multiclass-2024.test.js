@@ -172,13 +172,14 @@ test('2024 styles and weapon masteries are not repeated across classes; the best
   assert.equal(ac({constitution: 14, wisdom: 18}), 16);
 });
 
-test('2024 multiclass reset, frozen inputs and no level 6', () => {
+test('2024 multiclass reset, frozen inputs and nothing past the limit', () => {
   const one = freeze(hero('cleric')), two = freeze(levelUp(one, 'wizard')), three = freeze(levelUp(two, 'fighter'));
   state(three);
   assert.equal(three.level, 3);
   assert.deepEqual(clone(L.reset(three)), {...clone(one), level: 1});
-  const five = levelUp(levelUp(three, 'wizard'), 'cleric');
-  assert.throws(() => L.begin(five, context(five)));
+  const top = levelUp(levelUp(levelUp(three, 'wizard'), 'cleric'), 'wizard');
+  assert.equal(top.level, L.maxLevel);
+  assert.throws(() => L.begin(top, context(top)));
   assert.equal(two.advancement.entries.length, 1);
 });
 

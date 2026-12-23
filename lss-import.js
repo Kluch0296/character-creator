@@ -261,7 +261,8 @@
       if (num(fieldValue(sheet.vitality?.['hp-max'])) !== stats.hp) return null;
       const shown = sheetProficiencies(sheet, D), held = D.rules.resolveProficiencies(hero, extras);
       const same = (found, own) => found.size === new Set(own).size && own.every(id => found.has(id));
-      if (!same(shown.skills, held.skills) || !same(shown.expertise, held.expertise || [])) return null;
+      // The sheet has no mark for expertise with a tool (rogue, artificer 6), so only skills are compared; the journal keeps the rest.
+      if (!same(shown.skills, held.skills) || !same(shown.expertise, (held.expertise || []).filter(id => Object.hasOwn(D.rules.SKILLS, id)))) return null;
       if (!same(shown.languages, held.languages.filter(id => Object.hasOwn(D.rules.LANGUAGES, id))) || !same(shown.tools, held.tools.filter(id => Object.hasOwn(D.rules.TOOLS, id)))) return null;
       if (!sameOrigin(entry, character, D) || !subclassesShown(sheet, extras)) return null;
       // A card of the hero that the sheet lost means the spells were changed. A card added on the site is the user's and stays with the merge.
@@ -828,16 +829,20 @@
      taken off before the creation scores are solved. */
   const INCREASE_LINE = /^(Увеличение характеристик|Прибавка черты за уровень)\s*:\s*(.{1,120})/;
   function levelIncreases(lines) {
-    const out = {bonuses: {}, asi: null, featAbility: null};
+    // `asiList` and `featAbilities` keep every level that raised something; `asi` and `featAbility` are the last one.
+    const out = {bonuses: {}, asi: null, featAbility: null, asiList: [], featAbilities: []};
+    const seen = new Set();
     const ids = new Map(Object.entries(ABILITY_NAMES_2024).map(([id, label]) => [label, id]));
     for (const line of lines) {
       const hit = INCREASE_LINE.exec(line.slice(0, MAX_LINE));
-      if (!hit) continue;
+      // The same words twice are one line shown in two blocks; a second equal increase says that it is repeated.
+      if (!hit || seen.has(line) || seen.size >= 8) continue;
+      seen.add(line);
       const found = [...hit[2].matchAll(/(Сила|Ловкость|Телосложение|Интеллект|Мудрость|Харизма) \+([12])/g)].map(m => [ids.get(m[1]), Number(m[2])]);
       if (!found.length || found.length > 2) continue;
-      for (const [id, n] of found) out.bonuses[id] = Math.min(2, (out.bonuses[id] || 0) + n);
-      if (hit[1] === 'Увеличение характеристик') out.asi = {mode: found.length === 2 ? 'plus1x2' : 'plus2', ids: found.map(([id]) => id)};
-      else out.featAbility = found[0][0];
+      for (const [id, n] of found) out.bonuses[id] = (out.bonuses[id] || 0) + n;
+      if (hit[1] === 'Увеличение характеристик') out.asiList.push(out.asi = {mode: found.length === 2 ? 'plus1x2' : 'plus2', ids: found.map(([id]) => id)});
+      else out.featAbilities.push(out.featAbility = found[0][0]);
     }
     return out;
   }
@@ -845,6 +850,12 @@
   function levelFeatNames(lines, character, D) {
     const creation = new Set((D.creation.derive(character, creationContext(character, D)).features || []).map(f => String(f.name)));
     return unique(lines.map(line => /^Черта: ([^:]{1,60}):/.exec(line.slice(0, MAX_LINE))?.[1]).filter(name => name && !creation.has('Черта: ' + name)));
+  }
+  // 2024: every level feat line in sheet order. A feat taken again has its own line with its level, so lines are not merged by name.
+  function levelFeatList2024(lines, character, D) {
+    const creation = new Set((D.creation.derive(character, creationContext(character, D)).features || []).map(f => String(f.name)));
+    return unique(lines.map(line => line.slice(0, MAX_LINE)).filter(line => /^Черта: [^:]{1,60}:/.test(line))).map(line => ({line, name: /^Черта: ([^:]{1,60}):/.exec(line)[1]}))
+      .filter(({line, name}) => !creation.has('Черта: ' + name) || /\(\d{1,2}-й уровень\)|Получено повторно/.test(line)).map(feat => feat.name);
   }
   // The class of every level above the first: the starting class first. Empty when the sheet does not say how the levels are split.
   function classSequence(cls, level) {
@@ -1077,7 +1088,7 @@
       const lines = [...textLines(text.traits), ...textLines(text.features)];
       const hpMax = num(fieldValue(sheet.vitality?.['hp-max']));
       restore = {
-        ...plan, asi: increases.asi, featAbility: increases.featAbility, levelFeats: feats,
+        ...plan, asi: increases.asi, asiList: increases.asiList, featAbility: increases.featAbility, featAbilities: increases.featAbilities, levelFeats: feats,
         subclassText: plan.classId ? plan.subclassTexts[plan.classId] : '',
         hpMax: finite(hpMax) ? hpMax : null,
         spellIds: spells.all,
@@ -1180,6 +1191,15 @@
     const remainder = /\(([^()]+)\)\s*$/.exec(subclassText)?.[1] || '';
     const heldSkills = new Set(context.proficiencies?.skills || []);
     const heads = new Set((restore.invocationTexts || []).map(t => normalizeLabel(t.split(':')[0])));
+    // Increases already taken at earlier levels are used up. A draft saved before 3.9 holds only `asi`.
+    const used = (character.advancement?.entries || []).filter(x => x.choices?.asi_mode && x.choices.asi_mode !== 'feat').length;
+    const increase = (restore.asiList || (restore.asi ? [restore.asi] : []))[used];
+    // The same for feats: each one uses up the first line with its ability, fixed or chosen.
+    const featAbilities = [...(restore.featAbilities || (restore.featAbility ? [restore.featAbility] : []))];
+    if (restore.featAbilities) for (const {choices} of character.advancement?.entries || []) if (choices?.asi_mode === 'feat') {
+      const at = featAbilities.indexOf(values(D.creation.FEATS[values(choices.feat)[0]]?.fixed)[0] || values(choices.feat_ability)[0]);
+      if (at >= 0) featAbilities.splice(at, 1);
+    }
 
     const step = spellPhase => {
       let changed = false;
@@ -1195,13 +1215,14 @@
         const opts = new Set(g.options.map(o => o.value));
         let cands = [];
         if (/(^|:)asi_mode$/.test(g.id)) {
-          cands = restore.asi ? [restore.asi.mode] : restore.levelFeats?.length ? ['feat'] : [];
+          cands = increase ? [increase.mode] : restore.levelFeats?.length ? ['feat'] : [];
         } else if (/(^|:)asi_ability$/.test(g.id)) {
-          cands = (restore.asi?.ids || []).filter(id => opts.has(id));
+          cands = (increase?.ids || []).filter(id => opts.has(id));
         } else if (/(^|:)feat$/.test(g.id)) {
-          cands = g.options.filter(o => (restore.levelFeats || []).includes(o.label)).map(o => o.value);
+          // Feats of earlier levels are no longer offered; the first of the rest in sheet order belongs to this level.
+          cands = (restore.levelFeats || []).map(label => g.options.find(o => o.label === label)?.value).filter(Boolean).slice(0, 1);
         } else if (/(^|:)feat_ability$/.test(g.id)) {
-          cands = opts.has(restore.featAbility) ? [restore.featAbility] : [];
+          cands = featAbilities.filter(id => opts.has(id)).slice(0, 1);
         } else if (SUBCLASS_GROUP.test(g.id)) {
           const hit = matchSubclass(subclassText, g.options);
           if (hit.option) cands = [hit.option.value];
@@ -1784,10 +1805,10 @@
     let restore = null;
     if (sourceLevel >= 2) {
       const plan = levelPlan(entry, cls), restoreLabel = plan.classId ? plan.labels[plan.classId] : '';
-      const feats = character.class ? levelFeatNames(lines, character, D) : [];
+      const feats = character.class ? levelFeatList2024(lines, character, D) : [];
       const hpMax = num(fieldValue(sheet.vitality?.['hp-max']));
       restore = {
-        ...plan, asi: increases.asi, featAbility: increases.featAbility, levelFeats: feats,
+        ...plan, asi: increases.asi, featAbility: increases.featAbility, asiList: increases.asiList, featAbilities: increases.featAbilities, levelFeats: feats,
         classLabel: restoreLabel,
         hpMax: finite(hpMax) ? hpMax : null,
         spellIds: unique(sheetSpells.map(s => s.id)),
@@ -1825,6 +1846,7 @@
     // What this class already has: a second class may prepare a spell the first one has too.
     const held = new Set(multiclass ? [] : [...values(state.known), ...values(state.book), ...values(state.cantrips)]);
     const featHeld = new Set(Object.values(state.feats || {}).flatMap(feat => [...values(feat.cantrips), ...values(feat.spell)]));
+    const taken = state.levelFeats || [];
     const proficiencies = context.proficiencies || {};
     const set = new Set();
     const spellCandidates = (name, options) => {
@@ -1846,12 +1868,20 @@
       const name = g.id.replace(/^[a-z]+:(?=creation_|entry_|proficiency:)/, '').replace(/^creation_/, '');
       const options = new Set(g.options.map(o => o.value).filter(v => v !== 'none'));
       const all = (...tables) => options.size > 0 && [...options].every(id => tables.some(table => Object.hasOwn(table, id)));
-      if (g.section === 'spells') return spellCandidates(name, options);
+      if (g.section === 'spells' && name !== 'lore_discoveries') return spellCandidates(name, options);
       if (name === 'subclass') { const hit = matchSubclass(restore.subclassText, g.options); return hit.option ? [hit.option.value] : []; }
-      if (name === 'asi_mode') return restore.asi ? [restore.asi.mode] : restore.levelFeats?.length ? ['feat'] : [];
-      if (name === 'asi_ability') return restore.asi?.ids || [];
-      if (name === 'feat') return g.options.filter(o => (restore.levelFeats || []).includes(o.label)).map(o => o.value);
-      if (name === 'feat_ability') return options.has(restore.featAbility) ? [restore.featAbility] : [];
+      // The sheet does not say which level took what: ability increases come first, then feats not taken yet.
+      const asis = restore.asiList || (restore.asi ? [restore.asi] : []), asi = asis[taken.filter(f => f.id === 'asi').length];
+      if (name === 'asi_mode') return asi ? [asi.mode] : restore.levelFeats?.length ? ['feat'] : [];
+      if (name === 'asi_ability') return asi?.ids || [];
+      if (name === 'feat') {
+        // The next feat line of the sheet; a line no option answers to is passed over.
+        const queue = (restore.levelFeats || []).slice(taken.filter(f => f.id !== 'asi').length);
+        return queue.map(label => g.options.find(o => o.label === label)?.value).filter(Boolean).slice(0, 1);
+      }
+      if (name === 'feat_ability') { const own = restore.featAbilities?.[taken.filter(f => f.ability).length] || restore.featAbility; return options.has(own) ? [own] : []; }
+      // Magical Discoveries of the College of Lore: our export names them on their spell lines.
+      if (name === 'lore_discoveries') return unique(sheetSpells.filter(s => options.has(s.id) && s.source === 'магические открытия').map(s => s.id));
       if (name === 'invocation' || name === 'invocations') return namedOptions(lines, ['Воззвание', 'Таинственное воззвание'], g.options).filter(id => !values(state.invocations).includes(id));
       if (name === 'metamagic') return namedOptions(lines, ['Метамагия'], g.options);
       if (name === 'maneuvers') return namedOptions(lines, ['Приём'], g.options);

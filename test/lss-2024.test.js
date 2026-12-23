@@ -252,7 +252,7 @@ test('2024 LSS: hostile long input is read and planned within a second', () => {
     const sheet = edit(sheetOf(exportOf(two)), d => { for (const key of [...SECTIONS, 'spells-level-1']) d.text[key] = block; });
     const file = JSON.stringify([sheet]);
     assert.ok(file.length < I.MAX_FILE_CHARS, `${label}: ${file.length}`);
-    const timed = (step, run) => { const at = Date.now(), result = run(); assert.ok(Date.now() - at < 1000, `${label}, ${step}: ${Date.now() - at} ms`); return result; };
+    const timed = (step, run) => { const {result, ms} = require('./fixtures/timing')(run); assert.ok(ms < 1000, `${label}, ${step}: ${ms} ms`); return result; };
     const entry = timed('read', () => I.readLssFile(file, {edition: '2024'})).entries[0];
     assert.equal(entry.support.ok, true, label);
     const {character} = timed('recognize', () => I.recognize(entry, deps));

@@ -429,7 +429,7 @@ test('HTML: block-level closers split lines, entities are decoded once, no tags 
   ['Заголовок','один','два','Цитата «да» — — A&lt; …']);
  assert.deepEqual(withTraits('<blockquote>цит</blockquote><pre>код &#0; &#xD800; &bogus;</pre>'),['цит','код &#0; &#xD800; &bogus;']);
  const big='<p>'+'<b>x</b> '.repeat(60000)+'</p>';
- const started=Date.now();withTraits(big);assert.ok(Date.now()-started<1500,'HTML parse too slow');
+ assert.ok(require('./fixtures/timing')(()=>withTraits(big)).ms<1500,'HTML parse too slow');
 });
 
 test('idempotence: merging again with the merged sheet gives the same export, with one marker and the same paragraphs', () => {
@@ -567,8 +567,8 @@ test('HTML and TipTap extraction keep working on a 2 MB original without slowing
  const gen=exportAt(1).out;
  const paragraphs=Array.from({length:12000},(_,i)=>`<p>Абзац ${i}: текст &amp; <roller>1к6</roller></p>`).join('');
  const s=sanitized(gen);s.data.text.traits={value:{data:paragraphs}};s.spells.prepared=Array.from({length:4000},(_,i)=>i.toString(16).padStart(24,'0'));
- const started=Date.now(),out=merge(gen,s);
- assert.ok(Date.now()-started<2000,'merge too slow');
+ const {result:out,ms}=require('./fixtures/timing')(()=>merge(gen,s));
+ assert.ok(ms<2000,'merge too slow');
  assert.equal(texts(parsed(out).text.traits).filter(t=>t.startsWith('Абзац')).length,12000);
 });
 

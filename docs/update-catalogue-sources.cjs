@@ -70,8 +70,8 @@ async function collect(revision,fetcher){
   function include(x){if(!x||selected.has(x))return;selected.add(x);if(x._copy)include(subclasses.find(y=>y.name===x._copy.name&&y.source===x._copy.source));}
   for(const x of subclasses)if(sources.includes(x.source)&&x.edition!=='one')include(x);
   upstream[name]={subclass:subclasses.filter(x=>selected.has(x)).map(projectSubclass),
-   classFeature:(data.classFeature||[]).filter(x=>x.level<=5&&sources.includes(x.source)&&x.classSource===(cls==='artificer'?'TCE':'PHB')&&!x.isClassFeatureVariant).map(x=>pick(x,['name','source','level','classSource','subclassShortName'])),
-   subclassFeature:(data.subclassFeature||[]).filter(x=>x.level<=5&&sources.includes(x.source)&&x.classSource===(cls==='artificer'?'TCE':'PHB')&&!x.isClassFeatureVariant).map(x=>pick(x,['name','source','level','classSource','subclassShortName']))};
+   classFeature:(data.classFeature||[]).filter(x=>x.level<=6&&sources.includes(x.source)&&x.classSource===(cls==='artificer'?'TCE':'PHB')&&!x.isClassFeatureVariant).map(x=>pick(x,['name','source','level','classSource','subclassShortName'])),
+   subclassFeature:(data.subclassFeature||[]).filter(x=>x.level<=6&&sources.includes(x.source)&&x.classSource===(cls==='artificer'?'TCE':'PHB')&&!x.isClassFeatureVariant).map(x=>pick(x,['name','source','level','classSource','subclassShortName']))};
  }
  const lookup=await get('generated/gendata-spell-source-lookup.json'),spellIndex=await get('spells/index.json'),projectedLookup={};
  upstream['spells/index.json']=Object.fromEntries(Object.entries(spellIndex).filter(([source])=>sources.includes(source)));

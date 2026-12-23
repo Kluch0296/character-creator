@@ -564,9 +564,7 @@ test('a 1.3 MB sheet with a dragonborn ancestry and long trait text is recognize
   const text = JSON.stringify(exported);
   assert.ok(text.length > 1200000 && text.length < 2000000, `size ${text.length}`);
   const entry = entryOf(text);
-  const started = performance.now();
-  const out = I.recognize(entry, deps);
-  const elapsed = performance.now() - started;
+  const {result: out, ms: elapsed} = require('./fixtures/timing')(() => I.recognize(entry, deps));
   assert.equal(out.character.creation_dragonborn_ancestry, 'red');
   assert.ok(elapsed < 500, `recognize took ${elapsed.toFixed(0)} ms`);
 });

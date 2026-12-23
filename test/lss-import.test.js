@@ -64,14 +64,14 @@ test('array of one wrapper gives the same entry as the single object',()=>{
 test('array of several wrappers: a level above the limit is unsupported and disabled, others stay ok',()=>{
   const one=exportWrapper(),two=exportWrapper(),three=exportWrapper();
   const d2=sheetOf(two);d2.info.level.value=2;two.data=JSON.stringify(d2);
-  const d3=sheetOf(three);d3.info.level.value=6;d3.name.value='Третий';three.data=JSON.stringify(d3);
+  const d3=sheetOf(three);d3.info.level.value=7;d3.name.value='Третий';three.data=JSON.stringify(d3);
   const r=L.readLssFile(JSON.stringify([one,two,three]));
   assert.deepEqual(r.errors,[]);
   assert.deepEqual(r.entries.map(e=>e.index),[0,1,2]);
-  assert.deepEqual(r.entries.map(e=>e.level),[1,2,6]);
+  assert.deepEqual(r.entries.map(e=>e.level),[1,2,7]);
   assert.deepEqual(r.entries.map(e=>e.support.code),['ok','ok','level_unsupported']);
   assert.equal(r.entries[2].support.ok,false);
-  assert.equal(r.entries[2].support.message,'Лист 6-го уровня: пока поддерживаются только персонажи 1–5-го уровня.');
+  assert.equal(r.entries[2].support.message,'Лист 7-го уровня: пока поддерживаются только персонажи 1–6-го уровня.');
   assert.equal(r.entries[2].name,'Третий');
 });
 
@@ -399,7 +399,7 @@ test('real LSS download (druid, level 1): cantrip HTML text is readable, keys re
   for(const key of ['"_id"','"lastWriterSessionId"','"wizard"','"createdAt"']) assert.equal(json.includes(key),false,key);
 });
 
-function timed(fn,arg){const t=performance.now();fn(arg);return performance.now()-t;}
+function timed(fn,arg){return require('./fixtures/timing')(()=>fn(arg)).ms;}
 test('adversarial 1 MB strings: every parser stays under 500 ms',()=>{
   const N=1000000;
   const cases={
