@@ -184,7 +184,7 @@ function renderLoading() {
 async function loadConfig() {
   renderLoading();
   try {
-    if (typeof LevelUpRules === 'undefined' || typeof LevelUpData === 'undefined' || typeof showAdvancement !== 'function' || typeof CharacterRules === 'undefined' || typeof CreationOptions === 'undefined' || typeof LssExport === 'undefined' || typeof LssImport === 'undefined' || typeof SpellInfo === 'undefined' || typeof Classes2024 === 'undefined' || typeof LevelUpRules2024 === 'undefined' || typeof Editions === 'undefined' || Editions.list.some(edition => !edition.rules || !edition.creation || !edition.spells || !edition.levelup) || typeof renderMechanics !== 'function' || typeof renderCharacterSheet !== 'function') throw new Error('Не удалось загрузить модули правил. Обновите страницу или проверьте доступность файлов приложения.');
+    if (typeof LevelUpRules === 'undefined' || typeof LevelUpData === 'undefined' || typeof showAdvancement !== 'function' || typeof CharacterRules === 'undefined' || typeof CreationOptions === 'undefined' || typeof LssExport === 'undefined' || typeof LssImport === 'undefined' || typeof SpellInfo === 'undefined' || typeof Classes2024 === 'undefined' || typeof LevelUpRules2024 === 'undefined' || typeof Editions === 'undefined' || Editions.list.some(edition => !edition.rules || !edition.creation || !edition.spells || !edition.levelup) || typeof renderMechanics !== 'function' || typeof renderCharacterSheet !== 'function' || typeof Themes === 'undefined' || !Themes.current()) throw new Error('Не удалось загрузить модули правил. Обновите страницу или проверьте доступность файлов приложения.');
     const edition = Editions.select(readSavedEdition());
     applyEditionConfig(await fetchEditionConfig(edition));
     restoreDraft();
@@ -281,6 +281,7 @@ function renderLoadError(error) {
 
   const panel = createElement('main', 'load-error');
   panel.setAttribute('role', 'alert');
+  Themes.render('renderEmblem', panel, 'error');
   panel.appendChild(createElement('div', 'load-error__mark', '!'));
   panel.appendChild(createElement('h1', '', 'Не удалось открыть мастер'));
   panel.appendChild(createElement('p', '', 'Проверьте, что проект запущен через локальный веб-сервер, и попробуйте ещё раз.'));
@@ -657,7 +658,7 @@ function createChoiceButton(option, groupId) {
   button.setAttribute('aria-pressed', 'false');
   if (option.image) {
     const image = createElement('img', 'choice-card__image');
-    image.src = option.image;
+    image.src = Themes.image(groupId, option.value, option.image);
     image.alt = '';
     image.loading = 'lazy';
     image.decoding = 'async';
@@ -1396,8 +1397,6 @@ function showResult(container) {
   renderHeader(shell);
   const main = createElement('main', 'wizard-main result-main');
   renderProgress(main, true);
-  // Also here: returning to the first step would reset the levels of an advanced hero.
-  renderEditionSwitch(main);
   renderLssImportNote(main, false);
 
   const race = getSelectedRace();
@@ -1406,11 +1405,15 @@ function showResult(container) {
   const background = getSelectedOption('background', character.background);
 
   const result = createElement('article', 'result-card');
+  // The theme's finished hero stands beside the readable sheet; a theme without one keeps a single column.
+  const showcase = createElement('aside', 'result-showcase');
+  showcase.setAttribute('aria-label', 'Готовый герой');
+  const shown = Themes.render('renderHeroWindow', showcase, { complete: true, classId: classOption?.value, classImage: classOption?.image, caption: heroCaption(character, getCreationExtras()) });
   const hero = createElement('header', 'result-hero');
   const portrait = createElement('div', 'result-portrait');
   if (race && race.image) {
     const image = createElement('img');
-    image.src = race.image;
+    image.src = Themes.image('race', race.value, race.image);
     image.alt = '';
     image.width = 128;
     image.height = 128;
@@ -1580,7 +1583,14 @@ function showResult(container) {
   if(notes.length){const warnings=createElement('p','result-status result-warnings','Часть сохранённой прокачки расходится с текущими правилами (герой сохранён без изменений): '+notes.join(' '));warnings.setAttribute('role','note');result.appendChild(warnings);}
   result.appendChild(actions);
 
-  main.appendChild(result);
+  if (shown) {
+    const layout = createElement('div', 'result-layout');
+    layout.appendChild(showcase);
+    layout.appendChild(result);
+    main.appendChild(layout);
+  } else main.appendChild(result);
+  // Also here: returning to the first step would reset the levels of an advanced hero.
+  renderEditionSwitch(main);
   renderScopeNote(main);
   shell.appendChild(main);
   container.appendChild(shell);
@@ -2048,6 +2058,7 @@ function renderLssImport(app) {
     ? 'Персонаж не меняется: мастер только прикрепит исходный лист, чтобы выгрузка снова объединила заметки, снаряжение и монеты.'
     : 'Мастер распознает лист, а недостающие решения вы подтвердите по шагам. Поддерживаются персонажи 1-го и 2-го уровня.'));
   if (session.fileName) head.appendChild(createElement('p', 'lss-import-file', `Файл: ${session.fileName}`));
+  Themes.render('renderEmblem', head, 'import');
   card.appendChild(head);
 
   const actions = createElement('div', 'result-actions');

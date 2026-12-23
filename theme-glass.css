@@ -1,0 +1,748 @@
+/* «Витраж»: an almost black hall where the only light comes from the glass.
+   Variables first, then the pieces that exist only in this theme. Layout and behaviour stay in style.css. */
+
+@font-face {
+  font-family: 'Alegreya Sans';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('alegreya-sans-400-cyrillic.woff2') format('woff2');
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+@font-face {
+  font-family: 'Alegreya Sans';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('alegreya-sans-400-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Alegreya Sans';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url('alegreya-sans-500-cyrillic.woff2') format('woff2');
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+@font-face {
+  font-family: 'Alegreya Sans';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url('alegreya-sans-500-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Alegreya Sans';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('alegreya-sans-700-cyrillic.woff2') format('woff2');
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+@font-face {
+  font-family: 'Alegreya Sans';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('alegreya-sans-700-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Alegreya Sans';
+  font-style: normal;
+  font-weight: 800;
+  font-display: swap;
+  src: url('alegreya-sans-800-cyrillic.woff2') format('woff2');
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+@font-face {
+  font-family: 'Alegreya Sans';
+  font-style: normal;
+  font-weight: 800;
+  font-display: swap;
+  src: url('alegreya-sans-800-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Forum';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('forum-400-cyrillic.woff2') format('woff2');
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+@font-face {
+  font-family: 'Forum';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('forum-400-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+:root[data-theme="glass"] {
+  --bg: #050506;
+  --bg-elevated: #0f0f13;
+  --panel-soft: #0f0f13;
+  --panel-soft-2: #19191f;
+  --text: #f3f1ea;
+  --text-soft: #d8d6df;
+  --text-muted: #b6b4c2;
+  --text-dim: #9896a5;
+  --accent: #f6c944;
+  --accent-bright: #ffd45c;
+  --accent-dark: #a8771c;
+  --accent-soft: #241e0c;
+  --accent-alt: #a5c0ff;
+  --accent-alt-soft: #121a2e;
+  --alt-text: #dce6ff;
+  --green: #74d79c;
+  --green-soft: #0e2418;
+  --red: #ff948a;
+  --red-soft: #2a100f;
+  --border: #2b2b33;
+  --border-2: #47464f;
+  --border-strong: #8d762f;
+  --on-accent: #17130a;
+  --primary-border: #f6c944;
+  --placeholder: #8c8a99;
+  --dialog-bg: #0f0f13;
+  --field-38: #0a0a0d;
+  --bar-94: #050506;
+  --well-66: #050506;
+  --well-28: #0a0a0d;
+  --overlay-78: rgba(0, 0, 0, 0.86);
+  --overlay-solid: rgba(0, 0, 0, 0.86);
+  --parchment: #0f0f13;
+  --badge-ring: #050506;
+
+  --page-bg: #050506;
+  --card-bg: transparent;
+  --sheet-bg: transparent;
+  --sheet-hero-bg: none;
+  --result-hero-bg: none;
+  --details-bg: #0a0a0d;
+  --race-hero-bg: none;
+  --tile-primary-bg: #16130a;
+  --selected-bg: #1d190c;
+  --primary-bg: #f6c944;
+  --mark-bg: #f6c944;
+  --progress-bg: #f6c944;
+  --meter-bg: #f6c944;
+
+  --shadow: none;
+  --shadow-mark: none;
+  --shadow-stepper: none;
+  --shadow-bar: none;
+  --shadow-primary: none;
+  --shadow-selected: none;
+  --shadow-sheet: none;
+  --shadow-dialog: none;
+  --shadow-portrait: none;
+  --backdrop-18: none;
+  --backdrop-12: none;
+
+  --radius-xs: 2px;
+  --radius-sm: 2px;
+  --radius-md: 3px;
+  --radius-lg: 3px;
+  --radius-xl: 3px;
+  --radius-pill: 3px;
+
+  --font-display: "Forum", Georgia, "Times New Roman", serif;
+  --font-body: "Alegreya Sans", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+
+  /* A pointed window: the shape of every picture. */
+  --lancet: polygon(0 100%, 0 34%, 3.5% 25%, 11% 17%, 22% 10.5%, 35% 5%, 50% 0, 65% 5%, 78% 10.5%, 89% 17%, 96.5% 25%, 100% 34%, 100% 100%);
+
+  /* Forum has a single weight; a fallback face still uses its real bold. */
+  font-synthesis-weight: none;
+  font-size: 106.25%;
+}
+
+[data-theme="glass"] body::before {
+  display: none;
+}
+
+/* ---------- Type: no small captions over headings ---------- */
+
+[data-theme="glass"] :is(.brand-kicker, .page-eyebrow, .details-kicker, .result-kicker, .sheet-kicker, .advancement-eyebrow) {
+  order: 1;
+  color: var(--text-muted);
+  font-size: 0.86rem;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+[data-theme="glass"] :is(.brand-copy, .page-heading, .result-hero__copy, .sheet-hero__copy, .race-hero__copy, .advancement-head) {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+[data-theme="glass"] .advancement-head {
+  gap: 6px;
+}
+
+[data-theme="glass"] .advancement-head .advancement-chips {
+  order: 2;
+}
+
+[data-theme="glass"] :is(.details-section h4, .additional-fields h5, .sheet-section h4, .grant-group h4, .pick-group__header h4, .advancement-classes-group__title, .ability-toolbar__label) {
+  color: var(--text);
+  font-family: var(--font-display);
+  font-size: 1.12rem;
+  font-weight: 400;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+[data-theme="glass"] :is(.field-requirement, .summary-item dt, .sheet-vital dt, .sheet-magic dt, .pool-chip__where) {
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+[data-theme="glass"] :is(.page-heading h2, .result-hero h2, .advancement-title) {
+  font-weight: 400;
+  letter-spacing: 0;
+  font-size: clamp(2.1rem, 4.4vw, 3.4rem);
+  line-height: 1.04;
+}
+
+[data-theme="glass"] .brand h1 {
+  font-weight: 400;
+  letter-spacing: 0;
+  font-size: clamp(1.4rem, 2.4vw, 1.8rem);
+}
+
+[data-theme="glass"] :is(.sheet-name, .modal-header h3, .mechanics-section__heading h3, .result-section h3, .race-hero h3) {
+  font-weight: 400;
+  font-size: 1.5rem;
+}
+
+[data-theme="glass"] :is(.brand-mark, .boot-mark) {
+  width: 36px;
+  height: 48px;
+  border: 0;
+  border-radius: 0;
+  clip-path: var(--lancet);
+  font-weight: 400;
+  font-size: 1.15rem;
+  transform: none;
+}
+
+/* ---------- Surfaces: content sits on the dark itself, not in cards inside cards ---------- */
+
+[data-theme="glass"] :is(.page-card, .result-card, .character-sheet) {
+  border: 0;
+}
+
+[data-theme="glass"] .progression-reset-dialog {
+  border: 1px solid var(--border-strong);
+  background: var(--dialog-bg);
+}
+
+[data-theme="glass"] .advancement-card {
+  padding-inline: 0;
+}
+
+[data-theme="glass"] .page-heading,
+[data-theme="glass"] .page-content {
+  padding-inline: clamp(0px, 1.4vw, 16px);
+}
+
+[data-theme="glass"] .stepper {
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+[data-theme="glass"] .progress-track {
+  margin-inline: 0;
+}
+
+[data-theme="glass"] .wizard-actions {
+  border-top: 3px solid var(--border);
+  border-radius: 0;
+  padding-inline: clamp(0px, 1.4vw, 16px);
+}
+
+[data-theme="glass"] .pick-group {
+  padding: 14px 0 0;
+  border: 0;
+  border-top: 1px solid var(--border);
+  background: transparent;
+}
+
+[data-theme="glass"] .pick-group.field-error {
+  padding: 12px;
+  background: var(--red-soft);
+}
+
+[data-theme="glass"] :is(.primary-button, .place-button) {
+  color: var(--on-accent);
+}
+
+[data-theme="glass"] :is(.primary-button, .secondary-button, .text-button):hover {
+  transform: none;
+}
+
+[data-theme="glass"] .primary-button:hover {
+  background: var(--accent-bright);
+}
+
+[data-theme="glass"] :is(.choice-card, .race-card):hover {
+  transform: none;
+  background: var(--panel-soft);
+}
+
+/* ---------- Choice windows: classes and races ---------- */
+
+[data-theme="glass"] .choice-grid--class,
+[data-theme="glass"] .race-grid {
+  gap: 18px 14px;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 148px), 1fr));
+}
+
+[data-theme="glass"] :is(.choice-grid--class .choice-card, .race-card) {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+  padding: 6px;
+  border: 1px solid transparent;
+  background: transparent;
+  text-align: center;
+}
+
+[data-theme="glass"] :is(.choice-grid--class .choice-card, .race-card):hover {
+  border-color: var(--border-2);
+}
+
+[data-theme="glass"] :is(.choice-grid--class .choice-card__image, .race-card__image) {
+  width: 100%;
+  height: auto;
+  border: 0;
+  border-radius: 0;
+  aspect-ratio: 3 / 4;
+  clip-path: var(--lancet);
+  object-fit: cover;
+  filter: brightness(0.82) saturate(0.88);
+}
+
+[data-theme="glass"] :is(.choice-grid--class .choice-card, .race-card):hover img {
+  filter: brightness(0.96);
+}
+
+[data-theme="glass"] :is(.choice-grid--class .choice-card, .race-card).is-selected {
+  border-color: var(--accent-bright);
+  background: transparent;
+  box-shadow: 0 0 0 2px var(--accent-bright);
+}
+
+[data-theme="glass"] :is(.choice-grid--class .choice-card, .race-card).is-selected img {
+  filter: brightness(1.18) saturate(1.1);
+}
+
+[data-theme="glass"] :is(.choice-grid--class .choice-card, .race-card).is-selected :is(.choice-card__label, .race-card__name) {
+  color: var(--accent-bright);
+}
+
+[data-theme="glass"] :is(.choice-card, .race-card).is-selected::after {
+  border-radius: 2px;
+}
+
+[data-theme="glass"] :is(.choice-grid--class .choice-card, .race-card) :is(.choice-card__topline, .race-card__head, .choice-card__meta, .race-card__chips) {
+  justify-content: center;
+}
+
+[data-theme="glass"] :is(.choice-grid--class .choice-card__label, .race-card__name) {
+  font-family: var(--font-display);
+  font-size: 1.3rem;
+  font-weight: 400;
+  line-height: 1.1;
+}
+
+[data-theme="glass"] .race-card__traits {
+  font-size: 0.82rem;
+}
+
+[data-theme="glass"] .race-hero__image {
+  width: 96px;
+  height: 128px;
+  border: 0;
+  border-radius: 0;
+  clip-path: var(--lancet);
+}
+
+[data-theme="glass"] .class-tip__image {
+  width: 42px;
+  height: 56px;
+  padding: 0;
+  border-radius: 0;
+  clip-path: var(--lancet);
+  object-fit: cover;
+}
+
+[data-theme="glass"] .advancement-class__icon {
+  width: 48px;
+  height: 64px;
+  border-radius: 0;
+  clip-path: var(--lancet);
+}
+
+[data-theme="glass"] .advancement-class__link.reference-link {
+  padding-left: 74px;
+}
+
+[data-theme="glass"] .sheet-portrait {
+  width: 60px;
+  height: 80px;
+}
+
+[data-theme="glass"] :is(.sheet-portrait__race, .sheet-portrait__mark) {
+  border: 0;
+  border-radius: 0;
+  clip-path: var(--lancet);
+}
+
+/* The window already shows the class. */
+[data-theme="glass"] .sheet-portrait__class {
+  display: none;
+}
+
+[data-theme="glass"] .result-portrait {
+  width: 96px;
+  height: 128px;
+  border: 0;
+  border-radius: 0;
+  clip-path: var(--lancet);
+}
+
+[data-theme="glass"] .theme-emblem {
+  width: 120px;
+  height: 160px;
+  margin-bottom: 16px;
+  clip-path: var(--lancet);
+  object-fit: cover;
+}
+
+[data-theme="glass"] .page-heading .theme-emblem {
+  order: -1;
+}
+
+/* ---------- The hero window ---------- */
+
+[data-theme="glass"] .hero-window {
+  container-type: inline-size;
+  width: 100%;
+  margin: 0 auto;
+}
+
+[data-theme="glass"] .hero-window__stage {
+  position: relative;
+  aspect-ratio: 2 / 3;
+}
+
+[data-theme="glass"] .hero-window__stage img {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+[data-theme="glass"] .hero-window__off {
+  filter: grayscale(0.8) brightness(0.3);
+}
+
+[data-theme="glass"] .hero-window__stage :is(.hero-window__piece, .hero-window__full) {
+  opacity: 0;
+}
+
+[data-theme="glass"] .hero-window__stage .is-lit:is(.hero-window__piece, .hero-window__full) {
+  opacity: 1;
+}
+
+[data-theme="glass"] .hero-window__piece--tower { clip-path: ellipse(13% 8.7% at 21.1% 32.1%); }
+[data-theme="glass"] .hero-window__piece--dice { clip-path: ellipse(13.7% 9.2% at 19.4% 51.4%); }
+[data-theme="glass"] .hero-window__piece--mirror { clip-path: ellipse(13.5% 10.4% at 19.3% 73.6%); }
+[data-theme="glass"] .hero-window__piece--mask { clip-path: ellipse(13% 8.7% at 78.6% 31.9%); }
+[data-theme="glass"] .hero-window__piece--pack { clip-path: ellipse(13.7% 9.2% at 79.7% 51.4%); }
+[data-theme="glass"] .hero-window__piece--keys { clip-path: ellipse(13.5% 10.4% at 80.2% 73.6%); }
+
+/* The figure fills the arch in the middle of the frame. */
+[data-theme="glass"] .hero-window__stage .hero-window__figure {
+  inset: 18.75% auto auto 34.5%;
+  width: 30.6%;
+  height: 78.65%;
+  clip-path: polygon(0 100%, 0 16.5%, 13% 8.8%, 30% 3.9%, 50% 0, 70% 3.9%, 87% 8.8%, 100% 16.5%, 100% 100%);
+  object-fit: cover;
+  filter: brightness(0.45) saturate(0.5);
+}
+
+[data-theme="glass"] .hero-window__stage .hero-window__figure.is-lit {
+  filter: none;
+}
+
+[data-theme="glass"] .hero-window__label {
+  position: absolute;
+  padding: 2px 6px;
+  color: var(--text-muted);
+  background: var(--bg);
+  font-size: 0.82rem;
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
+  transform: translate(-50%, -50%);
+}
+
+[data-theme="glass"] .hero-window__label.is-lit {
+  color: var(--accent-bright);
+}
+
+[data-theme="glass"] .hero-window__label--tower { left: 21%; top: 41.4%; }
+[data-theme="glass"] .hero-window__label--dice { left: 20%; top: 61.6%; }
+[data-theme="glass"] .hero-window__label--mirror { left: 20%; top: 85%; }
+[data-theme="glass"] .hero-window__label--mask { left: 79%; top: 41.4%; }
+[data-theme="glass"] .hero-window__label--pack { left: 80%; top: 61.6%; }
+[data-theme="glass"] .hero-window__label--keys { left: 80%; top: 85%; }
+
+[data-theme="glass"] .hero-window__caption {
+  margin-top: 8px;
+  font-family: var(--font-display);
+  font-size: 1.45rem;
+  line-height: 1.2;
+  text-align: center;
+}
+
+@container (max-width: 299px) {
+  [data-theme="glass"] .hero-window__label {
+    display: none;
+  }
+}
+
+/* The one animation: a finished step sets its glass alight. */
+[data-theme="glass"] .hero-window__stage .is-new {
+  animation: glass-ignite 1.1s ease-out both;
+}
+
+@keyframes glass-ignite {
+  0% { opacity: 0; filter: brightness(2.4); }
+  35% { opacity: 1; filter: brightness(1.8); }
+  100% { opacity: 1; filter: brightness(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-theme="glass"] .hero-window__stage .is-new {
+    animation: none;
+  }
+}
+
+/* ---------- Where the window stands ---------- */
+
+@media (min-width: 1200px) {
+  [data-theme="glass"] .wizard-layout {
+    gap: 32px;
+    grid-template-columns: minmax(0, 1fr) clamp(340px, 30vw, 440px);
+  }
+
+  [data-theme="glass"] .wizard-layout .hero-window {
+    width: min(100%, max(320px, calc((100vh - 200px) * 0.667)));
+  }
+}
+
+@media (max-width: 1199.98px) {
+  [data-theme="glass"] .wizard-layout .character-sheet {
+    display: grid;
+    align-items: start;
+    column-gap: 14px;
+    grid-template-columns: 150px minmax(0, 1fr);
+    padding-bottom: 8px;
+    border-bottom: 3px solid var(--border);
+  }
+
+  [data-theme="glass"] .wizard-layout .sheet-summary {
+    display: block;
+    min-width: 0;
+  }
+
+  [data-theme="glass"] .wizard-layout .sheet-details {
+    grid-column: 1 / -1;
+  }
+
+  [data-theme="glass"] .wizard-layout .hero-window__caption {
+    display: none;
+  }
+}
+
+[data-theme="glass"] .advancement-sheet .hero-window {
+  max-width: 280px;
+}
+
+@media (max-width: 1000px) {
+  [data-theme="glass"] .advancement-sheet {
+    display: grid;
+    align-items: start;
+    column-gap: 14px;
+    grid-template-columns: 150px minmax(0, 1fr);
+  }
+
+  [data-theme="glass"] .advancement-sheet .sheet-summary {
+    display: block;
+    min-width: 0;
+  }
+
+  [data-theme="glass"] .advancement-sheet .sheet-details {
+    grid-column: 1 / -1;
+  }
+
+  [data-theme="glass"] .advancement-sheet .hero-window__caption {
+    display: none;
+  }
+}
+
+/* A phone keeps a small window as the progress mark; the numbers open with «Подробнее». */
+@media (max-width: 640px) {
+  [data-theme="glass"] :is(.wizard-layout .character-sheet, .advancement-sheet) {
+    grid-template-columns: 84px minmax(0, 1fr);
+    column-gap: 10px;
+  }
+
+  [data-theme="glass"] :is(.wizard-layout, .advancement-layout) .sheet-portrait {
+    display: none;
+  }
+
+  [data-theme="glass"] :is(.wizard-layout, .advancement-layout) .sheet-hero {
+    padding: 0;
+  }
+
+  [data-theme="glass"] :is(.wizard-layout .character-sheet, .advancement-sheet):not(.is-expanded) :is(.sheet-vitals, .sheet-abilities) {
+    display: none;
+  }
+
+  [data-theme="glass"] :is(.wizard-layout, .advancement-layout) :is(.sheet-vitals, .sheet-abilities) {
+    padding-inline: 0;
+  }
+
+  [data-theme="glass"] .advancement-sheet:not(.is-expanded) .sheet-toggle {
+    display: inline-flex;
+  }
+
+  [data-theme="glass"] .choice-grid--class,
+  [data-theme="glass"] .race-grid {
+    gap: 14px 8px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  [data-theme="glass"] :is(.choice-grid--class .choice-card, .race-card) {
+    padding: 3px;
+  }
+
+  [data-theme="glass"] :is(.choice-grid--class .choice-card__label, .race-card__name) {
+    font-size: 1.05rem;
+  }
+
+  [data-theme="glass"] :is(.choice-grid--class .choice-card__description, .choice-grid--class .choice-card__meta, .race-card__traits, .race-card .source-badge) {
+    display: none;
+  }
+
+  [data-theme="glass"] .race-card :is(.bonus-chip, .fit-chip) {
+    padding-inline: 4px;
+    font-size: 0.72rem;
+  }
+}
+
+/* ---------- The finished hero ---------- */
+
+[data-theme="glass"] .result-showcase {
+  margin-bottom: 24px;
+}
+
+[data-theme="glass"] .result-showcase .hero-window {
+  max-width: 460px;
+}
+
+@media (min-width: 1000px) {
+  [data-theme="glass"] .result-layout {
+    display: grid;
+    align-items: start;
+    gap: 36px;
+    grid-template-columns: clamp(340px, 34vw, 500px) minmax(0, 1fr);
+  }
+
+  [data-theme="glass"] .result-showcase {
+    position: sticky;
+    top: 14px;
+    margin: 0;
+  }
+
+  [data-theme="glass"] .result-showcase .hero-window {
+    max-width: min(100%, calc((100vh - 90px) * 0.667));
+  }
+}
+
+@media print {
+  :root[data-theme="glass"] {
+    --bg: #fff;
+    --text: #111;
+    --text-soft: #222;
+    --text-muted: #333;
+    --text-dim: #444;
+    --accent: #5c4300;
+    --accent-bright: #5c4300;
+    --accent-alt: #1d3a80;
+    --panel-soft: #fff;
+    --panel-soft-2: #f2f2f2;
+    --border: #bbb;
+    --page-bg: #fff;
+  }
+
+  [data-theme="glass"] .result-showcase {
+    display: none;
+  }
+}
+
+[data-theme="glass"] .edition-switch {
+  padding: 0 clamp(0px, 1.4vw, 16px);
+  border: 0;
+  margin-bottom: 4px;
+  background: transparent;
+}
+
+[data-theme="glass"] .character-sheet {
+  scrollbar-color: var(--border) transparent;
+}
+
+[data-theme="glass"] .race-hero h3 {
+  order: -2;
+  margin-top: 0;
+}
+
+[data-theme="glass"] .race-hero .details-kicker {
+  order: -1;
+}
+
+@media (max-width: 640px) {
+  [data-theme="glass"] .advancement-sheet-note {
+    padding-inline: 0;
+    margin-bottom: 0;
+  }
+}
+
+/* The glass figure already marks the error screen. */
+[data-theme="glass"] .load-error__mark {
+  display: none;
+}
+
+[data-theme="glass"] .modal-dialog {
+  border-color: var(--border-strong);
+}
+
+/* A full quota must not make the rest of the list unreadable: players still compare. */
+[data-theme="glass"] :is(.pick-card, .spell-card).is-locked {
+  opacity: 0.78;
+}

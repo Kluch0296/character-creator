@@ -216,7 +216,7 @@ function loadScript(dom, configData) {
     clearTimeout
   };
   vm.createContext(context);
-  for (const name of ['rules.js', 'levelup-data.js', 'levelup-rules.js', 'creation-options.js', 'lss-export.js', 'lss-import.js', 'spell-info.js', 'rules-2024.js', 'spells-2024.js', 'creation-2024.js', 'classes-2024.js', 'advancement-2024.js', 'editions.js', 'wizard-steps.js', 'wizard-ui.js', 'levelup-ui.js']) {
+  for (const name of ['themes.js', 'theme-glass.js', 'rules.js', 'levelup-data.js', 'levelup-rules.js', 'creation-options.js', 'lss-export.js', 'lss-import.js', 'spell-info.js', 'rules-2024.js', 'spells-2024.js', 'creation-2024.js', 'classes-2024.js', 'advancement-2024.js', 'editions.js', 'wizard-steps.js', 'wizard-ui.js', 'levelup-ui.js']) {
     vm.runInContext(fs.readFileSync(path.join(projectRoot, name), 'utf8'), context, { filename: name });
   }
   const script = fs.readFileSync(path.join(projectRoot, 'script.js'), 'utf8');

@@ -133,7 +133,7 @@ function advancementClassCard(option, p, context) {
   const button = createElement('button', 'advancement-class__pick');button.type = 'button';button.disabled = !option.eligible;
   button.setAttribute('aria-pressed', selected ? 'true' : 'false');button.setAttribute('data-focus-key', `advancement-class:${option.value}`);
   const image = getSelectedOption('class', option.value)?.image;
-  if (image) {const icon = createElement('img', 'advancement-class__icon');icon.src = image;icon.alt = '';icon.width = 44;icon.height = 44;icon.loading = 'lazy';button.appendChild(icon);}
+  if (image) {const icon = createElement('img', 'advancement-class__icon');icon.src = Themes.image('class', option.value, image);icon.alt = '';icon.width = 44;icon.height = 44;icon.loading = 'lazy';button.appendChild(icon);}
   const body = createElement('span', 'advancement-class__body'), head = createElement('span', 'advancement-class__head');
   head.appendChild(createElement('span', 'advancement-class__name', plainLabel(option.label)));
   head.appendChild(createElement('span', 'advancement-class__level', option.level ? `${option.level} → ${option.nextLevel}` : 'новый'));

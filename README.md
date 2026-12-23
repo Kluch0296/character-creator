@@ -4,7 +4,7 @@
 
 ## Публикация и приватность
 
-Публикуйте только `index.html`, `robots.txt`, `favicon.ico`, `style.css`, `script.js`, `rules.js`, `creation-options.js`, `levelup-data.js`, `levelup-rules.js`, `levelup-ui.js`, `classes-2024.js`, `advancement-2024.js`, `lss-export.js`, `lss-import.js`, `spell-info.js`, `rules-2024.js`, `spells-2024.js`, `creation-2024.js`, `editions.js`, `wizard-steps.js`, `wizard-ui.js`, `config.json`, `config-2024.json` и `img/`. Не размещайте в веб-каталоге `.git`, документацию, тесты и приватные файлы сервера. У приложения нет серверного хранилища персонажей: черновик находится в `localStorage` браузера пользователя. Копия загруженного листа LSS хранится там же, в отдельном ключе; «Создать нового героя» удаляет черновик и эту копию.
+Публикуйте только `index.html`, `robots.txt`, `favicon.ico`, `style.css`, `theme-glass.css`, `themes.js`, `theme-glass.js`, шрифты `*.woff2` из корня, `script.js`, `rules.js`, `creation-options.js`, `levelup-data.js`, `levelup-rules.js`, `levelup-ui.js`, `classes-2024.js`, `advancement-2024.js`, `lss-export.js`, `lss-import.js`, `spell-info.js`, `rules-2024.js`, `spells-2024.js`, `creation-2024.js`, `editions.js`, `wizard-steps.js`, `wizard-ui.js`, `config.json`, `config-2024.json` и `img/`. Не размещайте в веб-каталоге `.git`, документацию, тесты и приватные файлы сервера. У приложения нет серверного хранилища персонажей: черновик находится в `localStorage` браузера пользователя. Копия загруженного листа LSS хранится там же, в отдельном ключе; «Создать нового героя» удаляет черновик и эту копию.
 
 ## Редакции правил
 
@@ -169,6 +169,8 @@ npm run check
 | `lss-export.js` | Адаптер нативного JSON Long Story Short и слияние с загруженным листом |
 | `lss-import.js` | Чтение листа LSS, распознавание 1–2 уровня и восстановление 2-го уровня |
 | `script.js`, `wizard-steps.js` | Состояние, валидация, интерфейс и сохранение |
+| `themes.js` | Реестр тем оформления: картинки и фирменные элементы активной темы |
+| `theme-glass.js`, `theme-glass.css`, `*.woff2` | Тема «Витраж»: окно героя, стрельчатые карточки, шрифты Forum и Alegreya Sans (OFL) |
 | `wizard-ui.js` | Шаги с итогами, лист персонажа, карточки рас и характеристик |
 | `spell-info.js` | Школа, дистанция и краткое описание заклинаний первого уровня |
 | `style.css`, `img/` | Оформление и локальные изображения |
@@ -176,6 +178,14 @@ npm run check
 | `dev-server.js` | Локальный сервер без зависимостей |
 
 В конфигурации справочные ссылки разрешены только по HTTPS на `dnd.su`, изображения — из локальной папки `img/`. Пользовательские поля вставляются как текст, без HTML. В LSS они передаются как узлы rich-text документа.
+
+## Темы оформления
+
+`style.css` задаёт раскладку и поведение, а цвета, шрифты, радиусы и тени берёт из переменных. Чтобы добавить вторую тему:
+
+1. Создайте `theme-имя.css`: переопределите переменные в `:root[data-theme="имя"]` и добавьте собственные правила.
+2. Создайте `theme-имя.js` и зарегистрируйте тему: `Themes.register({id, title, stylesheet, themeColor, image(kind, id, fallback)})`. Необязательные `renderHeroWindow(container, state)` и `renderEmblem(container, kind)` рисуют фирменные элементы.
+3. Подключите скрипт в `index.html` после `themes.js` и добавьте файлы в список публикации. Переключает тему `Themes.use("имя")`; переключателя в интерфейсе пока нет.
 
 ## Проверка источников
 
