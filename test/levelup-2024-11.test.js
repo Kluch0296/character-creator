@@ -132,3 +132,8 @@ test('2024 level 11: numbers that grow are replaced, not repeated', () => {
   const paladin = state(levelUp(at10('paladin', 'devotion')));
   assert.ok(paladin.extras.attacks.filter(a => a.id === 'unarmed').every(a => a.notes.some(n => n.startsWith('Сияющие удары'))));
 });
+
+test('Arcane Recovery never offers a slot of circle 6', () => {
+  const c = solo('wizard', 11, {sub: 'evoker'}), text = L.derive(c, context(c)).features.find(f => f.name === 'Магическое восстановление').description;
+  assert.match(text, /не больше 6, каждая не выше 5-го круга/);
+});

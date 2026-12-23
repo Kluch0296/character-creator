@@ -148,7 +148,7 @@
  'blessing-of-the-forge':['Благословение кузницы','После долгого отдыха один немагический доспех или оружие становится магическим и получает +1 до следующего долгого отдыха.'],
  'circle-of-mortality':['Круг смертности','Лечение существа с 0 хитов заклинанием использует максимум костей. Уход за умирающим изучается отдельно, бонусное действие и 30 футов.'],
  'eyes-of-the-grave':['Глаза могилы','Действие: до конца следующего хода чувствуйте нежить в 60 футах без полного укрытия и не защищённую от магии школы Прорицания; МДР, минимум 1 применение за долгий отдых.'],
- 'natural-recovery':['Естественное восстановление','При коротком отдыхе восстановите ячейки суммарных кругов до половины уровня друида вверх; один раз за долгий отдых.'],
+ 'natural-recovery':['Естественное восстановление','При коротком отдыхе восстановите ячейки суммарных кругов до половины уровня друида вверх, каждая не выше 5-го круга; один раз за долгий отдых.'],
  'circle-forms':['Формы круга','На этих уровнях Дикий облик доступен до ПО 1; плавание и полёт пока недоступны.'],
  'combat-wild-shape':['Боевой Дикий облик','Превращение бонусным действием; в форме можно бонусным действием потратить ячейку и восстановить 1к8 хитов за её круг.'],
  'halo-of-spores':['Ореол спор','Реакция: видимое вами существо в 10 футах при начале своего хода или входе получает 1к4 некротического урона при провале Телосложения.'],
@@ -1288,13 +1288,14 @@
    else if(m.knownQuota){
     const divine=c.class==='sorcerer'&&c.creation_origin==='divine-soul';
     const bonus=divine?additional(c,old,'known').filter(id=>D.spells[id]?.level>0).map(id=>old.bonusReplacements[id]||id):[];
-    const delta=m.knownQuota-old.known.length;
+    // A spell the subclass gives from now on frees its place among the known ones.
+    const kept=old.known.filter(id=>!reinforcements(c,sc,p.to).includes(id)),delta=m.knownQuota-kept.length;
     // Eldritch knights and arcane tricksters learn only their two schools after level 3.
     const learnable=m.third?allowed.filter(id=>EK_SCHOOLS[sc.id].includes(D.spells[id].school)):allowed,freed=[old.freeSpell,old.freeSpell8].filter(Boolean);
     const anySecrets=c.class==='bard'&&p.to===10?Math.max(0,Math.min(2,delta)):0;
     if(anySecrets){const held=new Set([...old.cantrips,...old.known,...arr(old.choices.magical_secrets),...knownElsewhere(context),...automatic,...arr(p.choices.learn),...arr(p.choices.spell_add),...arr(p.choices.new_cantrip)]);add('secrets_10','Тайны магии: заклинания любого класса',Object.values(D.spells).filter(x=>x.level<=m.max&&!x.restrictions&&x.classes.length&&!held.has(x.id)).map(x=>x.id),anySecrets,'spells','PHB');}
     if(delta>anySecrets)add('learn',m.third&&p.to===8?'Новое заклинание любой школы':'Новые известные заклинания',(m.third&&p.to===8?allowed:learnable).filter(id=>!old.known.includes(id)),delta-anySecrets,'spells');
-    if(old.known.length){add('spell_remove','Заменить одно известное заклинание',[option('none','Оставить прежние'),...uniq([...old.known,...bonus]).map(id=>option(id))],1,'spells');
+    if(kept.length){add('spell_remove','Заменить одно известное заклинание',[option('none','Оставить прежние'),...uniq([...kept,...bonus]).map(id=>option(id))],1,'spells');
      if(p.choices.spell_remove&&p.choices.spell_remove!=='none'){const pool=bonus.includes(p.choices.spell_remove)?spellList('cleric',m.max,c,s):freed.includes(p.choices.spell_remove)?allowed:learnable;
       add('spell_add',bonus.includes(p.choices.spell_remove)?'Замена божественного заклинания: только список жреца':'Новое заклинание взамен',pool.filter(id=>!old.known.includes(id)&&!bonus.includes(id)&&!arr(p.choices.learn).includes(id)&&!arr(p.choices.secrets_10).includes(id)),1,'spells');}
     }
@@ -1593,7 +1594,8 @@
   for(const k of Object.keys(p.choices))if(!active.has(k)&&!(replay&&staleAnswer(k)))fail(k,'Неизвестный или неактивный выбор: '+k+'.');
   if(errors.length)return {errors,state:old};
   const s={...clone(old),level:p.to,subclass:p.choices.subclass||old.subclass,choices:{...old.choices,...p.choices},entries:[...old.entries,clone(entry)]};
-  if(p.choices.learn)s.known=uniq([...old.known,...arr(p.choices.learn)]);
+  s.known=arr(s.known).filter(id=>!reinforcements(c,subclass(c,s),p.to).includes(id));
+  if(p.choices.learn)s.known=uniq([...s.known,...arr(p.choices.learn)]);
   if(p.choices.spell_remove&&p.choices.spell_remove!=='none'){
    const bonus=c.class==='sorcerer'&&c.creation_origin==='divine-soul'?additional(c,old,'known').find(id=>(old.bonusReplacements[id]||id)===p.choices.spell_remove):null;
    if(bonus){if(p.choices.spell_add)s.bonusReplacements[bonus]=p.choices.spell_add;}
@@ -1964,7 +1966,7 @@
   if(c.class==='wizard'){
    resource('arcane-recovery','Магическое восстановление',1,'daily','одно применение раз в день, в конце короткого отдыха');
    e.features=e.features.filter(f=>!(f.name==='Умение 1-го уровня'&&f.description.startsWith('Магическое восстановление')));
-   const budget=Math.ceil(s.level/2);feature('Магическое восстановление','Один раз в день после короткого отдыха восстановите потраченные ячейки суммарного круга до '+budget+(budget===5?' (например, ячейки 3-го и 2-го круга или 4-го и 1-го).':budget===4?' (например, две ячейки 2-го круга или одна 3-го и одна 1-го).':budget===3?' (одна ячейка 3-го круга, ячейки 2-го и 1-го или три 1-го).':budget===2?' (одна ячейка 2-го круга или две 1-го).': ' (одна ячейка 1-го круга).')+' Ритуалы из книги не требуется подготавливать.');
+   const budget=Math.ceil(s.level/2);feature('Магическое восстановление','Один раз в день после короткого отдыха восстановите потраченные ячейки суммарного круга до '+budget+(budget===5?' (например, ячейки 3-го и 2-го круга или 4-го и 1-го).':budget===4?' (например, две ячейки 2-го круга или одна 3-го и одна 1-го).':budget===3?' (одна ячейка 3-го круга, ячейки 2-го и 1-го или три 1-го).':budget===2?' (одна ячейка 2-го круга или две 1-го).':budget>5?', каждая ячейка не выше 5-го круга.':' (одна ячейка 1-го круга).')+' Ритуалы из книги не требуется подготавливать.');
   }
   if(!onlyCreation){
    if(c.class==='barbarian')resource('rage','Ярость',stepped(RAGE_USES,s.level));

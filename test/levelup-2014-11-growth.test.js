@@ -35,3 +35,17 @@ test('the acid spit of a simic hybrid grows with the total level',()=>{
  const text=c=>extras(c).features.find(f=>f.name==='Животное улучшение 5-го уровня').description;
  assert.match(text(simic(10)),/2к10/);assert.match(text(simic(11)),/3к10/);
 });
+
+test('a fey wanderer who already knew Summon Fey gets that known-spell place back',()=>{
+ const known=c=>state(c).known;
+ const learned=advance(at('ranger','fey-wanderer',8),'fey-wanderer',{learn:['summon-fey']}),ten=advance(learned,'fey-wanderer');
+ assert.ok(known(ten).includes('summon-fey'));assert.equal(group(ten,'learn').count,2);
+ assert.ok(!group(ten,'spell_remove').options.some(o=>o.value==='summon-fey'));
+ const eleven=advance(ten,'fey-wanderer');clean(eleven);
+ assert.equal(known(eleven).length,7);assert.ok(!known(eleven).includes('summon-fey'));
+ assert.equal(extras(eleven).spells.filter(s=>s.id==='summon-fey').length,1);
+});
+
+test('slot recovery never offers a slot of circle 6',()=>{
+ for(const [cls,sub,name] of [['wizard','evocation','Магическое восстановление'],['druid','land','Естественное восстановление']])assert.match(feature(at(cls,sub,11),name).description,/не выше 5-го круга/);
+});
