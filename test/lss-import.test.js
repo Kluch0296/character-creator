@@ -399,7 +399,7 @@ test('real LSS download (druid, level 1): cantrip HTML text is readable, keys re
   for(const key of ['"_id"','"lastWriterSessionId"','"wizard"','"createdAt"']) assert.equal(json.includes(key),false,key);
 });
 
-function timed(fn,arg){const t=performance.now();fn(arg);return performance.now()-t;}
+function timed(fn,arg){return require('./fixtures/timing')(()=>fn(arg)).ms;}
 test('adversarial 1 MB strings: every parser stays under 500 ms',()=>{
   const N=1000000;
   const cases={
