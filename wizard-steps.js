@@ -546,7 +546,10 @@ function renderMechanicalSummary(container) {
   section.appendChild(list);
   const choices = activeCreation().getChoices(character, getCreationContext());
   const choiceList = createElement('dl', 'summary-grid');
+  const mastery = (extras.weaponMastery || []).join(', ');
+  if (mastery && !choices.some(choice => choice.id === 'creation_weapon_mastery')) appendDefinition(choiceList, 'Оружейное мастерство', mastery);
   choices.forEach(choice => {
+    if (mastery && choice.id === 'creation_weapon_mastery') { appendDefinition(choiceList, choice.label, mastery); return; }
     const values = Array.isArray(character[choice.id]) ? character[choice.id] : [character[choice.id]];
     appendDefinition(choiceList, choice.label, values.map(value => choice.options.find(option => option.value === value)?.label).filter(Boolean).join(', '));
   });

@@ -2,7 +2,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs'), path = require('node:path'), vm = require('node:vm');
 const {createDOM, loadScript, flush, editionConfigs, pickEdition, lssFile, chooseLssFile} = require('./fixtures/dom.js');
-const R = require('../rules-2024.js'), X = require('../lss-export.js'), config = require('../config-2024.json');
+const R = require('../rules-2024.js'), C = require('../creation-2024.js'), X = require('../lss-export.js'), config = require('../config-2024.json');
 const {create, levelUp, state} = require('./fixtures/level-2024.js');
 
 /* Drafts written by release 3.6.0 (its own interface code saved them to localStorage['dnd-character-draft-2024']);
@@ -149,6 +149,23 @@ test('2024 screens: a second class is taken from the class step and the third le
   assert.deepEqual(json(context, 'getCreationExtras().classes.map(k => [k.id, k.level])'), [['fighter', 1], ['cleric', 2]]);
   const data = assert2024Export(context, 3);
   assert.equal(data.info.charClass.value, 'Воин 1 / Жрец 2');
+});
+
+test('2024 screens: the result lists the weapon mastery of every class', async () => {
+  const rows = dom => dom.root.querySelectorAll('.summary-item').map(node => screenText(node)).filter(text => text.startsWith('Оружейное мастерство'));
+  const labels = ids => ids.map(id => C.WEAPONS[id].label).join(', ');
+  const both = await boot();
+  await createHero(both, {class: 'fighter', abilities: {strength: 15, dexterity: 14, constitution: 13, wisdom: 12, intelligence: 10, charisma: 8}, background: 'soldier'});
+  const first = json(both.context, 'character.creation_weapon_mastery');
+  assert.deepEqual(rows(both.dom), [`Оружейное мастерство ${labels(first)}`]);
+  levelByClicking(both, {cls: 'rogue', picks: {'rogue:creation_weapon_mastery': ['handaxe', 'javelin']}});
+  assert.deepEqual(rows(both.dom), [`Оружейное мастерство ${labels([...first, 'handaxe', 'javelin'])}`]);
+  // The first class has no mastery of its own, so creation has no such choice.
+  const second = await boot();
+  await createHero(second, {class: 'wizard', abilities: {intelligence: 15, strength: 14, constitution: 13, dexterity: 12, wisdom: 10, charisma: 8}, background: 'sage'});
+  assert.deepEqual(rows(second.dom), []);
+  levelByClicking(second, {cls: 'fighter'});
+  assert.deepEqual(rows(second.dom), [`Оружейное мастерство ${labels(json(second.context, "character.advancement.entries[0].choices['fighter:creation_weapon_mastery']"))}`]);
 });
 
 test('2024 screens: prefilled lists, «Не заменять», going back, reload in the middle and cancel', async () => {
