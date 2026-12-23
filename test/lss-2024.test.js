@@ -362,7 +362,7 @@ test('SPELL_IDS_2024 covers exactly the SRD 2024 spells of circles 0-2 from the 
   assert.equal(Object.keys(ID).length, 141);
   const old = new Set(Object.values(X.SPELL_IDS));
   assert.ok(Object.values(ID).every(id => !old.has(id)), 'the two catalogues share no id');
-  assert.deepEqual(Object.keys(S.SPELLS).filter(id => !ID[id]).sort(), ('arcane-vigor armor-of-agathys arms-of-hadar beast-sense blade-ward cloud-of-daggers compelled-duel cordon-of-arrows crown-of-madness friends '
+  assert.deepEqual(Object.keys(S.SPELLS).filter(id => S.SPELLS[id].level <= 2 && !ID[id]).sort(), ('arcane-vigor armor-of-agathys arms-of-hadar beast-sense blade-ward cloud-of-daggers compelled-duel cordon-of-arrows crown-of-madness friends '
     + 'hail-of-thorns mind-sliver summon-beast thorn-whip thunderclap thunderous-smite toll-the-dead witch-bolt word-of-radiance wrathful-smite').split(' '));
   assert.equal(X.spellCardIds('2014'), X.SPELL_IDS);
   assert.equal(X.spellCardIds('2024'), ID);
