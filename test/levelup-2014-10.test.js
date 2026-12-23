@@ -108,3 +108,11 @@ test('rogue takes an ability score improvement at class level 10',()=>{
  assert.equal(stats(ten).abilities.dexterity,Math.min(20,stats(nine).abilities.dexterity+2));
  assert.throws(()=>L.begin(ten,context(ten)),/10-й уровень/);
 });
+
+test('Tireless adds the real Wisdom modifier: the minimum of 1 is for the total',()=>{
+ for(const wisdom of [6,16]){
+  const abilities={strength:16,dexterity:16,constitution:16,intelligence:16,wisdom,charisma:16},deft=at('ranger','hunter',10,{},{creation_explorer_feature:'deft-explorer',abilities});
+  const modifier=stats(deft).modifiers.wisdom,text=feature(deft,'Ловкий исследователь: Неутомимый').description;
+  assert.equal(modifier<0,wisdom===6);assert.ok(text.includes('1к8 '+(modifier<0?'− ':'+ ')+Math.abs(modifier)+' временных хитов'),text);assert.match(text,/в сумме не меньше 1/);
+ }
+});
