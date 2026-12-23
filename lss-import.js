@@ -198,6 +198,92 @@
   }
   const isCharacterLike = o => o.jsonType === 'character' || (o.jsonType === undefined && ('data' in o || 'info' in o || 'stats' in o));
 
+  /* ---------- Levels and the creator's mark ---------- */
+  // The level limit is the level-up engine's own: readLssFile takes no dependencies, so it is looked up where the engine lives.
+  function maxLevel(edition) {
+    const global = edition === '2024' ? globalThis.LevelUpRules2024 : globalThis.LevelUpRules;
+    const engine = global || (typeof module === 'object' && module.exports ? require(edition === '2024' ? './advancement-2024.js' : './levelup-rules.js') : null);
+    return engine?.maxLevel || 5;
+  }
+  const MAX_SNAPSHOT = 200000;
+  const PLAIN_KEY = /^[\p{L}\p{N}_:.\- ]{1,80}$/u;
+  // Class of every journal entry and the level of each class of a hero.
+  function classCounts(c, entries) {
+    const counts = {[c.class]: 1};
+    for (const entry of entries) { const id = entry.classId || c.class; counts[id] = (counts[id] || 0) + 1; }
+    return counts;
+  }
+  /* The hero the mark describes, or null. The file is untrusted input: the class and the journal go through the engine, creation values must
+     still be offered, and the whole hero must agree with the mechanics of the sheet (level, classes, abilities, hit points, skills, spell cards).
+     A sheet edited in LSS no longer agrees and is read by its text. */
+  function readSnapshot(entry, D) {
+    try {
+      const sheet = isObject(entry.sheet) ? entry.sheet : {};
+      const raw = sheet.creatorSnapshot;
+      if (typeof raw !== 'string' || raw.length > MAX_SNAPSHOT || !/^(?:[0-9a-f]{2})+$/.test(raw) || !D.levelup) return null;
+      const saved = copyDeep(JSON.parse(decodeURIComponent(raw.replace(/../g, '%$&'))));
+      if (!isObject(saved) || saved.version !== 1 || saved.edition !== (D.edition === '2024' ? '2024' : '2014') || !isObject(saved.character)) return null;
+      const character = {};
+      for (const [key, value] of Object.entries(saved.character)) if (PLAIN_KEY.test(key) && !['level', 'advancement', 'pendingAdvancement', 'lssImport'].includes(key)) character[key] = value;
+      character.level = 1;
+      if (!Object.hasOwn(D.rules.CLASSES, character.class) || !Object.hasOwn(D.rules.RACES, character.race)) return null;
+      const entries = Array.isArray(saved.advancement?.entries) ? saved.advancement.entries : [];
+      if (entry.level !== entries.length + 1 || entry.level > maxLevel(D.edition === '2024' ? '2024' : '2014')) return null;
+      const hero = entries.length ? {...character, level: entry.level, advancement: saved.advancement} : character;
+      const context = advancementContext(hero, D);
+      if (entries.length && D.levelup.inspect(hero, context).errors.length) return null;
+      for (const g of D.creation.getChoices(character, creationContext(character, D))) if (!values(character[g.id]).every(id => g.options.some(o => o.value === id))) return null;
+      const extras = D.levelup.derive(hero, context, context.baseExtras), stats = D.rules.derivedStats(hero, extras);
+
+      const counts = classCounts(character, entries), parts = resolveClasses(entry, sheet, D).parts;
+      if (parts.length !== Object.keys(counts).length || parts.some(p => !p.id || (p.level ?? (parts.length === 1 ? entry.level : 1)) !== counts[p.id])) return null;
+      for (const [code, id] of Object.entries(ABILITY_CODES)) if (num(fieldValue(sheet.stats?.[code]?.score ?? sheet.stats?.[code])) !== stats.abilities[id]) return null;
+      if (num(fieldValue(sheet.vitality?.['hp-max'])) !== stats.hp) return null;
+      const skills = [...sheetProficiencies(sheet, D).skills], held = D.rules.resolveProficiencies(hero, extras).skills;
+      if (skills.length !== new Set(held).size || !skills.every(id => held.includes(id))) return null;
+      // A card of the hero that the sheet lost means the spells were changed. A card added on the site is the user's and stays with the merge.
+      const reverse = new Map(Object.entries(D.spellIds).map(([ours, lss]) => [lss, ours]));
+      const wrapper = isObject(entry.wrapper) ? entry.wrapper : {};
+      const onSheet = new Set([...['prepared', 'book', 'slotless'].flatMap(key => values(wrapper.spells?.[key])), ...values(wrapper.spells?.granted).map(g => (isObject(g) ? g.id : g)), ...values(sheet.spellsInfo?.available?.spells)].map(id => reverse.get(id)).filter(Boolean));
+      const own = new Set((extras.spells || []).map(s => s.id).filter(id => Object.hasOwn(D.spellIds, id)));
+      if (![...own].every(id => onSheet.has(id))) return null;
+      // The 2014 merge does not carry official cards added by hand, so such a sheet is read by its text.
+      if (D.edition !== '2024' && onSheet.size !== own.size) return null;
+      return {character, entries, cards: [...own].map(id => D.spellIds[id])};
+    } catch (error) { return null; }
+  }
+
+  // Name and narrative fields follow the sheet: the player edits them on the site.
+  function sheetTexts(character, sheet, D) {
+    const read = {}, ignore = () => {};
+    applyTexts(read, sheet, ignore);
+    applyAlignment(read, isObject(sheet.info) ? sheet.info : {}, D, ignore);
+    const lines = text => String(text || '').split('\n').map(line => line.replace(/\s+/g, ' ').trim()).filter(Boolean);
+    const same = (a, b) => [...new Set(lines(a))].join('\n') === [...new Set(lines(b))].join('\n');
+    const written = ['concept', 'backstory', 'personality', 'ideals', 'bonds', 'flaws'].map(key => character[key]).filter(Boolean).join('\n');
+    if (!same(plainText(sheet.text?.background), written)) { delete character.backstory; delete character.concept; if (read.concept) character.concept = read.concept; }
+    for (const key of ['personality', 'ideals', 'bonds', 'flaws', 'age', 'height', 'weight']) {
+      if (same(read[key], character[key])) continue;
+      if (read[key]) character[key] = read[key]; else delete character[key];
+    }
+    if (read.name && read.name !== DEFAULT_NAME && !same(read.name, character.name)) character.name = read.name;
+    if (read.alignment) character.alignment = read.alignment;
+  }
+
+  function fromSnapshot(entry, snapshot, D) {
+    const character = {...snapshot.character};
+    sheetTexts(character, isObject(entry.sheet) ? entry.sheet : {}, D);
+    const report = [{field: 'snapshot', label: 'Выборы героя', status: 'recognized', value: 'восстановлены по метке мастера в листе', source: 'LSS'}];
+    let restore = null;
+    if (snapshot.entries.length) {
+      restore = {classId: snapshot.entries[0].classId || character.class, entries: snapshot.entries};
+      report.push({field: 'restore', label: `Уровни 2–${entry.level} из листа`, status: 'check', value: 'выборы, хиты и черты восстановятся по очереди при повышении', source: entry.classText});
+    }
+    const result = finishImport(entry, character, report, restore, D.edition);
+    if (D.edition === '2024' && snapshot.cards.length) character.lssImport.cards = snapshot.cards;
+    return result;
+  }
+
   function makeEntry(item, index, edition) {
     const sheet = readSheet(item);
     const info = isObject(sheet?.info) ? sheet.info : {};
@@ -219,7 +305,7 @@
     if (!sheet) support = {ok: false, code: 'corrupt', message: 'Данные листа повреждены: их не удалось прочитать. Скачайте лист из LSS заново.'};
     else if (level === null) support = {ok: false, code: 'level_unknown', message: 'Не удалось определить уровень персонажа. Проверьте лист в LSS и скачайте его заново.'};
     else if (allNumbered && hasInfoLevel && infoNum !== classSum) support = {ok: false, code: 'level_conflict', message: `Уровень в листе (${infoNum}) не совпадает с уровнями классов «${classText}». Исправьте лист в LSS и скачайте его заново.`};
-    else if (level >= 3) support = {ok: false, code: 'level_unsupported', message: `Лист ${level}-го уровня: пока поддерживаются только персонажи 1-го и 2-го уровня.`};
+    else if (level > maxLevel(edition)) support = {ok: false, code: 'level_unsupported', message: `Лист ${level}-го уровня: пока поддерживаются только персонажи 1–${maxLevel(edition)}-го уровня.`};
     else support = {ok: true, code: 'ok', message: ''};
     // Entries expose copies only: the raw parsed objects can carry own "__proto__" keys.
     const sheetCopy = sheet ? copyDeep(sheet) : null;
@@ -711,6 +797,51 @@
     if (background || character.personality) add('texts', 'Описание и черты', 'recognized', 'текст перенесён из LSS', 'LSS');
   }
 
+  /* What the levels above the first took, as far as the sheet says it. Ability increases are part of the final scores, so they are
+     taken off before the creation scores are solved. */
+  const INCREASE_LINE = /^(Увеличение характеристик|Прибавка черты за уровень)\s*:\s*(.{1,120})/;
+  function levelIncreases(lines) {
+    const out = {bonuses: {}, asi: null, featAbility: null};
+    const ids = new Map(Object.entries(ABILITY_NAMES_2024).map(([id, label]) => [label, id]));
+    for (const line of lines) {
+      const hit = INCREASE_LINE.exec(line.slice(0, MAX_LINE));
+      if (!hit) continue;
+      const found = [...hit[2].matchAll(/(Сила|Ловкость|Телосложение|Интеллект|Мудрость|Харизма) \+([12])/g)].map(m => [ids.get(m[1]), Number(m[2])]);
+      if (!found.length || found.length > 2) continue;
+      for (const [id, n] of found) out.bonuses[id] = Math.min(2, (out.bonuses[id] || 0) + n);
+      if (hit[1] === 'Увеличение характеристик') out.asi = {mode: found.length === 2 ? 'plus1x2' : 'plus2', ids: found.map(([id]) => id)};
+      else out.featAbility = found[0][0];
+    }
+    return out;
+  }
+  // Feat lines that creation does not explain belong to a level.
+  function levelFeatNames(lines, character, D) {
+    const creation = new Set((D.creation.derive(character, creationContext(character, D)).features || []).map(f => String(f.name)));
+    return unique(lines.map(line => /^Черта: ([^:]{1,60}):/.exec(line.slice(0, MAX_LINE))?.[1]).filter(name => name && !creation.has('Черта: ' + name)));
+  }
+  // The class of every level above the first: the starting class first. Empty when the sheet does not say how the levels are split.
+  function classSequence(cls, level) {
+    const start = cls.start?.id;
+    if (!start || level < 2) return [];
+    if (cls.parts.length === 1) return Array(level - 1).fill(start);
+    const numbered = cls.parts.every(p => p.id && p.level) && cls.parts.reduce((sum, p) => sum + p.level, 0) === level;
+    if (numbered) return [...Array(cls.parts.find(p => p.id === start).level - 1).fill(start), ...cls.parts.filter(p => p.id !== start).flatMap(p => Array(p.level).fill(p.id))];
+    return level === 2 && cls.second ? [cls.second.id] : [];
+  }
+  function levelPlan(entry, cls) {
+    const levels = classSequence(cls, entry.level), known = cls.parts.filter(p => p.id);
+    const label = p => p.optionLabel || p.label;
+    return {levels, sourceLevel: entry.level, multiclass: cls.parts.length > 1, classId: levels[0] || null,
+      labels: Object.fromEntries(known.map(p => [p.id, label(p)])),
+      subclassTexts: Object.fromEntries(known.map(p => [p.id, subclassFor(label(p), entry.subclassText)]))};
+  }
+  const restoreTitle = level => level === 2 ? 'Уровень 2 из листа' : `Уровни 2–${level} из листа`;
+  function addLevelNotes(add, entry, increases, feats, character) {
+    if (entry.level < 3) return;
+    add('level_hp', 'Хиты за уровни', 'check', 'лист хранит только сумму: подобраны средние значения, разница отнесена на последний уровень', 'LSS');
+    if (entry.level >= 4 && !increases.asi && !feats.length) add('level_abilities', 'Прибавки 4-го уровня', 'check', 'по листу не определить, какие характеристики выросли: проверьте значения до повышения', 'LSS');
+  }
+
   /* Sheet -> creation draft (level 1, or the level-1 part of a level-2 sheet). Never mutates the entry.
      Unknown things stay unset and are listed in the report. */
   function recognize(entry, deps) {
@@ -718,6 +849,8 @@
       throw new Error(entry?.support?.message || 'Этот лист нельзя импортировать.');
     }
     const D = depsOf(deps);
+    const snapshot = readSnapshot(entry, D);
+    if (snapshot) return fromSnapshot(entry, snapshot, D);
     if (D.edition === '2024') return recognize2024(entry, D);
     const sheet = isObject(entry.sheet) ? entry.sheet : {};
     const info = isObject(sheet.info) ? sheet.info : {};
@@ -761,10 +894,13 @@
     applyAlignment(character, info, D, add);
 
     // Abilities ----------------------------------------------------------
+    const levelLines = [...textLines(text.traits), ...textLines(text.features)].slice(0, 10 * MAX_ITEMS);
+    const increases = sourceLevel > 1 ? levelIncreases(levelLines) : levelIncreases([]);
     const stats = isObject(sheet.stats) ? sheet.stats : null;
     if (stats) {
       const finals = {};
       for (const [code, id] of Object.entries(ABILITY_CODES)) finals[id] = num(fieldValue(stats[code]?.score ?? stats[code]));
+      for (const [id, n] of Object.entries(increases.bonuses)) finals[id] -= n;
       const solved = solveAbilities({race: character.race, race_sub: character.race_sub}, finals, D);
       character.abilities = solved.abilities;
       character.abilityMethod = solved.method;
@@ -776,7 +912,7 @@
       if (Object.keys(solved.choices).length) character.abilityBonusChoices = solved.choices;
       const shown = ABILITY_IDS.map(id => `${finite(solved.abilities[id]) ? solved.abilities[id] : '?'}`).join(', ');
       const label = solved.method === 'standard' ? 'Стандартный набор' : solved.method === 'point_buy' ? 'Покупка характеристик' : 'Вручную';
-      add('abilities', 'Характеристики', solved.unresolved || solved.check ? 'check' : 'recognized', `${label}: ${shown} (до расовых бонусов)`, 'Итоговые значения LSS');
+      add('abilities', 'Характеристики', solved.unresolved || solved.check ? 'check' : 'recognized', `${label}: ${shown} (до расовых бонусов${Object.keys(increases.bonuses).length ? ' и повышений' : ''})`, 'Итоговые значения LSS');
     } else add('abilities', 'Характеристики', 'missing', '', 'stats');
 
     applyTexts(character, sheet, add);
@@ -792,7 +928,11 @@
         let changed = false;
         for (const g of D.creation.getChoices(character, creationContext(character, D))) {
           if (g.section === 'spells' || values(character[g.id]).length) continue;
-          if (SUBCLASS_GROUP.test(g.id)) {
+          if (/^creation_style$/.test(g.id)) {
+            const found = namedOptions([...textLines(text.traits), ...textLines(text.features)].filter(line => /^\s*Боевой стиль/i.test(line.slice(0, 40))).slice(0, MAX_ITEMS), ['Боевой стиль'], g.options);
+            // Two styles on a sheet (the second class's one) do not say which was first.
+            if (found.length === 1) { character[g.id] = found[0]; add(g.id, g.label, 'recognized', g.options.find(o => o.value === found[0]).label, 'LSS: черты'); changed = true; }
+          } else if (SUBCLASS_GROUP.test(g.id)) {
             const sub = subclassFor(startLabel, entry.subclassText);
             const hit = matchSubclass(sub, g.options);
             if (hit.option) {
@@ -862,7 +1002,7 @@
         }
         for (const [id, row] of spellRows) {
           const exact = row.picks === row.count && row.pool === row.count && !row.racial;
-          const rest = sourceLevel === 2 && row.pool > row.picks ? ' Остальные заклинания листа добавятся при восстановлении 2-го уровня.' : '';
+          const rest = sourceLevel >= 2 && row.pool > row.picks ? ' Остальные заклинания листа добавятся при восстановлении следующих уровней.' : '';
           const racial = row.racial ? ' Расовое заклинание взято без других кандидатов — проверьте.' : '';
           add(id, row.label, exact ? 'recognized' : 'check', row.ids.map(x => D.levelup.label(x)).join(', ') + (exact ? '' : ' — проверьте заклинания') + racial + rest, 'LSS');
         }
@@ -902,16 +1042,16 @@
     }
     if (leftovers.length && character.race) add('race_extra', 'Раса: не распознано', 'check', leftovers.join(', '), entry.raceText);
 
-    // Level 2: data for the restore plan.
+    // Higher levels: data for the restore plans.
     let restore = null;
-    if (sourceLevel === 2) {
-      const restoreClass = multiclass ? cls.second : cls.start;
-      const restoreLabel = restoreClass ? restoreClass.optionLabel || restoreClass.label : '';
+    if (sourceLevel >= 2) {
+      const plan = levelPlan(entry, cls), restoreLabel = plan.classId ? plan.labels[plan.classId] : '';
+      const feats = character.class ? levelFeatNames(levelLines, character, D) : [];
       const lines = [...textLines(text.traits), ...textLines(text.features)];
       const hpMax = num(fieldValue(sheet.vitality?.['hp-max']));
       restore = {
-        classId: restoreClass?.id || null,
-        subclassText: restoreClass ? subclassFor(restoreLabel, entry.subclassText) : '',
+        ...plan, asi: increases.asi, featAbility: increases.featAbility, levelFeats: feats,
+        subclassText: plan.classId ? plan.subclassTexts[plan.classId] : '',
         hpMax: finite(hpMax) ? hpMax : null,
         spellIds: spells.all,
         prepared: spells.prepared,
@@ -919,8 +1059,9 @@
         skillIds: [...ev.skills],
         invocationTexts: lines
       };
-      if (restore.classId) add('restore', 'Уровень 2 из листа', 'check', `${restoreLabel}: выборы 2-го уровня восстановятся при повышении`, entry.classText);
-      else add('restore', 'Уровень 2 из листа', 'missing', 'Второй класс не распознан — выберите класс при повышении', entry.classText);
+      if (restore.classId) add('restore', restoreTitle(sourceLevel), 'check', `${restoreLabel}: выборы ${sourceLevel === 2 ? '2-го уровня' : 'уровней'} восстановятся при повышении`, entry.classText);
+      else add('restore', restoreTitle(sourceLevel), 'missing', 'Второй класс не распознан — выберите класс при повышении', entry.classText);
+      addLevelNotes(add, entry, increases, feats, character);
     }
 
     return finishImport(entry, character, report, restore);
@@ -942,15 +1083,56 @@
     return {character, report, restore};
   }
 
-  /* Level-2 advancement from the sheet: the pending advancement (step 0). Groups are filled only with sheet evidence:
+  /* Level advancement from the sheet: the pending advancement (step 0). Groups are filled only with sheet evidence:
      a group takes its candidates only when they all fit its remaining room (a choice between several is left to the user).
      Excluded from learning: cards already known or in the book, racial, automatic and granted spells. */
+  /* Plan of the next level from the sheet. */
   function buildRestorePlan(character, context, deps) {
     const D = depsOf(deps);
     const restore = character?.lssImport?.restore;
-    if (!restore) throw new Error('Нет данных для восстановления 2-го уровня: лист не 2-го уровня или не распознан.');
-    if (!restore.classId) throw new Error('В листе не распознан класс 2-го уровня: выберите повышение вручную.');
-    if (D.edition === '2024') return restorePlan2024(character, context, D);
+    if (!restore) throw new Error('Нет данных для восстановления уровня: лист 1-го уровня или не распознан.');
+    if (!restore.classId) throw new Error(`В листе не распознан класс ${restore.sourceLevel > 2 ? 'следующего' : '2-го'} уровня: выберите повышение вручную.`);
+    const L = D.levelup;
+    if (!L) throw new Error('LssImport: нужна зависимость правил повышения уровня.');
+    const level = L.inspect(character, context).state.level;
+    if (restore.entries) {
+      const saved = restore.entries[level - 1];
+      // The draft and the mark have to name the same class of level 2, or the plan is not to be trusted.
+      if (level === 1 && saved && (saved.classId || character.class) !== restore.classId) throw new Error('Класс 2-го уровня не совпадает с записью листа: выберите повышение вручную.');
+      return restoreEntry(character, context, D, saved);
+    }
+    // A draft saved before levels 3–5 holds only the class of level 2.
+    const classId = restore.levels ? restore.levels[level - 1] : restore.classId;
+    if (!classId) throw new Error('В листе нет данных об этом уровне.');
+    const step = {...restore, classId, classLabel: restore.labels?.[classId] ?? restore.classLabel, subclassText: restore.subclassTexts?.[classId] ?? restore.subclassText};
+    const plan = D.edition === '2024' ? restorePlan2024(character, context, D, step) : restorePlan2014(character, context, D, step);
+    return restore.sourceLevel > 2 ? {...plan, ...levelHitPoints(character, context, D, plan, restore, level + 1)} : plan;
+  }
+  // The exact entry of the creator's mark, set on the foundation of the draft as it is now.
+  function restoreEntry(character, context, D, saved) {
+    if (!saved) throw new Error('В листе нет данных об этом уровне.');
+    const L = D.levelup;
+    let p = L.begin(character, context);
+    const classId = saved.classId || character.class;
+    if (classId !== (p.classId || character.class)) p = L.selectClass(character, p, classId, context);
+    p = {...p, hp: copyDeep(saved.hp), choices: copyDeep(saved.choices)};
+    if (L.normalize) p = L.normalize(character, p, context);
+    return {...p, lssHpInferred: true, step: 0};
+  }
+  // Above level 2 the sheet's total cannot be split: every level takes the average and the last one takes the difference, when a die allows it.
+  function levelHitPoints(character, context, D, plan, restore, to) {
+    const L = D.levelup, die = L.hpGain(character, plan, context).die, average = {hp: {mode: 'average', value: die / 2 + 1}, lssHpInferred: false};
+    if (to < restore.sourceLevel || !finite(restore.hpMax)) return average;
+    try {
+      const {lssHpInferred, step, ...pending} = plan;
+      const next = L.commit(character, {...pending, hp: average.hp}, context);
+      const after = D.rules.derivedStats(next, L.derive(next, context, context.baseExtras || {})).hp;
+      const raw = average.hp.value + restore.hpMax - after;
+      return Number.isInteger(raw) && raw >= 1 && raw <= die ? {hp: {mode: raw === average.hp.value ? 'average' : 'roll', value: raw}, lssHpInferred: true} : average;
+    } catch (error) { return average; } // Choices are still open: the hit points stay average.
+  }
+
+  function restorePlan2014(character, context, D, restore) {
     const L = D.levelup;
     let p = L.begin(character, context);
     if (restore.classId !== character.class) p = L.selectClass(character, p, restore.classId, context);
@@ -985,7 +1167,15 @@
         if (selected.length >= g.count) continue;
         const opts = new Set(g.options.map(o => o.value));
         let cands = [];
-        if (SUBCLASS_GROUP.test(g.id)) {
+        if (/(^|:)asi_mode$/.test(g.id)) {
+          cands = restore.asi ? [restore.asi.mode] : restore.levelFeats?.length ? ['feat'] : [];
+        } else if (/(^|:)asi_ability$/.test(g.id)) {
+          cands = (restore.asi?.ids || []).filter(id => opts.has(id));
+        } else if (/(^|:)feat$/.test(g.id)) {
+          cands = g.options.filter(o => (restore.levelFeats || []).includes(o.label)).map(o => o.value);
+        } else if (/(^|:)feat_ability$/.test(g.id)) {
+          cands = opts.has(restore.featAbility) ? [restore.featAbility] : [];
+        } else if (SUBCLASS_GROUP.test(g.id)) {
           const hit = matchSubclass(subclassText, g.options);
           if (hit.option) cands = [hit.option.value];
         } else if (DRAGON_GROUP.test(g.id)) {
@@ -1392,10 +1582,12 @@
 
     applyAlignment(character, info, D, add);
 
+    const increases = levelIncreases(sourceLevel > 1 ? lines : []);
     const stats = isObject(sheet.stats) ? sheet.stats : null;
     if (stats) {
       const finals = {};
       for (const [code, id] of Object.entries(ABILITY_CODES)) finals[id] = num(fieldValue(stats[code]?.score ?? stats[code]));
+      for (const [id, n] of Object.entries(increases.bonuses)) finals[id] -= n;
       const solved = solveAbilities({race: character.race, race_sub: character.race_sub, background: character.background}, finals, D);
       character.abilities = solved.abilities;
       character.abilityMethod = solved.method;
@@ -1509,7 +1701,7 @@
       if (found.length === 1) set(g, found, 'recognized', 'LSS');
     }
     for (const [id, row] of rows) {
-      const rest = sourceLevel === 2 && !row.exact ? ' Остальные заклинания листа учитываются при восстановлении 2-го уровня.' : '';
+      const rest = sourceLevel >= 2 && !row.exact ? ' Остальные заклинания листа учитываются при восстановлении следующих уровней.' : '';
       notes.set(id, {label: row.label, status: row.exact ? 'recognized' : 'check', source: 'LSS', value: row.ids.map(index.label).join(', ') + (row.exact ? '' : ' — проверьте заклинания.') + rest});
     }
 
@@ -1563,12 +1755,12 @@
     if (leftovers.length && character.race) add('race_extra', 'Вид: не распознано', 'check', leftovers.join(', '), entry.raceText);
 
     let restore = null;
-    if (sourceLevel === 2) {
-      const restoreClass = multiclass ? cls.second : cls.start;
-      const restoreLabel = restoreClass ? restoreClass.optionLabel || restoreClass.label : '';
+    if (sourceLevel >= 2) {
+      const plan = levelPlan(entry, cls), restoreLabel = plan.classId ? plan.labels[plan.classId] : '';
+      const feats = character.class ? levelFeatNames(lines, character, D) : [];
       const hpMax = num(fieldValue(sheet.vitality?.['hp-max']));
       restore = {
-        classId: restoreClass?.id || null,
+        ...plan, asi: increases.asi, featAbility: increases.featAbility, levelFeats: feats,
         classLabel: restoreLabel,
         hpMax: finite(hpMax) ? hpMax : null,
         spellIds: unique(sheetSpells.map(s => s.id)),
@@ -1577,8 +1769,9 @@
         pactWeapons: pactWeaponNames(sheet, lines, Object.entries(C.weaponChoices).map(([value, item]) => ({value, label: item.label}))),
         lines: lines.map(line => line.slice(0, MAX_LINE)).slice(0, 4 * MAX_ITEMS)
       };
-      if (restore.classId) add('restore', 'Уровень 2 из листа', 'check', `${restoreLabel}: выборы 2-го уровня восстановятся при повышении`, entry.classText);
-      else add('restore', 'Уровень 2 из листа', 'missing', 'Второй класс не распознан — выберите класс при повышении', entry.classText);
+      if (restore.classId) add('restore', restoreTitle(sourceLevel), 'check', `${restoreLabel}: выборы ${sourceLevel === 2 ? '2-го уровня' : 'уровней'} восстановятся при повышении`, entry.classText);
+      else add('restore', restoreTitle(sourceLevel), 'missing', 'Второй класс не распознан — выберите класс при повышении', entry.classText);
+      addLevelNotes(add, entry, increases, feats, character);
     }
     const result = finishImport(entry, character, report, restore, '2024');
     // Cards our export had put on the sheet: a merge replaces these and keeps the ones the player added.
@@ -1589,8 +1782,7 @@
 
   /* 2024 restore plan. The engine seeds defaults (the current prepared list, «Не заменять»); the sheet's evidence is laid over them,
      normalize running after every change. A group takes its candidates only when they all fit; a swap is never guessed. */
-  function restorePlan2024(character, context, D) {
-    const restore = character.lssImport.restore;
+  function restorePlan2024(character, context, D, restore) {
     const L = D.levelup;
     if (!L) throw new Error('LssImport: нужна зависимость правил повышения уровня 2024.');
     const normalize = p => (L.normalize ? L.normalize(character, p, context) : p);
@@ -1600,7 +1792,7 @@
     const lines = restore.lines || [];
     const classLabel = normalizeLabel(restore.classLabel);
     // A multiclass sheet names the class of every spell line: lines of the other class are not candidates.
-    const multiclass = restore.classId !== character.class;
+    const multiclass = restore.multiclass || restore.classId !== character.class;
     const sheetSpells = restore.spells || [];
     const species = new Set(D.creation.raceSpells(character).map(s => s.id));
     // What this class already has: a second class may prepare a spell the first one has too.
@@ -1628,6 +1820,11 @@
       const options = new Set(g.options.map(o => o.value).filter(v => v !== 'none'));
       const all = (...tables) => options.size > 0 && [...options].every(id => tables.some(table => Object.hasOwn(table, id)));
       if (g.section === 'spells') return spellCandidates(name, options);
+      if (name === 'subclass') { const hit = matchSubclass(restore.subclassText, g.options); return hit.option ? [hit.option.value] : []; }
+      if (name === 'asi_mode') return restore.asi ? [restore.asi.mode] : restore.levelFeats?.length ? ['feat'] : [];
+      if (name === 'asi_ability') return restore.asi?.ids || [];
+      if (name === 'feat') return g.options.filter(o => (restore.levelFeats || []).includes(o.label)).map(o => o.value);
+      if (name === 'feat_ability') return options.has(restore.featAbility) ? [restore.featAbility] : [];
       if (name === 'invocation' || name === 'invocations') return namedOptions(lines, ['Воззвание', 'Таинственное воззвание'], g.options).filter(id => !values(state.invocations).includes(id));
       if (name === 'metamagic') return namedOptions(lines, ['Метамагия'], g.options);
       if (name === 'maneuvers') return namedOptions(lines, ['Приём'], g.options);
@@ -1657,7 +1854,7 @@
       const groups = L.getChoices(character, p, context);
       for (const g of groups) {
         if (/(?:_remove|_add|style_change)$/.test(g.id) && !/(^|:)book_add$/.test(g.id)) continue;
-        if ((g.section === 'spells') !== spellPhase || set.has(g.id) || /(^|:)subclass$/.test(g.id)) continue;
+        if ((g.section === 'spells') !== spellPhase || set.has(g.id)) continue;
         let cands = unique(candidates(g)).filter(id => g.options.some(o => o.value === id));
         // Cards without a line may be extra (a scroll copied into the book): when all do not fit, the spells the text names are the answer.
         if (g.section === 'spells' && cands.length > g.count) cands = cands.filter(id => !sheetSpells.some(s => s.card && s.id === id));

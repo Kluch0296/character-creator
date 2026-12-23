@@ -127,6 +127,24 @@
     return [['Языки','languages'],['Инструменты','tools'],['Оружие','weapons'],['Доспехи','armor'],['Компетентность','expertise']]
       .map(([title,key]) => list(p[key]).length ? `${title}: ${p[key].map(id => names?.[id] || id).join(', ')}` : '');
   }
+  // The creator's own mark: the choices of the hero and the level journal. LSS shows none of it; an import takes it only while the
+  // mechanics of the sheet still agree with it, otherwise the sheet is read by its text. Names of the draft that are not choices stay out.
+  const SNAPSHOT_SKIP = new Set(['level','advancement','pendingAdvancement','lssImport']);
+  // Written as hex of the UTF-8 bytes: raw answer ids are for the import only and must not look like sheet text.
+  const toHex = text => encodeURIComponent(text).replace(/%([0-9A-F]{2})|[^]/g, (char,hex) => hex ? hex.toLowerCase() : char.charCodeAt(0).toString(16).padStart(2,'0'));
+  // 2014 journals of older releases are written in the current form: an upgraded hero and a new one give the same file.
+  const currentLedger = (ledger, edition, startClass) => edition !== '2014' ? ledger : {version:2,
+    entries:ledger.entries.map(({version,classId,...rest}) => ({version:2,classId:classId || startClass,...rest}))};
+  const snapshotOf = (character, edition) => toHex(JSON.stringify({version:1, edition,
+    character:Object.fromEntries(Object.entries(character).filter(([key,value]) => !SNAPSHOT_SKIP.has(key) && value !== undefined)),
+    ...(character.advancement?.entries?.length ? {advancement:currentLedger(character.advancement, edition, character.class)} : {})}));
+  // An ability increase of a level is part of the final scores: without a line a later import cannot tell it from the creation scores.
+  // 2024 already names a plain increase among the features.
+  const increaseLines = character => list(character.advancement?.entries).flatMap(({choices}) => {
+    const feat = choices?.asi_mode === 'feat', ids = list([choices?.[feat ? 'feat_ability' : 'asi_ability']].flat()).filter(id => ABILITY_NAMES[id]);
+    const amount = choices?.asi_mode === 'plus2' ? 2 : 1;
+    return ids.length ? [`${feat ? 'Прибавка черты за уровень' : 'Увеличение характеристик'}: ${ids.map(id => `${ABILITY_NAMES[id]} +${amount}`).join(', ')}.`] : [];
+  });
   /** Native LSS v2 export. Inputs are deliberately separate to prevent base scores replacing final scores. */
   function buildLssExport(character, labels = {}, derived = {}, options = {}) {
     if(options.progressionErrors?.length)throw new Error(options.progressionErrors[0].message);
@@ -197,6 +215,7 @@
       ...list(options.features).map(f=>typeof f==='string'?f:`${f.name || f.label}: ${f.description || ''}`),
       ...list(options.resources).map(r=>`${r.name}: ${r.max}; ${r.recovery||`восстановление после ${r.rest==='short-rest'?'короткого или долгого':'долгого'} отдыха`}.`),
       ...list(derived.notes),
+      ...increaseLines(character).filter(line=>edition==='2014'||line.startsWith('Прибавка черты')),
       multiclass?`Классы: ${classText}.`:null,
       pools.length>1?`Кости хитов: ${diceText}.`:null,
       derived.darkvision ? `Тёмное зрение: ${derived.darkvision} футов.` : '',
@@ -254,6 +273,7 @@
         data.text.attacks.value.data.content.push(...richText([text]).value.data.content);
       }
     }
+    data.creatorSnapshot=snapshotOf(character,edition);
     for(const coin of ['cp','sp','gp','ep','pp']) {
       if(Number.isFinite(options.money?.[coin])) data.coins[coin]={value:options.money[coin]};
     }
@@ -316,6 +336,7 @@
   const CREATOR_LINE = [
     /^Умение \d+-го уровня:/, /^Умение домена:/, /^Покровитель: /,
     /^(?:Языки|Инструменты|Оружие|Доспехи|Компетентность):/,
+    /^(?:Увеличение характеристик|Прибавка черты за уровень): /,
     /^(?:Ячейки|Пассивное Восприятие|Классы|Кости хитов|Тёмное зрение|Плавание|Лазание|Полёт):/,
     /^Проверьте (?:КД|скорость):/,
     /^Одно заклинание известно от нескольких классов/,
@@ -323,7 +344,9 @@
     /^.{1,200}? \((?:заговор|\d-й уровень); [^;]{0,300}; (?:заговор|известно|подготовлено|книга заклинаний|расовое|ритуал|черта)/,
     /^[^:]{1,200} \d+: [^;]{1,300}; Сл \d+, атака [+-]\d+/,
     /^[^:]{1,200}: атака [+-]\d+, урон /,
-    /^[^:]{1,200}: [^;]{1,200}; (?:восстановление|восстанавливается)/
+    /^[^:]{1,200}: [^;]{1,200}; (?:восстановление|восстанавливается)/,
+    // Second paragraphs of two multi-line 2014 features: their numbers follow the level.
+    /^Длительность [^;]{1,60} \(половина уровня друида/, /^КД \d+ \(базовая \d+ \+ БМ \d+\); хиты \d+ \(/
   ];
   // Extra shapes of a 2024 export, applied only when the generated sheet is a 2024 one. A level-up may drop or swap these lines,
   // so they must be recognised even when the new export has no line with the same key.
@@ -337,7 +360,9 @@
     /^(?:Сила ниже \d+: |Доспех даёт помеху на проверки Ловкости|Щит занимает руку: )/,
     // Species notes that announce a level-3 benefit are gone from level 3 on.
     /^(?:Род [^:]{1,60}|(?:Инфернальное|Хтоническое) наследие|Наследие Бездны): .{0,600}На 3-м уровне персонажа — «/,
-    /^Небесное откровение станет доступно на 3-м уровне персонажа\.$/
+    /^Небесное откровение станет доступно на 3-м уровне персонажа\.$/,
+    // And the announcements of the level-5 gifts.
+    /^(?:Драконий полёт|Большая форма) станет доступ/
   ];
   const isCreatorLine = (text, shapes2024) => CREATOR_LINE.some(shape => shape.test(text)) || (shapes2024 && CREATOR_LINE_2024.some(shape => shape.test(text)));
   // «Черта: …» and the like are common first words: a 2024 sheet compares them together with the name that follows.
