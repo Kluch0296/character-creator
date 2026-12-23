@@ -1088,7 +1088,7 @@
       const lines = [...textLines(text.traits), ...textLines(text.features)];
       const hpMax = num(fieldValue(sheet.vitality?.['hp-max']));
       restore = {
-        ...plan, asi: increases.asi, asiList: increases.asiList, featAbility: increases.featAbility, levelFeats: feats,
+        ...plan, asi: increases.asi, asiList: increases.asiList, featAbility: increases.featAbility, featAbilities: increases.featAbilities, levelFeats: feats,
         subclassText: plan.classId ? plan.subclassTexts[plan.classId] : '',
         hpMax: finite(hpMax) ? hpMax : null,
         spellIds: spells.all,
@@ -1194,6 +1194,12 @@
     // Increases already taken at earlier levels are used up. A draft saved before 3.9 holds only `asi`.
     const used = (character.advancement?.entries || []).filter(x => x.choices?.asi_mode && x.choices.asi_mode !== 'feat').length;
     const increase = (restore.asiList || (restore.asi ? [restore.asi] : []))[used];
+    // The same for feats: each one uses up the first line with its ability, fixed or chosen.
+    const featAbilities = [...(restore.featAbilities || (restore.featAbility ? [restore.featAbility] : []))];
+    if (restore.featAbilities) for (const {choices} of character.advancement?.entries || []) if (choices?.asi_mode === 'feat') {
+      const at = featAbilities.indexOf(values(D.creation.FEATS[values(choices.feat)[0]]?.fixed)[0] || values(choices.feat_ability)[0]);
+      if (at >= 0) featAbilities.splice(at, 1);
+    }
 
     const step = spellPhase => {
       let changed = false;
@@ -1216,7 +1222,7 @@
           // Feats of earlier levels are no longer offered; the first of the rest in sheet order belongs to this level.
           cands = (restore.levelFeats || []).map(label => g.options.find(o => o.label === label)?.value).filter(Boolean).slice(0, 1);
         } else if (/(^|:)feat_ability$/.test(g.id)) {
-          cands = opts.has(restore.featAbility) ? [restore.featAbility] : [];
+          cands = featAbilities.filter(id => opts.has(id)).slice(0, 1);
         } else if (SUBCLASS_GROUP.test(g.id)) {
           const hit = matchSubclass(subclassText, g.options);
           if (hit.option) cands = [hit.option.value];

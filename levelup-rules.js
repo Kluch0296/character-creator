@@ -1457,7 +1457,6 @@
   if(sc?.id==='beast'&&c.class==='barbarian')for(const attack of e.attacks||[])if(String(attack.id).startsWith('beast-'))attack.notes=[...(attack.notes||[]),'С 6-го уровня считается магическим.'];
   if(sc?.id==='forge'&&e.armor?.type==='heavy')e.acBonus=(e.acBonus||0)+1;
   if(sc?.id==='bladesinging')feature('Дополнительная атака','Действие Атака в свой ход даёт две атаки; вместо одной из них можно сотворить заговор.',sc.source,6);
-  if(sc?.id==='necromancy')spell('animate-dead','feature','Нежить-рабы','intelligence',true,'Бонусное заклинание книги.',false);
   if(sc?.id==='genie'){const element=GENIE_ELEMENTS[c.creation_genie];note('Стихийный дар','Сопротивление '+(element||'урону стихии гения')+'. Бонусным действием получите скорость полёта 30 футов с парением на 10 минут; '+pb+' '+R.ruPlural(pb,['применение','применения','применений'])+' / долгий отдых.','TCE');}
   if(sc?.id==='open-hand')note('Исцеление тела','Действием восстановите '+3*s.level+' хитов (3 × уровень монаха). Один раз за долгий отдых.','PHB');
   if(sc?.id==='lore'){const ids=arr(s.choices.magical_secrets);ids.forEach(id=>spell(id,D.spells[id]?.level?'known':'cantrip',sc.label,'charisma',true));if(ids.length)note('Дополнительные секреты магии',ids.map(label).join(', ')+'. Считаются заклинаниями барда и не входят в число известных.','PHB');}

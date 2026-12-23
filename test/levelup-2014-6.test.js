@@ -172,6 +172,8 @@ test('necromancer gets animate dead in the book without spending a pick',()=>{
  const five=at('wizard','necromancy',5),p=draft(five);
  assert.ok(!values(group(five,p,'book_add')).includes('animate-dead'));
  const six=apply(five,p);assert.ok(extras(six).spellcasting.spellbook.includes('animate-dead'));
+ // It is written in the book, not prepared for free.
+ assert.ok(!six.advancement.entries.at(-1).choices.prepared?.includes('animate-dead'));assert.ok(!extras(six).spells.some(s=>s.id==='animate-dead'&&s.status!=='spellbook'));
 });
 
 test('multiclass keeps class levels apart from the character level',()=>{
@@ -250,6 +252,17 @@ test('LSS text of a level-6 fighter carries both ability score improvements',()=
  assert.equal(recognized.character.lssImport.sourceLevel,6);
  assert.equal(recognized.restore.asiList.length,2);
  assert.deepEqual(recognized.restore.asiList.map(x=>x.ids),[['strength'],['constitution']]);
+});
+
+test('two feats of a level-6 fighter keep their own abilities when the sheet is read by its text',()=>{
+ const c=at('fighter','champion',6,{4:{asi_mode:'feat',feat:'resilient',feat_ability:'intelligence'},6:{asi_mode:'feat',feat:'athlete',feat_ability:'dexterity'}});
+ const out=exportOf(c),data=JSON.parse(out[0].data);delete data.creatorSnapshot;out[0].data=JSON.stringify(data);
+ const found=I.recognize(I.readLssFile(fileOf(out)).entries[0],deps);
+ assert.deepEqual(found.restore.featAbilities,['intelligence','dexterity']);
+ // Levels 2-6 as the wizard restores them, one plan per level, on the creation of the same hero.
+ let next={...hero('fighter','champion'),lssImport:found.character.lssImport};
+ for(let level=2;level<=6;level++){const {lssHpInferred,step,...plan}=I.buildRestorePlan(next,context(next),deps);if(level===4)assert.equal(plan.choices.feat_ability,'intelligence');if(level===6)assert.equal(plan.choices.feat_ability,'dexterity');next=L.commit(next,fill(next,plan,{...plan.choices}),context(next));}
+ assert.deepEqual(stats(next).abilities,stats(c).abilities);
 });
 
 test('two equal improvements stay two lines of the sheet and both come back',()=>{
