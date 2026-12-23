@@ -1763,12 +1763,22 @@
    if(level>=5)attack.damage=martialDamage(attack.damage);
   }
  }
+ // Creation-time and subclass texts whose numbers change with the level of their class.
+ function classLevelTexts(c,e,s){
+  const level=cls=>s.classStates?s.classStates[cls]?.state.level||0:c.class===cls?s.level:0;
+  e.features=(e.features||[]).map(f=>{
+   if(level('monk')>=5&&f.description.includes('Боевые искусства: к4'))return {...f,description:f.description.replace('Боевые искусства: к4','Боевые искусства: к6')};
+   if(level('druid')>=4&&f.name==='Формы круга')return {...f,description:'Дикий облик доступен до ПО 1; с 4-го уровня друида доступны формы со скоростью плавания, полёт пока недоступен.'};
+   return f;
+  });
+ }
  // Attack rows and spellcasting numbers are built with proficiency +2; the total level's bonus is applied here, once.
  function finishHero(c,e,s){
   const records=heroAdvances(s),extra=proficiencyBonusFor(s.level)-2;
   if(records.some(x=>x.feat==='martial-adept')&&!e.resources.some(x=>x.id==='martial-adept'))e.resources.push({id:'martial-adept',name:'Воинский адепт: кость превосходства (к6)',max:1,rest:'short-rest'});
   if(s.simic)simicEnhancement(c,e,s);
   if(c.race==='verdan'&&s.level>=5)e.sizeOverride='medium';
+  classLevelTexts(c,e,s);
   if(!extra)return e;
   for(const attack of e.attacks||[]){
    if(attack.proficient&&attack.attackBonus!==undefined)attack.attackBonus+=extra;

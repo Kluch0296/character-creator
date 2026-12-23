@@ -30,3 +30,18 @@ test('a dedicated sling or dart gets the Martial Arts die in its own row',()=>{
   assert.match(all[weapon].damage,/^1d4/,weapon);assert.match(all[weapon+'-dedicated']?.damage||'',/^1d6/,weapon);
  }
 });
+
+test('a monk of level 5 raises monk weapons only, natural weapons included',()=>{
+ for(const weapon of ['dart','sling']){
+  const all=attacks(monk('open-hand',{},{race:'tabaxi',creation_weapon:weapon}));
+  assert.match(all[weapon].damage,/^1d4/,weapon);assert.match(all['racial-natural-weapon'].damage,/^1d6/);assert.match(all.unarmed.damage,/^1d6/);
+ }
+ const c=monk('open-hand');
+ assert.ok(!extras(c).features.some(f=>f.description.includes('Боевые искусства: к4')));
+ assert.ok(extras(c).features.some(f=>f.description.includes('Боевые искусства: к6')));
+});
+
+test('the Circle of the Moon may swim from druid level 4',()=>{
+ const c=up(hero('druid'),'moon',5),text=feature(c,'Формы круга').description;assert.doesNotMatch(text,/плавание и полёт/);assert.match(text,/полёт пока недоступен/);
+ assert.match(feature(up(hero('druid'),'moon',3),'Формы круга').description,/плавание и полёт пока недоступны/);
+});
