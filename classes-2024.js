@@ -1,4 +1,4 @@
-/* PHB 2024 classes: features, choices and subclasses of levels 2-7, plus invocations, Metamagic, manoeuvres and the general feats of level 4.
+/* PHB 2024 classes: features, choices and subclasses of levels 2-8, plus invocations, Metamagic, manoeuvres and the general feats of Ability Score Improvement levels.
    Texts are short original paraphrases; mechanics were checked against the 5etools XPHB data, Russian names follow next.dnd.su.
    advancement-2024.js calls choices(k)/apply(k); every helper on k is defined there. */
 (function (root, factory) {
@@ -233,8 +233,8 @@
       },
       apply(k) {
         const moon = k.sub === 'moon', hours = Math.max(1, Math.floor(k.level / 2));
-        const limits = moon ? `Максимальный показатель опасности — ${Math.floor(k.level / 3)} (уровень друида / 3 с округлением вниз), КД не меньше ${13 + k.mod('wisdom')} (13 + МДР), временные хиты — ${3 * k.level}.` : `Максимальный показатель опасности — ${k.level >= 4 ? '1/2' : '1/4'}, временные хиты — ${k.level}.`;
-        k.feature('Дикий облик', `Бонусным действием примите облик изученного зверя на ${hours} ${k.plural(hours, ['час', 'часа', 'часов'])}; вернуться можно тоже бонусным действием, а недееспособность, смерть или новое применение прекращают облик раньше. Известно ${k.level >= 4 ? '6 обликов' : '4 облика'} без скорости полёта (выбираются по ходу игры, один можно заменить после долгого отдыха). ${limits}`, 2);
+        const limits = moon ? `Максимальный показатель опасности — ${Math.floor(k.level / 3)} (уровень друида / 3 с округлением вниз), КД не меньше ${13 + k.mod('wisdom')} (13 + МДР), временные хиты — ${3 * k.level}.` : `Максимальный показатель опасности — ${k.level >= 8 ? '1' : k.level >= 4 ? '1/2' : '1/4'}, временные хиты — ${k.level}.`;
+        k.feature('Дикий облик', `Бонусным действием примите облик изученного зверя на ${hours} ${k.plural(hours, ['час', 'часа', 'часов'])}; вернуться можно тоже бонусным действием, а недееспособность, смерть или новое применение прекращают облик раньше. Известно ${k.level >= 8 ? '8 обликов, среди них можно со скоростью полёта' : `${k.level >= 4 ? '6 обликов' : '4 облика'} без скорости полёта`} (выбираются по ходу игры, один можно заменить после долгого отдыха). ${limits}`, 2);
         k.feature('Дикий облик: правила', 'Вы используете характеристики зверя, но сохраняете свои хиты и кости хитов, Интеллект, Мудрость, Харизму, умения, черты и языки, а также владения навыками и спасбросками (если бонус зверя выше, берётся он). Колдовать в облике нельзя, но начатая концентрация сохраняется.', 2);
         k.resource('Дикий облик', WILD_SHAPES[k.level - 1], 'long-rest', k.ONE_SHORT);
         k.feature('Дикий спутник', 'Действием Магия потратьте ячейку заклинаний или использование Дикого облика и сотворите «Обретение фамильяра» без материальных компонентов. Фамильяр считается феей и исчезает после долгого отдыха.', 2);
@@ -1032,7 +1032,7 @@
       'tactical-assessment': {label: 'Тактическая оценка', description: 'Добавьте кость превосходства к проверке Интеллекта (История или Анализ) или Мудрости (Проницательность).'},
       'trip-attack': {label: 'Опрокидывающая атака', description: 'При попадании оружием или безоружным ударом добавьте кость к урону; цель не крупнее Большой при провале спасброска Силы падает ничком.'}
     },
-    // PHB 2024 general feats of class level 4. abilities: the +1 goes to one of these; any: one of them must be 13+; armor: required training; casting: needs Spellcasting or Pact Magic.
+    // PHB 2024 general feats, taken at Ability Score Improvement levels. abilities: the +1 goes to one of these; any: one of them must be 13+; armor: required training; casting: needs Spellcasting or Pact Magic.
     FEATS: (() => {
       const all = ['strength', 'dexterity', 'constitution', 'intelligence', 'wisdom', 'charisma'], physical = ['strength', 'dexterity'], mental = ['intelligence', 'wisdom', 'charisma'];
       const feat = (label, abilities, description, extra = {}) => ({label, abilities, description, ...extra});

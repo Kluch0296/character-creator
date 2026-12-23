@@ -212,9 +212,10 @@
   // A repeated Magic Initiate needs another list: a lesson also has to avoid the list the human feat took.
   const magicLists = (c, owner) => ['cleric', 'druid', 'wizard'].filter(id => id !== own(rules.BACKGROUNDS, c.background)?.featList
     && !((isLesson(owner) || isLevel(owner)) && c.race === 'human' && one(c, 'human_feat', humanFeats(c)) === 'magic-initiate' && id === c.creation_human_magic_list)
-    && !(isLesson(owner) && levelFeatIds(c).includes('magic-initiate') && [c.creation_level_magic_initiate_magic_list, c.creation_level_magic_initiate_2_magic_list].includes(id))
+    && !(isLesson(owner) && levelFeatIds(c).includes('magic-initiate') && [c.creation_level_magic_initiate_magic_list, c.creation_level_magic_initiate_2_magic_list, c.creation_level_magic_initiate_3_magic_list].includes(id))
     && !(isLevel(owner) && lessonIds(c).includes('magic-initiate') && id === c.creation_lesson_magic_initiate_magic_list)
-    && !(owner === 'level_magic_initiate_2' && id === c.creation_level_magic_initiate_magic_list));
+    && !(/^level_magic_initiate_[23]$/.test(owner) && id === c.creation_level_magic_initiate_magic_list)
+    && !(owner === 'level_magic_initiate_3' && id === c.creation_level_magic_initiate_2_magic_list));
   // Skilled is repeatable and so is Magic Initiate with another list; everything else can be held once.
   function lessonFeats(c = {}) {
     const lessons = lessonIds(c), held = originFeats(c).map(feat => feat.id);
