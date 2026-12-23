@@ -50,8 +50,8 @@ test('2024 level 11: Mystic Arcanum is one 6th circle Warlock spell outside the 
   assert.equal(spell.length, 1);
   assert.equal(spell[0].limitExempt, true);
   assert.equal(spell[0].slotless, true);
-  assert.equal(pools(s)['Таинственный арканум: «Дурной глаз»'], 1);
-  assert.match(feature(s, 'Таинственный арканум'), /Дурной глаз/);
+  assert.equal(pools(s)['Таинственный арканум: «Разящее око»'], 1);
+  assert.match(feature(s, 'Таинственный арканум'), /Разящее око/);
   // A multiclass Warlock gets it by the Warlock level only.
   const mixed = build(words('warlock warlock warlock warlock warlock warlock warlock warlock warlock wizard'), {subs: {warlock: 'fiend'}});
   assert.equal(offered(mixed, 'arcanum'), undefined);
