@@ -149,7 +149,9 @@
     const merged=new Map(); all.forEach(([id,quantity])=>merged.set(id,(merged.get(id)||0)+quantity));
     return [...merged].map(([id,quantity])=>({id,label:ITEMS[id]||catalogs().TOOLS?.[id]||id,quantity}));
   }
-  function levelup() { const api=typeof module==='object'&&module.exports ? require('./levelup-rules') : (typeof LevelUpRules!=='undefined'?LevelUpRules:null); if(api)api.setSpellNames(SPELL_NAMES);return api; }
+  // The names are exchanged once per engine: the exchange walks both catalogues and level-up rules are asked for on every derivation.
+  let named=null;
+  function levelup() { const api=typeof module==='object'&&module.exports ? require('./levelup-rules') : (typeof LevelUpRules!=='undefined'?LevelUpRules:null); if(api&&api!==named){api.setSpellNames(SPELL_NAMES);named=api;}return api; }
   function getChoices(c={},context={}) {
     const a=context.abilities||c.abilities||{};
     const result=[];
