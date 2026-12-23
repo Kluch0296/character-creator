@@ -94,7 +94,23 @@
     reincarnate:'65d3c16ff3d820fa1add46bf', 'contact-other-plane':'65d3c170f3d820fa1add47b4', hallow:'65d3c16af3d820fa1add4331',
     'wall-of-force':'65d3c168f3d820fa1add4220', passwall:'65d3c173f3d820fa1add4920', creation:'65d3c168f3d820fa1add41da',
     telekinesis:'65d3c16ef3d820fa1add4679', 'hold-monster':'65d3c174f3d820fa1add4935', mislead:'65d3c174f3d820fa1add494a',
-    'bigbys-hand':'65d3c16cf3d820fa1add44ff'
+    'bigbys-hand':'65d3c16cf3d820fa1add44ff',
+    'magic-jar':'65d3c171f3d820fa1add47d7', 'conjure-fey':'65d3c16ef3d820fa1add4625',
+    'move-earth':'65d3c16cf3d820fa1add4530', 'programmed-illusion':'65d3c168f3d820fa1add4227',
+    'forbiddance':'65d3c16ff3d820fa1add46b8', 'true-seeing':'65d3c169f3d820fa1add4274',
+    'circle-of-death':'65d3c16ff3d820fa1add46e2', 'wall-of-ice':'65d3c16bf3d820fa1add4473',
+    'otilukes-freezing-sphere':'65d3c16af3d820fa1add43d2', 'mass-suggestion':'65d3c174f3d820fa1add4982',
+    'ottos-irresistible-dance':'65d3c168f3d820fa1add41a9', 'flesh-to-stone':'65d3c172f3d820fa1add4855',
+    'heroes-feast':'65d3c16ef3d820fa1add4648', 'planar-ally':'65d3c169f3d820fa1add4289',
+    'chain-lightning':'65d3c16cf3d820fa1add44e3', 'find-the-path':'65d3c16af3d820fa1add43e7',
+    'heal':'65d3c170f3d820fa1add4775', 'harm':'65d3c171f3d820fa1add4832',
+    'drawmijs-instant-summons':'65d3c169f3d820fa1add4297', 'contingency':'65d3c176f3d820fa1add4a00',
+    'transport-via-plants':'65d3c174f3d820fa1add4966', 'eyebite':'65d3c16ef3d820fa1add4610',
+    'disintegrate':'65d3c16ef3d820fa1add461e', 'word-of-recall':'65d3c169f3d820fa1add426d',
+    'sunbeam':'65d3c16af3d820fa1add43d9', 'create-undead':'65d3c168f3d820fa1add41b0',
+    'blade-barrier':'65d3c168f3d820fa1add4251', 'guards-and-wards':'65d3c170f3d820fa1add478a',
+    'globe-of-invulnerability':'65d3c16cf3d820fa1add4529', 'wall-of-thorns':'65d3c173f3d820fa1add48d3',
+    'wind-walk':'65d3c171f3d820fa1add47bb'
   };
   // The same for the 286 SRD 2024 spells of circles 0-6 (circles 0-2 verified 2026-12-22, circles 3 to 6 — 2026-12-23). Ids of the two catalogues never coincide, and a sheet gets only the
   // ids of its own edition. 50 spells of the 2024 Player's Handbook have no official card: they stay in the sheet text.

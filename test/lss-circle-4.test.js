@@ -43,7 +43,7 @@ test('circle 4: the card table is the SRD part of the official LSS catalogue', (
   }
   const listed = Object.keys(X.SPELL_IDS).filter(id => D[id]?.level === 4);
   assert.equal(listed.length, 31);
-  assert.ok(!Object.keys(X.SPELL_IDS).some(id => D[id]?.level > 5), 'no card of a circle the levels do not reach');
+  assert.ok(!Object.keys(X.SPELL_IDS).some(id => D[id]?.level > 6), 'no card of a circle the levels do not reach');
 });
 
 const CIRCLE = [['wizard', 'evocation', {book_add: ['polymorph', 'wall-of-fire']}], ['cleric', 'light', {}], ['warlock', 'fiend', {learn: ['wall-of-fire']}]];

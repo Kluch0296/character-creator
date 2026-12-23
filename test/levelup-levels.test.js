@@ -33,7 +33,7 @@ test('every class reaches level 5 with proficiency +3, matching slots and hit po
   if(e.spellcasting){const m=s.modifiers[e.spellcasting.ability];assert.equal(e.spellcasting.attackBonus,3+m,cls);assert.equal(e.spellcasting.saveDC,11+m,cls);}
   assert.equal(!!feature(c,'Дополнительная атака'),EXTRA_ATTACK.includes(cls),cls+': extra attack');
   for(const attack of e.attacks.filter(a=>a.proficient&&a.attackBonus!==undefined&&!a.cantrip&&!(['fighter','ranger'].includes(cls)&&a.properties?.includes('ranged'))))assert.equal(attack.attackBonus,3+s.modifiers[attack.ability],cls+' '+attack.id);
-  assert.equal(L.maxLevel,10);const six=advance(c,sub);clean(six);assert.equal(six.level,6);const seven=advance(six,sub);clean(seven);assert.equal(seven.level,7);const eight=advance(seven,sub);clean(eight);assert.equal(eight.level,8);const nine=advance(eight,sub);clean(nine);assert.equal(nine.level,9);const ten=advance(nine,sub);clean(ten);assert.equal(ten.level,10);assert.throws(()=>L.begin(ten,context(ten)),/10-й уровень/);
+  assert.equal(L.maxLevel,11);const six=advance(c,sub);clean(six);assert.equal(six.level,6);const seven=advance(six,sub);clean(seven);assert.equal(seven.level,7);const eight=advance(seven,sub);clean(eight);assert.equal(eight.level,8);const nine=advance(eight,sub);clean(nine);assert.equal(nine.level,9);const ten=advance(nine,sub);clean(ten);assert.equal(ten.level,10);const eleven=advance(ten,sub);clean(eleven);assert.equal(eleven.level,11);assert.throws(()=>L.begin(eleven,context(eleven)),/11-й уровень/);
  }
 });
 

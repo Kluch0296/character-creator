@@ -70,7 +70,7 @@ test('multiclass: an increase at class level 4 of each class, slots and racial g
  assert.deepEqual(c.advancement.entries.filter(e=>e.choices.asi_mode).map(e=>[e.classId,e.choices.asi_ability]),[['fighter','strength'],['wizard','intelligence']]);
  assert.deepEqual(extras(c).spellcasting.slotTiers,{1:4,2:3});
  assert.ok(extras(c).spells.some(x=>x.id==='darkness'&&x.source==='Раса'),'racial spell by total level');
- const ten=advance(advance(c));assert.equal(ten.level,10);assert.throws(()=>L.begin(ten,context(ten)),/10-й уровень/);
+ const top=advance(advance(advance(c)));assert.equal(top.level,11);assert.throws(()=>L.begin(top,context(top)),/11-й уровень/);
  let mix=at('wizard','evocation',5);mix=enter(mix,'cleric',{'cleric:creation_domain':'life'});mix=enter(mix,'cleric');mix=enter(mix,'cleric');clean(mix);
  assert.equal(mix.level,8);assert.deepEqual(extras(mix).spellcasting.slotTiers,{1:4,2:3,3:3,4:2});
 });
