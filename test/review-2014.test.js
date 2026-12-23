@@ -58,3 +58,8 @@ test('Eldritch Versatility keeps the cantrip an invocation depends on',()=>{
  const offered=()=>L.getChoices(c,p,context(c)).find(g=>g.id==='versatility_remove').options.map(o=>o.value);
  assert.ok(!offered().includes('eldritch-blast'),offered().join());assert.ok(offered().includes('mage-hand'));
 });
+
+test('the Zealot keeps the rule text next to the chosen damage type',()=>{
+ const c=up(hero('barbarian'),'zealot',5);
+ assert.match(feature(c,'Божественная ярость').description,/1к6/);
+});
