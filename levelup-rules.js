@@ -720,7 +720,9 @@
   const remove=(ids)=>add('versatility_remove','Что заменить',named(ids),1,'class','TCE');
   if(kind==='cantrip'){
    const known=new Set([...old.cantrips,...knownElsewhere(context),...arr(p.choices.new_cantrip)]);
-   remove(old.cantrips);add('versatility_add','Новый заговор',spellList(c.class,0,c,s,true).filter(id=>!known.has(id)),1,'spells','TCE');
+   const invocations=old.invocations.filter(id=>id!==p.choices.invocation_remove).concat(arr(p.choices.invocation_add),arr(p.choices.invocation_new));
+   const needed=D.options.filter(o=>invocations.includes(o.id)).flatMap(o=>o.prerequisite.flatMap(q=>q.spell||[])).map(name=>name.split('#')[0].replaceAll(' ','-'));
+   remove(old.cantrips.filter(id=>!needed.includes(id)));add('versatility_add','Новый заговор',spellList(c.class,0,c,s,true).filter(id=>!known.has(id)),1,'spells','TCE');
   }else if(kind==='expertise'){
    const profs=context.proficiencies||R.resolveProficiencies(c);
    add('versatility_remove','Навык, теряющий компетентность',arr(old.choices.expertise),1,'proficiencies','TCE');

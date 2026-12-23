@@ -51,3 +51,10 @@ test('Channel Divinity uses of two classes are not added together',()=>{
  const found=extras(c).resources.filter(r=>/channel-divinity/.test(r.id));
  assert.equal(found.length,1,JSON.stringify(found));assert.equal(found[0].id,'channel-divinity');assert.equal(found[0].max,1);
 });
+
+test('Eldritch Versatility keeps the cantrip an invocation depends on',()=>{
+ let c=hero('warlock',{creation_cantrips:['eldritch-blast','mage-hand']});c=up(c,'fiend',3,{2:{invocations:['agonizing-blast','repelling-blast']}});
+ const p=L.begin(c,context(c));p.choices={versatility:'cantrip'};
+ const offered=()=>L.getChoices(c,p,context(c)).find(g=>g.id==='versatility_remove').options.map(o=>o.value);
+ assert.ok(!offered().includes('eldritch-blast'),offered().join());assert.ok(offered().includes('mage-hand'));
+});
