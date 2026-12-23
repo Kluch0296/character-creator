@@ -17,3 +17,37 @@ jobs:
         with:
           node-version: 20
       - run: npm run check
+
+  # После слияния в main готовит черновик релиза. На сайт он попадёт, только когда его опубликуют на GitHub.
+  release-draft:
+    needs: test
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    concurrency: release-draft
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python3 tools/build-release.py "$GITHUB_SHA" package
+      - name: Черновик релиза
+        run: |
+          version=$(jq -r .version package/release.json)
+          state=$(gh release view "v$version" --json isDraft --jq .isDraft 2>/dev/null || echo none)
+          if [ "$state" = false ]; then
+            gh release download "v$version" --pattern manifest.json --dir published
+            if cmp -s package/manifest.json published/manifest.json; then
+              echo "Версия $version уже выпущена, файлы сайта не менялись." >> "$GITHUB_STEP_SUMMARY"
+            else
+              echo "::warning::Файлы сайта изменились, но версия $version уже выпущена. Поднимите version и ?v=."
+            fi
+            exit 0
+          fi
+          if [ "$state" = true ]; then gh release delete "v$version" --yes; fi
+          gh release create "v$version" --draft --target "$GITHUB_SHA" --title "$version" --generate-notes package/*
+          echo "Черновик $version готов: откройте Releases, Edit, Publish release." >> "$GITHUB_STEP_SUMMARY"

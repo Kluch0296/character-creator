@@ -1,0 +1,32 @@
+name: Выкатка релиза
+
+# Сервер сам забирает опубликованный релиз. Здесь только проверка, что сайт обновился.
+on:
+  release:
+    types: [released]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-live
+  cancel-in-progress: true
+
+jobs:
+  live:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TAG: ${{ github.event.release.tag_name }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Пакет релиза
+        run: |
+          if [ -n "$TAG" ]; then gh release download "$TAG" --dir package
+          else python3 tools/build-release.py HEAD package; fi
+      - name: Ждать обновления сайта
+        run: python3 tools/check-live.py package https://dnd.kluch.keenetic.name 12
