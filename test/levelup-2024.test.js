@@ -409,6 +409,7 @@ test('2024 reset returns the level-1 hero and inputs are never mutated', () => {
 });
 
 test('2024 there is no level 6', () => {
+  assert.equal(L.maxLevel, 5);
   const five = levelUp(levelUp(to3('fighter', 'champion')));
   assert.equal(five.level, 5);
   const ctx = context(five);

@@ -714,7 +714,7 @@
   const unmetRequirements = (abilities, ids) => ids.flatMap(cls => REQUIREMENTS[cls].filter(any => !any.some(id => Number(abilities[id]) >= 13)).map(any => `${NAMES[cls]}: ${any.map(id => ABILITY_NAMES[id]).join(' или ')} ≥ 13`));
   function step(env, state, p, replay) {
     const fail = (id, message) => ({errors: [{id, field: id, message}], state});
-    if (!p || p.version !== 2 || p.from !== state.level || p.to !== state.level + 1 || p.to > MAX_LEVEL || p.to < 2) return fail('level', 'Разрешён только следующий уровень, максимум 5.');
+    if (!p || p.version !== 2 || p.from !== state.level || p.to !== state.level + 1 || p.to > MAX_LEVEL || p.to < 2) return fail('level', `Разрешён только следующий уровень, максимум ${MAX_LEVEL}.`);
     if (p.foundation !== foundation(env.c)) return fail('foundation', 'Основные выборы изменились. Сначала явно сбросьте зависимую прокачку.');
     const cls = p.classId;
     if (!isClass(cls) || !isClass(env.c.class)) return fail('classId', 'Выберите допустимый класс.');
@@ -783,7 +783,7 @@
     const env = envOf(c, context), {state, errors} = replayed(env);
     if (errors.length) throw new Error(errors[0].message);
     if (!isClass(c.class)) throw new Error('Выберите допустимый класс.');
-    if (state.level >= MAX_LEVEL) throw new Error('Достигнут предел: 5-й уровень.');
+    if (state.level >= MAX_LEVEL) throw new Error(`Достигнут предел: ${MAX_LEVEL}-й уровень.`);
     return settle(env, state, {version: 2, classId: c.class, from: state.level, to: state.level + 1, foundation: foundation(c), hp: {mode: 'average', value: average(c.class)}, choices: {}});
   }
   function classOptions(c, context = {}) {
@@ -827,5 +827,5 @@
   }
   function setSpellNames(names) { for (const [id, spell] of Object.entries(SPELLS)) names[id] = spell.label; }
 
-  return {foundation, upgradeLegacyFoundation, subclass, subclasses, spellList: (cls, max, c, state, exact) => exact ? spellList(cls, max).slice() : upTo(cls, max), automaticSpells, getChoices, inspect, transition, begin, selectClass, normalize, classOptions, hpGain, commit, reset, derive, label, setSpellNames};
+  return {maxLevel: MAX_LEVEL, foundation, upgradeLegacyFoundation, subclass, subclasses, spellList: (cls, max, c, state, exact) => exact ? spellList(cls, max).slice() : upTo(cls, max), automaticSpells, getChoices, inspect, transition, begin, selectClass, normalize, classOptions, hpGain, commit, reset, derive, label, setSpellNames};
 });
