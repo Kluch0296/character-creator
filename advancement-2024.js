@@ -364,7 +364,8 @@
     const id = choices.feat, general = generalFeat(id), prof = profOf(env, state), title = general?.label || originFeat(id)?.label;
     const single = values => values.length === 1 ? values[0].value : undefined;
     if (general) {
-      const values = general.save ? abilities(1, general.abilities.filter(a => !prof.savingThrows.includes(a)), true) : abilities(1, general.abilities);
+      // A feat may name a score that is already 20: the score stays, the rest of the feat applies.
+      const values = abilities(1, general.save ? general.abilities.filter(a => !prof.savingThrows.includes(a)) : general.abilities, true);
       add('feat_ability', `${general.label}: +1 к характеристике`, values, 1, 'class', undefined, single(values));
       if (general.skill) add('feat_skill', `${general.label}: навык или компетентность в нём`, general.skill.filter(skill => !prof.expertise.includes(skill)), 1, 'proficiencies');
     }
