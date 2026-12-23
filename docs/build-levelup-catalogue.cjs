@@ -6,7 +6,7 @@ const {readSources,serialize}=require('./catalogue-sources.cjs');
 const pages = {barbarian:'87-barbarian',bard:'88-bard',cleric:'89-cleric',druid:'90-druid',fighter:'91-fighter',monk:'93-monk',paladin:'94-paladin',ranger:'97-ranger',rogue:'99-rogue',sorcerer:'101-sorcerer',warlock:'104-warlock',wizard:'105-wizard',artificer:'137-artificer'};
 // Non-catalogue ids the runtime resolves through labels/referenceLinks: class names in replay warnings (keyLabel) and genie kinds (option URLs). Rule vocabulary (languages, tools, races) is labelled by rules.js instead.
 // Catalogue limits: the snapshots already hold level 20 and circle 9, so a new level only raises these two, offline.
-const FEATURE_LEVEL_CAP=11,SPELL_CIRCLE_CAP=6;
+const FEATURE_LEVEL_CAP=12,SPELL_CIRCLE_CAP=6;
 const RUNTIME_IDS=['bard','druid','dao','djinni','efreeti','marid'];
 const alias = s => slug(s).replace('purple-dragon-knight-banneret','banneret');
 const resolveCopy=(x,all)=>x._copy?{...resolveCopy(all.find(y=>y.name===x._copy.name&&y.source===x._copy.source)||{},all),...x}:x;

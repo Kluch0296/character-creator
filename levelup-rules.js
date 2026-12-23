@@ -816,7 +816,7 @@
   return result;
  }
  // Total character level limit. Class levels share it, so any multiclass up to this sum is supported.
- const MAX_LEVEL=11;
+ const MAX_LEVEL=12;
  // Progression tables by CLASS level. Later levels extend the rows instead of adding conditions.
  const DEFAULT_ASI=[4,8,12,16,19],ASI_LEVELS={fighter:[4,6,8,12,14,16,19],rogue:[4,8,10,12,16,19]};
  const asiAt=(cls,level)=>(ASI_LEVELS[cls]||DEFAULT_ASI).includes(level);
@@ -929,9 +929,10 @@
   const O=optionsAPI(),result=[],a=facts.abilities;
   const push=(id,name,options,count=1,section='class',description)=>{result.push({id,label:name,count,section,source:'PHB',optional:false,options,...(description?{description}:{})});};
   const abilityOptions=limit=>R.ABILITIES.filter(id=>a[id]<=limit).map(id=>({value:id,label:ABILITY_NAMES[id]+' ('+a[id]+')',source:'PHB'}));
+  const open=abilityOptions(19).length;
   push('asi_mode','Увеличение характеристик или черта',[
-   {value:'plus2',label:'+2 к одной характеристике',source:'PHB'},
-   {value:'plus1x2',label:'+1 к двум характеристикам',source:'PHB'},
+   ...(open?[{value:'plus2',label:'+2 к одной характеристике',source:'PHB'}]:[]),
+   ...(open>1?[{value:'plus1x2',label:'+1 к двум характеристикам',source:'PHB'}]:[]),
    {value:'feat',label:'Черта (необязательное правило, с разрешения Мастера)',source:'PHB'}]);
   if(p.choices.asi_mode==='plus2')push('asi_ability','Характеристика: +2 (не выше 20)',abilityOptions(19));
   if(p.choices.asi_mode==='plus1x2')push('asi_ability','Две характеристики: по +1 (не выше 20)',abilityOptions(19),2);
@@ -975,9 +976,11 @@
   return next;
  }
  // TCE versatility options offered together with the class level-4 Ability Score Improvement.
- const VERSATILITY={bard:['cantrip','expertise'],cleric:['cantrip'],druid:['cantrip'],sorcerer:['cantrip','metamagic'],warlock:['cantrip','pact'],fighter:['style','maneuver'],paladin:['style'],ranger:['style']};
+ const VERSATILITY={bard:['cantrip','expertise'],cleric:['cantrip'],druid:['cantrip'],sorcerer:['cantrip','metamagic'],warlock:['cantrip','pact','arcanum'],fighter:['style','maneuver'],paladin:['style'],ranger:['style']};
  const VERSATILITY_NAMES={bard:'Многогранность барда',cleric:'Универсальность заговоров',druid:'Универсальность заговоров',sorcerer:'Универсальность чародея',warlock:'Мистическая универсальность',fighter:'Универсальность воина',paladin:'Универсальность воина',ranger:'Универсальность воина'};
- const VERSATILITY_KINDS={cantrip:'Заменить заговор',expertise:'Перенести компетентность',metamagic:'Заменить вариант метамагии',pact:'Заменить предмет договора',style:'Заменить боевой стиль',maneuver:'Заменить боевой приём'};
+ const VERSATILITY_KINDS={cantrip:'Заменить заговор',expertise:'Перенести компетентность',metamagic:'Заменить вариант метамагии',pact:'Заменить предмет договора',style:'Заменить боевой стиль',maneuver:'Заменить боевой приём',arcanum:'Заменить таинственный арканум'};
+ // Circles of the Mystic Arcanum spells the warlock already has, by spell id.
+ const heldArcanum=s=>new Map(Object.values(ARCANUM_CIRCLES).filter(circle=>s.choices[arcanumId(circle)]).map(circle=>[arr(s.choices[arcanumId(circle)])[0],circle]));
  const STYLE_LISTS={fighter:'FS:F',paladin:'FS:P',ranger:'FS:R'};
  // Creation-time fighter styles are saved under older ids.
  const CREATION_STYLE_IDS={'great-weapon-fighting':'great_weapon','two-weapon-fighting':'two_weapon'};
@@ -992,7 +995,7 @@
   const kinds=VERSATILITY[c.class];if(!kinds)return;
   const style=c.class==='fighter'?canonicalStyle(restyled(c,old).creation_style):old.choices.style;
   const pactBound=D.options.some(o=>old.invocations.concat(arr(p.choices.invocation_add),arr(p.choices.invocation_new)).includes(o.id)&&o.prerequisite.some(q=>q.pact));
-  const open={cantrip:old.cantrips.length,expertise:arr(old.choices.expertise).length,metamagic:arr(old.choices.metamagic).length,pact:old.choices.pact&&!pactBound,style,maneuver:battleManeuvers(c,old).length};
+  const open={cantrip:old.cantrips.length,expertise:arr(old.choices.expertise).length,metamagic:arr(old.choices.metamagic).length,pact:old.choices.pact&&!pactBound,style,maneuver:battleManeuvers(c,old).length,arcanum:heldArcanum(old).size};
   const named=(ids,names)=>ids.map(id=>option(id,names?.[id]));
   add('versatility',VERSATILITY_NAMES[c.class]+' (TCE, по желанию)',[option('none','Без замены'),...named(kinds.filter(k=>open[k]),VERSATILITY_KINDS)],1,'class','TCE');
   result[result.length-1].default='none';
@@ -1003,6 +1006,10 @@
    const invocations=old.invocations.filter(id=>id!==p.choices.invocation_remove).concat(arr(p.choices.invocation_add),arr(p.choices.invocation_new));
    const needed=D.options.filter(o=>invocations.includes(o.id)).flatMap(o=>o.prerequisite.flatMap(q=>q.spell||[])).map(name=>name.split('#')[0].replaceAll(' ','-'));
    remove(old.cantrips.filter(id=>!needed.includes(id)));add('versatility_add','Новый заговор',spellList(c.class,0,c,s,true).filter(id=>!known.has(id)),1,'spells','TCE');
+  }else if(kind==='arcanum'){
+   const held=heldArcanum(old),circle=held.get(arr(p.choices.versatility_remove)[0]);
+   remove([...held.keys()]);
+   if(circle){const known=new Set([...held.keys(),...knownElsewhere(context),...automaticSpells(c,s)]);add('versatility_add','Новый таинственный арканум: заклинание '+circle+'-го круга',spellList('warlock',circle,c,s,true).filter(id=>!known.has(id)),1,'spells','TCE');}
   }else if(kind==='expertise'){
    const profs=context.proficiencies||R.resolveProficiencies(c);
    add('versatility_remove','Навык, теряющий компетентность',arr(old.choices.expertise),1,'proficiencies','TCE');
@@ -1025,6 +1032,7 @@
  function applyVersatility(c,p,old,s){
   const q=p.choices,kind=q.versatility,from=arr(q.versatility_remove)[0],to=arr(q.versatility_add)[0];
   if(kind==='cantrip')s.cantrips=swapEntry(s.cantrips,from,to);
+  else if(kind==='arcanum'){const circle=heldArcanum(old).get(from);if(circle&&to)s.choices[arcanumId(circle)]=to;}
   else if(kind==='expertise')s.choices.expertise=swapEntry(arr(old.choices.expertise),from,to);
   else if(kind==='metamagic')s.choices.metamagic=swapEntry(arr(old.choices.metamagic),from,to);
   else if(kind==='pact'){s.choices.pact=to;delete s.choices.tome_cantrips;if(to==='tome')s.choices.tome_cantrips=arr(q.versatility_tome);}
@@ -1223,8 +1231,8 @@
    const available=optionList('EI',c,s,knownElsewhere(context));
    if(p.to===2)add('invocations','Два воззвания',available,2);
    else {add('invocation_remove','Заменить одно известное воззвание',[option('none','Оставить прежние'),...old.invocations.map(id=>option(id))]);if(p.choices.invocation_remove&&p.choices.invocation_remove!=='none')add('invocation_add','Новое воззвание',available.filter(o=>!old.invocations.includes(o.value)));
-    // Another invocation at warlock levels 5, 7 and 9.
-    if([5,7,9].includes(p.to))add('invocation_new','Дополнительное воззвание',available.filter(o=>!old.invocations.includes(o.value)&&!arr(p.choices.invocation_add).includes(o.value)));}
+    // Another invocation at warlock levels 5, 7, 9 and 12.
+    if([5,7,9,12].includes(p.to))add('invocation_new','Дополнительное воззвание',available.filter(o=>!old.invocations.includes(o.value)&&!arr(p.choices.invocation_add).includes(o.value)));}
    if(p.to===3&&s.choices.pact==='tome')add('tome_cantrips','Гримуар: три заговора из списков классов',Object.values(D.spells).filter(x=>x.level===0&&x.classes.some(id=>R.CLASSES[id])&&!x.restrictions&&!uniq([...old.cantrips,...knownElsewhere(context)]).includes(x.id)).map(x=>x.id),3,'spells');
    const inv= p.to===2?arr(p.choices.invocations):old.invocations.filter(x=>x!==p.choices.invocation_remove).concat(arr(p.choices.invocation_add),arr(p.choices.invocation_new));
    if(inv.includes('book-of-ancient-secrets')&&!old.invocations.includes('book-of-ancient-secrets'))add('book_rituals','Книга древних тайн: два ритуала 1-го круга',Object.values(D.spells).filter(x=>x.level===1&&x.ritual).map(x=>x.id),2,'spells');
@@ -1874,6 +1882,12 @@
   if(is('monster-slayer'))resource('magic-users-nemesis','Немезида магов',1,'short-rest');
   if(is('ascendant-dragon'))resource('aspect-of-the-wyrm','Облик змея: аура без ци',1);
  }
+ // Level 12 brings no new class or subclass feature, only invocations with that requirement.
+ function levelTwelveFeatures(c,e,s,a,{resource,pb}){
+  if(c.class!=='warlock')return;
+  if(s.invocations.includes('bond-of-the-talisman'))resource('bond-of-the-talisman','Связь с талисманом: телепортация',pb);
+  if(s.invocations.includes('lifedrinker')){const extra=Math.max(1,mod(a.charisma));e.attacks=(e.attacks||[]).map(x=>x.pactWeapon?{...x,notes:[...(x.notes||[]),'Пьющий жизнь: при каждом попадании ещё '+extra+' некротического урона.']}:x);}
+ }
  // Level-8 cleric strikes: the domain fixes the damage type; TCE Blessed Strikes replaces either domain feature.
  const DIVINE_STRIKES={death:'некротического урона',life:'урона излучением',nature:'урона холодом, огнём или электричеством (на выбор при попадании)',tempest:'урона звуком',trickery:'урона ядом',war:'урона того же вида, что у оружия',order:'психического урона',twilight:'урона излучением',forge:'урона огнём'};
  const POTENT_DOMAINS=['knowledge','light','arcana','grave','peace'];
@@ -1898,8 +1912,10 @@
   }
  }
  // Per-turn extra damage is noted on the rows it can apply to; the dice are not added to their damage.
+ Object.assign(OPTION_NAMES,{lifedrinker:'Пьющий жизнь','bond-of-the-talisman':'Связь с талисманом'});
+ Object.assign(OPTION_RULES,{lifedrinker:'Попадание оружием договора наносит дополнительный некротический урон, равный модификатору Харизмы (минимум 1).','bond-of-the-talisman':'Пока талисман носит кто-то другой и вы на одном плане, вы действием телепортируетесь в ближайшее к нему свободное пространство; носитель так же может телепортироваться к вам. Применений — бонус мастерства на двоих, восстановление после долгого отдыха.'});
  function strikeNotes(e){
-  if(e.improvedSmite)for(const attack of e.attacks||[])if(!['spell','unarmed'].includes(attack.group)&&!(attack.properties||[]).includes('ranged')&&!String(attack.id).endsWith('-thrown'))attack.notes=[...(attack.notes||[]),'Улучшенная божественная кара: +1к8 излучением при каждом попадании.'];
+  if(e.improvedSmite)for(const attack of e.attacks||[])if(!['spell','unarmed'].includes(attack.group)&&!(attack.properties||[]).includes('ranged'))attack.notes=[...(attack.notes||[]),'Улучшенная божественная кара: +1к8 излучением при каждом попадании.'];
   if(!e.divineStrike&&!e.blessedStrikes)return;
   for(const attack of e.attacks||[]){
    if(e.blessedStrikes&&(attack.group!=='spell'||attack.cantrip))attack.notes=[...(attack.notes||[]),'Благословенные удары: раз за ход +1к8 излучением.'];
@@ -2201,6 +2217,7 @@
   }
   if(!onlyCreation&&s.level>=10)levelTenFeatures(c,e,s,sc,a,{feature,resource,spell,pb});
   if(!onlyCreation&&s.level>=11)levelElevenFeatures(c,e,s,sc,a,{feature,resource,spell,pb});
+  if(!onlyCreation&&s.level>=12)levelTwelveFeatures(c,e,s,a,{resource,pb});
   if(c.class==='sorcerer'&&s.level>=5)e.features=e.features.map(f=>f.name==='Гибкое колдовство'?{...f,description:f.description.replace('2-й — 3 единицы','2-й — 3, 3-й — 5 единиц')}:f);
   if(c.class==='fighter'&&(c.creation_style==='unarmed-fighting'||s.choices.style_10==='unarmed-fighting'))unarmedStyle(e.attacks);
   e.spells=Array.from(new Map(e.spells.map(x=>[x.id+'|'+x.source+'|'+x.status,x])).values());

@@ -12,7 +12,7 @@
   const DEFAULT = '2014';
   const EDITIONS = {
     2014: {
-      id: '2014', label: 'Редакция 2014', hint: 'Книга игрока 2014 и дополнения. Создание и прокачка до 11-го уровня.',
+      id: '2014', label: 'Редакция 2014', hint: 'Книга игрока 2014 и дополнения. Создание и прокачка до 12-го уровня.',
       configFile: 'config.json', storageKey: 'dnd-character-draft-v2',
       rules: modules.CharacterRules, creation: modules.CreationOptions, spells: modules.SpellInfo, levelup: modules.LevelUpRules,
       advancement: true, lssImport: true, bonusSource: 'race', classTips: {},
@@ -23,7 +23,7 @@
       // Reminder on the level-up review about forms that are chosen at the table rather than saved on the sheet.
       formsNote: extra => (extra.classes || []).some(x => x.id === 'druid' && x.level >= 2) || (extra.subclasses || []).some(s => ['stars', 'armorer', 'artillerist', 'drakewarden', 'lunar', 'beast'].includes(s.id)) || (extra.features || []).some(f => f.name === 'Предмет договора' && /^(Клинок|Цепь):/.test(f.description || ''))
         ? 'Формы Дикого облика, звёздные формы, облик зверя (укус, когти или хвост), модель доспеха, пушка, эссенция дракончика, формы оружия/фамильяра и лунная фаза выбираются при применении или отдыхе по своим правилам.' : '',
-      scope: {text: 'Создание и прокачка до 11-го уровня, правила 2014 года. Доступность книг и дополнительных вариантов согласуйте с Мастером. Справка: ', link: 'https://5e14.dnd.su/newbie/character-creation/', linkLabel: 'правилам 5e14'},
+      scope: {text: 'Создание и прокачка до 12-го уровня, правила 2014 года. Доступность книг и дополнительных вариантов согласуйте с Мастером. Справка: ', link: 'https://5e14.dnd.su/newbie/character-creation/', linkLabel: 'правилам 5e14'},
       terms: {
         race: 'Раса', subrace: 'Подраса', races: 'Расы', chooseRace: 'Выберите расу', chooseSubrace: 'Выберите подрасу.', subraceLink: 'Подробнее о подрасе ↗', selectedRace: 'Выбранная раса',
         raceTraits: 'Особенности расы', raceChoices: 'Выборы расы', raceSearch: 'Найти расу или черту', raceSearchLabel: 'Поиск по расам', raceFilters: 'Фильтры рас',
