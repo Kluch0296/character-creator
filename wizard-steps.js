@@ -409,6 +409,7 @@ function renderPickerFilters(choice, cards, spell) {
         chip.setAttribute('data-kind', kind.id);
         chip.appendChild(createElement('span', '', kind.label));
         chip.appendChild(createElement('em', '', String(kind.count)));
+        chip.setAttribute('aria-label', `${kind.label}: ${kind.count}`);
         chip.addEventListener('click', () => {
           state.kind = kind.id;
           applyPickerFilter(choice.id, cards, spell, chips);
@@ -437,6 +438,23 @@ function renderPickerFilters(choice, cards, spell) {
   } else {
     state.query = '';
   }
+  const empty = createElement('div', 'picker-empty');
+  empty.setAttribute('role', 'status');
+  empty.hidden = true;
+  empty.appendChild(createElement('p', '', 'Ничего не найдено.'));
+  const reset = createElement('button', 'secondary-button', 'Сбросить фильтр');
+  reset.type = 'button';
+  reset.addEventListener('click', () => {
+    state.kind = 'all';
+    state.query = '';
+    const input = bar.querySelector('input');
+    if (input) input.value = '';
+    applyPickerFilter(choice.id, cards, spell, chips);
+    input?.focus({ preventScroll: true });
+  });
+  empty.appendChild(reset);
+  bar.appendChild(empty);
+  state.empty = empty;
   return { bar, chips };
 }
 
@@ -449,6 +467,7 @@ function applyPickerFilter(choiceId, cards, spell, chips) {
     const haystack = `${option.label} ${info ? info.text : describeOption(option)}`.toLocaleLowerCase('ru');
     card.hidden = !(kindMatch && (!query || haystack.includes(query))) && !(option.value === 'none' && activeEdition().pinKeepOption);
   });
+  if (state.empty) state.empty.hidden = !cards.length || cards.some(({ card, option }) => !card.hidden && !(option.value === 'none' && activeEdition().pinKeepOption));
   if (!chips) return;
   Array.from(chips.children).forEach(chip => {
     const on = chip.getAttribute('data-kind') === state.kind;

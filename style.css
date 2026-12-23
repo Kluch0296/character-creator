@@ -3947,3 +3947,48 @@ noscript {
   .sheet-portrait__class { width: 26px; height: 26px; }
   .sheet-name { font-size: 1.1rem; }
 }
+
+.validation-summary__list {
+  padding: 0;
+  margin: 4px 0 0;
+  list-style: none;
+}
+
+.validation-summary__jump,
+.wizard-status__jump {
+  padding: 0;
+  border: 0;
+  color: inherit;
+  background: none;
+  cursor: pointer;
+  font: inherit;
+  text-align: left;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.validation-summary__jump {
+  min-height: 44px;
+}
+
+.picker-empty {
+  display: flex;
+  width: 100%;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  color: var(--text-muted);
+}
+
+.picker-empty[hidden] {
+  display: none;
+}
+
+.picker-empty p {
+  margin: 0;
+}
+
+.advancement-option__ability {
+  color: var(--gold-bright);
+  font-weight: 700;
+}

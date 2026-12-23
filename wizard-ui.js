@@ -426,7 +426,11 @@ function updateActionStatus(node, errors) {
     return;
   }
   node.appendChild(createElement('strong', '', `Осталось: ${errors.length}`));
-  node.appendChild(document.createTextNode(` · ${errors[0].message}`));
+  node.appendChild(document.createTextNode(' · '));
+  const jump = createElement('button', 'wizard-status__jump', errors[0].message);
+  jump.type = 'button';
+  jump.addEventListener('click', () => showValidationErrors(errors));
+  node.appendChild(jump);
 }
 
 /* ---------- Live refresh ---------- */
@@ -750,6 +754,7 @@ function renderRaceSelection(container, element) {
     chip.type = 'button';
     chip.appendChild(createElement('span', '', filter.label));
     chip.appendChild(createElement('em', '', String(entries.filter(filter.test).length)));
+    chip.setAttribute('aria-label', `${filter.label}: ${entries.filter(filter.test).length}`);
     chip.addEventListener('click', () => {
       raceViewState.filter = filter.id;
       apply();

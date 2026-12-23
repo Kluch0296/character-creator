@@ -52,6 +52,17 @@ function refreshAdvancement(p, context, focusKey, groupId) {
   }
 }
 
+// On an ability group each card shows the hero's current score and the score after the increase.
+function advancementAbilityNote(g, p, value) {
+  const match = /(^|:)(asi|feat)_ability$/.exec(g.id);
+  if (!match || !ABILITY_LABELS.some(ability => ability.id === value)) return '';
+  const now = getDerivedCharacter().abilities?.[value];
+  if (!Number.isFinite(now)) return '';
+  const mode = advancementSelection(p, `${g.id.slice(0, match.index)}${match[1]}asi_mode`)[0];
+  const step = match[2] === 'feat' || mode === 'plus1x2' ? 1 : mode === 'plus2' ? 2 : 0;
+  return step ? `Сейчас ${now} → станет ${Math.max(now, Math.min(20, now + step))}` : `Сейчас ${now}`;
+}
+
 function advancementField(container, g, p, context) {
   const selected = advancementSelection(p, g.id), spell = isSpellChoice(g);
   const field = createElement('fieldset', `advancement-field pick-group${spell ? ' pick-group--spells' : ''}`);
@@ -94,6 +105,8 @@ function advancementField(container, g, p, context) {
     const on = selected.includes(option.value), locked = g.count > 1 && selected.length >= g.count && !on;
     const card = spell ? createSpellCard(g, option, {selected:on,locked}) : createOptionCard(g, option, {selected:on,locked,multi:g.count > 1});
     const main = spell ? card.querySelector('.spell-card__main') : card;
+    const note = advancementAbilityNote(g, p, option.value);
+    if (note) main.appendChild(createElement('span', 'pick-card__text advancement-option__ability', note));
     if (!spell && option.source && /(^|:)(subclass|creation_domain|creation_origin|creation_patron)$/.test(g.id)) card.appendChild(createElement('span', 'source-badge advancement-option__source', option.source));
     main.addEventListener('click', () => {
       const next = selected.filter(id => id !== option.value);
@@ -260,6 +273,7 @@ function showAdvancement(container) {
     else {
       const extra=previewExtras(transition.state),after=activeRules().derivedStats(character,extra),before=getDerivedCharacter();
       const review=createElement('dl','summary-grid');appendDefinition(review,'Общий уровень',`${p.from} → ${p.to}`);appendDefinition(review,'Классы',characterClassLabel(character,extra));appendDefinition(review,'Максимум хитов',`${before.hp} → ${after.hp} (+${advancementHp(p,context).gain})`);appendDefinition(review,'Кости хитов',characterHitDiceLabel(after,extra));appendDefinition(review,'Подклассы',advancementSubclassLabel(extra)||'—');
+      appendDefinition(review,'Характеристики',ABILITY_LABELS.filter(a=>before.abilities?.[a.id]!==after.abilities?.[a.id]).map(a=>`${a.label}: ${before.abilities[a.id]} → ${after.abilities[a.id]}`).join(', '));
       const slots=Object.entries(extra.spellcasting?.slotTiers||{}).map(([level,count])=>`${count} × ${level}-й круг`);if(extra.spellcasting?.pactSlots) slots.push(`${extra.spellcasting.pactSlots.count} × ${extra.spellcasting.pactSlots.level}-й круг (договор, короткий отдых)`);appendDefinition(review,'Ячейки',slots.join('; ')||'—');card.appendChild(review);
       appendResultList(card,'Ресурсы',(extra.resources||[]).map(x=>`${x.name}: ${x.max}, ${x.recovery||(x.rest==='short-rest'?'короткий или долгий':'долгий')+' отдых'}`));
       appendResultList(card,'Новые решения',groups.map(g=>g.label+': '+(Array.isArray(p.choices[g.id])?p.choices[g.id]:[p.choices[g.id]]).map(id=>g.options.find(o=>o.value===id)?.label||id).join(', ')));

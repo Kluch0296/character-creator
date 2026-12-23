@@ -59,6 +59,7 @@ function activeSpells() { return activeEdition().spells; }
 function activeTerms() { return activeEdition().terms; }
 function activeLevelUp() { return activeEdition().levelup; }
 function advancementEnabled() { return !!activeLevelUp() && activeEdition().advancement; }
+function maxLevel() { return activeLevelUp()?.maxLevel || 3; }
 function stepLabel(page) { return page.id === 'race' ? activeTerms().race : STEP_LABELS[page.id] || page.title; }
 
 function readSavedEdition() {
@@ -1159,8 +1160,18 @@ function showValidationErrors(errors) {
     validationSummaryNode.innerHTML = '';
     validationSummaryNode.hidden = false;
     validationSummaryNode.appendChild(createElement('strong', '', 'Нужно ещё немного заполнить'));
-    validationSummaryNode.appendChild(createElement('p', '', errors[0].message));
-    if (errors.length > 1) validationSummaryNode.appendChild(createElement('small', '', `Ещё незаполненных пунктов: ${errors.length - 1}`));
+    // Every missing item leads to its field.
+    const list = createElement('ul', 'validation-summary__list');
+    errors.slice(0, 6).forEach(error => {
+      const item = createElement('li');
+      const jump = createElement('button', 'validation-summary__jump', error.message);
+      jump.type = 'button';
+      jump.addEventListener('click', () => focusErrorField(error.id));
+      item.appendChild(jump);
+      list.appendChild(item);
+    });
+    validationSummaryNode.appendChild(list);
+    if (errors.length > 6) validationSummaryNode.appendChild(createElement('small', '', `Ещё незаполненных пунктов: ${errors.length - 6}`));
   }
 
   errors.forEach(error => {
@@ -1171,12 +1182,22 @@ function showValidationErrors(errors) {
     });
   });
 
-  const firstNodes = renderedFieldNodes.get(errors[0].id) || [];
-  const firstNode = firstNodes[0];
-  if (firstNode) {
-    const focusTarget = firstNode.querySelector('input') || firstNode.querySelector('select') || firstNode.querySelector('button') || firstNode.querySelector('textarea');
-    if (focusTarget && typeof focusTarget.focus === 'function') focusTarget.focus();
-  }
+  focusErrorField(errors[0].id);
+}
+
+// The control that still needs an answer: an empty ability tile or bonus select before the first control of the field.
+function errorFocusTarget(node) {
+  const emptyTile = node.querySelector('.ability-tile.is-empty');
+  const emptyBonus = [...node.querySelectorAll('.bonus-choice')].map(item => item.querySelector('select')).find(select => select && !select.value);
+  return (emptyTile && (emptyTile.querySelector('button') || emptyTile.querySelector('select'))) || emptyBonus
+    || node.querySelector('input') || node.querySelector('select') || node.querySelector('button') || node.querySelector('textarea');
+}
+
+function focusErrorField(id) {
+  const node = (renderedFieldNodes.get(id) || [])[0];
+  if (!node) return;
+  const target = errorFocusTarget(node);
+  if (target && typeof target.focus === 'function') target.focus();
 }
 
 function clearValidationFor(id) {
@@ -1525,8 +1546,8 @@ function showResult(container) {
       copy.disabled=true;download.disabled=true;
       const reset=createElement('button','secondary-button','Сбросить повреждённую прокачку до уровня 1');reset.type='button';reset.addEventListener('click',()=>{if(confirmProgressionResetForEdit())renderPage();});actions.appendChild(reset);
     } else if(restoring){const planned=lssRestorePlanAvailable();if(planned){const restore=createElement('button','primary-button',`Восстановить ${ledger.state.level+1}-й уровень из листа`);restore.type='button';restore.addEventListener('click',()=>restoreLssLevel(status));actions.appendChild(restore);}const advance=createElement('button',planned?'secondary-button':'primary-button',`Повысить до ${ledger.state.level+1}-го уровня`);advance.type='button';advance.addEventListener('click',startAdvancement);actions.appendChild(advance);copy.disabled=true;download.disabled=true;status.textContent=planned?`Сначала восстановите ${character.lssImport.sourceLevel}-й уровень из листа — иначе в LSS попадёт персонаж ниже исходного уровня.`:`Сначала повысьте до ${character.lssImport.sourceLevel}-го уровня — иначе в LSS попадёт персонаж ниже исходного уровня.`;}
-    else if(ledger.state.level<3){const advance=createElement('button','primary-button',`Повысить до ${ledger.state.level+1}-го уровня`);advance.type='button';advance.addEventListener('click',startAdvancement);actions.appendChild(advance);}
-    else status.textContent='Поддерживается прокачка до 3-го уровня включительно.';
+    else if(ledger.state.level<maxLevel()){const advance=createElement('button','primary-button',`Повысить до ${ledger.state.level+1}-го уровня`);advance.type='button';advance.addEventListener('click',startAdvancement);actions.appendChild(advance);}
+    else status.textContent=`Поддерживается прокачка до ${maxLevel()}-го уровня включительно.`;
   }
   actions.appendChild(copy);
   actions.appendChild(download);
