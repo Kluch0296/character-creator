@@ -311,6 +311,8 @@
     if(options.charismaCheckBonus) for(const [name,skill] of Object.entries(data.skills)) {
       if(skill.baseStat==='cha') data.bonuses.push({id:`bonus-creator-fey-${name}`,label:'Потустороннее очарование',target:`skill.${name}`,expr:String(options.charismaCheckBonus),source:{kind:'user'}});
     }
+    // Aura of Protection: LSS adds a bonus with the native target save.all to all six saving throws.
+    if(options.saveBonus) data.bonuses.push({id:'bonus-creator-save',label:'Аура защиты',target:'save.all',expr:String(options.saveBonus),source:{kind:'user'}});
     for(const item of list(options.skillBonuses)) {
       const name=item.skill.replaceAll('_',' ');
       if(!data.skills[name]) continue;
@@ -641,7 +643,10 @@
     }
     const isCreatorBonus = bonus => typeof bonus?.id === 'string' && bonus.id.startsWith('bonus-creator-');
     const ownBonuses = list(ownData.bonuses).filter(bonus => isObject(bonus) && !isCreatorBonus(bonus) && !removedTargets.some(target => String(bonus.target ?? '').startsWith(target))).map(bonus => mergeClone(bonus));
+    // Sheets up to 3.13.0 asked the player to add the aura by hand: such a bonus stays, and ours is not added on top of it.
+    const handmadeAura = bonus => /^save\./.test(String(bonus.target ?? '')) && /аур/i.test(String(bonus.label ?? ''));
     const genBonuses = list(data.bonuses).flatMap(bonus => {
+      if(bonus?.id === 'bonus-creator-save' && ownBonuses.some(handmadeAura)) return [];
       const weapon = /^weapon\.(.+)\.attack$/.exec(String(bonus?.target ?? ''));
       if(!weapon) return [bonus];
       if(!weaponIds.has(weapon[1])) return [];
