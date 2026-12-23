@@ -141,7 +141,7 @@
     let ac = Math.max(...acOptions.map(option => option.value));
     if (worn) ac = Number(worn.base) + (worn.dexterity === false ? 0 : Math.min(modifiers.dexterity, worn.dexterityCap === undefined ? Infinity : worn.dexterityCap));
     ac += (shield ? 2 : 0) + (extra.acBonus || 0);
-    const saves = Object.fromEntries(ABILITIES.map(id => [id, modifiers[id] + (proficiencies.savingThrows.includes(id) ? bonus : 0)]));
+    const saves = Object.fromEntries(ABILITIES.map(id => [id, modifiers[id] + (proficiencies.savingThrows.includes(id) ? bonus : 0) + (extra.saveBonus || 0)]));
     const skillBonus = id => (extra.skillBonuses || []).filter(item => item.skill === id).reduce((sum, item) => sum + item.value, 0);
     const untrained = extra.jackOfAllTrades ? Math.floor(bonus / 2) : 0, charisma = id => SKILL_ABILITIES[id] === 'charisma' ? extra.charismaCheckBonus || 0 : 0;
     const skills = Object.fromEntries(allSkills.map(id => [id, modifiers[SKILL_ABILITIES[id]] + (proficiencies.skills.includes(id) ? bonus * (proficiencies.expertise.includes(id) ? 2 : 1) : untrained) + skillBonus(id) + charisma(id)]));

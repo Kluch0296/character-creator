@@ -408,20 +408,20 @@ test('2024 reset returns the level-1 hero and inputs are never mutated', () => {
   assert.deepEqual(state(back).stats.hp, state(one).stats.hp);
 });
 
-test('2024 there is no level 6', () => {
-  assert.equal(L.maxLevel, 5);
-  const five = levelUp(levelUp(to3('fighter', 'champion')));
-  assert.equal(five.level, 5);
-  const ctx = context(five);
-  assert.throws(() => L.begin(five, ctx));
-  const p = {version: 2, classId: 'fighter', from: 5, to: 6, foundation: L.foundation(five), hp: {mode: 'average', value: 6}, choices: {}};
-  assert.ok(L.transition(five, p, ctx).errors.length);
-  assert.throws(() => L.commit(five, p, ctx));
-  const longer = clone(five);
-  longer.advancement.entries.push({...clone(longer.advancement.entries[3]), from: 5, to: 6});
-  longer.level = 6;
+test('2024 there is no level past the limit', () => {
+  assert.equal(L.maxLevel, 6);
+  const top = levelUp(levelUp(levelUp(to3('fighter', 'champion'))));
+  assert.equal(top.level, 6);
+  const ctx = context(top);
+  assert.throws(() => L.begin(top, ctx));
+  const p = {version: 2, classId: 'fighter', from: 6, to: 7, foundation: L.foundation(top), hp: {mode: 'average', value: 6}, choices: {}};
+  assert.ok(L.transition(top, p, ctx).errors.length);
+  assert.throws(() => L.commit(top, p, ctx));
+  const longer = clone(top);
+  longer.advancement.entries.push({...clone(longer.advancement.entries[3]), from: 6, to: 7});
+  longer.level = 7;
   assert.ok(L.inspect(longer, context(longer)).errors.length);
-  assert.deepEqual(L.getChoices(five, p, ctx), []);
+  assert.deepEqual(L.getChoices(top, p, ctx), []);
 });
 
 test('2024 changing a level-1 decision is detected', () => {
