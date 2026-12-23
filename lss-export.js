@@ -9,8 +9,8 @@
   const SKILLS = {athletics:'str',acrobatics:'dex','sleight of hand':'dex',stealth:'dex',arcana:'int',history:'int',investigation:'int',nature:'int',religion:'int','animal handling':'wis',insight:'wis',medicine:'wis',perception:'wis',survival:'wis',deception:'cha',intimidation:'cha',performance:'cha',persuasion:'cha'};
   const DAMAGE = {bludgeoning:'дробящий',piercing:'колющий',slashing:'рубящий'};
   const SPELL_DAMAGE = {force:'силовое поле',radiant:'излучение',fire:'огонь',cold:'холод',necrotic:'некротическая энергия',lightning:'электричество',thunder:'звук',acid:'кислота',poison:'яд',psychic:'психическая энергия',chosen:'на выбор'};
-  // IDs of all 168 SRD 2014 spells of circles 0-3 from the official LSS catalogue
-  // (verified 2026-10-15; cards with playerId, i.e. user homebrew, are never used).
+  // IDs of all 199 SRD 2014 spells of circles 0-4 from the official LSS catalogue
+  // (circles 0-3 verified 2026-10-15, circle 4 — 2026-12-23; cards with playerId, i.e. user homebrew, are never used).
   // Non-SRD spells absent from it remain in the sheet text with source and usage.
   const SPELL_IDS = {
     'acid-splash':'65d3c170f3d820fa1add476e','mage-hand':'65d3c16af3d820fa1add43a8',shillelagh:'65d3c16bf3d820fa1add4442',
@@ -70,7 +70,18 @@
     'speak-with-plants':'65d3c168f3d820fa1add41cc', 'dispel-magic':'65d3c176f3d820fa1add4a1c', 'meld-into-stone':'65d3c16af3d820fa1add43af',
     'remove-curse':'65d3c175f3d820fa1add49d6', 'create-food-and-water':'65d3c168f3d820fa1add41b7', 'wind-wall':'65d3c16cf3d820fa1add44f8',
     fear:'65d3c171f3d820fa1add47ec', haste:'65d3c16af3d820fa1add43a1', 'leomunds-tiny-hut':'65d3c16bf3d820fa1add447a',
-    'water-walk':'65d3c169f3d820fa1add42b3', tongues:'65d3c176f3d820fa1add4a15'
+    'water-walk':'65d3c169f3d820fa1add42b3', tongues:'65d3c176f3d820fa1add4a15',
+    'mordenkainens-faithful-hound':'65d3c16af3d820fa1add4346', 'control-water':'65d3c171f3d820fa1add47fa', 'phantasmal-killer':'65d3c171f3d820fa1add47c2',
+    'conjure-woodland-beings':'65d3c176f3d820fa1add49eb', 'conjure-minor-elementals':'65d3c174f3d820fa1add4943', 'greater-invisibility':'65d3c16bf3d820fa1add443b',
+    'giant-insect':'65d3c170f3d820fa1add4752', 'ice-storm':'65d3c171f3d820fa1add4808', 'death-ward':'65d3c169f3d820fa1add42e4',
+    banishment:'65d3c16df3d820fa1add45ed', fabricate:'65d3c16af3d820fa1add4338', 'stone-shape':'65d3c16af3d820fa1add4369',
+    'mordenkainens-private-sanctum':'65d3c168f3d820fa1add41e8', stoneskin:'65d3c16af3d820fa1add43c4', 'arcane-eye':'65d3c16ff3d820fa1add46cd',
+    'hallucinatory-terrain':'65d3c16bf3d820fa1add4488', 'wall-of-fire':'65d3c16cf3d820fa1add451b', 'fire-shield':'65d3c16af3d820fa1add431c',
+    'dimension-door':'65d3c16ff3d820fa1add46db', 'dominate-beast':'65d3c170f3d820fa1add473d', 'locate-creature':'65d3c170f3d820fa1add4783',
+    'leomunds-secret-chest':'65d3c16af3d820fa1add4354', polymorph:'65d3c169f3d820fa1add42f2', divination:'65d3c16df3d820fa1add4599',
+    compulsion:'65d3c16af3d820fa1add4385', 'freedom-of-movement':'65d3c170f3d820fa1add479f', confusion:'65d3c16af3d820fa1add43cb',
+    'guardian-of-faith':'65d3c16ff3d820fa1add471a', 'otilukes-resilient-sphere':'65d3c169f3d820fa1add42a5', blight:'65d3c16cf3d820fa1add4496',
+    'evards-black-tentacles':'65d3c168f3d820fa1add41c5'
   };
   // The same for the 217 SRD 2024 spells of circles 0-4 (circles 0-2 verified 2026-12-22, circles 3 and 4 — 2026-12-23). Ids of the two catalogues never coincide, and a sheet gets only the
   // ids of its own edition. 37 spells of the 2024 Player's Handbook have no official card: they stay in the sheet text.
@@ -258,6 +269,10 @@
     // including spaces. Jack applies only when the proficiency multiplier is zero.
     if(options.jackOfAllTrades) for(const [name,skill] of Object.entries(data.skills)) {
       if(skill.isProf===0) data.bonuses.push({id:`bonus-creator-jack-${name.replaceAll(' ','-')}`,label:'Мастер на все руки',target:`skill.${name}`,expr:String(Math.floor(data.proficiency/2)),source:{kind:'user'}});
+    }
+    // Remarkable Athlete: half proficiency, rounded up, on untrained Strength, Dexterity and Constitution skills.
+    if(options.remarkableAthlete) for(const [name,skill] of Object.entries(data.skills)) {
+      if(skill.isProf===0&&['str','dex','con'].includes(skill.baseStat)) data.bonuses.push({id:`bonus-creator-athlete-${name.replaceAll(' ','-')}`,label:'Выдающийся атлет',target:`skill.${name}`,expr:String(Math.ceil(data.proficiency/2)),source:{kind:'user'}});
     }
     // Otherworldly Glamour adds to all Charisma checks, including proficient/expert skills.
     if(options.charismaCheckBonus) for(const [name,skill] of Object.entries(data.skills)) {

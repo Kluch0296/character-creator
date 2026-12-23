@@ -9025,6 +9025,218 @@
     "wall-of-water": {
       "label": "Водяная стена",
       "url": "https://5e14.dnd.su/spells/376-wall-of-water/"
+    },
+    "spirit-of-death": {
+      "label": "Дух смерти",
+      "url": "https://5e14.dnd.su/spells/4663-spirit-of-death/"
+    },
+    "gravity-sinkhole": {
+      "label": "Центр притяжения",
+      "url": "https://5e14.dnd.su/spells/2449-gravity-sinkhole/"
+    },
+    "raulothims-psychic-lance": {
+      "label": "Психическое копьё Раулотима",
+      "url": "https://5e14.dnd.su/spells/3817-raulothims-psychic-lance/"
+    },
+    "galders-speedy-courier": {
+      "label": "Быстрый гонец Гальдера",
+      "url": "https://5e14.dnd.su/spells/3848-galders-speedy-courier/"
+    },
+    "arcane-eye": {
+      "label": "Магический глаз",
+      "url": "https://5e14.dnd.su/spells/151-arcane-eye/"
+    },
+    "aura-of-life": {
+      "label": "Аура жизни",
+      "url": "https://5e14.dnd.su/spells/4-aura-of-life/"
+    },
+    "aura-of-purity": {
+      "label": "Аура очищения",
+      "url": "https://5e14.dnd.su/spells/5-aura-of-purity/"
+    },
+    "banishment": {
+      "label": "Изгнание",
+      "url": "https://5e14.dnd.su/spells/116-banishment/"
+    },
+    "blight": {
+      "label": "Усыхание",
+      "url": "https://5e14.dnd.su/spells/96-blight/"
+    },
+    "compulsion": {
+      "label": "Принуждение",
+      "url": "https://5e14.dnd.su/spells/278-compulsion/"
+    },
+    "confusion": {
+      "label": "Смятение",
+      "url": "https://5e14.dnd.su/spells/325-confusion/"
+    },
+    "conjure-minor-elementals": {
+      "label": "Призыв малых элементалей",
+      "url": "https://5e14.dnd.su/spells/271-conjure-minor-elementals/"
+    },
+    "conjure-woodland-beings": {
+      "label": "Призыв лесных обитателей",
+      "url": "https://5e14.dnd.su/spells/270-conjure-woodland-beings/"
+    },
+    "control-water": {
+      "label": "Власть над водами",
+      "url": "https://5e14.dnd.su/spells/21-control-water/"
+    },
+    "death-ward": {
+      "label": "Защита от смерти",
+      "url": "https://5e14.dnd.su/spells/104-death-ward/"
+    },
+    "dimension-door": {
+      "label": "Переносящая дверь",
+      "url": "https://5e14.dnd.su/spells/228-dimension-door/"
+    },
+    "divination": {
+      "label": "Предсказание",
+      "url": "https://5e14.dnd.su/spells/266-divination/"
+    },
+    "dominate-beast": {
+      "label": "Подчинение зверя",
+      "url": "https://5e14.dnd.su/spells/239-dominate-beast/"
+    },
+    "evards-black-tentacles": {
+      "label": "Эвардовы чёрные щупальца",
+      "url": "https://5e14.dnd.su/spells/67-evards-black-tentacles/"
+    },
+    "fabricate": {
+      "label": "Изготовление",
+      "url": "https://5e14.dnd.su/spells/118-fabricate/"
+    },
+    "fire-shield": {
+      "label": "Огненный щит",
+      "url": "https://5e14.dnd.su/spells/206-fire-shield/"
+    },
+    "freedom-of-movement": {
+      "label": "Свобода перемещения",
+      "url": "https://5e14.dnd.su/spells/308-freedom-of-movement/"
+    },
+    "giant-insect": {
+      "label": "Гигантское насекомое",
+      "url": "https://5e14.dnd.su/spells/43-giant-insect/"
+    },
+    "grasping-vine": {
+      "label": "Цепкая лоза",
+      "url": "https://5e14.dnd.su/spells/85-grasping-vine/"
+    },
+    "greater-invisibility": {
+      "label": "Высшая невидимость",
+      "url": "https://5e14.dnd.su/spells/38-greater-invisibility/"
+    },
+    "guardian-of-faith": {
+      "label": "Страж веры",
+      "url": "https://5e14.dnd.su/spells/340-guardian-of-faith/"
+    },
+    "hallucinatory-terrain": {
+      "label": "Мираж",
+      "url": "https://5e14.dnd.su/spells/167-hallucinatory-terrain/"
+    },
+    "ice-storm": {
+      "label": "Град",
+      "url": "https://5e14.dnd.su/spells/49-ice-storm/"
+    },
+    "leomunds-secret-chest": {
+      "label": "Леомундов потайной сундук",
+      "url": "https://5e14.dnd.su/spells/142-leomunds-secret-chest/"
+    },
+    "locate-creature": {
+      "label": "Поиск существа",
+      "url": "https://5e14.dnd.su/spells/247-locate-creature/"
+    },
+    "mordenkainens-faithful-hound": {
+      "label": "Верный пёс Морденкайнена",
+      "url": "https://5e14.dnd.su/spells/17-mordenkainens-faithful-hound/"
+    },
+    "mordenkainens-private-sanctum": {
+      "label": "Кабинет Морденкайнена",
+      "url": "https://5e14.dnd.su/spells/128-mordenkainens-private-sanctum/"
+    },
+    "otilukes-resilient-sphere": {
+      "label": "Отилюков упругий шар",
+      "url": "https://5e14.dnd.su/spells/216-otilukes-resilient-sphere/"
+    },
+    "phantasmal-killer": {
+      "label": "Воображаемый убийца",
+      "url": "https://5e14.dnd.su/spells/32-phantasmal-killer/"
+    },
+    "polymorph": {
+      "label": "Превращение",
+      "url": "https://5e14.dnd.su/spells/260-polymorph/"
+    },
+    "staggering-smite": {
+      "label": "Оглушающая кара",
+      "url": "https://5e14.dnd.su/spells/200-staggering-smite/"
+    },
+    "stone-shape": {
+      "label": "Изменение формы камня",
+      "url": "https://5e14.dnd.su/spells/121-stone-shape/"
+    },
+    "stoneskin": {
+      "label": "Каменная кожа",
+      "url": "https://5e14.dnd.su/spells/129-stoneskin/"
+    },
+    "wall-of-fire": {
+      "label": "Огненная стена",
+      "url": "https://5e14.dnd.su/spells/202-wall-of-fire/"
+    },
+    "gate-seal": {
+      "label": "Запечатывание врат",
+      "url": "https://5e14.dnd.su/spells/6578-gate-seal/"
+    },
+    "summon-aberration": {
+      "label": "Призыв духа аберрации",
+      "url": "https://5e14.dnd.su/spells/3062-summon-aberration/"
+    },
+    "summon-construct": {
+      "label": "Призыв духа конструкта",
+      "url": "https://5e14.dnd.su/spells/3065-summon-construct/"
+    },
+    "summon-elemental": {
+      "label": "Призыв духа стихии",
+      "url": "https://5e14.dnd.su/spells/3068-summon-elemental/"
+    },
+    "charm-monster": {
+      "label": "Очарование чудовища",
+      "url": "https://5e14.dnd.su/spells/479-charm-monster/"
+    },
+    "elemental-bane": {
+      "label": "Проклятие стихии",
+      "url": "https://5e14.dnd.su/spells/404-elemental-bane/"
+    },
+    "find-greater-steed": {
+      "label": "Поиск высшего скакуна",
+      "url": "https://5e14.dnd.su/spells/480-find-greater-steed/"
+    },
+    "guardian-of-nature": {
+      "label": "Страж природы",
+      "url": "https://5e14.dnd.su/spells/482-guardian-of-nature/"
+    },
+    "shadow-of-moil": {
+      "label": "Облачение тени",
+      "url": "https://5e14.dnd.su/spells/478-shadow-of-moil/"
+    },
+    "sickening-radiance": {
+      "label": "Болезненное сияние",
+      "url": "https://5e14.dnd.su/spells/477-sickening-radiance/"
+    },
+    "storm-sphere": {
+      "label": "Сфера бури",
+      "url": "https://5e14.dnd.su/spells/411-storm-sphere/"
+    },
+    "summon-greater-demon": {
+      "label": "Призыв высшего демона",
+      "url": "https://5e14.dnd.su/spells/481-summon-greater-demon/"
+    },
+    "vitriolic-sphere": {
+      "label": "Едкий шар",
+      "url": "https://5e14.dnd.su/spells/380-vitriolic-sphere/"
+    },
+    "watery-sphere": {
+      "label": "Водяная сфера",
+      "url": "https://5e14.dnd.su/spells/377-watery-sphere/"
     }
   },
   "audit": {
