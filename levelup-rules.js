@@ -411,7 +411,7 @@
     }
    }
   }
-  function subclassAttacks(e,a){
+  function subclassAttacks(e,a,monkLevel=0){
    const has=(cls,id)=>(e.subclasses||[e.subclass]).some(s=>s?.id===id&&(s.classId||s.class)===cls);
    if(has('barbarian','beast')&&e.attacks){
     const bonus=mod(a.strength)+2;
@@ -447,7 +447,7 @@
    }
     if(has('monk','sun-soul')&&e.attacks){
      const bonus=mod(a.dexterity);
-     e.attacks.push({id:'radiant-sun-bolt',label:'Луч солнечного света',type:'radiant',group:'spell',properties:['ranged'],ability:'dexterity',proficient:true,attackBonus:2+bonus,damageBonus:bonus,damage:`1d4${bonus>=0?'+':''}${bonus}`,notes:['Дальнобойная атака заклинанием на 30 футов вместо одной атаки действия Атака. Если используете этот луч частью действия Атака в свой ход, можете потратить 1 ци и совершить две такие атаки бонусным действием.']});
+     e.attacks.push({id:'radiant-sun-bolt',label:'Луч солнечного света',type:'radiant',group:'spell',properties:['ranged'],ability:'dexterity',proficient:true,attackBonus:2+bonus,damageBonus:bonus,damage:`${monkLevel>=5?'1d6':'1d4'}${bonus>=0?'+':''}${bonus}`,notes:['Дальнобойная атака заклинанием на 30 футов вместо одной атаки действия Атака. Если используете этот луч частью действия Атака в свой ход, можете потратить 1 ци и совершить две такие атаки бонусным действием.']});
     }
   }
  // Damaging cantrips become attack rows (PHB/XGE/TCE/EGW 2014). Cantrip dice scale only from character level 5, so levels 1-3 use base dice.
@@ -661,7 +661,8 @@
   const id=p.choices.feat,feat=O.FEATS[id];
   if(!feat||!featAllowed(id,feat,facts))return result;
   const named=(ids,names)=>ids.map(x=>({value:x,label:names?.[x]||R.LABELS[x]||label(x),source:D.spells[x]?.source||'PHB',...(D.spells[x]?{level:D.spells[x].level,url:D.spells[x].url}:{})}));
-  if(feat.ability&&!feat.fixed)push('feat_ability','Характеристика черты: +1',abilityOptions(19).filter(o=>feat.ability.includes(o.value)));
+  // A feat may name a score that is already 20: the score stays, the rest of the feat applies.
+  if(feat.ability&&!feat.fixed)push('feat_ability','Характеристика черты: +1 (не выше 20)',abilityOptions(Infinity).filter(o=>feat.ability.includes(o.value)));
   if(id==='elemental-adept')push('feat_element','Стихия',named(Object.keys(DAMAGE_ELEMENTS).filter(x=>!facts.elements.includes(x)),DAMAGE_ELEMENTS));
   if(id==='martial-adept')push('feat_maneuvers','Два боевых приёма',named(distinctManeuverOptions(Object.keys(O.MANEUVERS),facts.maneuvers),O.MANEUVERS),2);
   if(['magic-initiate','ritual-caster','spell-sniper'].includes(id)){
@@ -1690,7 +1691,7 @@
   const inspected=providedState?{state:providedState,errors:[]}:inspect(c,context),s=inspected.state;
   const hero=restyled(c,s.classStates?s.classStates[c.class].state:s),applied=applyAdvances(hero,context,base,heroAdvances(s),s.level);
   c=hero;context=applied.context;base=applied.base;
-  if(!s.classStates){const single=deriveSingle(c,context,base,s),abilities=context.abilities||R.finalAbilities(c,base);if(s.level>1)weaponProficiencies(c,single,false);const kensei=kenseiWeapons(s.choices);if(c.class==='monk')martialDie(single,s.level,abilities,kensei);if(s.choices?.['variant_dedicated-weapon']==='yes')dedicatedWeaponAttacks(single,abilities,s.level,kensei);subclassAttacks(single,abilities);cantripAttacks(single,abilities,arr(s.invocations),c);return finishHero(c,single,s);}
+  if(!s.classStates){const single=deriveSingle(c,context,base,s),abilities=context.abilities||R.finalAbilities(c,base);if(s.level>1)weaponProficiencies(c,single,false);const kensei=kenseiWeapons(s.choices);if(c.class==='monk')martialDie(single,s.level,abilities,kensei);if(s.choices?.['variant_dedicated-weapon']==='yes')dedicatedWeaponAttacks(single,abilities,s.level,kensei);subclassAttacks(single,abilities,c.class==='monk'?s.level:0);cantripAttacks(single,abilities,arr(s.invocations),c);return finishHero(c,single,s);}
   const primary=s.classStates[c.class],e=deriveSingle(c,context,base,primary.state);
   e.classes=Object.entries(s.classStates).filter(([id])=>R.CLASSES[id]).map(([id,x])=>({id,label:NAMES[id],level:x.state.level}));e.effectiveLevel=s.level;e.progressionErrors=inspected.errors;
   e.hitDicePools=Object.entries(e.classes.reduce((pool,x)=>{const die=R.CLASSES[x.id].hitDie;pool[die]=(pool[die]||0)+x.level;return pool;},{})).map(([die,count])=>({die:Number(die),count}));
@@ -1740,7 +1741,7 @@
   const monk=s.classStates.monk?.state,kensei=kenseiWeapons(monk?.choices);
   if(monk)martialDie(e,monk.level,abilities,kensei);
   if(monk?.choices['variant_dedicated-weapon']==='yes')dedicatedWeaponAttacks(e,abilities,monk.level,kensei);
-  subclassAttacks(e,abilities);cantripAttacks(e,abilities,arr(s.classStates.warlock?.state.invocations),c);
+  subclassAttacks(e,abilities,monk?.level);cantripAttacks(e,abilities,arr(s.classStates.warlock?.state.invocations),c);
   return finishHero(c,e,s);
  }
  // Combined spell slots of two or more spellcasting classes (PHB, Multiclass Spellcaster table).
