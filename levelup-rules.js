@@ -746,7 +746,8 @@
   else if(kind==='pact'){s.choices.pact=to;delete s.choices.tome_cantrips;if(to==='tome')s.choices.tome_cantrips=arr(q.versatility_tome);}
   else if(kind==='style'){
    const next=arr(q.versatility_style)[0];
-   if(c.class==='fighter')s.choices.fighter_style=CREATION_STYLE_IDS[next]||next;else s.choices.style=next;
+   // `style` is what the result screen lists instead of the creation-time answer.
+   if(c.class==='fighter')s.style=s.choices.fighter_style=CREATION_STYLE_IDS[next]||next;else s.choices.style=next;
    delete s.choices.style_cantrips;if(q.versatility_cantrips)s.choices.style_cantrips=arr(q.versatility_cantrips);
    if(q.versatility_maneuver)s.choices.superior_maneuver=arr(q.versatility_maneuver)[0];
   }else if(kind==='maneuver'){

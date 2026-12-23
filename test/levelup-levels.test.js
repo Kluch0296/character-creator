@@ -162,7 +162,7 @@ test('TCE versatility swaps one earlier choice and is off by default',()=>{
  const fighter=at('fighter','champion',3,{},{creation_style:'archery'});
  let p=draft(fighter);assert.equal(group(fighter,p,'versatility').default,'none');assert.equal(p.choices.versatility,'none');
  p=draft(fighter,{versatility:'style',versatility_style:'defense'});const swapped=L.commit(fighter,p,context(fighter));clean(swapped);
- assert.ok(feature(swapped,'Боевой стиль').description.startsWith('Оборона'));
+ assert.ok(feature(swapped,'Боевой стиль').description.startsWith('Оборона'));assert.equal(L.inspect(swapped,context(swapped)).state.classStates.fighter.state.style,'defense');
  const bow=extras(swapped).attacks.find(a=>a.id==='light-crossbow');if(bow)assert.equal(bow.attackBonus,2+stats(swapped).modifiers.dexterity);
  const sorcerer=at('sorcerer','draconic',3),q=draft(sorcerer,{versatility:'metamagic'}),from=q.choices.versatility_remove;
  const next=L.commit(sorcerer,q,context(sorcerer)),metamagic=L.inspect(next,context(next)).state.choices.metamagic;
