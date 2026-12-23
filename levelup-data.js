@@ -3514,6 +3514,15 @@
       "url": "https://5e14.dnd.su/class/87-barbarian/"
     },
     {
+      "id": "ability-score-improvement",
+      "name": "Ability Score Improvement",
+      "class": "barbarian",
+      "source": "PHB",
+      "level": 8,
+      "subclass": null,
+      "url": "https://5e14.dnd.su/class/87-barbarian/"
+    },
+    {
       "id": "giant-power",
       "name": "Giant Power",
       "class": "barbarian",
@@ -4045,6 +4054,15 @@
       "url": "https://5e14.dnd.su/class/88-bard/"
     },
     {
+      "id": "ability-score-improvement",
+      "name": "Ability Score Improvement",
+      "class": "bard",
+      "source": "PHB",
+      "level": 8,
+      "subclass": null,
+      "url": "https://5e14.dnd.su/class/88-bard/"
+    },
+    {
       "id": "college-of-lore",
       "name": "College of Lore",
       "class": "bard",
@@ -4468,6 +4486,33 @@
       "url": "https://5e14.dnd.su/class/89-cleric/"
     },
     {
+      "id": "ability-score-improvement",
+      "name": "Ability Score Improvement",
+      "class": "cleric",
+      "source": "PHB",
+      "level": 8,
+      "subclass": null,
+      "url": "https://5e14.dnd.su/class/89-cleric/"
+    },
+    {
+      "id": "destroy-undead-cr-1",
+      "name": "Destroy Undead (CR 1)",
+      "class": "cleric",
+      "source": "PHB",
+      "level": 8,
+      "subclass": null,
+      "url": "https://5e14.dnd.su/class/89-cleric/"
+    },
+    {
+      "id": "divine-domain-feature",
+      "name": "Divine Domain feature",
+      "class": "cleric",
+      "source": "PHB",
+      "level": 8,
+      "subclass": null,
+      "url": "https://5e14.dnd.su/class/89-cleric/"
+    },
+    {
       "id": "death-domain",
       "name": "Death Domain",
       "class": "cleric",
@@ -4513,6 +4558,15 @@
       "url": "https://5e14.dnd.su/class/89-cleric/"
     },
     {
+      "id": "divine-strike",
+      "name": "Divine Strike",
+      "class": "cleric",
+      "source": "DMG",
+      "level": 8,
+      "subclass": "death",
+      "url": "https://5e14.dnd.su/class/89-cleric/"
+    },
+    {
       "id": "knowledge-domain",
       "name": "Knowledge Domain",
       "class": "cleric",
@@ -4545,6 +4599,15 @@
       "class": "cleric",
       "source": "PHB",
       "level": 6,
+      "subclass": "knowledge",
+      "url": "https://5e14.dnd.su/class/89-cleric/"
+    },
+    {
+      "id": "potent-spellcasting",
+      "name": "Potent Spellcasting",
+      "class": "cleric",
+      "source": "PHB",
+      "level": 8,
       "subclass": "knowledge",
       "url": "https://5e14.dnd.su/class/89-cleric/"
     },
@@ -4594,6 +4657,15 @@
       "url": "https://5e14.dnd.su/class/89-cleric/"
     },
     {
+      "id": "divine-strike",
+      "name": "Divine Strike",
+      "class": "cleric",
+      "source": "PHB",
+      "level": 8,
+      "subclass": "life",
+      "url": "https://5e14.dnd.su/class/89-cleric/"
+    },
+    {
       "id": "light-domain",
       "name": "Light Domain",
       "class": "cleric",
@@ -4635,6 +4707,15 @@
       "class": "cleric",
       "source": "PHB",
       "level": 6,
+      "subclass": "light",
+      "url": "https://5e14.dnd.su/class/89-cleric/"
+    },
+    {
+      "id": "potent-spellcasting",
+      "name": "Potent Spellcasting",
+      "class": "cleric",
+      "source": "PHB",
+      "level": 8,
       "subclass": "light",
       "url": "https://5e14.dnd.su/class/89-cleric/"
     },
@@ -4684,6 +4765,15 @@
       "url": "https://5e14.dnd.su/class/89-cleric/"
     },
     {
+      "id": "divine-strike",
+      "name": "Divine Strike",
+      "class": "cleric",
+      "source": "PHB",
+      "level": 8,
+      "subclass": "nature",
+      "url": "https://5e14.dnd.su/class/89-cleric/"
+    },
+    {
       "id": "tempest-domain",
       "name": "Tempest Domain",
       "class": "cleric",
@@ -4729,6 +4819,15 @@
       "url": "https://5e14.dnd.su/class/89-cleric/"
     },
     {
+      "id": "divine-strike",
+      "name": "Divine Strike",
+      "class": "cleric",
+      "source": "PHB",
+      "level": 8,
+      "subclass": "tempest",
+      "url": "https://5e14.dnd.su/class/89-cleric/"
+    },
+    {
       "id": "trickery-domain",
       "name": "Trickery Domain",
       "class": "cleric",
@@ -4761,6 +4860,15 @@
       "class": "cleric",
       "source": "PHB",
       "level": 6,
+      "subclass": "trickery",
+      "url": "https://5e14.dnd.su/class/89-cleric/"
+    },
+    {
+      "id": "divine-strike",
+      "name": "Divine Strike",
+      "class": "cleric",
+      "source": "PHB",
+      "level": 8,
       "subclass": "trickery",
       "url": "https://5e14.dnd.su/class/89-cleric/"
     },
@@ -4810,6 +4918,15 @@
       "url": "https://5e14.dnd.su/class/89-cleric/"
     },
     {
+      "id": "divine-strike",
+      "name": "Divine Strike",
+      "class": "cleric",
+      "source": "PHB",
+      "level": 8,
+      "subclass": "war",
+      "url": "https://5e14.dnd.su/class/89-cleric/"
+    },
+    {
       "id": "arcana-domain",
       "name": "Arcana Domain",
       "class": "cleric",
@@ -4842,6 +4959,15 @@
       "class": "cleric",
       "source": "SCAG",
       "level": 6,
+      "subclass": "arcana",
+      "url": "https://5e14.dnd.su/class/89-cleric/"
+    },
+    {
+      "id": "potent-spellcasting",
+      "name": "Potent Spellcasting",
+      "class": "cleric",
+      "source": "SCAG",
+      "level": 8,
       "subclass": "arcana",
       "url": "https://5e14.dnd.su/class/89-cleric/"
     },
@@ -4891,6 +5017,15 @@
       "url": "https://5e14.dnd.su/class/89-cleric/"
     },
     {
+      "id": "divine-strike",
+      "name": "Divine Strike",
+      "class": "cleric",
+      "source": "TCE",
+      "level": 8,
+      "subclass": "order",
+      "url": "https://5e14.dnd.su/class/89-cleric/"
+    },
+    {
       "id": "peace-domain",
       "name": "Peace Domain",
       "class": "cleric",
@@ -4932,6 +5067,15 @@
       "class": "cleric",
       "source": "TCE",
       "level": 6,
+      "subclass": "peace",
+      "url": "https://5e14.dnd.su/class/89-cleric/"
+    },
+    {
+      "id": "potent-spellcasting",
+      "name": "Potent Spellcasting",
+      "class": "cleric",
+      "source": "TCE",
+      "level": 8,
       "subclass": "peace",
       "url": "https://5e14.dnd.su/class/89-cleric/"
     },
@@ -4990,6 +5134,15 @@
       "url": "https://5e14.dnd.su/class/89-cleric/"
     },
     {
+      "id": "divine-strike",
+      "name": "Divine Strike",
+      "class": "cleric",
+      "source": "TCE",
+      "level": 8,
+      "subclass": "twilight",
+      "url": "https://5e14.dnd.su/class/89-cleric/"
+    },
+    {
       "id": "forge-domain",
       "name": "Forge Domain",
       "class": "cleric",
@@ -5035,6 +5188,15 @@
       "url": "https://5e14.dnd.su/class/89-cleric/"
     },
     {
+      "id": "divine-strike",
+      "name": "Divine Strike",
+      "class": "cleric",
+      "source": "XGE",
+      "level": 8,
+      "subclass": "forge",
+      "url": "https://5e14.dnd.su/class/89-cleric/"
+    },
+    {
       "id": "grave-domain",
       "name": "Grave Domain",
       "class": "cleric",
@@ -5076,6 +5238,15 @@
       "class": "cleric",
       "source": "XGE",
       "level": 6,
+      "subclass": "grave",
+      "url": "https://5e14.dnd.su/class/89-cleric/"
+    },
+    {
+      "id": "potent-spellcasting",
+      "name": "Potent Spellcasting",
+      "class": "cleric",
+      "source": "XGE",
+      "level": 8,
       "subclass": "grave",
       "url": "https://5e14.dnd.su/class/89-cleric/"
     },
@@ -5139,6 +5310,24 @@
       "class": "druid",
       "source": "PHB",
       "level": 6,
+      "subclass": null,
+      "url": "https://5e14.dnd.su/class/90-druid/"
+    },
+    {
+      "id": "ability-score-improvement",
+      "name": "Ability Score Improvement",
+      "class": "druid",
+      "source": "PHB",
+      "level": 8,
+      "subclass": null,
+      "url": "https://5e14.dnd.su/class/90-druid/"
+    },
+    {
+      "id": "wild-shape-improvement",
+      "name": "Wild Shape Improvement",
+      "class": "druid",
+      "source": "PHB",
+      "level": 8,
       "subclass": null,
       "url": "https://5e14.dnd.su/class/90-druid/"
     },
@@ -5499,6 +5688,15 @@
       "class": "fighter",
       "source": "PHB",
       "level": 7,
+      "subclass": null,
+      "url": "https://5e14.dnd.su/class/91-fighter/"
+    },
+    {
+      "id": "ability-score-improvement",
+      "name": "Ability Score Improvement",
+      "class": "fighter",
+      "source": "PHB",
+      "level": 8,
       "subclass": null,
       "url": "https://5e14.dnd.su/class/91-fighter/"
     },
@@ -6124,6 +6322,15 @@
       "url": "https://5e14.dnd.su/class/93-monk/"
     },
     {
+      "id": "ability-score-improvement",
+      "name": "Ability Score Improvement",
+      "class": "monk",
+      "source": "PHB",
+      "level": 8,
+      "subclass": null,
+      "url": "https://5e14.dnd.su/class/93-monk/"
+    },
+    {
       "id": "way-of-the-ascendant-dragon",
       "name": "Way of the Ascendant Dragon",
       "class": "monk",
@@ -6588,6 +6795,15 @@
       "class": "paladin",
       "source": "PHB",
       "level": 7,
+      "subclass": null,
+      "url": "https://5e14.dnd.su/class/94-paladin/"
+    },
+    {
+      "id": "ability-score-improvement",
+      "name": "Ability Score Improvement",
+      "class": "paladin",
+      "source": "PHB",
+      "level": 8,
       "subclass": null,
       "url": "https://5e14.dnd.su/class/94-paladin/"
     },
@@ -7240,6 +7456,24 @@
       "url": "https://5e14.dnd.su/class/97-ranger/"
     },
     {
+      "id": "ability-score-improvement",
+      "name": "Ability Score Improvement",
+      "class": "ranger",
+      "source": "PHB",
+      "level": 8,
+      "subclass": null,
+      "url": "https://5e14.dnd.su/class/97-ranger/"
+    },
+    {
+      "id": "lands-stride",
+      "name": "Land's Stride",
+      "class": "ranger",
+      "source": "PHB",
+      "level": 8,
+      "subclass": null,
+      "url": "https://5e14.dnd.su/class/97-ranger/"
+    },
+    {
       "id": "drakewarden",
       "name": "Drakewarden",
       "class": "ranger",
@@ -7681,6 +7915,15 @@
       "url": "https://5e14.dnd.su/class/99-rogue/"
     },
     {
+      "id": "ability-score-improvement",
+      "name": "Ability Score Improvement",
+      "class": "rogue",
+      "source": "PHB",
+      "level": 8,
+      "subclass": null,
+      "url": "https://5e14.dnd.su/class/99-rogue/"
+    },
+    {
       "id": "arcane-trickster",
       "name": "Arcane Trickster",
       "class": "rogue",
@@ -8019,6 +8262,15 @@
       "class": "sorcerer",
       "source": "PHB",
       "level": 6,
+      "subclass": null,
+      "url": "https://5e14.dnd.su/class/101-sorcerer/"
+    },
+    {
+      "id": "ability-score-improvement",
+      "name": "Ability Score Improvement",
+      "class": "sorcerer",
+      "source": "PHB",
+      "level": 8,
       "subclass": null,
       "url": "https://5e14.dnd.su/class/101-sorcerer/"
     },
@@ -8392,6 +8644,15 @@
       "url": "https://5e14.dnd.su/class/104-warlock/"
     },
     {
+      "id": "ability-score-improvement",
+      "name": "Ability Score Improvement",
+      "class": "warlock",
+      "source": "PHB",
+      "level": 8,
+      "subclass": null,
+      "url": "https://5e14.dnd.su/class/104-warlock/"
+    },
+    {
       "id": "the-archfey",
       "name": "The Archfey",
       "class": "warlock",
@@ -8730,6 +8991,15 @@
       "class": "wizard",
       "source": "PHB",
       "level": 6,
+      "subclass": null,
+      "url": "https://5e14.dnd.su/class/105-wizard/"
+    },
+    {
+      "id": "ability-score-improvement",
+      "name": "Ability Score Improvement",
+      "class": "wizard",
+      "source": "PHB",
+      "level": 8,
       "subclass": null,
       "url": "https://5e14.dnd.su/class/105-wizard/"
     },
@@ -9297,6 +9567,15 @@
       "class": "artificer",
       "source": "TCE",
       "level": 7,
+      "subclass": null,
+      "url": "https://5e14.dnd.su/class/137-artificer/"
+    },
+    {
+      "id": "ability-score-improvement",
+      "name": "Ability Score Improvement",
+      "class": "artificer",
+      "source": "TCE",
+      "level": 8,
       "subclass": null,
       "url": "https://5e14.dnd.su/class/137-artificer/"
     },
