@@ -755,7 +755,7 @@
  }
  // Simic Hybrid: the second enhancement arrives at TOTAL character level 5, whatever class brings it.
  function simicGroup(c,level){
-  if(c.race!=='simic-hybrid'||level!==MAX_LEVEL)return null;
+  if(c.race!=='simic-hybrid'||level!==5)return null;
   const names={grapple:'Цепкие придатки',carapace:'Панцирь',acid:'Кислотный плевок',climb:'Проворный скалолаз',swim:'Подводная адаптация',glide:'Планирующий полёт'};
   return {id:'simic_enhancement',label:'Животное улучшение 5-го уровня',count:1,section:'class',source:'GGR',optional:false,options:['grapple','carapace','acid','climb','swim','glide'].filter(id=>id!==c.creation_simic_adaptation).map(id=>({value:id,label:names[id],source:'GGR'}))};
  }
@@ -1766,11 +1766,11 @@
   const a=R.finalAbilities(c,e),dc=8+proficiencyBonusFor(s.level)+mod(a.constitution);
   const texts={grapple:'Цепкие придатки: два придатка как естественное оружие, 1к6 + СИЛ дробящего; после попадания бонусным действием можно схватить цель.',carapace:'Панцирь: +1 к КД, пока не надет тяжёлый доспех.',acid:'Кислотный плевок: действие, существо в 30 футах, спасбросок Ловкости Сл '+dc+' (8 + бонус мастерства + модификатор Телосложения), 2к10 кислотой при провале; число применений равно модификатору Телосложения (минимум 1) за долгий отдых.',climb:'Проворный скалолаз: скорость лазания равна скорости ходьбы.',swim:'Подводная адаптация: дышите воздухом и водой, скорость плавания равна скорости ходьбы.',glide:'Планирующий полёт: при падении замедляйтесь и смещайтесь по горизонтали, не получая урон от падения, если не недееспособны.'};
   const description=texts[s.simic];if(!description)return;
-  e.features.push({name:'Животное улучшение 5-го уровня',description,source:'GGR',level:MAX_LEVEL});
+  e.features.push({name:'Животное улучшение 5-го уровня',description,source:'GGR',level:5});
   if(s.simic==='carapace'&&e.armor?.type!=='heavy')e.acBonus=(e.acBonus||0)+1;
   e.simicEnhancement=s.simic;
   if(s.simic==='acid')e.resources.push({id:'acid-spit',name:'Кислотный плевок',max:Math.max(1,mod(a.constitution)),rest:'long-rest'});
  }
  function setSpellNames(names){for(const [id,name] of Object.entries(names))if(D.spells[id]&&!D.spells[id].label&&/[А-Яа-яЁё]/.test(name))D.spells[id].label=name;for(const [id,s]of Object.entries(D.spells))names[id]=s.label||names[id]||s.name;}
- return {MAX_LEVEL,canonicalManeuver,martialAdeptManeuvers,superiorTechniqueManeuvers,distinctManeuverOptions,subclasses,subclass,foundation,upgradeLegacyFoundation,spellList,automaticSpells,creationChoices:createChoices,creationExtras,getChoices,inspect,transition,begin,selectClass,classOptions,hpGain,commit,reset,derive,magic,label,optionList,eligible,setSpellNames};
+ return {maxLevel:MAX_LEVEL,canonicalManeuver,martialAdeptManeuvers,superiorTechniqueManeuvers,distinctManeuverOptions,subclasses,subclass,foundation,upgradeLegacyFoundation,spellList,automaticSpells,creationChoices:createChoices,creationExtras,getChoices,inspect,transition,begin,selectClass,classOptions,hpGain,commit,reset,derive,magic,label,optionList,eligible,setSpellNames};
 });
