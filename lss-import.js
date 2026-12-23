@@ -221,6 +221,7 @@
     const background = matchWithRemainder(entry.backgroundText || '', optionsOf(D.config, 'background'), 4).option;
     return !background || background.value === character.background;
   }
+  const NO_CARD_LINE = /— карточки нет в каталоге LSS/;
   function subclassesShown(sheet, extras) {
     const written = normalizeLabel(plainText(fieldValue(sheet.info?.charSubclass)));
     const own = values(extras.subclasses?.length ? extras.subclasses : extras.subclass);
@@ -268,10 +269,13 @@
       const wrapper = isObject(entry.wrapper) ? entry.wrapper : {};
       const onSheet = new Set([...['prepared', 'book', 'slotless'].flatMap(key => values(wrapper.spells?.[key])), ...values(wrapper.spells?.granted).map(g => (isObject(g) ? g.id : g)), ...values(sheet.spellsInfo?.available?.spells)].map(id => reverse.get(id)).filter(Boolean));
       const own = new Set((extras.spells || []).map(s => s.id).filter(id => Object.hasOwn(D.spellIds, id)));
-      if (![...own].every(id => onSheet.has(id))) return null;
+      // Releases up to 3.8.0 had no cards of circle 3: such a line still says so, and its missing card is not an edit.
+      const written = Object.values(isObject(sheet.text) ? sheet.text : {}).flatMap(textLines).filter(line => NO_CARD_LINE.test(line)).map(normalizeLabel);
+      const neverCarded = id => (extras.spells || []).some(s => s.id === id && s.level === 3 && s.label && written.some(line => line.startsWith(normalizeLabel(s.label))));
+      if (![...own].every(id => onSheet.has(id) || neverCarded(id))) return null;
       if (!cardlessShown(sheet, extras, D)) return null;
       // The 2014 merge does not carry official cards added by hand, so such a sheet is read by its text.
-      if (D.edition !== '2024' && onSheet.size !== own.size) return null;
+      if (D.edition !== '2024' && ![...onSheet].every(id => own.has(id))) return null;
       return {character, entries, cards: [...own].map(id => D.spellIds[id])};
     } catch (error) { return null; }
   }

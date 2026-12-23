@@ -102,3 +102,24 @@ test('2024: the feat line carries the chosen ability, and nothing reaching 20 is
     assert.deepEqual(written, [line], `Strength ${stats.abilities.strength}`);
   }
 });
+
+test('2024: an increase cut short by the limit of 20 is written as it was applied, and the old «+2» still reads', () => {
+  const F24 = require('./fixtures/level-2024.js'), R24 = require('../rules-2024.js'), S24 = require('../spells-2024.js'), config24 = require('../config-2024.json');
+  const deps24 = {edition: '2024', config: config24, rules: R24, creation: require('../creation-2024.js'), levelup: require('../advancement-2024.js'), spellIds: X.SPELL_IDS_2024, spellData: S24.SPELLS};
+  let c = F24.create({class: 'fighter', abilities: {...standard, strength: 17, dexterity: 14}, abilityMethod: 'manual', abilityBonusPlan: 'two_one', abilityBonusChoices: {slot_0: 'strength', slot_1: 'dexterity'}});
+  for (let level = 2; level <= 4; level++) c = F24.levelUp(c, 'fighter', level === 4 ? {picks: {asi_mode: 'plus2', asi_ability: 'strength'}} : {});
+  const {extras, stats} = F24.state(c);
+  assert.equal(stats.abilities.strength, 20);
+  const out = X.buildLssExport(c, {class: 'Воин', race: config24.pages.find(p => p.id === 'race').options.find(o => o.value === c.race).label}, stats, {...extras, labels: R24.LABELS, edition: '2024'});
+  const readBare = line => {
+    const sheet = JSON.parse(out[0].data);
+    delete sheet.creatorSnapshot;
+    if (line) editLine(sheet, 'traits', 'Увеличение характеристик', line);
+    const hero = I.recognize(I.readLssFile(JSON.stringify([{...out[0], data: JSON.stringify(sheet)}]), {edition: '2024'}).entries[0], deps24).character;
+    // The scores of creation, background increases included: the level-4 increase is taken off the total.
+    return R24.finalAbilities(hero, deps24.creation.derive(hero, {abilities: R24.finalAbilities(hero)})).strength;
+  };
+  assert.ok(JSON.parse(out[0].data).text.traits.value.data.content.some(p => p.content?.[0]?.text === 'Увеличение характеристик: Сила +1 (не выше 20).'));
+  assert.equal(readBare(), 19);
+  assert.equal(readBare('Увеличение характеристик: Сила +2 (не выше 20).'), 18);
+});

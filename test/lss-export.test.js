@@ -93,18 +93,18 @@ test('native spell cards use verified 2014 IDs, retain spellbook and mark catalo
   assert.match(JSON.parse(wrapper.data).text.attacks.value.data.content.at(-1).content[0].text,/карточки нет в каталоге LSS/);
   assert.equal(SPELL_IDS['mage-hand'],'65d3c16af3d820fa1add43a8');
 });
-const LSS_SLUG_ALIASES={'hideous-laughter':'tashas-hideous-laughter','floating-disk':'tensers-floating-disk','acid-arrow':'melfs-acid-arrow','arcanists-magic-aura':'nystuls-magic-aura','blindness-or-deafness':'blindness-deafness','enlarge-or-reduce':'enlarge-reduce'};
-test('SPELL_IDS covers exactly the 127 SRD 2014 spells of circles 0-2 from the official LSS catalogue',()=>{
-  // Fixture: [lssSlug, lssId, level, englishName] read from the catalogue the LSS app itself requests (2026-10-15).
-  const catalog=require('./fixtures/lss-catalog-2014-0-2.json');
-  assert.equal(catalog.length,127);
+const LSS_SLUG_ALIASES={'hideous-laughter':'tashas-hideous-laughter','floating-disk':'tensers-floating-disk','acid-arrow':'melfs-acid-arrow','arcanists-magic-aura':'nystuls-magic-aura','blindness-or-deafness':'blindness-deafness','enlarge-or-reduce':'enlarge-reduce','tiny-hut':'leomunds-tiny-hut'};
+test('SPELL_IDS covers exactly the 168 SRD 2014 spells of circles 0-3 from the official LSS catalogue',()=>{
+  // Fixture: [lssSlug, lssId, level, englishName] read from the catalogue the LSS app itself requests (2026-10-15; circle 3 — 2026-12-23).
+  const catalog=require('./fixtures/lss-catalog-2014-0-3.json');
+  assert.equal(catalog.length,168);
   const levelsOf=(level)=>catalog.filter(([,,l])=>l===level).length;
-  assert.deepEqual([levelsOf(0),levelsOf(1),levelsOf(2)],[24,49,54]);
+  assert.deepEqual([levelsOf(0),levelsOf(1),levelsOf(2),levelsOf(3)],[24,49,54,41]);
   for(const [slug,id] of catalog) assert.equal(SPELL_IDS[LSS_SLUG_ALIASES[slug]||slug],id,slug);
   const dataSpells=require('../levelup-data.js').spells;
   for(const appId of Object.keys(SPELL_IDS)) {const row=catalog.find(([slug])=>(LSS_SLUG_ALIASES[slug]||slug)===appId);assert.ok(row,appId);assert.equal(dataSpells[appId]?.level,row[2],appId);}
   assert.deepEqual(new Set(Object.values(SPELL_IDS)),new Set(catalog.map(([,id])=>id)));
-  assert.equal(Object.keys(SPELL_IDS).length,127);
+  assert.equal(Object.keys(SPELL_IDS).length,168);
   for(const id of Object.values(SPELL_IDS)) assert.match(id,/^[0-9a-f]{24}$/);
 });
 test('newly mapped spells become native cards while non-SRD spells stay text',()=>{

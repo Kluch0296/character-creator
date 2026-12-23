@@ -965,6 +965,8 @@
  // (campaign_permission itself needs no entry: it is asked in the same step as the restricted subclass and has been since the start.)
  const DECLINED_WHEN_ABSENT=['variant_primal-knowledge','variant_steady-aim'];
  const LATE_GROUPS=new Set([...DECLINED_WHEN_ABSENT,'expanded_spells','rune_knight_language']);
+ // prepared_<class> (another class's raised limit) was not asked before 3.8.1; absent means the list stays shorter.
+ const SHORTFALL='prepared_';
  const lateGroup=(id,cls)=>LATE_GROUPS.has(id)||(cls!==undefined&&id===prefixPermission(cls));
  // Narrowing that replay may meet, and the rule for each answer kind (everything else about a stray answer is an error):
  //  - spells: besides sharing a class list with the offered spells (the shared list, else the union), the spell must be on the class
@@ -1119,7 +1121,7 @@
  const GROUP_NAMES={'proficiency:':'Выбор владения',entry_skill:'Дополнительный навык',entry_instrument:'Музыкальный инструмент',entry_expertise:'Компетентность',campaign_permission:'Согласование источника с Мастером',
   // Groups that older versions asked (dragon_proficiency, phantom_proficiency) or that carry no catalogue label of their own.
   style_cantrips:'Заговоры боевого стиля',style_cantrip_add:'Новый заговор боевого стиля',dragon_proficiency:'Драконье владение',phantom_proficiency:'Владение фантома'};
- function keyLabel(key){const m=/^([a-z]+):(.+)$/.exec(key),cls=m&&Object.hasOwn(NAMES,m[1])?m[1]:null,rest=cls?m[2]:key;return (cls?NAMES[cls]+': ':'')+(rest.startsWith('proficiency:')?GROUP_NAMES['proficiency:']:GROUP_NAMES[rest]||label(rest));}
+ function keyLabel(key){const m=/^([a-z]+):(.+)$/.exec(key),cls=m&&Object.hasOwn(NAMES,m[1])?m[1]:null,rest=cls?m[2]:key;return (cls?NAMES[cls]+': ':'')+(rest.startsWith('proficiency:')?GROUP_NAMES['proficiency:']:rest.startsWith(SHORTFALL)?'Подготовленные заклинания':GROUP_NAMES[rest]||label(rest));}
  // Context of the group being validated: the hero (c), the state the group is evaluated against (s), the casting rule of the level (m),
  // spells and proficiencies the hero already has. Everything is computed on demand, so the strict path pays nothing.
  const profLists=prof=>({skills:prof?.skills||[],tools:prof?.tools||[],languages:prof?.languages||[]});
@@ -1598,7 +1600,22 @@
   const owned=s.classStates[cls];if(!owned)return entryChoices(c,p,context,s);
   const local={...p,version:1,from:owned.state.level,to:owned.state.level+1,foundation:foundation(owned.character)};
   const base=cls===c.class?context.baseExtras:entryExtras(c,{classId:cls,choices:owned.onboarding},context);
-  const result=getChoicesSingle(owned.character,local,{...context,baseExtras:base,conflicts:heroConflicts(c,whole,s,cls)},owned.state),styles=heldStyles(s,cls);for(const g of result)if(['style','swords_style','versatility_style'].includes(g.id))g.options=g.options.filter(o=>!styles.has(canonicalStyle(o.value)));return result;
+  const result=getChoicesSingle(owned.character,local,{...context,baseExtras:base,conflicts:heroConflicts(c,whole,s,cls)},owned.state),styles=heldStyles(s,cls);for(const g of result)if(['style','swords_style','versatility_style'].includes(g.id))g.options=g.options.filter(o=>!styles.has(canonicalStyle(o.value)));
+  return [...result,...preparedShortfall(c,context,s,cls,local)];
+ }
+ // An ability raised at this class level may raise the prepared-spell limit of another class: the missing spells are picked here.
+ function preparedShortfall(c,context,s,cls,local){
+  const before=context.abilities||R.finalAbilities(c,context.baseExtras||{}),after=pendingAbilities(before,local),result=[];
+  for(const [other,{character,state}] of Object.entries(s.classStates)){
+   if(other===cls)continue;
+   const now=magic(character,state,after);
+   if(!now?.prepareCount||now.prepareCount<=magic(character,state,before).prepareCount)continue;
+   const fixed=[...automaticSpells(character,state),...additional(character,state,'prepared'),...state.prepared];
+   const pool=(other==='wizard'?state.book:spellList(other,now.max,character,state)).filter(id=>!fixed.includes(id));
+   const count=Math.min(now.prepareCount-state.prepared.length,pool.length);
+   if(count>0)result.push(group(SHORTFALL+other,NAMES[other]+': ещё подготовленные заклинания',pool,count,'spells'));
+  }
+  return result;
  }
  function transition(c,p,context={},previous,replay=false,warnings){
   const racial=p&&simicGroup(c,p.to);
@@ -1638,7 +1655,15 @@
   }else{
    const local={...p,version:1,from:owned.state.level,to:owned.state.level+1,foundation:foundation(owned.character)};
    const base=cls===c.class?context.baseExtras:entryExtras(c,{classId:cls,choices:owned.onboarding},context);
-   const result=transitionSingle(owned.character,local,{...progressContext(c,context,s),baseExtras:base,conflicts:heroConflicts(c,context,s,cls)},owned.state,replay,warnings,where());if(result.errors.length)return {errors:result.errors,state:s};next.classStates[cls].state=result.state;
+   const progress=progressContext(c,context,s),extra=preparedShortfall(c,progress,s,cls,local);
+   // These answers belong to another class's state, so the class being levelled never sees them.
+   const own=Object.fromEntries(Object.entries(local.choices).filter(([k])=>!k.startsWith(SHORTFALL)));
+   // Replay tolerates a missing answer (see SHORTFALL) but never a stray one: an extra spell is a benefit.
+   for(const g of extra)if(!(replay&&!Object.hasOwn(local.choices,g.id))&&selectionInvalid(g,local.choices,false,warn,{}))return fail(g.id,g.label+': выберите '+g.count+' '+R.ruPlural(g.count,['заклинание','заклинания','заклинаний'])+'.');
+   const stray=Object.keys(local.choices).filter(k=>k.startsWith(SHORTFALL)&&!extra.some(g=>g.id===k));
+   for(const k of stray){if(!replay)return fail(k,'Неизвестный или неактивный выбор: '+k+'.');warn(k,'Выбор «'+keyLabel(k)+'» больше не используется текущими правилами; игнорируется.');}
+   const result=transitionSingle(owned.character,{...local,choices:own},{...progress,baseExtras:base,conflicts:heroConflicts(c,context,s,cls)},owned.state,replay,warnings,where());if(result.errors.length)return {errors:result.errors,state:s};next.classStates[cls].state=result.state;
+   for(const g of extra){const other=next.classStates[g.id.slice(SHORTFALL.length)].state;other.prepared=uniq([...other.prepared,...arr(p.choices[g.id])]);}
   }
   next.level=p.to;next.entries=[...s.entries,clone(p)];
   for(const key of ['subclass','choices','known','book','prepared','cantrips','invocations','infusions','bonusReplacements'])next[key]=clone(next.classStates[c.class].state[key]);
