@@ -68,40 +68,31 @@ function getDerivedCharacter() {
   return activeRules().derivedStats(character, getCreationExtras());
 }
 
+const OPTION_CHIPS_LIMIT = 6;
+
 function renderChoiceSelect(container, { id, label, options, value, onChange, description }) {
   const field = createElement('div', 'form-field mechanic-field');
   registerFieldNode(id, field);
   field.setAttribute('data-field-id', id);
-  const caption = createElement('label', 'field-label', label);
-  caption.htmlFor = `field-${id}`;
+  const caption = createElement('span', 'field-label', label);
+  caption.id = `label-${id}`;
   field.appendChild(caption);
   if (description) field.appendChild(createElement('p', 'choice-help', description));
-  const select = createElement('select', 'mechanic-select');
-  select.id = `field-${id}`;
-  const placeholder = createElement('option', '', 'Выберите…');
-  placeholder.value = '';
-  select.appendChild(placeholder);
-  options.forEach(option => {
-    const node = createElement('option', '', option.label);
-    node.value = option.value;
-    node.disabled = !!option.disabled;
-    select.appendChild(node);
-  });
-  if (value && !options.some(option => option.value === value)) {
-    const invalid = createElement('option', '', 'Предыдущий выбор больше недоступен — выберите заново');
-    invalid.value = value;
-    select.appendChild(invalid);
+  const invalid = !!value && !options.some(option => option.value === value);
+  if (invalid) {
+    field.appendChild(createElement('p', 'choice-help', 'Предыдущий выбор больше недоступен — выберите заново.'));
     field.classList.add('field-error');
   }
-  select.value = value || '';
-  select.addEventListener('change', () => {
-    onChange(select.value);
+  const onPick = next => {
+    onChange(next);
     saveDraft();
     renderPage();
     // Keep keyboard position after dependent fields are rebuilt.
     document.getElementById(`field-${id}`)?.focus({ preventScroll: true });
-  });
-  field.appendChild(select);
+  };
+  field.appendChild(options.length <= OPTION_CHIPS_LIMIT
+    ? createOptionChips({ options, value, labelledBy: caption.id, firstId: `field-${id}`, onPick })
+    : createPicker({ id: `field-${id}`, label, options, value, onPick }));
   container.appendChild(field);
   return field;
 }
@@ -530,7 +521,7 @@ function renderProficiencies(container) {
         const id = typeof option === 'string' ? option : option.value || option.id;
         const actualType = activeRules().optionType(type, id);
         const duplicate = (!slot.grantExpertise && fixed.some(grant => grant.type === actualType && grant.id === id)) || slots.some(other => other.id !== slot.id && !!other.grantExpertise === !!slot.grantExpertise && activeRules().optionType(other.type, choices[other.id]) === actualType && choices[other.id] === id);
-        return { value: id, label: (typeof option === 'object' && option.label || proficiencyLabel(type, id)) + (duplicate ? ' · уже выбрано' : ''), disabled: duplicate && choices[slot.id] !== id };
+        return { value: id, label: (typeof option === 'object' && option.label || proficiencyLabel(type, id)), note: duplicate ? 'уже выбрано' : '', disabled: duplicate && choices[slot.id] !== id };
       });
       renderChoiceSelect(group, { id: slot.id, label: slot.label, description: slot.description, options, value: choices[slot.id], onChange(value) {
         character.proficiencyChoices = { ...choices, [slot.id]: value };

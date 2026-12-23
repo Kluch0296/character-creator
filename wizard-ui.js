@@ -173,6 +173,141 @@ function focusByKey(root, key) {
   if (target && typeof target.focus === 'function') target.focus({ preventScroll: true });
 }
 
+/* ---------- Choosing one value ---------- */
+
+// System drop-downs cannot be styled in every browser, so the wizard draws its own controls:
+// a row of buttons when every option fits in sight, a list that opens under its button otherwise.
+function createOptionChips({ options, value, label, labelledBy, firstId, clearable = true, onPick }) {
+  const row = createElement('div', 'option-chips');
+  setAttributes(row, { role: 'group', 'aria-label': label, 'aria-labelledby': labelledBy });
+  const focusable = options.find(option => option.value === value) || options.find(option => !option.disabled);
+  options.forEach(option => {
+    const selected = option.value === value;
+    const chip = createElement('button', `option-chip${selected ? ' is-selected' : ''}`);
+    chip.type = 'button';
+    chip.disabled = !!option.disabled;
+    if (firstId && option === focusable) chip.id = firstId;
+    setAttributes(chip, { 'aria-pressed': selected ? 'true' : 'false', 'data-value': option.value });
+    chip.appendChild(createElement('span', '', option.label));
+    if (option.note) chip.appendChild(createElement('em', '', option.note));
+    chip.addEventListener('click', () => {
+      if (!selected) onPick(option.value);
+      else if (clearable) onPick('');
+    });
+    row.appendChild(chip);
+  });
+  return row;
+}
+
+// A select-only combobox: focus stays on the button, the highlighted option is announced through aria-activedescendant.
+function createPicker({ id, label, options, value, placeholder = 'Выберите…', clearLabel = 'Снять выбор', columns = 1, focusKey, onPick }) {
+  const root = createElement('div', `picker${columns > 1 ? ' picker--grid' : ''}`);
+  const button = createElement('button', 'picker__button');
+  const list = createElement('div', 'picker__list');
+  const current = options.find(option => option.value === value);
+  button.type = 'button';
+  button.id = id;
+  list.id = `${id}-list`;
+  list.hidden = true;
+  setAttributes(button, { role: 'combobox', 'aria-haspopup': 'listbox', 'aria-expanded': 'false', 'aria-controls': list.id, 'aria-label': label, 'data-focus-key': focusKey });
+  setAttributes(list, { role: 'listbox', 'aria-label': label || 'Варианты' });
+  button.appendChild(createElement('span', `picker__value${current ? '' : ' is-empty'}`, current ? current.label : placeholder));
+  const mark = createElement('span', 'picker__mark');
+  mark.setAttribute('aria-hidden', 'true');
+  button.appendChild(mark);
+  root.appendChild(button);
+  root.appendChild(list);
+
+  const entries = value ? [...options, { value: '', label: clearLabel, clear: true }] : options;
+  let nodes = [], active = -1, typed = '', typedAt = 0;
+
+  const highlight = (index, scroll = true) => {
+    if (nodes[active]) nodes[active].classList.remove('is-active');
+    active = index;
+    if (!nodes[active]) { button.removeAttribute('aria-activedescendant'); return; }
+    nodes[active].classList.add('is-active');
+    button.setAttribute('aria-activedescendant', nodes[active].id);
+    if (!scroll) return;
+    // Only the list scrolls: scrollIntoView would also move the page.
+    const node = nodes[active];
+    if (node.offsetTop < list.scrollTop) list.scrollTop = node.offsetTop;
+    else if (node.offsetTop + node.offsetHeight > list.scrollTop + list.clientHeight) list.scrollTop = node.offsetTop + node.offsetHeight - list.clientHeight;
+  };
+  const move = (from, step) => {
+    let index = from + step;
+    while (entries[index] && entries[index].disabled) index += step;
+    if (entries[index]) highlight(index);
+  };
+  const outside = event => { if (!root.contains(event.target)) close(); };
+  const close = () => {
+    if (list.hidden) return;
+    list.hidden = true;
+    button.setAttribute('aria-expanded', 'false');
+    root.classList.remove('is-open');
+    root.classList.remove('is-above');
+    highlight(-1);
+    document.removeEventListener('pointerdown', outside);
+  };
+  const pick = entry => {
+    if (!entry || entry.disabled) return;
+    close();
+    if (entry.value !== (value || '')) onPick(entry.value);
+  };
+  const open = () => {
+    if (!list.hidden) return;
+    if (!nodes.length) {
+      nodes = entries.map((entry, index) => {
+        const node = createElement('div', `picker__option${entry.value === value ? ' is-selected' : ''}${entry.clear ? ' picker__option--clear' : ''}`);
+        node.id = `${list.id}-${index}`;
+        setAttributes(node, { role: 'option', 'aria-selected': entry.value === value ? 'true' : 'false', 'aria-disabled': entry.disabled ? 'true' : null, 'data-value': entry.value });
+        node.appendChild(createElement('span', '', entry.label));
+        if (entry.note) node.appendChild(createElement('em', '', entry.note));
+        node.addEventListener('click', () => pick(entry));
+        node.addEventListener('pointermove', () => { if (!entry.disabled && active !== index) highlight(index, false); });
+        list.appendChild(node);
+        return node;
+      });
+    }
+    list.hidden = false;
+    button.setAttribute('aria-expanded', 'true');
+    root.classList.add('is-open');
+    // The pinned action bar covers the bottom of the page, so the space below ends at its top edge.
+    const box = button.getBoundingClientRect(), bar = document.querySelector('.wizard-actions');
+    const floor = Math.min(window.innerHeight, bar ? bar.getBoundingClientRect().top : Infinity);
+    if (box.bottom + list.offsetHeight + 8 > floor && box.top > floor - box.bottom) root.classList.add('is-above');
+    const selected = entries.findIndex(entry => entry.value === value);
+    highlight(selected >= 0 ? selected : entries.findIndex(entry => !entry.disabled));
+    document.addEventListener('pointerdown', outside);
+  };
+
+  // Safari does not focus a button on click, and the keyboard works only from the button.
+  button.addEventListener('click', () => { button.focus({ preventScroll: true }); if (list.hidden) open(); else close(); });
+  button.addEventListener('blur', close);
+  // Pressing the list, its scrollbar included, must not take focus from the button.
+  list.addEventListener('mousedown', event => event.preventDefault());
+  button.addEventListener('keydown', event => {
+    if (event.ctrlKey || event.metaKey || event.altKey) return;
+    const { key } = event, opened = !list.hidden;
+    const step = { ArrowDown: columns, ArrowUp: -columns, ...(columns > 1 ? { ArrowRight: 1, ArrowLeft: -1 } : {}) }[key];
+    if (key === 'Tab') { close(); return; }
+    if (key === 'Escape') { if (!opened) return; event.stopPropagation(); close(); }
+    else if (key === 'Enter' || key === ' ') { if (opened) pick(entries[active]); else open(); }
+    else if (step) { if (opened) move(active, step); else open(); }
+    else if (opened && key === 'Home') move(-1, 1);
+    else if (opened && key === 'End') move(entries.length, -1);
+    else if (key.length === 1) {
+      const now = Date.now();
+      typed = (now - typedAt > 800 ? '' : typed) + key.toLocaleLowerCase('ru');
+      typedAt = now;
+      open();
+      const found = entries.findIndex(entry => !entry.disabled && !entry.clear && entry.label.toLocaleLowerCase('ru').startsWith(typed));
+      if (found >= 0) highlight(found);
+    } else return;
+    event.preventDefault();
+  });
+  return root;
+}
+
 /* ---------- Race fit ---------- */
 
 function raceBonusVariants(rule) {
@@ -775,22 +910,23 @@ function renderRaceSelection(container, element) {
   toolbar.appendChild(chips);
 
   if (guide) {
-    const sortLabel = createElement('label', 'race-sort');
-    sortLabel.appendChild(createElement('span', '', 'Порядок'));
-    const sort = createElement('select');
-    [['fit', 'Сначала подходящие'], ['alpha', 'По алфавиту']].forEach(([value, label]) => {
-      const option = createElement('option', '', label);
-      option.value = value;
-      sort.appendChild(option);
+    const sort = createElement('div', 'race-sort');
+    setAttributes(sort, { role: 'group', 'aria-label': 'Порядок' });
+    const sortButtons = [['fit', 'Сначала подходящие'], ['alpha', 'По алфавиту']].map(([value, label]) => {
+      const button = createElement('button', 'race-sort__option', label);
+      button.type = 'button';
+      button.setAttribute('aria-pressed', raceViewState.sort === value ? 'true' : 'false');
+      button.addEventListener('click', () => {
+        if (raceViewState.sort === value) return;
+        raceViewState.sort = value;
+        sortButtons.forEach(item => item.setAttribute('aria-pressed', item === button ? 'true' : 'false'));
+        buildGrid();
+        apply();
+      });
+      sort.appendChild(button);
+      return button;
     });
-    sort.value = raceViewState.sort;
-    sort.addEventListener('change', () => {
-      raceViewState.sort = sort.value;
-      buildGrid();
-      apply();
-    });
-    sortLabel.appendChild(sort);
-    toolbar.appendChild(sortLabel);
+    toolbar.appendChild(sort);
   }
   wrapper.appendChild(toolbar);
 
@@ -1097,7 +1233,14 @@ function renderAbilities(container) {
     refresh(focusKey);
   };
 
-  renderAbilityBonusControls(wrapper, () => refresh());
+  const bonuses = createElement('div');
+  const drawBonuses = focusId => {
+    bonuses.innerHTML = '';
+    renderAbilityBonusControls(bonuses, id => { drawBonuses(id); refresh(); });
+    if (focusId) document.getElementById(focusId)?.focus({ preventScroll: true });
+  };
+  drawBonuses();
+  if (bonuses.children.length) wrapper.appendChild(bonuses);
   wrapper.appendChild(toolbar);
   const guide = getClassGuide(character.class);
   if (guide) {
@@ -1337,24 +1480,21 @@ function fillAbilityBoard(board, method, onChange) {
       stepper.appendChild(plus);
       controls.appendChild(stepper);
     } else {
-      const select = createElement('select', 'ability-select');
-      select.id = `ability-${ability.id}`;
-      select.setAttribute('data-focus-key', `manual-${ability.id}`);
-      const empty = createElement('option', '', '—');
-      empty.value = '';
-      select.appendChild(empty);
-      for (let value = 3; value <= 18; value++) {
-        const option = createElement('option', '', String(value));
-        option.value = String(value);
-        select.appendChild(option);
-      }
-      select.value = hasBase ? String(base) : '';
-      select.addEventListener('change', () => {
-        if (select.value === '') delete abilities[ability.id];
-        else abilities[ability.id] = Number(select.value);
-        onChange(`manual-${ability.id}`);
-      });
-      controls.appendChild(select);
+      controls.appendChild(createPicker({
+        id: `ability-${ability.id}`,
+        label: `${ability.label}: результат броска`,
+        options: Array.from({ length: 16 }, (_, index) => ({ value: String(index + 3), label: String(index + 3) })),
+        value: hasBase ? String(base) : '',
+        placeholder: 'Результат',
+        clearLabel: 'Убрать',
+        columns: 4,
+        focusKey: `manual-${ability.id}`,
+        onPick(value) {
+          if (value === '') delete abilities[ability.id];
+          else abilities[ability.id] = Number(value);
+          onChange(`manual-${ability.id}`);
+        }
+      }));
     }
     tile.appendChild(controls);
 

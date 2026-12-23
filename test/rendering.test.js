@@ -686,9 +686,10 @@ test('advancement confirmation preserves daily and conditional resource recovery
 test('Knowledge creation picker permits trained skills but blocks duplicate expertise choices', async()=>{
  const dom=createDOM(),context=loadScript(dom,readConfig());await flush();fillWizard(context,{class:'cleric',creation_domain:'knowledge',background:'sage'});
  vm.runInContext("delete character.proficiencyChoices['creation:knowledge-skill:0'];delete character.proficiencyChoices['creation:knowledge-skill:1'];currentPageIndex=config.pages.findIndex(p=>p.id==='proficiencies');renderPage();",context);
- const first=dom.document.getElementById('field-creation:knowledge-skill:0');assert.ok(first);for(const id of ['arcana','history'])assert.equal(first.querySelectorAll('option').find(o=>o.value===id).disabled,false);
- first.value='arcana';first.dispatchEvent({type:'change'});
- const second=dom.document.getElementById('field-creation:knowledge-skill:1');assert.equal(second.querySelectorAll('option').find(o=>o.value==='arcana').disabled,true);assert.equal(second.querySelectorAll('option').find(o=>o.value==='history').disabled,false);second.value='history';second.dispatchEvent({type:'change'});
+ const chip=(slot,id)=>dom.document.getElementById('field-creation:knowledge-skill:'+slot).parentNode.querySelector(`[data-value="${id}"]`);
+ assert.ok(chip(0,'arcana'));for(const id of ['arcana','history'])assert.equal(chip(0,id).disabled,false);
+ chip(0,'arcana').click();
+ assert.equal(chip(1,'arcana').disabled,true);assert.equal(chip(1,'history').disabled,false);chip(1,'history').click();
  assert.deepEqual(JSON.parse(vm.runInContext('JSON.stringify(getResolvedProficiencies().errors)',context)),[]);assert.ok(vm.runInContext("getResolvedProficiencies().expertise.includes('arcana')&&getResolvedProficiencies().expertise.includes('history')",context));
 });
 

@@ -843,7 +843,7 @@ function openPopup(field, resultContainer, opener) {
   });
   document.addEventListener('keydown', onKeyDown);
 
-  const firstInput = content.querySelector('input') || content.querySelector('select') || close;
+  const firstInput = content.querySelector('input') || close;
   if (firstInput && typeof firstInput.focus === 'function') firstInput.focus();
 }
 
@@ -1055,29 +1055,29 @@ function renderAbilityBonusControls(container, onChange) {
   if (slots.length) {
     const choices = createElement('div', 'bonus-choices');
     slots.forEach((amount, index) => {
-      const field = createElement('label', 'bonus-choice');
-      field.appendChild(createElement('span', '', slots.length > 1 ? `Прибавка ${formatAbilityBonus(amount)} — выбор ${index + 1}` : `Прибавка ${formatAbilityBonus(amount)}`));
-      const select = createElement('select');
-      select.setAttribute('aria-label', `Характеристика для бонуса ${formatAbilityBonus(amount)}`);
-      const empty = createElement('option', '', 'Выберите характеристику');
-      empty.value = '';
-      select.appendChild(empty);
-      ABILITY_LABELS.forEach(ability => {
-        if (profile.excludeFixed && profile.fixed && profile.fixed[ability.id]) return;
-        if (profile.allowed && !profile.allowed.includes(ability.id)) return;
-        const option = createElement('option', '', ability.label);
-        option.value = ability.id;
-        select.appendChild(option);
-      });
-      select.value = character.abilityBonusChoices[`slot_${index}`] || '';
-      select.addEventListener('change', () => {
-        if (select.value) character.abilityBonusChoices[`slot_${index}`] = select.value;
-        else delete character.abilityBonusChoices[`slot_${index}`];
-        clearValidationFor('abilities');
-        saveDraft();
-        onChange();
-      });
-      field.appendChild(select);
+      const field = createElement('div', 'bonus-choice');
+      const slot = `slot_${index}`, chosen = character.abilityBonusChoices;
+      const caption = createElement('span', 'bonus-choice__label', slots.length > 1 ? `Прибавка ${formatAbilityBonus(amount)} — выбор ${index + 1}` : `Прибавка ${formatAbilityBonus(amount)}`);
+      caption.id = `bonus-label-${index}`;
+      field.appendChild(caption);
+      field.appendChild(createOptionChips({
+        options: ABILITY_LABELS
+          .filter(ability => !(profile.excludeFixed && profile.fixed && profile.fixed[ability.id]) && !(profile.allowed && !profile.allowed.includes(ability.id)))
+          .map(ability => ({ value: ability.id, label: ability.label })),
+        value: chosen[slot] || '',
+        labelledBy: caption.id,
+        firstId: `bonus-${slot}`,
+        onPick(value) {
+          // The bonuses go to different abilities: taking one from another slot swaps the two.
+          const other = value && slots.map((_, position) => `slot_${position}`).find(id => id !== slot && chosen[id] === value);
+          if (other) { if (chosen[slot]) chosen[other] = chosen[slot]; else delete chosen[other]; }
+          if (value) chosen[slot] = value;
+          else delete chosen[slot];
+          clearValidationFor('abilities');
+          saveDraft();
+          onChange(`bonus-${slot}`);
+        }
+      }));
       choices.appendChild(field);
     });
     panel.appendChild(choices);
@@ -1206,12 +1206,12 @@ function showValidationErrors(errors) {
   focusErrorField(errors[0].id);
 }
 
-// The control that still needs an answer: an empty ability tile or bonus select before the first control of the field.
+// The control that still needs an answer: an empty ability tile or bonus row before the first control of the field.
 function errorFocusTarget(node) {
   const emptyTile = node.querySelector('.ability-tile.is-empty');
-  const emptyBonus = [...node.querySelectorAll('.bonus-choice')].map(item => item.querySelector('select')).find(select => select && !select.value);
-  return (emptyTile && (emptyTile.querySelector('button') || emptyTile.querySelector('select'))) || emptyBonus
-    || node.querySelector('input') || node.querySelector('select') || node.querySelector('button') || node.querySelector('textarea');
+  const emptyBonus = [...node.querySelectorAll('.bonus-choice')].find(item => !item.querySelector('button[aria-pressed="true"]'));
+  return (emptyTile && emptyTile.querySelector('button')) || (emptyBonus && emptyBonus.querySelector('button'))
+    || node.querySelector('input') || node.querySelector('button') || node.querySelector('textarea');
 }
 
 function focusErrorField(id) {
