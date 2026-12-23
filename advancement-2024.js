@@ -404,9 +404,9 @@
   }
   // Records the decision of class level 4 and raises the abilities, never above 20.
   function applyFeat(env, next, ch, cls) {
-    const up = (id, amount) => { const now = env.abilities[id] + 0; if (own(ABILITY_NAMES, id)) next.bonuses[id] = (next.bonuses[id] || 0) + Math.max(0, Math.min(20, now + amount) - now); };
+    const up = (id, amount) => { const applied = Math.max(0, Math.min(20, env.abilities[id] + amount) - env.abilities[id]); if (own(ABILITY_NAMES, id)) next.bonuses[id] = (next.bonuses[id] || 0) + applied; return applied; };
     const mode = ch.asi_mode;
-    if (mode !== 'feat') { arr(ch.asi_ability).forEach(id => up(id, mode === 'plus2' ? 2 : 1)); next.levelFeat = {id: 'asi', classId: cls, raised: Object.fromEntries(arr(ch.asi_ability).map(id => [id, mode === 'plus2' ? 2 : 1]))}; return; }
+    if (mode !== 'feat') { next.levelFeat = {id: 'asi', classId: cls, raised: Object.fromEntries(arr(ch.asi_ability).map(id => [id, up(id, mode === 'plus2' ? 2 : 1)]).filter(([, amount]) => amount > 0))}; return; }
     const id = arr(ch.feat)[0];
     if (!generalFeat(id) && !originFeat(id) && !styleFeat(id)) return;
     const feat = next.levelFeat = {id, classId: cls};
