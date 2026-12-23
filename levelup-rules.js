@@ -1710,6 +1710,9 @@
    if(part.subclass)e.subclasses.push({...part.subclass,classId:cls});
    if(part.spellcasting)e.spellcastingByClass.push({classId:cls,label:NAMES[cls],level:x.state.level,...part.spellcasting});
   }
+  // PHB multiclassing: a second Channel Divinity adds options, not uses.
+  const channel=e.resources.filter(r=>/(^|:)channel-divinity$/.test(r.id));
+  if(channel.length>1){const {classId,...first}=channel[0];e.resources=e.resources.filter(r=>!channel.includes(r));e.resources.push({...first,id:'channel-divinity',max:Math.max(...channel.map(r=>r.max))});}
   const ordinary=e.spellcastingByClass.filter(x=>x.classId!=='warlock'),pact=e.spellcastingByClass.find(x=>x.classId==='warlock')?.pactSlots;
   let tiers=ordinary[0]?.slotTiers||{};
   if(ordinary.length>1){const casterLevel=ordinary.reduce((sum,x)=>sum+(x.third?Math.floor(x.level/3):['paladin','ranger'].includes(x.classId)?Math.floor(x.level/2):x.classId==='artificer'?Math.ceil(x.level/2):x.level),0);tiers=MULTICLASS_SLOTS[casterLevel]||{};}

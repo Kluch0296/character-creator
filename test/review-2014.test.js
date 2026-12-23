@@ -45,3 +45,9 @@ test('the Circle of the Moon may swim from druid level 4',()=>{
  const c=up(hero('druid'),'moon',5),text=feature(c,'Формы круга').description;assert.doesNotMatch(text,/плавание и полёт/);assert.match(text,/полёт пока недоступен/);
  assert.match(feature(up(hero('druid'),'moon',3),'Формы круга').description,/плавание и полёт пока недоступны/);
 });
+
+test('Channel Divinity uses of two classes are not added together',()=>{
+ let c=up(hero('paladin'),'devotion',3);c=enter(enter(c,'cleric'),'cleric');
+ const found=extras(c).resources.filter(r=>/channel-divinity/.test(r.id));
+ assert.equal(found.length,1,JSON.stringify(found));assert.equal(found[0].id,'channel-divinity');assert.equal(found[0].max,1);
+});
