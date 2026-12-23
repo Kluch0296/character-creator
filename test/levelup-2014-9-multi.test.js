@@ -21,7 +21,7 @@ test('multiclass up to nine levels: bonus, combined slots and the limit',()=>{
  const pairs=[mixed('wizard','evocation',5,[['cleric','life',4]]),mixed('paladin','devotion',5,[['sorcerer','draconic',4]]),mixed('fighter','champion',5,[['rogue','thief',4]]),mixed('warlock','fiend',5,[['bard','lore',4]])];
  for(const c of pairs){
   clean(c);assert.equal(c.level,9);assert.equal(stats(c).proficiencyBonus,4);
-  assert.throws(()=>L.begin(c,context(c)),/9-й уровень/);
+  const ten=advance(c);assert.equal(ten.level,10);assert.throws(()=>L.begin(ten,context(ten)),/10-й уровень/);
   for(const casting of extras(c).spellcastingByClass||[])assert.equal(casting.saveDC,12+stats(c).modifiers[casting.ability],c.class);
  }
  assert.deepEqual(extras(pairs[0]).spellcasting.slotTiers,{1:4,2:3,3:3,4:3,5:1});
@@ -36,7 +36,7 @@ test('journals of levels 1 to 8 read unchanged and no mandatory group is empty',
  }
 });
 
-test('a level-8 draft rises to level 9 and level 10 is refused',()=>{
+test('a level-8 draft rises to level 9 and cannot skip to level 10',()=>{
  const eight=at('rogue','thief',8),p=draft(eight);assert.equal(p.to,9);
  assert.ok(L.transition(eight,{...p,from:9,to:10},context(eight)).errors.length);
 });

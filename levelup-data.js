@@ -3532,6 +3532,15 @@
       "url": "https://5e14.dnd.su/class/87-barbarian/"
     },
     {
+      "id": "path-feature",
+      "name": "Path feature",
+      "class": "barbarian",
+      "source": "PHB",
+      "level": 10,
+      "subclass": null,
+      "url": "https://5e14.dnd.su/class/87-barbarian/"
+    },
+    {
       "id": "giant-power",
       "name": "Giant Power",
       "class": "barbarian",
@@ -3568,6 +3577,15 @@
       "url": "https://5e14.dnd.su/class/87-barbarian/"
     },
     {
+      "id": "mighty-impel",
+      "name": "Mighty Impel",
+      "class": "barbarian",
+      "source": "BGG",
+      "level": 10,
+      "subclass": "giant",
+      "url": "https://5e14.dnd.su/class/87-barbarian/"
+    },
+    {
       "id": "path-of-the-berserker",
       "name": "Path of the Berserker",
       "class": "barbarian",
@@ -3591,6 +3609,15 @@
       "class": "barbarian",
       "source": "PHB",
       "level": 6,
+      "subclass": "berserker",
+      "url": "https://5e14.dnd.su/class/87-barbarian/"
+    },
+    {
+      "id": "intimidating-presence",
+      "name": "Intimidating Presence",
+      "class": "barbarian",
+      "source": "PHB",
+      "level": 10,
       "subclass": "berserker",
       "url": "https://5e14.dnd.su/class/87-barbarian/"
     },
@@ -3721,6 +3748,15 @@
       "url": "https://5e14.dnd.su/class/87-barbarian/"
     },
     {
+      "id": "spirit-walker",
+      "name": "Spirit Walker",
+      "class": "barbarian",
+      "source": "PHB",
+      "level": 10,
+      "subclass": "totem-warrior",
+      "url": "https://5e14.dnd.su/class/87-barbarian/"
+    },
+    {
       "id": "path-of-the-battlerager",
       "name": "Path of the Battlerager",
       "class": "barbarian",
@@ -3757,6 +3793,15 @@
       "url": "https://5e14.dnd.su/class/87-barbarian/"
     },
     {
+      "id": "battlerager-charge",
+      "name": "Battlerager Charge",
+      "class": "barbarian",
+      "source": "SCAG",
+      "level": 10,
+      "subclass": "battlerager",
+      "url": "https://5e14.dnd.su/class/87-barbarian/"
+    },
+    {
       "id": "path-of-the-beast",
       "name": "Path of the Beast",
       "class": "barbarian",
@@ -3780,6 +3825,15 @@
       "class": "barbarian",
       "source": "TCE",
       "level": 6,
+      "subclass": "beast",
+      "url": "https://5e14.dnd.su/class/87-barbarian/"
+    },
+    {
+      "id": "infectious-fury",
+      "name": "Infectious Fury",
+      "class": "barbarian",
+      "source": "TCE",
+      "level": 10,
       "subclass": "beast",
       "url": "https://5e14.dnd.su/class/87-barbarian/"
     },
@@ -3820,6 +3874,15 @@
       "url": "https://5e14.dnd.su/class/87-barbarian/"
     },
     {
+      "id": "unstable-backlash",
+      "name": "Unstable Backlash",
+      "class": "barbarian",
+      "source": "TCE",
+      "level": 10,
+      "subclass": "wild-magic",
+      "url": "https://5e14.dnd.su/class/87-barbarian/"
+    },
+    {
       "id": "path-of-the-ancestral-guardian",
       "name": "Path of the Ancestral Guardian",
       "class": "barbarian",
@@ -3843,6 +3906,15 @@
       "class": "barbarian",
       "source": "XGE",
       "level": 6,
+      "subclass": "ancestral-guardian",
+      "url": "https://5e14.dnd.su/class/87-barbarian/"
+    },
+    {
+      "id": "consult-the-spirits",
+      "name": "Consult the Spirits",
+      "class": "barbarian",
+      "source": "XGE",
+      "level": 10,
       "subclass": "ancestral-guardian",
       "url": "https://5e14.dnd.su/class/87-barbarian/"
     },
@@ -3928,6 +4000,15 @@
       "url": "https://5e14.dnd.su/class/87-barbarian/"
     },
     {
+      "id": "shielding-storm",
+      "name": "Shielding Storm",
+      "class": "barbarian",
+      "source": "XGE",
+      "level": 10,
+      "subclass": "storm-herald",
+      "url": "https://5e14.dnd.su/class/87-barbarian/"
+    },
+    {
       "id": "path-of-the-zealot",
       "name": "Path of the Zealot",
       "class": "barbarian",
@@ -3960,6 +4041,15 @@
       "class": "barbarian",
       "source": "XGE",
       "level": 6,
+      "subclass": "zealot",
+      "url": "https://5e14.dnd.su/class/87-barbarian/"
+    },
+    {
+      "id": "zealous-presence",
+      "name": "Zealous Presence",
+      "class": "barbarian",
+      "source": "XGE",
+      "level": 10,
       "subclass": "zealot",
       "url": "https://5e14.dnd.su/class/87-barbarian/"
     },
@@ -4077,6 +4167,33 @@
       "class": "bard",
       "source": "PHB",
       "level": 9,
+      "subclass": null,
+      "url": "https://5e14.dnd.su/class/88-bard/"
+    },
+    {
+      "id": "bardic-inspiration-d10",
+      "name": "Bardic Inspiration (d10)",
+      "class": "bard",
+      "source": "PHB",
+      "level": 10,
+      "subclass": null,
+      "url": "https://5e14.dnd.su/class/88-bard/"
+    },
+    {
+      "id": "expertise",
+      "name": "Expertise",
+      "class": "bard",
+      "source": "PHB",
+      "level": 10,
+      "subclass": null,
+      "url": "https://5e14.dnd.su/class/88-bard/"
+    },
+    {
+      "id": "magical-secrets",
+      "name": "Magical Secrets",
+      "class": "bard",
+      "source": "PHB",
+      "level": 10,
       "subclass": null,
       "url": "https://5e14.dnd.su/class/88-bard/"
     },
@@ -4527,6 +4644,15 @@
       "class": "cleric",
       "source": "PHB",
       "level": 8,
+      "subclass": null,
+      "url": "https://5e14.dnd.su/class/89-cleric/"
+    },
+    {
+      "id": "divine-intervention",
+      "name": "Divine Intervention",
+      "class": "cleric",
+      "source": "PHB",
+      "level": 10,
       "subclass": null,
       "url": "https://5e14.dnd.su/class/89-cleric/"
     },
@@ -5350,6 +5476,15 @@
       "url": "https://5e14.dnd.su/class/90-druid/"
     },
     {
+      "id": "druid-circle-feature",
+      "name": "Druid Circle feature",
+      "class": "druid",
+      "source": "PHB",
+      "level": 10,
+      "subclass": null,
+      "url": "https://5e14.dnd.su/class/90-druid/"
+    },
+    {
       "id": "circle-of-the-land",
       "name": "Circle of the Land",
       "class": "druid",
@@ -5395,6 +5530,15 @@
       "url": "https://5e14.dnd.su/class/90-druid/"
     },
     {
+      "id": "natures-ward",
+      "name": "Nature's Ward",
+      "class": "druid",
+      "source": "PHB",
+      "level": 10,
+      "subclass": "land",
+      "url": "https://5e14.dnd.su/class/90-druid/"
+    },
+    {
       "id": "circle-of-the-moon",
       "name": "Circle of the Moon",
       "class": "druid",
@@ -5427,6 +5571,15 @@
       "class": "druid",
       "source": "PHB",
       "level": 6,
+      "subclass": "moon",
+      "url": "https://5e14.dnd.su/class/90-druid/"
+    },
+    {
+      "id": "elemental-wild-shape",
+      "name": "Elemental Wild Shape",
+      "class": "druid",
+      "source": "PHB",
+      "level": 10,
       "subclass": "moon",
       "url": "https://5e14.dnd.su/class/90-druid/"
     },
@@ -5472,6 +5625,15 @@
       "class": "druid",
       "source": "TCE",
       "level": 6,
+      "subclass": "spores",
+      "url": "https://5e14.dnd.su/class/90-druid/"
+    },
+    {
+      "id": "spreading-spores",
+      "name": "Spreading Spores",
+      "class": "druid",
+      "source": "TCE",
+      "level": 10,
       "subclass": "spores",
       "url": "https://5e14.dnd.su/class/90-druid/"
     },
@@ -5539,6 +5701,15 @@
       "url": "https://5e14.dnd.su/class/90-druid/"
     },
     {
+      "id": "twinkling-constellations",
+      "name": "Twinkling Constellations",
+      "class": "druid",
+      "source": "TCE",
+      "level": 10,
+      "subclass": "stars",
+      "url": "https://5e14.dnd.su/class/90-druid/"
+    },
+    {
       "id": "circle-of-wildfire",
       "name": "Circle of Wildfire",
       "class": "druid",
@@ -5575,6 +5746,15 @@
       "url": "https://5e14.dnd.su/class/90-druid/"
     },
     {
+      "id": "cauterizing-flames",
+      "name": "Cauterizing Flames",
+      "class": "druid",
+      "source": "TCE",
+      "level": 10,
+      "subclass": "wildfire",
+      "url": "https://5e14.dnd.su/class/90-druid/"
+    },
+    {
       "id": "circle-of-dreams",
       "name": "Circle of Dreams",
       "class": "druid",
@@ -5598,6 +5778,15 @@
       "class": "druid",
       "source": "XGE",
       "level": 6,
+      "subclass": "dreams",
+      "url": "https://5e14.dnd.su/class/90-druid/"
+    },
+    {
+      "id": "hidden-paths",
+      "name": "Hidden Paths",
+      "class": "druid",
+      "source": "XGE",
+      "level": 10,
       "subclass": "dreams",
       "url": "https://5e14.dnd.su/class/90-druid/"
     },
@@ -5634,6 +5823,15 @@
       "class": "druid",
       "source": "XGE",
       "level": 6,
+      "subclass": "shepherd",
+      "url": "https://5e14.dnd.su/class/90-druid/"
+    },
+    {
+      "id": "guardian-spirit",
+      "name": "Guardian Spirit",
+      "class": "druid",
+      "source": "XGE",
+      "level": 10,
       "subclass": "shepherd",
       "url": "https://5e14.dnd.su/class/90-druid/"
     },
@@ -5728,6 +5926,15 @@
       "url": "https://5e14.dnd.su/class/91-fighter/"
     },
     {
+      "id": "martial-archetype-feature",
+      "name": "Martial Archetype feature",
+      "class": "fighter",
+      "source": "PHB",
+      "level": 10,
+      "subclass": null,
+      "url": "https://5e14.dnd.su/class/91-fighter/"
+    },
+    {
       "id": "echo-knight",
       "name": "Echo Knight",
       "class": "fighter",
@@ -5760,6 +5967,15 @@
       "class": "fighter",
       "source": "EGW",
       "level": 7,
+      "subclass": "echo-knight",
+      "url": "https://5e14.dnd.su/class/91-fighter/"
+    },
+    {
+      "id": "shadow-martyr",
+      "name": "Shadow Martyr",
+      "class": "fighter",
+      "source": "EGW",
+      "level": 10,
       "subclass": "echo-knight",
       "url": "https://5e14.dnd.su/class/91-fighter/"
     },
@@ -5827,6 +6043,24 @@
       "url": "https://5e14.dnd.su/class/91-fighter/"
     },
     {
+      "id": "additional-maneuvers",
+      "name": "Additional Maneuvers",
+      "class": "fighter",
+      "source": "PHB",
+      "level": 10,
+      "subclass": "battle-master",
+      "url": "https://5e14.dnd.su/class/91-fighter/"
+    },
+    {
+      "id": "improved-combat-superiority-d10",
+      "name": "Improved Combat Superiority (d10)",
+      "class": "fighter",
+      "source": "PHB",
+      "level": 10,
+      "subclass": "battle-master",
+      "url": "https://5e14.dnd.su/class/91-fighter/"
+    },
+    {
       "id": "champion",
       "name": "Champion",
       "class": "fighter",
@@ -5850,6 +6084,15 @@
       "class": "fighter",
       "source": "PHB",
       "level": 7,
+      "subclass": "champion",
+      "url": "https://5e14.dnd.su/class/91-fighter/"
+    },
+    {
+      "id": "additional-fighting-style",
+      "name": "Additional Fighting Style",
+      "class": "fighter",
+      "source": "PHB",
+      "level": 10,
       "subclass": "champion",
       "url": "https://5e14.dnd.su/class/91-fighter/"
     },
@@ -5890,6 +6133,15 @@
       "url": "https://5e14.dnd.su/class/91-fighter/"
     },
     {
+      "id": "eldritch-strike",
+      "name": "Eldritch Strike",
+      "class": "fighter",
+      "source": "PHB",
+      "level": 10,
+      "subclass": "eldritch-knight",
+      "url": "https://5e14.dnd.su/class/91-fighter/"
+    },
+    {
       "id": "banneret",
       "name": "Purple Dragon Knight (Banneret)",
       "class": "fighter",
@@ -5922,6 +6174,15 @@
       "class": "fighter",
       "source": "SCAG",
       "level": 7,
+      "subclass": "banneret",
+      "url": "https://5e14.dnd.su/class/91-fighter/"
+    },
+    {
+      "id": "inspiring-surge",
+      "name": "Inspiring Surge",
+      "class": "fighter",
+      "source": "SCAG",
+      "level": 10,
       "subclass": "banneret",
       "url": "https://5e14.dnd.su/class/91-fighter/"
     },
@@ -5998,6 +6259,15 @@
       "url": "https://5e14.dnd.su/class/91-fighter/"
     },
     {
+      "id": "guarded-mind",
+      "name": "Guarded Mind",
+      "class": "fighter",
+      "source": "TCE",
+      "level": 10,
+      "subclass": "psi-warrior",
+      "url": "https://5e14.dnd.su/class/91-fighter/"
+    },
+    {
       "id": "rune-knight",
       "name": "Rune Knight",
       "class": "fighter",
@@ -6048,6 +6318,24 @@
       "class": "fighter",
       "source": "TCE",
       "level": 7,
+      "subclass": "rune-knight",
+      "url": "https://5e14.dnd.su/class/91-fighter/"
+    },
+    {
+      "id": "additional-rune-known",
+      "name": "Additional Rune Known",
+      "class": "fighter",
+      "source": "TCE",
+      "level": 10,
+      "subclass": "rune-knight",
+      "url": "https://5e14.dnd.su/class/91-fighter/"
+    },
+    {
+      "id": "great-stature",
+      "name": "Great Stature",
+      "class": "fighter",
+      "source": "TCE",
+      "level": 10,
       "subclass": "rune-knight",
       "url": "https://5e14.dnd.su/class/91-fighter/"
     },
@@ -6115,6 +6403,15 @@
       "url": "https://5e14.dnd.su/class/91-fighter/"
     },
     {
+      "id": "additional-arcane-shot-option",
+      "name": "Additional Arcane Shot Option",
+      "class": "fighter",
+      "source": "XGE",
+      "level": 10,
+      "subclass": "arcane-archer",
+      "url": "https://5e14.dnd.su/class/91-fighter/"
+    },
+    {
       "id": "cavalier",
       "name": "Cavalier",
       "class": "fighter",
@@ -6160,6 +6457,15 @@
       "url": "https://5e14.dnd.su/class/91-fighter/"
     },
     {
+      "id": "hold-the-line",
+      "name": "Hold the Line",
+      "class": "fighter",
+      "source": "XGE",
+      "level": 10,
+      "subclass": "cavalier",
+      "url": "https://5e14.dnd.su/class/91-fighter/"
+    },
+    {
       "id": "samurai",
       "name": "Samurai",
       "class": "fighter",
@@ -6192,6 +6498,15 @@
       "class": "fighter",
       "source": "XGE",
       "level": 7,
+      "subclass": "samurai",
+      "url": "https://5e14.dnd.su/class/91-fighter/"
+    },
+    {
+      "id": "tireless-spirit",
+      "name": "Tireless Spirit",
+      "class": "fighter",
+      "source": "XGE",
+      "level": 10,
       "subclass": "samurai",
       "url": "https://5e14.dnd.su/class/91-fighter/"
     },
@@ -6363,6 +6678,15 @@
       "class": "monk",
       "source": "PHB",
       "level": 9,
+      "subclass": null,
+      "url": "https://5e14.dnd.su/class/93-monk/"
+    },
+    {
+      "id": "purity-of-body",
+      "name": "Purity of Body",
+      "class": "monk",
+      "source": "PHB",
+      "level": 10,
       "subclass": null,
       "url": "https://5e14.dnd.su/class/93-monk/"
     },
@@ -6840,6 +7164,15 @@
       "class": "paladin",
       "source": "PHB",
       "level": 8,
+      "subclass": null,
+      "url": "https://5e14.dnd.su/class/94-paladin/"
+    },
+    {
+      "id": "aura-of-courage",
+      "name": "Aura of Courage",
+      "class": "paladin",
+      "source": "PHB",
+      "level": 10,
       "subclass": null,
       "url": "https://5e14.dnd.su/class/94-paladin/"
     },
@@ -7510,6 +7843,24 @@
       "url": "https://5e14.dnd.su/class/97-ranger/"
     },
     {
+      "id": "hide-in-plain-sight",
+      "name": "Hide in Plain Sight",
+      "class": "ranger",
+      "source": "PHB",
+      "level": 10,
+      "subclass": null,
+      "url": "https://5e14.dnd.su/class/97-ranger/"
+    },
+    {
+      "id": "natural-explorer-improvement",
+      "name": "Natural Explorer improvement",
+      "class": "ranger",
+      "source": "PHB",
+      "level": 10,
+      "subclass": null,
+      "url": "https://5e14.dnd.su/class/97-ranger/"
+    },
+    {
       "id": "drakewarden",
       "name": "Drakewarden",
       "class": "ranger",
@@ -7969,6 +8320,15 @@
       "url": "https://5e14.dnd.su/class/99-rogue/"
     },
     {
+      "id": "ability-score-improvement",
+      "name": "Ability Score Improvement",
+      "class": "rogue",
+      "source": "PHB",
+      "level": 10,
+      "subclass": null,
+      "url": "https://5e14.dnd.su/class/99-rogue/"
+    },
+    {
       "id": "arcane-trickster",
       "name": "Arcane Trickster",
       "class": "rogue",
@@ -8419,6 +8779,15 @@
       "url": "https://5e14.dnd.su/class/101-sorcerer/"
     },
     {
+      "id": "metamagic",
+      "name": "Metamagic",
+      "class": "sorcerer",
+      "source": "PHB",
+      "level": 10,
+      "subclass": null,
+      "url": "https://5e14.dnd.su/class/101-sorcerer/"
+    },
+    {
       "id": "lunar-sorcery",
       "name": "Lunar Sorcery",
       "class": "sorcerer",
@@ -8797,6 +9166,15 @@
       "url": "https://5e14.dnd.su/class/104-warlock/"
     },
     {
+      "id": "otherworldly-patron-feature",
+      "name": "Otherworldly Patron feature",
+      "class": "warlock",
+      "source": "PHB",
+      "level": 10,
+      "subclass": null,
+      "url": "https://5e14.dnd.su/class/104-warlock/"
+    },
+    {
       "id": "the-archfey",
       "name": "The Archfey",
       "class": "warlock",
@@ -8820,6 +9198,15 @@
       "class": "warlock",
       "source": "PHB",
       "level": 6,
+      "subclass": "archfey",
+      "url": "https://5e14.dnd.su/class/104-warlock/"
+    },
+    {
+      "id": "beguiling-defenses",
+      "name": "Beguiling Defenses",
+      "class": "warlock",
+      "source": "PHB",
+      "level": 10,
       "subclass": "archfey",
       "url": "https://5e14.dnd.su/class/104-warlock/"
     },
@@ -8851,6 +9238,15 @@
       "url": "https://5e14.dnd.su/class/104-warlock/"
     },
     {
+      "id": "fiendish-resilience",
+      "name": "Fiendish Resilience",
+      "class": "warlock",
+      "source": "PHB",
+      "level": 10,
+      "subclass": "fiend",
+      "url": "https://5e14.dnd.su/class/104-warlock/"
+    },
+    {
       "id": "the-great-old-one",
       "name": "The Great Old One",
       "class": "warlock",
@@ -8878,6 +9274,15 @@
       "url": "https://5e14.dnd.su/class/104-warlock/"
     },
     {
+      "id": "thought-shield",
+      "name": "Thought Shield",
+      "class": "warlock",
+      "source": "PHB",
+      "level": 10,
+      "subclass": "great-old-one",
+      "url": "https://5e14.dnd.su/class/104-warlock/"
+    },
+    {
       "id": "the-undying",
       "name": "The Undying",
       "class": "warlock",
@@ -8901,6 +9306,15 @@
       "class": "warlock",
       "source": "SCAG",
       "level": 6,
+      "subclass": "undying",
+      "url": "https://5e14.dnd.su/class/104-warlock/"
+    },
+    {
+      "id": "undying-nature",
+      "name": "Undying Nature",
+      "class": "warlock",
+      "source": "SCAG",
+      "level": 10,
       "subclass": "undying",
       "url": "https://5e14.dnd.su/class/104-warlock/"
     },
@@ -8950,6 +9364,15 @@
       "url": "https://5e14.dnd.su/class/104-warlock/"
     },
     {
+      "id": "grasping-tentacles",
+      "name": "Grasping Tentacles",
+      "class": "warlock",
+      "source": "TCE",
+      "level": 10,
+      "subclass": "fathomless",
+      "url": "https://5e14.dnd.su/class/104-warlock/"
+    },
+    {
       "id": "bottled-respite",
       "name": "Bottled Respite",
       "class": "warlock",
@@ -8995,6 +9418,15 @@
       "url": "https://5e14.dnd.su/class/104-warlock/"
     },
     {
+      "id": "sanctuary-vessel",
+      "name": "Sanctuary Vessel",
+      "class": "warlock",
+      "source": "TCE",
+      "level": 10,
+      "subclass": "genie",
+      "url": "https://5e14.dnd.su/class/104-warlock/"
+    },
+    {
       "id": "the-undead",
       "name": "The Undead",
       "class": "warlock",
@@ -9018,6 +9450,15 @@
       "class": "warlock",
       "source": "VRGR",
       "level": 6,
+      "subclass": "undead",
+      "url": "https://5e14.dnd.su/class/104-warlock/"
+    },
+    {
+      "id": "necrotic-husk",
+      "name": "Necrotic Husk",
+      "class": "warlock",
+      "source": "VRGR",
+      "level": 10,
       "subclass": "undead",
       "url": "https://5e14.dnd.su/class/104-warlock/"
     },
@@ -9058,6 +9499,15 @@
       "url": "https://5e14.dnd.su/class/104-warlock/"
     },
     {
+      "id": "celestial-resilience",
+      "name": "Celestial Resilience",
+      "class": "warlock",
+      "source": "XGE",
+      "level": 10,
+      "subclass": "celestial",
+      "url": "https://5e14.dnd.su/class/104-warlock/"
+    },
+    {
       "id": "the-hexblade",
       "name": "The Hexblade",
       "class": "warlock",
@@ -9090,6 +9540,15 @@
       "class": "warlock",
       "source": "XGE",
       "level": 6,
+      "subclass": "hexblade",
+      "url": "https://5e14.dnd.su/class/104-warlock/"
+    },
+    {
+      "id": "armor-of-hexes",
+      "name": "Armor of Hexes",
+      "class": "warlock",
+      "source": "XGE",
+      "level": 10,
       "subclass": "hexblade",
       "url": "https://5e14.dnd.su/class/104-warlock/"
     },
@@ -9148,6 +9607,15 @@
       "url": "https://5e14.dnd.su/class/105-wizard/"
     },
     {
+      "id": "arcane-tradition-feature",
+      "name": "Arcane Tradition feature",
+      "class": "wizard",
+      "source": "PHB",
+      "level": 10,
+      "subclass": null,
+      "url": "https://5e14.dnd.su/class/105-wizard/"
+    },
+    {
       "id": "chronurgy-magic",
       "name": "Chronurgy Magic",
       "class": "wizard",
@@ -9184,6 +9652,15 @@
       "url": "https://5e14.dnd.su/class/105-wizard/"
     },
     {
+      "id": "arcane-abeyance",
+      "name": "Arcane Abeyance",
+      "class": "wizard",
+      "source": "EGW",
+      "level": 10,
+      "subclass": "chronurgy",
+      "url": "https://5e14.dnd.su/class/105-wizard/"
+    },
+    {
       "id": "graviturgy-magic",
       "name": "Graviturgy Magic",
       "class": "wizard",
@@ -9207,6 +9684,15 @@
       "class": "wizard",
       "source": "EGW",
       "level": 6,
+      "subclass": "graviturgy",
+      "url": "https://5e14.dnd.su/class/105-wizard/"
+    },
+    {
+      "id": "violent-attraction",
+      "name": "Violent Attraction",
+      "class": "wizard",
+      "source": "EGW",
+      "level": 10,
       "subclass": "graviturgy",
       "url": "https://5e14.dnd.su/class/105-wizard/"
     },
@@ -9247,6 +9733,15 @@
       "url": "https://5e14.dnd.su/class/105-wizard/"
     },
     {
+      "id": "improved-abjuration",
+      "name": "Improved Abjuration",
+      "class": "wizard",
+      "source": "PHB",
+      "level": 10,
+      "subclass": "abjuration",
+      "url": "https://5e14.dnd.su/class/105-wizard/"
+    },
+    {
       "id": "school-of-conjuration",
       "name": "School of Conjuration",
       "class": "wizard",
@@ -9279,6 +9774,15 @@
       "class": "wizard",
       "source": "PHB",
       "level": 6,
+      "subclass": "conjuration",
+      "url": "https://5e14.dnd.su/class/105-wizard/"
+    },
+    {
+      "id": "focused-conjuration",
+      "name": "Focused Conjuration",
+      "class": "wizard",
+      "source": "PHB",
+      "level": 10,
       "subclass": "conjuration",
       "url": "https://5e14.dnd.su/class/105-wizard/"
     },
@@ -9319,6 +9823,15 @@
       "url": "https://5e14.dnd.su/class/105-wizard/"
     },
     {
+      "id": "the-third-eye",
+      "name": "The Third Eye",
+      "class": "wizard",
+      "source": "PHB",
+      "level": 10,
+      "subclass": "divination",
+      "url": "https://5e14.dnd.su/class/105-wizard/"
+    },
+    {
       "id": "school-of-enchantment",
       "name": "School of Enchantment",
       "class": "wizard",
@@ -9351,6 +9864,15 @@
       "class": "wizard",
       "source": "PHB",
       "level": 6,
+      "subclass": "enchantment",
+      "url": "https://5e14.dnd.su/class/105-wizard/"
+    },
+    {
+      "id": "split-enchantment",
+      "name": "Split Enchantment",
+      "class": "wizard",
+      "source": "PHB",
+      "level": 10,
       "subclass": "enchantment",
       "url": "https://5e14.dnd.su/class/105-wizard/"
     },
@@ -9391,6 +9913,15 @@
       "url": "https://5e14.dnd.su/class/105-wizard/"
     },
     {
+      "id": "empowered-evocation",
+      "name": "Empowered Evocation",
+      "class": "wizard",
+      "source": "PHB",
+      "level": 10,
+      "subclass": "evocation",
+      "url": "https://5e14.dnd.su/class/105-wizard/"
+    },
+    {
       "id": "school-of-illusion",
       "name": "School of Illusion",
       "class": "wizard",
@@ -9423,6 +9954,15 @@
       "class": "wizard",
       "source": "PHB",
       "level": 6,
+      "subclass": "illusion",
+      "url": "https://5e14.dnd.su/class/105-wizard/"
+    },
+    {
+      "id": "illusory-self",
+      "name": "Illusory Self",
+      "class": "wizard",
+      "source": "PHB",
+      "level": 10,
       "subclass": "illusion",
       "url": "https://5e14.dnd.su/class/105-wizard/"
     },
@@ -9463,6 +10003,15 @@
       "url": "https://5e14.dnd.su/class/105-wizard/"
     },
     {
+      "id": "inured-to-undeath",
+      "name": "Inured to Undeath",
+      "class": "wizard",
+      "source": "PHB",
+      "level": 10,
+      "subclass": "necromancy",
+      "url": "https://5e14.dnd.su/class/105-wizard/"
+    },
+    {
       "id": "school-of-transmutation",
       "name": "School of Transmutation",
       "class": "wizard",
@@ -9495,6 +10044,15 @@
       "class": "wizard",
       "source": "PHB",
       "level": 6,
+      "subclass": "transmutation",
+      "url": "https://5e14.dnd.su/class/105-wizard/"
+    },
+    {
+      "id": "shapechanger",
+      "name": "Shapechanger",
+      "class": "wizard",
+      "source": "PHB",
+      "level": 10,
       "subclass": "transmutation",
       "url": "https://5e14.dnd.su/class/105-wizard/"
     },
@@ -9544,6 +10102,15 @@
       "url": "https://5e14.dnd.su/class/105-wizard/"
     },
     {
+      "id": "song-of-defense",
+      "name": "Song of Defense",
+      "class": "wizard",
+      "source": "TCE",
+      "level": 10,
+      "subclass": "bladesinging",
+      "url": "https://5e14.dnd.su/class/105-wizard/"
+    },
+    {
       "id": "order-of-scribes",
       "name": "Order of Scribes",
       "class": "wizard",
@@ -9580,6 +10147,15 @@
       "url": "https://5e14.dnd.su/class/105-wizard/"
     },
     {
+      "id": "master-scrivener",
+      "name": "Master Scrivener",
+      "class": "wizard",
+      "source": "TCE",
+      "level": 10,
+      "subclass": "scribes",
+      "url": "https://5e14.dnd.su/class/105-wizard/"
+    },
+    {
       "id": "war-magic",
       "name": "War Magic",
       "class": "wizard",
@@ -9612,6 +10188,15 @@
       "class": "wizard",
       "source": "XGE",
       "level": 6,
+      "subclass": "war",
+      "url": "https://5e14.dnd.su/class/105-wizard/"
+    },
+    {
+      "id": "durable-magic",
+      "name": "Durable Magic",
+      "class": "wizard",
+      "source": "XGE",
+      "level": 10,
       "subclass": "war",
       "url": "https://5e14.dnd.su/class/105-wizard/"
     },
@@ -9729,6 +10314,15 @@
       "class": "artificer",
       "source": "TCE",
       "level": 9,
+      "subclass": null,
+      "url": "https://5e14.dnd.su/class/137-artificer/"
+    },
+    {
+      "id": "magic-item-adept",
+      "name": "Magic Item Adept",
+      "class": "artificer",
+      "source": "TCE",
+      "level": 10,
       "subclass": null,
       "url": "https://5e14.dnd.su/class/137-artificer/"
     },
@@ -24912,6 +25506,30 @@
       "lantern-of-revealing",
       "pipes-of-haunting",
       "ring-of-water-walking"
+    ],
+    "10": [
+      "boots-of-striding-and-springing",
+      "boots-of-the-winterlands",
+      "bracers-of-archery",
+      "brooch-of-shielding",
+      "cloak-of-protection",
+      "eyes-of-the-eagle",
+      "gauntlets-of-ogre-power",
+      "gloves-of-missile-snaring",
+      "gloves-of-swimming-and-climbing",
+      "hat-of-disguise",
+      "headband-of-intellect",
+      "helm-of-telepathy",
+      "medallion-of-thoughts",
+      "necklace-of-adaptation",
+      "periapt-of-wound-closure",
+      "pipes-of-the-sewers",
+      "quiver-of-ehlonna",
+      "ring-of-jumping",
+      "ring-of-mind-shielding",
+      "slippers-of-spider-climbing",
+      "ventilating-lungs",
+      "winged-boots"
     ]
   },
   "companions": [
@@ -28478,8 +29096,10 @@
     "poisonous-snake": "Ядовитая змея",
     "alchemy-jug": "Алхимический сосуд",
     "dark-shard-amulet": "Амулет тёмного осколка",
+    "brooch-of-shielding": "Брошь защиты",
     "bead-of-nourishment": "Бусина насыщения",
     "bottle-of-boundless-coffee": "Бутылка с бесконечным кофе",
+    "ventilating-lungs": "Вентилируемые легкие",
     "rope-of-climbing": "Верёвка лазания",
     "everbright-lantern": "Вечно горящий фонарь",
     "wand-of-magic-detection": "Волшебная палочка обнаружения магии",
@@ -28491,6 +29111,7 @@
     "breathing-bubble": "Дыхательный пузырь",
     "feather-token": "Жетон с перышком",
     "ersatz-eye": "Запасной глаз",
+    "boots-of-the-winterlands": "Заполярные сапоги",
     "shiftweave": "Изменяющаяся ткань",
     "enduring-spellbook": "Износостойкая книга заклинаний",
     "instrument-of-illusions": "Инструмент иллюзий",
@@ -28498,31 +29119,44 @@
     "sending-stones": "Камни послания",
     "pressure-capsule": "Капсула давления",
     "keycharm": "Ключ-брелок",
+    "quiver-of-ehlonna": "Колчан Элонны",
+    "ring-of-mind-shielding": "Кольцо защиты разума",
+    "ring-of-jumping": "Кольцо прыжков",
     "ring-of-water-walking": "Кольцо хождения по воде",
     "charlatans-die": "Кость шарлатана",
     "moodmark-paint": "Краска узоров настроения",
     "tankard-of-plenty": "Кружка изобилия",
     "tankard-of-sobriety": "Кружка трезвости",
+    "winged-boots": "Крылатые сапоги",
+    "periapt-of-wound-closure": "Медальон затягивающихся ран",
+    "medallion-of-thoughts": "Медальон мыслей",
     "clockwork-amulet": "Механистический амулет",
     "coin-of-delving": "Монета спуска",
     "voting-kit": "Набор для голосования",
+    "bracers-of-archery": "Наручи стрельбы из лука",
     "unbreakable-arrow": "Несломимая стрела",
     "wand-sheath": "Ножны волшебной палочки",
     "goggles-of-night": "Ночные очки",
+    "necklace-of-adaptation": "Ожерелье адаптации",
     "bead-of-refreshment": "Освежающая бусина",
     "spellshard": "Осколок чар",
     "cleansing-stone": "Очищающий камень",
+    "eyes-of-the-eagle": "Очки орлиного зрения",
     "eyes-of-charming": "Очки очарования",
     "wand-of-pyrotechnics": "Палочка пиротехники",
     "wand-of-smiles": "Палочка улыбок",
     "wand-of-scowls": "Палочка хмурых взглядов",
     "perfume-of-bewitching": "Парфюм очарования",
     "gloves-of-thievery": "Перчатки воровства",
+    "gloves-of-missile-snaring": "Перчатки ловли снарядов",
+    "gloves-of-swimming-and-climbing": "Перчатки плавания и лазания",
     "scribes-pen": "Писчее перо",
+    "cloak-of-protection": "Плащ защиты",
     "cloak-of-many-fashions": "Плащ множества стилей",
     "cloak-of-the-manta-ray": "Плащ ската",
     "lock-of-trickery": "Плутовской замок",
     "cuddly-strixhaven-mascot": "Плюшевый талисман Стриксхейвена",
+    "headband-of-intellect": "Повязка интеллекта",
     "spyglass-of-clairvoyance": "Подзорная труба ясновидения",
     "staff-of-birdcalls": "Посох птичьего щебета",
     "staff-of-adornment": "Посох украшения",
@@ -28531,9 +29165,12 @@
     "cloak-of-billowing": "Развевающийся плащ",
     "horn-of-silent-alarm": "Рог беззвучного сигнала",
     "ruby-of-the-war-mage": "Рубин боевого мага",
+    "gauntlets-of-ogre-power": "Рукавицы силы огра",
     "clothes-of-mending": "Самочинящаяся одежда",
     "boots-of-false-tracks": "Сапоги ложных следов",
+    "boots-of-striding-and-springing": "Сапоги ходьбы и прыжков",
     "candle-of-the-deep": "Свеча глубин",
+    "pipes-of-the-sewers": "Свирель канализации",
     "pipes-of-haunting": "Свирель ужаса",
     "pole-of-collapsing": "Складной шест",
     "ear-horn-of-hearing": "Слуховой рог",
@@ -28550,11 +29187,14 @@
     "veterans-cane": "Трость ветерана",
     "pipe-of-remembrance": "Трубка воспоминаний",
     "pipe-of-smoke-monsters": "Трубка дымных чудовищ",
+    "slippers-of-spider-climbing": "Туфли паука",
     "hewards-handy-spice-pouch": "Удобный мешочек специй Хеварда",
     "lantern-of-revealing": "Фонарь обнаружения",
+    "hat-of-disguise": "Шапка маскировки",
     "cap-of-water-breathing": "Шапка подводного дыхания",
     "orb-of-gonging": "Шар с гонгом",
     "pole-of-angling": "Шест рыболовства",
+    "helm-of-telepathy": "Шлем телепатии",
     "dread-helm": "Шлем ужаса",
     "hat-of-wizardry": "Шляпа волшебства",
     "hat-of-vermin": "Шляпа вредителей",
@@ -28864,8 +29504,10 @@
     "poisonous-snake": "https://5e14.dnd.su/bestiary/416-poisonous-snake/",
     "alchemy-jug": "https://5e14.dnd.su/items/2-alchemy-jug/",
     "dark-shard-amulet": "https://5e14.dnd.su/items/392-dark-shard-amulet/",
+    "brooch-of-shielding": "https://5e14.dnd.su/items/277-brooch-of-shielding/",
     "bead-of-nourishment": "https://5e14.dnd.su/items/393-bead-of-nourishment/",
     "bottle-of-boundless-coffee": "https://5e14.dnd.su/items/3161-bottle-of-boundless-coffee/",
+    "ventilating-lungs": "https://5e14.dnd.su/items/2270-ventilating-lungs/",
     "rope-of-climbing": "https://5e14.dnd.su/items/13-rope-of-climbing/",
     "everbright-lantern": "https://5e14.dnd.su/items/2255-everbright-lantern/",
     "wand-of-magic-detection": "https://5e14.dnd.su/items/19-wand-of-magic-detection/",
@@ -28877,6 +29519,7 @@
     "breathing-bubble": "https://5e14.dnd.su/items/2280-breathing-bubble/",
     "feather-token": "https://5e14.dnd.su/items/2256-feather-token/",
     "ersatz-eye": "https://5e14.dnd.su/items/399-ersatz-eye/",
+    "boots-of-the-winterlands": "https://5e14.dnd.su/items/53-boots-of-the-winterlands/",
     "shiftweave": "https://5e14.dnd.su/items/2258-shiftweave/",
     "enduring-spellbook": "https://5e14.dnd.su/items/400-enduring-spellbook/",
     "instrument-of-illusions": "https://5e14.dnd.su/items/401-instrument-of-illusions/",
@@ -28884,31 +29527,44 @@
     "sending-stones": "https://5e14.dnd.su/items/84-sending-stones/",
     "pressure-capsule": "https://5e14.dnd.su/items/2365-pressure-capsule/",
     "keycharm": "https://5e14.dnd.su/items/2259-keycharm/",
+    "quiver-of-ehlonna": "https://5e14.dnd.su/items/92-quiver-of-ehlonna/",
+    "ring-of-mind-shielding": "https://5e14.dnd.su/items/95-ring-of-mind-shielding/",
+    "ring-of-jumping": "https://5e14.dnd.su/items/104-ring-of-jumping/",
     "ring-of-water-walking": "https://5e14.dnd.su/items/113-ring-of-water-walking/",
     "charlatans-die": "https://5e14.dnd.su/items/404-charlatans-die/",
     "moodmark-paint": "https://5e14.dnd.su/items/2166-moodmark-paint/",
     "tankard-of-plenty": "https://5e14.dnd.su/items/2328-tankard-of-plenty/",
     "tankard-of-sobriety": "https://5e14.dnd.su/items/405-tankard-of-sobriety/",
+    "winged-boots": "https://5e14.dnd.su/items/117-winged-boots/",
+    "periapt-of-wound-closure": "https://5e14.dnd.su/items/137-periapt-of-wound-closure/",
+    "medallion-of-thoughts": "https://5e14.dnd.su/items/140-medallion-of-thoughts/",
     "clockwork-amulet": "https://5e14.dnd.su/items/406-clockwork-amulet/",
     "coin-of-delving": "https://5e14.dnd.su/items/2282-coin-of-delving/",
     "voting-kit": "https://5e14.dnd.su/items/2137-voting-kit/",
+    "bracers-of-archery": "https://5e14.dnd.su/items/152-bracers-of-archery/",
     "unbreakable-arrow": "https://5e14.dnd.su/items/407-unbreakable-arrow/",
     "wand-sheath": "https://5e14.dnd.su/items/2261-wand-sheath/",
     "goggles-of-night": "https://5e14.dnd.su/items/154-goggles-of-night/",
+    "necklace-of-adaptation": "https://5e14.dnd.su/items/156-necklace-of-adaptation/",
     "bead-of-refreshment": "https://5e14.dnd.su/items/409-bead-of-refreshment/",
     "spellshard": "https://5e14.dnd.su/items/2262-spellshard/",
     "cleansing-stone": "https://5e14.dnd.su/items/2263-cleansing-stone/",
+    "eyes-of-the-eagle": "https://5e14.dnd.su/items/163-eyes-of-the-eagle/",
     "eyes-of-charming": "https://5e14.dnd.su/items/164-eyes-of-charming/",
     "wand-of-pyrotechnics": "https://5e14.dnd.su/items/411-wand-of-pyrotechnics/",
     "wand-of-smiles": "https://5e14.dnd.su/items/412-wand-of-smiles/",
     "wand-of-scowls": "https://5e14.dnd.su/items/413-wand-of-scowls/",
     "perfume-of-bewitching": "https://5e14.dnd.su/items/414-perfume-of-bewitching/",
     "gloves-of-thievery": "https://5e14.dnd.su/items/168-gloves-of-thievery/",
+    "gloves-of-missile-snaring": "https://5e14.dnd.su/items/169-gloves-of-missile-snaring/",
+    "gloves-of-swimming-and-climbing": "https://5e14.dnd.su/items/170-gloves-of-swimming-and-climbing/",
     "scribes-pen": "https://5e14.dnd.su/items/2264-scribes-pen/",
+    "cloak-of-protection": "https://5e14.dnd.su/items/171-cloak-of-protection/",
     "cloak-of-many-fashions": "https://5e14.dnd.su/items/415-cloak-of-many-fashions/",
     "cloak-of-the-manta-ray": "https://5e14.dnd.su/items/175-cloak-of-the-manta-ray/",
     "lock-of-trickery": "https://5e14.dnd.su/items/416-lock-of-trickery/",
     "cuddly-strixhaven-mascot": "https://5e14.dnd.su/items/3162-cuddly-strixhaven-mascot/",
+    "headband-of-intellect": "https://5e14.dnd.su/items/178-headband-of-intellect/",
     "spyglass-of-clairvoyance": "https://5e14.dnd.su/items/2139-spyglass-of-clairvoyance/",
     "staff-of-birdcalls": "https://5e14.dnd.su/items/417-staff-of-birdcalls/",
     "staff-of-adornment": "https://5e14.dnd.su/items/418-staff-of-adornment/",
@@ -28917,9 +29573,12 @@
     "cloak-of-billowing": "https://5e14.dnd.su/items/420-cloak-of-billowing/",
     "horn-of-silent-alarm": "https://5e14.dnd.su/items/421-horn-of-silent-alarm/",
     "ruby-of-the-war-mage": "https://5e14.dnd.su/items/422-ruby-of-the-war-mage/",
+    "gauntlets-of-ogre-power": "https://5e14.dnd.su/items/203-gauntlets-of-ogre-power/",
     "clothes-of-mending": "https://5e14.dnd.su/items/423-clothes-of-mending/",
     "boots-of-false-tracks": "https://5e14.dnd.su/items/424-boots-of-false-tracks/",
+    "boots-of-striding-and-springing": "https://5e14.dnd.su/items/206-boots-of-striding-and-springing/",
     "candle-of-the-deep": "https://5e14.dnd.su/items/426-candle-of-the-deep/",
+    "pipes-of-the-sewers": "https://5e14.dnd.su/items/208-pipes-of-the-sewers/",
     "pipes-of-haunting": "https://5e14.dnd.su/items/209-pipes-of-haunting/",
     "pole-of-collapsing": "https://5e14.dnd.su/items/427-pole-of-collapsing/",
     "ear-horn-of-hearing": "https://5e14.dnd.su/items/428-ear-horn-of-hearing/",
@@ -28936,11 +29595,14 @@
     "veterans-cane": "https://5e14.dnd.su/items/433-veterans-cane/",
     "pipe-of-remembrance": "https://5e14.dnd.su/items/2367-pipe-of-remembrance/",
     "pipe-of-smoke-monsters": "https://5e14.dnd.su/items/434-pipe-of-smoke-monsters/",
+    "slippers-of-spider-climbing": "https://5e14.dnd.su/items/239-slippers-of-spider-climbing/",
     "hewards-handy-spice-pouch": "https://5e14.dnd.su/items/435-hewards-handy-spice-pouch/",
     "lantern-of-revealing": "https://5e14.dnd.su/items/244-lantern-of-revealing/",
+    "hat-of-disguise": "https://5e14.dnd.su/items/248-hat-of-disguise/",
     "cap-of-water-breathing": "https://5e14.dnd.su/items/249-cap-of-water-breathing/",
     "orb-of-gonging": "https://5e14.dnd.su/items/2452-orb-of-gonging/",
     "pole-of-angling": "https://5e14.dnd.su/items/436-pole-of-angling/",
+    "helm-of-telepathy": "https://5e14.dnd.su/items/252-helm-of-telepathy/",
     "dread-helm": "https://5e14.dnd.su/items/437-dread-helm/",
     "hat-of-wizardry": "https://5e14.dnd.su/items/438-hat-of-wizardry/",
     "hat-of-vermin": "https://5e14.dnd.su/items/439-hat-of-vermin/",
