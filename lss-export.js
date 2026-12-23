@@ -57,6 +57,58 @@
     'hold-person':'65d3c16cf3d820fa1add44f1','enhance-ability':'65d3c16ef3d820fa1add465d','calm-emotions':'65d3c16cf3d820fa1add4537',
     'spike-growth':'65d3c16af3d820fa1add433f'
   };
+  // The same for the 141 SRD 2024 spells of circles 0-2 (verified 2026-12-22). Ids of the two catalogues never coincide, and a sheet gets only the
+  // ids of its own edition. 20 spells of the 2024 Player's Handbook have no official card: they stay in the sheet text.
+  const SPELL_IDS_2024 = {
+    'poison-spray':'698197b2a5dc6923c7028a63','true-strike':'698197b3a5dc6923c7028a7f','acid-splash':'698197b6a5dc6923c7028ae8',
+    druidcraft:'698197baa5dc6923c7028b82',elementalism:'698197bca5dc6923c7028bcf','starry-wisp':'698197bfa5dc6923c7028c23',
+    'chill-touch':'698197c5a5dc6923c7028cfc','ray-of-frost':'698197c5a5dc6923c7028d03','mage-hand':'698197c7a5dc6923c7028d3b',
+    'minor-illusion':'698197c8a5dc6923c7028d50',prestidigitation:'698197c9a5dc6923c7028d88',guidance:'698197cba5dc6923c7028dce',
+    'fire-bolt':'698197cfa5dc6923c7028e4c','dancing-lights':'698197d5a5dc6923c7028f17','eldritch-blast':'698197daa5dc6923c7028faa',
+    mending:'698197daa5dc6923c7028fb1',light:'698197e3a5dc6923c70290ec','sacred-flame':'698197e4a5dc6923c7029108',
+    'produce-flame':'698197e9a5dc6923c70291b0',message:'698197eaa5dc6923c70291d3',resistance:'698197eaa5dc6923c70291da',
+    'spare-the-dying':'698197eba5dc6923c70291e1',thaumaturgy:'698197eda5dc6923c7029220','sorcerous-burst':'698197f3a5dc6923c70292f9',
+    shillelagh:'698197f4a5dc6923c7029307','shocking-grasp':'698197f4a5dc6923c7029315','vicious-mockery':'698197f5a5dc6923c702932a',
+    'hellish-rebuke':'698197afa5dc6923c7028a01','tashas-hideous-laughter':'698197b0a5dc6923c7028a32',bless:'698197b0a5dc6923c7028a39',
+    'divine-smite':'698197b0a5dc6923c7028a40','magic-missile':'698197b4a5dc6923c7028aa9',heroism:'698197b7a5dc6923c7028b20',
+    thunderwave:'698197b8a5dc6923c7028b3c','dissonant-whispers':'698197b9a5dc6923c7028b5f',goodberry:'698197baa5dc6923c7028b6d',
+    'animal-friendship':'698197baa5dc6923c7028b7b','searing-smite':'698197bba5dc6923c7028ba5','protection-from-evil-and-good':'698197bea5dc6923c7028c00',
+    'disguise-self':'698197c0a5dc6923c7028c54','illusory-script':'698197c1a5dc6923c7028c69','cure-wounds':'698197c2a5dc6923c7028c8c',
+    'healing-word':'698197c2a5dc6923c7028c93','ice-knife':'698197c6a5dc6923c7028d0a','false-life':'698197c6a5dc6923c7028d1f',
+    'ray-of-sickness':'698197c7a5dc6923c7028d2d','mage-armor':'698197c7a5dc6923c7028d42',grease:'698197c8a5dc6923c7028d5e',
+    'hunters-mark':'698197caa5dc6923c7028dab','divine-favor':'698197caa5dc6923c7028db2','inflict-wounds':'698197cba5dc6923c7028dc0',
+    'guiding-bolt':'698197cba5dc6923c7028dc7','unseen-servant':'698197cca5dc6923c7028ddc','silent-image':'698197cca5dc6923c7028de3',
+    'fog-cloud':'698197cda5dc6923c7028dff','detect-evil-and-good':'698197cda5dc6923c7028e0d','detect-magic':'698197cda5dc6923c7028e1b',
+    'detect-poison-and-disease':'698197cea5dc6923c7028e29',identify:'698197d0a5dc6923c7028e7d',entangle:'698197d1a5dc6923c7028e84',
+    'ensnaring-strike':'698197d1a5dc6923c7028e8b','purify-food-and-drink':'698197d2a5dc6923c7028eb5','tensers-floating-disk':'698197d3a5dc6923c7028eca',
+    'feather-fall':'698197d4a5dc6923c7028ef4','comprehend-languages':'698197d8a5dc6923c7028f80',bane:'698197d8a5dc6923c7028f87',
+    'expeditious-retreat':'698197d9a5dc6923c7028fa3','charm-person':'698197daa5dc6923c7028fc6','find-familiar':'698197dca5dc6923c702900c',
+    command:'698197dda5dc6923c7029021',jump:'698197dfa5dc6923c7029060','burning-hands':'698197e0a5dc6923c702907c',
+    'speak-with-animals':'698197e1a5dc6923c7029098',hex:'698197e4a5dc6923c702910f',alarm:'698197e4a5dc6923c7029116',
+    longstrider:'698197e6a5dc6923c702914e','create-or-destroy-water':'698197e9a5dc6923c70291a2',sleep:'698197eaa5dc6923c70291cc',
+    sanctuary:'698197efa5dc6923c7029274','faerie-fire':'698197f2a5dc6923c70292c8','chromatic-orb':'698197f2a5dc6923c70292dd',
+    'color-spray':'698197f3a5dc6923c70292e4',shield:'698197f4a5dc6923c702931c','shield-of-faith':'698197f5a5dc6923c7029323',
+    'pass-without-trace':'699198d55cdd824d27d668ef','continual-flame':'698197b3a5dc6923c7028a86','see-invisibility':'698197b3a5dc6923c7028a8d',
+    suggestion:'698197b3a5dc6923c7028a94','magic-weapon':'698197b4a5dc6923c7028ab0','arcane-lock':'698197b5a5dc6923c7028abe',
+    'magic-mouth':'698197b5a5dc6923c7028ad3',augury:'698197b7a5dc6923c7028b0b',barkskin:'698197baa5dc6923c7028b89',
+    'dragons-breath':'698197bba5dc6923c7028b90','animal-messenger':'698197bca5dc6923c7028bb3',enthrall:'698197bea5dc6923c7028bf9',
+    'protection-from-poison':'698197bfa5dc6923c7028c15','warding-bond':'698197bfa5dc6923c7028c1c','mirror-image':'698197bfa5dc6923c7028c31',
+    'alter-self':'698197c1a5dc6923c7028c70','prayer-of-healing':'698197c2a5dc6923c7028c9a','melfs-acid-arrow':'698197c3a5dc6923c7028cb6',
+    levitate:'698197c5a5dc6923c7028cee',moonbeam:'698197c6a5dc6923c7028d26','nystuls-magic-aura':'698197c7a5dc6923c7028d34',
+    'zone-of-truth':'698197caa5dc6923c7028d96',invisibility:'698197cba5dc6923c7028dd5','lesser-restoration':'698197cca5dc6923c7028df1',
+    darkvision:'698197cca5dc6923c7028df8','find-traps':'698197cda5dc6923c7028e14','detect-thoughts':'698197cea5dc6923c7028e22',
+    'flame-blade':'698197cfa5dc6923c7028e45','scorching-ray':'698197d0a5dc6923c7028e76','ray-of-enfeeblement':'698197d1a5dc6923c7028e99',
+    'hold-person':'698197d2a5dc6923c7028ebc',web:'698197d3a5dc6923c7028ed1','spider-climb':'698197d3a5dc6923c7028ed8',
+    'locate-animals-or-plants':'698197d6a5dc6923c7028f3a','locate-object':'698197d6a5dc6923c7028f41',aid:'698197d8a5dc6923c7028f79',
+    'gust-of-wind':'698197d9a5dc6923c7028f8e','gentle-repose':'698197d9a5dc6923c7028f9c','spiritual-weapon':'698197dba5dc6923c7028fd4',
+    'find-steed':'698197dca5dc6923c7029005','flaming-sphere':'698197e0a5dc6923c7029075',shatter:'698197e0a5dc6923c7029091',
+    'heat-metal':'698197e1a5dc6923c70290ad',blur:'698197e1a5dc6923c70290b4','phantasmal-force':'698197e4a5dc6923c702911d',
+    'shining-smite':'698197e6a5dc6923c7029147','blindness-deafness':'698197e6a5dc6923c7029155','calm-emotions':'698197eba5dc6923c70291e8',
+    knock:'698197eca5dc6923c7029212',silence:'698197eea5dc6923c702925f','misty-step':'698197efa5dc6923c7029266',
+    darkness:'698197efa5dc6923c702926d','enlarge-reduce':'698197f0a5dc6923c7029282','mind-spike':'698197f0a5dc6923c702929e',
+    'enhance-ability':'698197f1a5dc6923c70292b3','rope-trick':'698197f2a5dc6923c70292cf','spike-growth':'698197f4a5dc6923c702930e'
+  };
+  const spellCardIds = edition => String(edition) === '2024' ? SPELL_IDS_2024 : SPELL_IDS;
   const field = (name, value = '') => ({name,value:value ?? ''});
   const list = value => Array.isArray(value) ? value : [];
   const valueLabel = value => typeof value === 'string' ? value : value?.label || value?.name || value?.id || '';
@@ -79,8 +131,7 @@
   function buildLssExport(character, labels = {}, derived = {}, options = {}) {
     if(options.progressionErrors?.length)throw new Error(options.progressionErrors[0].message);
     const edition = options.edition === '2024' ? '2024' : '2014';
-    // Known card ids belong to the 2014 catalogue: a 2024 sheet lists its spells as text instead of pointing at cards of the other edition.
-    const cardIds = edition === '2014' ? SPELL_IDS : {};
+    const cardIds = spellCardIds(edition);
     const p = derived.proficiencies || {};
     const abilities = derived.abilities || character.abilities || {};
     const classes=list(options.classes);
@@ -91,7 +142,7 @@
     const subclasses=list(options.subclasses).filter(s=>s?.label || s?.name);
     const subclassText=multiclass&&subclasses.length
       ? subclasses.map(s=>`${classes.find(c=>c.id===s.classId)?.label || s.classId}: ${s.label || s.name}`).join(' / ')
-      : labels.subclass || options.subclass?.label || '';
+      : labels.subclass || options.subclass?.label || (edition==='2024'&&subclasses[0]?.label) || '';
     const infoValues = {charClass:classText, charSubclass:subclassText, level:derived.level || character.level || 1,
       background:labels.background || character.background,playerName:character.playerName || '',
       race:[labels.race || character.race, labels.subrace].filter(Boolean).join(' — '),alignment:labels.alignment || character.alignment || '',experience:0};
@@ -106,7 +157,7 @@
         const id=name.replaceAll(' ','_');
         return [name,{baseStat,name,isProf:list(p.expertise).includes(id) ? 2 : list(p.skills).includes(id) ? 1 : 0}];
       })),
-      vitality:{'hp-dice-current':{value:character.level || 1},'hp-dice-multi':{},darkvision:{value:derived.darkvision || 0},
+      vitality:{'hp-dice-current':{value:edition==='2024'?infoValues.level:character.level || 1},'hp-dice-multi':{},darkvision:{value:derived.darkvision || 0},
         'hp-max':{value:derived.hp ?? derived.maxHp ?? 0},'hp-current':{value:derived.hp ?? derived.maxHp ?? 0},'hp-temp':{value:0},
         'hit-die':{value:derived.hitDie ? `d${String(derived.hitDie).replace(/^d/,'')}` : ''},ac:{value:derived.ac ?? derived.armorClass ?? 10},
         speed:{value:derived.speed ?? 30},isDying:false,deathFails:0,deathSuccesses:0},
@@ -124,7 +175,11 @@
     }
     for(const item of list(options.skillBonuses)) {
       const name=item.skill.replaceAll('_',' ');
-      if(data.skills[name]) data.bonuses.push({id:`bonus-creator-skill-${name.replaceAll(' ','-')}`,label:item.label,target:`skill.${name}`,expr:String(item.value),source:{kind:'user'}});
+      if(!data.skills[name]) continue;
+      // 2024 orders of two classes may add to the same skill: both bonuses stay, under distinct ids.
+      let id=`bonus-creator-skill-${name.replaceAll(' ','-')}`;
+      for(let n=2;edition==='2024'&&data.bonuses.some(b=>b.id===id);n++) id=`bonus-creator-skill-${name.replaceAll(' ','-')}-${n}`;
+      data.bonuses.push({id,label:item.label,target:`skill.${name}`,expr:String(item.value),source:{kind:'user'}});
     }
     if(pools.length>1) {
       data.vitality['hit-die'].value='multiclass';
@@ -168,19 +223,30 @@
     const spellLines=list(options.spells).map(spell=>{
       const stat=ABILITIES[spell.ability],modifier=stat?Math.floor((data.stats[stat].score-10)/2):null;
       const castingText=stat?`; ${ABILITY_NAMES[spell.ability]}, Сл ${8+data.proficiency+modifier}, атака ${formatBonus(data.proficiency+modifier)}`:'';
-      return `${spell.label || spell.name || spell.id} (${spell.level===0?'заговор':`${spell.level}-й уровень`}; ${spell.source || ''}; ${{cantrip:'заговор',known:'известно',prepared:'подготовлено',spellbook:'книга заклинаний',racial:edition==='2014'?'расовое':'от вида',ritual:'ритуал',feat:'черта',...(edition==='2014'?{}:{invocation:'воззвание'})}[spell.status] || spell.status || ''}${castingText}${spell.level===0&&cantripRows.has(spell.id+':'+spell.ability)?`; ${effectText(cantripRows.get(spell.id+':'+spell.ability))}`:''})${spell.usage?` — ${spell.usage}`:''}${cardIds[spell.id]?'':edition==='2024'?' — карточку добавьте вручную':' — карточки нет в каталоге LSS, добавьте вручную'}`;
+      // 2024 only: a class spell without its own source names the class, an always prepared one says so.
+      const source=spell.source || (edition==='2024'&&classes.find(c=>c.id===spell.classId)?.label) || '';
+      const usage=spell.usage || (edition==='2024'&&spell.status==='prepared'&&spell.limitExempt?'Всегда подготовлено':'');
+      return `${spell.label || spell.name || spell.id} (${spell.level===0?'заговор':`${spell.level}-й уровень`}; ${source}; ${{cantrip:'заговор',known:'известно',prepared:'подготовлено',spellbook:'книга заклинаний',racial:edition==='2014'?'расовое':'от вида',ritual:'ритуал',feat:'черта',...(edition==='2014'?{}:{invocation:'воззвание',feature:'умение'})}[spell.status] || spell.status || ''}${castingText}${spell.level===0&&cantripRows.has(spell.id+':'+spell.ability)?`; ${effectText(cantripRows.get(spell.id+':'+spell.ability))}`:''})${usage?` — ${usage}`:''}${cardIds[spell.id]?'':' — карточки нет в каталоге LSS, добавьте вручную'}`;
     });
     data.text.attacks=richText([...attacks.filter(a=>!noRoll(a)).map(a=>a.cantrip?cantripLine(a):`${a.label || a.name}: атака ${formatBonus(a.attackBonus || 0)}, урон ${a.damage} ${DAMAGE[a.type] || a.type || ''}${a.notes?.length?`; ${a.notes.join('; ')}`:''}`),...spellLines]);
     const casting=options.spellcasting;
     if(casting && ABILITIES[casting.ability]) {
       data.spellsInfo.base={name:'base',code:ABILITIES[casting.ability],value:ABILITY_NAMES[casting.ability]};
-      data.spellsInfo.available={classes:multiclass?list(options.spellcastingByClass).map(c=>c.classId):[character.class]};
+      const casters=list(options.spellcastingByClass).map(c=>c.classId);
+      // LSS takes the kind of caster from the first class of the list and shows a spellbook only for a wizard.
+      if(edition==='2024'&&multiclass) casters.sort((a,b)=>Number(b==='wizard')-Number(a==='wizard'));
+      data.spellsInfo.available={classes:multiclass?casters:[character.class]};
       const tiers=casting.slotTiers|| (casting.slotRecovery!=='short-rest'?{[casting.slotLevel||1]:casting.slots}:{});
       for(const [level,count]of Object.entries(tiers))if(count)data.spells[`slots-${level}`]={value:count};
       const pact=casting.pactSlots||(casting.slotRecovery==='short-rest'?{level:casting.slotLevel||1,count:casting.slots}:null);
       if(pact?.count)data.spellsPact[`slots-${pact.level}`]={value:pact.count};
       const text=[...Object.entries(tiers).filter(([,n])=>n).map(([level,count])=>`${count} × ${level}-й круг (долгий отдых)`),pact?.count?`${pact.count} × ${pact.level}-й круг (короткий отдых)`:null].filter(Boolean).join('; ');
       if(text)data.text.attacks.value.data.content.push(...richText(['Ячейки: '+text+'.']).value.data.content);
+    }
+    // 2024: a hero without a casting class still casts from a feat or species. LSS computes the DC from the base ability, so it is written when all these spells share one.
+    if(!casting && edition==='2024') {
+      const abilities=[...new Set(list(options.spells).map(spell=>spell.ability).filter(id=>ABILITIES[id]))];
+      if(abilities.length===1) data.spellsInfo.base={name:'base',code:ABILITIES[abilities[0]],value:ABILITY_NAMES[abilities[0]]};
     }
     if(multiclass) {
       for(const c of list(options.spellcastingByClass)) {
@@ -196,22 +262,27 @@
     if(nativeSpells.length) data.spellsInfo.available={...(data.spellsInfo.available || {}),spells:spellIds(nativeSpells)};
     // Native manual grants survive LSS's automatic wizard recalculation and do not
     // consume class cantrip/preparation limits. Keep each spell's casting ability.
-    const exempt=s=>multiclass||s.limitExempt||['racial','ritual','feat'].includes(s.status);
+    // 2024: LSS shows a grant as «always prepared», so a book spell that is not prepared is never one.
+    const exempt=s=>(multiclass&&!(edition==='2024'&&s.status==='spellbook'))||s.limitExempt||['racial','ritual','feat'].includes(s.status);
     const granted=spellIds(nativeSpells.filter(exempt)).map(id=>({id,source:'manual'}));
     const duplicateAbilities=new Map();
     for(const s of nativeSpells) {const abilities=duplicateAbilities.get(s.id)||new Set();if(s.ability)abilities.add(s.ability);duplicateAbilities.set(s.id,abilities);}
     if([...duplicateAbilities.values()].some(a=>a.size>1))data.text.attacks.value.data.content.push(...richText(['Одно заклинание известно от нескольких классов: нативная карточка LSS хранит одну характеристику; все классовые варианты, Сл и атаки перечислены выше. Для другого варианта настройте отдельную карточку вручную.']).value.data.content);
     const wizardBook=multiclass?list(options.spellcastingByClass).filter(c=>c.classId==='wizard').flatMap(c=>list(c.spellbook)):[];
     data.spellsInfo.abilities={};
-    for(const spell of nativeSpells) {
+    // 2024: species and feat spells may also be cast with slots. LSS forbids slots for a `slotless` card, so only spells that no source of the hero
+    // can cast with a slot get there. A levelled hero lists species and feats first: the card takes the ability of the class.
+    const slotless=edition==='2024'?s=>nativeSpells.every(o=>o.id!==s.id||o.slotless||o.status==='ritual'):s=>s.slotless||['racial','ritual','feat'].includes(s.status);
+    for(const spell of edition==='2024'?[...nativeSpells.filter(s=>s.classId),...nativeSpells]:nativeSpells) {
       const id=cardIds[spell.id];
       if(ABILITIES[spell.ability]&&!data.spellsInfo.abilities[id]) data.spellsInfo.abilities[id]=ABILITIES[spell.ability];
     }
     return [{jsonType:'character',version:'2',edition,sheetEdition:edition,tags:[],rooms:[],linkAccess:'none',
       disabledBlocks:{'info-left':[],'info-right':[],'subinfo-left':[],'subinfo-right':[],'notes-left':[],'notes-right':[]},
-      spells:{mode:'cards',prepared:spellIds(nativeSpells.filter(s=>s.status!=='spellbook')),
-        book:spellIds(nativeSpells.filter(s=>s.status==='spellbook'||wizardBook.includes(s.id)||(!multiclass&&character.class==='wizard'&&s.level>0&&['prepared','known'].includes(s.status)))),
-        slotless:spellIds(nativeSpells.filter(s=>s.slotless||['racial','ritual','feat'].includes(s.status))),edition,granted},data:JSON.stringify(data)}];
+      // In the card mode LSS hides the circles and the slots of a sheet without a single card; the text mode shows them.
+      spells:{mode:edition==='2024'&&!nativeSpells.length&&(casting||list(options.spells).length)?'text':'cards',prepared:spellIds(nativeSpells.filter(s=>s.status!=='spellbook')),
+        book:spellIds(nativeSpells.filter(s=>s.status==='spellbook'||wizardBook.includes(s.id)||(!multiclass&&!(edition==='2024'&&s.limitExempt)&&character.class==='wizard'&&s.level>0&&['prepared','known'].includes(s.status)))),
+        slotless:spellIds(nativeSpells.filter(slotless)),edition,granted},data:JSON.stringify(data)}];
   }
   // Merge of the generated sheet with the user's original LSS sheet (sanitized wrapper; data as an object or a JSON string).
   // Mechanics come from the generated export; what the user edits on the LSS site comes from the original.
@@ -254,7 +325,24 @@
     /^[^:]{1,200}: атака [+-]\d+, урон /,
     /^[^:]{1,200}: [^;]{1,200}; (?:восстановление|восстанавливается)/
   ];
-  const isCreatorLine = text => CREATOR_LINE.some(shape => shape.test(text));
+  // Extra shapes of a 2024 export, applied only when the generated sheet is a 2024 one. A level-up may drop or swap these lines,
+  // so they must be recognised even when the new export has no line with the same key.
+  const CREATOR_LINE_2024 = [
+    // Written before the 2024 cards were known.
+    /— карточку добавьте вручную$/,
+    /^.{1,200}? \((?:заговор|\d-й уровень); [^;]{0,300}; (?:от вида|воззвание|умение)/,
+    /^(?:Боевой стиль|Воззвание|Метамагия|Приём|Черта|Божественный орден|Природный орден|Оружейное мастерство): /,
+    /^Оружие договора: [^:]{1,100}: атака [+-]\d+, урон /,
+    /^[^:]{1,200}: \d+; .{0,400}(?:отдых|восстан)/,
+    /^(?:Сила ниже \d+: |Доспех даёт помеху на проверки Ловкости|Щит занимает руку: )/,
+    // Species notes that announce a level-3 benefit are gone from level 3 on.
+    /^(?:Род [^:]{1,60}|(?:Инфернальное|Хтоническое) наследие|Наследие Бездны): .{0,600}На 3-м уровне персонажа — «/,
+    /^Небесное откровение станет доступно на 3-м уровне персонажа\.$/
+  ];
+  const isCreatorLine = (text, shapes2024) => CREATOR_LINE.some(shape => shape.test(text)) || (shapes2024 && CREATOR_LINE_2024.some(shape => shape.test(text)));
+  // «Черта: …» and the like are common first words: a 2024 sheet compares them together with the name that follows.
+  const PREFIXED_LINE = /^(?:Боевой стиль|Воззвание|Метамагия|Приём|Черта|Божественный орден|Природный орден|Оружейное мастерство|Первичный спутник|Созвездие): /;
+  const lineKey = (text, is2024) => is2024 && PREFIXED_LINE.test(text) ? normText(text.split(':').slice(0,2).join(':')) : paragraphKey(text);
   // Native LSS text may be an HTML string or a TipTap document with extra ids and marks.
   const HTML_NAMED = {nbsp:' ',amp:'&',lt:'<',gt:'>',quot:'"',laquo:'«',raquo:'»',mdash:'—',ndash:'–',hellip:'…'};
   const decodeEntities = text => text.replace(/&(#[xX][0-9a-fA-F]{1,6}|#\d{1,7}|[a-zA-Z]{2,8});/g, (whole, body) => {
@@ -286,22 +374,39 @@
   }
   const paragraphNode = text => ({type:'paragraph',content:[{type:'text',text}]});
   // Generated paragraphs (plus extraLines) first, then the user's own paragraphs that follow the marker.
-  function mergeOwnText(generatedBlock, originalBlock, extraLines = []) {
+  // origin2024 (2024 sheets only) = {lines, ownExport}: the paragraphs our exporter wrote at the sheet's source level, and whether the sheet came from it.
+  function mergeOwnText(generatedBlock, originalBlock, extraLines = [], origin2024 = null) {
     const block = mergeClone(generatedBlock || {value:{data:{type:'doc',content:[]}}});
     const generated = [...blockParagraphs(generatedBlock), ...extraLines];
-    const keys = new Set(generated.map(paragraphKey)), texts = new Set(generated.map(normText));
+    const is2024 = !!origin2024, before = origin2024?.lines || [], shapes2024 = is2024 && origin2024.ownExport && !origin2024.lines;
+    const keys = new Set([...generated, ...(origin2024?.ownExport ? before : [])].map(text => lineKey(text, is2024))), texts = new Set(generated.map(normText)), old = new Set(before.map(normText));
     let own = blockParagraphs(originalBlock);
     const marker = own.lastIndexOf(MERGE_MARKER);
     if(marker >= 0) own = own.slice(marker + 1);
     // Before the marker a paragraph is the user's only if no generated shape or key claims it. After the marker it was the user's already,
     // so it stays unless it is an exact copy of generated text; this keeps lines such as «Оружие: …» the user wrote below the marker.
-    own = own.filter(text => text !== MERGE_MARKER && (marker >= 0 ? !texts.has(normText(text)) : !isCreatorLine(text) && !keys.has(paragraphKey(text)) && !texts.has(normText(text))));
+    own = own.filter(text => text !== MERGE_MARKER && (marker >= 0 ? !texts.has(normText(text)) : !isCreatorLine(text, shapes2024) && !keys.has(lineKey(text, is2024)) && !texts.has(normText(text)) && !old.has(normText(text))));
     block.value.data.content.push(...extraLines.map(paragraphNode));
     if(own.length) block.value.data.content.push(paragraphNode(MERGE_MARKER), ...own.map(paragraphNode));
     return block;
   }
+  // What our exporter writes at the sheet's source level, kept with a 2024 import: only an exact copy of it may be replaced later.
+  function creatorBaseline(generated) {
+    const data = JSON.parse((Array.isArray(generated) ? generated[0] : generated).data);
+    return {lines: Object.fromEntries(['prof','traits','attacks'].map(key => [key, blockParagraphs(data.text[key])])), rows: list(data.weaponsList).map(({id, ...row}) => row), cards: cardsOf((Array.isArray(generated) ? generated[0] : generated).spells)};
+  }
+  // Every card id the lists of a sheet name, each once.
+  const cardsOf = spells => { const lists = isObject(spells) ? spells : {}; return [...new Set([...['prepared','book','slotless'].flatMap(key => list(pick(lists,key))), ...list(pick(lists,'granted')).map(grant => grant?.id)].filter(id => typeof id === 'string' && id))]; };
+  // Cards of the original sheet that a merge into a 2024 sheet leaves behind: ids of the 2014 catalogue, and unknown ids of a sheet marked with another
+  // edition. The mark is an account setting, so an id of the 2024 catalogue is good whatever the mark says.
+  const cardEditions = raw => [raw?.sheetEdition, raw?.edition, pick(raw?.spells,'edition')].filter(value => value !== undefined && value !== null && value !== '');
+  const sameCardEdition = (raw, edition) => { const found = cardEditions(raw); return (edition !== '2024' || found.length > 0) && found.every(value => String(value) === edition); };
+  function lostCards2024(original) {
+    const old = new Set(Object.values(SPELL_IDS)), own = new Set(Object.values(SPELL_IDS_2024)), same = sameCardEdition(original, '2024');
+    return cardsOf(original?.spells).filter(id => !own.has(id) && (!same || old.has(id))).length;
+  }
   // options.baseline = {ac, speed, weapons}: what our exporter computed for this character at the sheet's source level. ac and speed decide whether the
-  // sheet value was overridden; weapons (the names of our weapon rows) decide whether a missing generated row was deleted on the site or is new since import.
+  // sheet value was overridden; cards (2024, optional) are the card ids our exporter had put on the sheet; weapons (the names of our weapon rows) decide whether a missing generated row was deleted on the site or is new since import.
   function mergeLssExport(generated, original, options = {}) {
     const source = Array.isArray(generated) ? generated[0] : generated;
     if(!isObject(source)) return Array.isArray(generated) ? mergeClone(generated) : [];
@@ -313,6 +418,7 @@
     const data = mergeClone(typeof source.data === 'string' ? JSON.parse(source.data) : source.data);
     if(!isObject(data)) return [wrapper];
     const generatedKeys = new Set(Object.keys(data));
+    const is2024 = source.sheetEdition === '2024';
     const ownInfo = isObject(ownData.info) ? ownData.info : {};
     if(filled(ownData.name?.value)) data.name = mergeClone(ownData.name);
     for(const key of ['race','background','alignment','playerName','experience']) if(filled(pick(ownInfo,key)?.value)) data.info[key] = mergeClone(ownInfo[key]);
@@ -342,16 +448,26 @@
     }
     for(const key of ['coins','resources']) if(isObject(ownData[key])) data[key] = mergeClone(ownData[key]);
     for(const key of ['conditions','attunementsList']) if(Array.isArray(ownData[key])) data[key] = mergeClone(ownData[key]);
+    const baseLines = pick(baseline,'lines'), fromCreator = row => typeof row?.id === 'string' && row.id.startsWith('weapon-creator-');
+    const origin2024 = is2024 ? {ownExport: list(ownData.weaponsList).some(fromCreator), lines: isObject(baseLines) ? Object.fromEntries(['prof','traits','attacks'].map(key => [key, list(pick(baseLines,key)).filter(line => typeof line === 'string')])) : null} : null;
     const ownText = isObject(ownData.text) ? ownData.text : {};
     for(const key of Object.keys(ownText)) if(!MERGE_UNSAFE_KEYS.has(key) && !['prof','traits','attacks'].includes(key) && isObject(ownText[key])) data.text[key] = mergeClone(ownText[key]);
-    for(const key of ['prof','traits','attacks']) data.text[key] = mergeOwnText(data.text[key], pick(ownText,key), key === 'traits' ? checks : []);
+    for(const key of ['prof','traits','attacks']) data.text[key] = mergeOwnText(data.text[key], pick(ownText,key), key === 'traits' ? checks : [], origin2024 && {...origin2024, lines: origin2024.lines?.[key]});
     // Unknown user keys (hiddenName, casterClass, weapons, bonusesSkills …) survive; a legacy skill map under `abilities` is replaced by `skills`.
     for(const key of Object.keys(ownData)) if(!generatedKeys.has(key) && !MERGE_UNSAFE_KEYS.has(key) && !['createdAt','updatedAt'].includes(key) && ownData[key] !== undefined && !(key === 'abilities' && isObject(ownData[key]) && Object.hasOwn(ownData[key],'athletics'))) data[key] = mergeClone(ownData[key]);
     // Weapons: a generated row whose name the user already has is not re-added; its bonus follows the user's row when that row is ours
     // ('weapon-creator-' id) and is dropped when it is a native LSS row (that row carries its own modifier). A generated id taken by a user row is renumbered.
     const rowName = row => row?.name?.value ?? (typeof row?.name === 'string' ? row.name : '');
-    const ownRows = list(ownData.weaponsList).filter(row => isObject(row));
+    let ownRows = list(ownData.weaponsList).filter(row => isObject(row));
+    // Ids of all original rows stay reserved, removed ones too: a user bonus aimed at a removed attack must not land on its replacement.
     const ownById = new Set(ownRows.map(row => row.id));
+    // 2024: a row of ours the user did not touch follows the level (a new damage bonus, a swapped cantrip); an edited one is kept.
+    if(is2024 && Array.isArray(pick(baseline,'rows'))) {
+      const written = new Map(baseline.rows.filter(isObject).map(row => [normName(rowName(row)), row])), next = new Map(list(data.weaponsList).map(row => [normName(rowName(row)), row]));
+      const untouched = row => { const base = fromCreator(row) && written.get(normName(rowName(row))); return base && Object.entries(base).every(([key, value]) => JSON.stringify(row[key]) === JSON.stringify(value)); };
+      ownRows = ownRows.flatMap(row => { if(!untouched(row)) return [row]; const now = next.get(normName(rowName(row))); return now ? [{...row, ...mergeClone(now), id:row.id}] : []; });
+    }
+    const keptIds = new Set(ownRows.map(row => row.id)), removedTargets = [...ownById].filter(id => !keptIds.has(id)).map(id => `weapon.${id}.`);
     const ownByName = new Map();
     for(const row of ownRows) { const key = normName(rowName(row)); if(!ownByName.has(key)) ownByName.set(key, row); }
     const genRows = list(data.weaponsList);
@@ -376,7 +492,7 @@
       addedRows.push({...row, id});
     }
     const isCreatorBonus = bonus => typeof bonus?.id === 'string' && bonus.id.startsWith('bonus-creator-');
-    const ownBonuses = list(ownData.bonuses).filter(bonus => isObject(bonus) && !isCreatorBonus(bonus)).map(bonus => mergeClone(bonus));
+    const ownBonuses = list(ownData.bonuses).filter(bonus => isObject(bonus) && !isCreatorBonus(bonus) && !removedTargets.some(target => String(bonus.target ?? '').startsWith(target))).map(bonus => mergeClone(bonus));
     const genBonuses = list(data.bonuses).flatMap(bonus => {
       const weapon = /^weapon\.(.+)\.attack$/.exec(String(bonus?.target ?? ''));
       if(!weapon) return [bonus];
@@ -386,15 +502,16 @@
     });
     data.bonuses = [...ownBonuses, ...genBonuses];
     data.weaponsList = [...ownRows.map(row => mergeClone(row)), ...addedRows];
-    // Spell cards: our lists first, then the user's homebrew cards (ids outside the catalogue) when the sheet is a 2014 sheet.
-    // A sheet whose edition is anything else keeps none of its card ids.
+    // Spell cards: our lists first, then the user's own cards. On a 2014 sheet these are the ids outside the 2014 catalogue. On a 2024 sheet a card of
+    // the 2024 catalogue is the user's unless our exporter had put it there (baseline.cards), and a card we generate now follows our lists.
+    // Unknown ids move only between sheets of one edition.
     const nativeIds = new Set(Object.values(SPELL_IDS));
-    const isCustom = id => typeof id === 'string' && id !== '' && !nativeIds.has(id) && !MERGE_UNSAFE_KEYS.has(id);
-    const editions = [raw.sheetEdition, raw.edition, pick(raw.spells,'edition')].filter(value => value !== undefined && value !== null && value !== '');
-    const carriesCards = editions.every(value => String(value) === '2014');
+    const carriesCards = sameCardEdition(raw, is2024 ? '2024' : '2014');
+    const official = new Set(is2024 ? Object.values(SPELL_IDS_2024) : []), written = new Set(is2024 ? [...cardsOf(source.spells), ...list(pick(baseline,'cards'))] : []);
+    const isCustom = id => typeof id === 'string' && id !== '' && !nativeIds.has(id) && !MERGE_UNSAFE_KEYS.has(id) && !written.has(id) && (!is2024 || carriesCards || official.has(id));
     const cards = mergeClone(source.spells || {});
     const carried = new Set();
-    if(carriesCards) {
+    if(carriesCards || is2024) {
       const ownSpells = isObject(raw.spells) ? raw.spells : {};
       for(const key of ['prepared','book','slotless']) {
         const ids = list(cards[key]), seen = new Set(ids);
@@ -407,6 +524,16 @@
       // The casting ability of a carried homebrew card is copied from the original sheet.
       const ownAbilities = pick(pick(ownData,'spellsInfo'),'abilities');
       for(const id of carried) { const code = pick(ownAbilities,id); if(ABILITY_CODES.has(code)) { if(!isObject(data.spellsInfo.abilities)) data.spellsInfo.abilities = {}; data.spellsInfo.abilities[id] = code; } }
+      // The carried 2024 cards the sheet had marked as available stay marked.
+      if(is2024) {
+        const listed = list(pick(pick(pick(ownData,'spellsInfo'),'available'),'spells')).filter(id => carried.has(id));
+        if(listed.length) data.spellsInfo.available = {...data.spellsInfo.available, spells:[...new Set([...list(data.spellsInfo.available?.spells), ...listed])]};
+      }
+    }
+    if(is2024 && cardsOf(cards).length) {
+      // The card mode would hide spells the user keeps as text on the spell tab: such a sheet stays in the text mode.
+      const typed = pick(raw.spells,'mode') === 'text' && Object.keys(ownText).some(key => /^spells-level-\d$/.test(key) && blockParagraphs(ownText[key]).length);
+      cards.mode = typed ? 'text' : 'cards';
     }
     if(Array.isArray(raw.tags)) wrapper.tags = mergeClone(raw.tags);
     if(isObject(raw.disabledBlocks)) wrapper.disabledBlocks = {...wrapper.disabledBlocks, ...Object.fromEntries(Object.entries(raw.disabledBlocks).filter(([key,blocks]) => !MERGE_UNSAFE_KEYS.has(key) && Array.isArray(blocks)).map(([key,blocks]) => [key, mergeClone(blocks)]))};
@@ -416,5 +543,5 @@
     wrapper.data = JSON.stringify(data);
     return [wrapper];
   }
-  return {buildLssExport,richText,SPELL_IDS,MERGE_MARKER,mergeLssExport};
+  return {buildLssExport,richText,SPELL_IDS,SPELL_IDS_2024,spellCardIds,MERGE_MARKER,mergeLssExport,creatorBaseline,lostCards2024};
 });

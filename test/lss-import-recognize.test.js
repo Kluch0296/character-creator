@@ -600,3 +600,21 @@ test('multiclass fighter 1 / rogue 1: the level-2 class is the rogue', () => {
   assert.equal(out.restore.classId, 'rogue');
   assert.equal(out.character.class, 'fighter');
 });
+
+for (const edition of ['2014', '2024']) test(`${edition}: the hero note does not grow when a sheet is exported and loaded again`, () => {
+  const deps24 = {edition: '2024', config: require('../config-2024.json'), rules: require('../rules-2024.js'), creation: require('../creation-2024.js'), levelup: require('../advancement-2024.js'), spellIds: {}, spellData: require('../spells-2024.js').SPELLS};
+  const build = c => X.buildLssExport({level: 1, class: 'fighter', name: 'Тест', abilities: {}, ...c}, {class: 'Воин', race: 'Человек', background: 'Солдат'}, {}, {edition})[0];
+  const load = wrapper => I.recognize(I.readLssFile(JSON.stringify(wrapper), {edition}).entries[0], edition === '2024' ? deps24 : deps).character;
+  const fields = ['concept', 'personality', 'ideals', 'bonds', 'flaws'], pickTexts = c => Object.fromEntries(fields.map(key => [key, c[key]]));
+  const texts = {concept: 'Заметка о герое.\nВторая строка.', personality: 'Смелый.\nУпрямый.', ideals: 'Честь.', bonds: 'Семья.', flaws: 'Азарт.'};
+  for (const source of [texts, {...texts, concept: undefined}, {...texts, bonds: 'Честь.'}, {concept: 'Только заметка.'}]) {
+    let c = source;
+    for (let i = 0; i < 3; i++) { c = load(build(c)); assert.deepEqual(pickTexts(c), pickTexts(source)); }
+  }
+  // A foreign sheet: own text that does not end with the other fields stays whole.
+  const foreign = background => load((w => { const d = JSON.parse(w.data); d.text.background = X.richText([background]); return {...w, data: JSON.stringify(d)}; })(build(texts))).concept;
+  for (const own of ['Моя история.', 'Честь.\nМоя история.', 'Моя история.\nЧесть. И слава.', 'История.\nУпрямый.']) assert.equal(foreign(own), own);
+  // Merging over the original still keeps the sheet's own background block.
+  const original = build(texts), merged = X.mergeLssExport([build(load(original))], original)[0];
+  assert.deepEqual(JSON.parse(merged.data).text.background, JSON.parse(original.data).text.background);
+});

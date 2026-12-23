@@ -7,7 +7,7 @@ function getCreationContext() {
 
 /* Rules derivation replays the whole advancement ledger, and one render asks for it many times.
    Results are memoised by a snapshot of the only inputs (the rules edition and the character), so a changed character is a cache miss by itself.
-   That is correct only while the rules modules (rules.js, creation-options.js, levelup-rules.js) are pure functions of the
+   That is correct only while the rules modules of both editions (rules, creation options, level-up rules) are pure functions of the
    character apart from constant module data: a rule that read anything else (time, DOM, mutable module state) would be
    served stale from the cache. Callers get a private deep copy on hits and misses: the cache can never be poisoned by a
    caller that edits what it received, and a cached answer never aliases live character state.
@@ -51,10 +51,10 @@ function computeCreationExtras() {
   const proficiencies = activeRules().resolveProficiencies(character, extras);
   const base=activeCreation().derive(character, { ...context, proficiencies });
   if(!advancementEnabled())return base;
-  const progression=LevelUpRules.derive(character,{...context,baseExtras:base,proficiencies},base);
+  const progression=activeLevelUp().derive(character,{...context,baseExtras:base,proficiencies},base);
   const finalProficiencies=activeRules().resolveProficiencies(character,progression);
   const recalculated=activeCreation().derive(character,{...context,proficiencies:finalProficiencies});
-  return LevelUpRules.derive(character,{...context,baseExtras:base,proficiencies},recalculated);
+  return activeLevelUp().derive(character,{...context,baseExtras:base,proficiencies},recalculated);
 }
 
 const memoCreationExtras = memoizeForCharacter(computeCreationExtras);
@@ -152,7 +152,9 @@ function describeOption(option) {
 }
 
 function isSpellChoice(choice) {
-  return choice.section === 'spells' || (choice.options.length > 0 && choice.options.every(option => activeSpells().get(option.value)));
+  if (choice.section === 'spells') return true;
+  const options = activeEdition().pinKeepOption ? choice.options.filter(option => option.value !== 'none') : choice.options;
+  return options.length > 0 && options.every(option => activeSpells().get(option.value));
 }
 
 function afterChoiceChange(id, focusKey) {
@@ -445,7 +447,7 @@ function applyPickerFilter(choiceId, cards, spell, chips) {
     const info = spell ? activeSpells().get(option.value) : null;
     const kindMatch = !spell || state.kind === 'all' || (info && info.kind === state.kind);
     const haystack = `${option.label} ${info ? info.text : describeOption(option)}`.toLocaleLowerCase('ru');
-    card.hidden = !(kindMatch && (!query || haystack.includes(query)));
+    card.hidden = !(kindMatch && (!query || haystack.includes(query))) && !(option.value === 'none' && activeEdition().pinKeepOption);
   });
   if (!chips) return;
   Array.from(chips.children).forEach(chip => {
