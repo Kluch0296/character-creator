@@ -9,8 +9,8 @@
   const SKILLS = {athletics:'str',acrobatics:'dex','sleight of hand':'dex',stealth:'dex',arcana:'int',history:'int',investigation:'int',nature:'int',religion:'int','animal handling':'wis',insight:'wis',medicine:'wis',perception:'wis',survival:'wis',deception:'cha',intimidation:'cha',performance:'cha',persuasion:'cha'};
   const DAMAGE = {bludgeoning:'дробящий',piercing:'колющий',slashing:'рубящий'};
   const SPELL_DAMAGE = {force:'силовое поле',radiant:'излучение',fire:'огонь',cold:'холод',necrotic:'некротическая энергия',lightning:'электричество',thunder:'звук',acid:'кислота',poison:'яд',psychic:'психическая энергия',chosen:'на выбор'};
-  // IDs of all 168 SRD 2014 spells of circles 0-3 from the official LSS catalogue
-  // (verified 2026-10-15; cards with playerId, i.e. user homebrew, are never used).
+  // IDs of all 199 SRD 2014 spells of circles 0-4 from the official LSS catalogue
+  // (circles 0-3 verified 2026-10-15, circle 4 — 2026-12-23; cards with playerId, i.e. user homebrew, are never used).
   // Non-SRD spells absent from it remain in the sheet text with source and usage.
   const SPELL_IDS = {
     'acid-splash':'65d3c170f3d820fa1add476e','mage-hand':'65d3c16af3d820fa1add43a8',shillelagh:'65d3c16bf3d820fa1add4442',
@@ -70,10 +70,21 @@
     'speak-with-plants':'65d3c168f3d820fa1add41cc', 'dispel-magic':'65d3c176f3d820fa1add4a1c', 'meld-into-stone':'65d3c16af3d820fa1add43af',
     'remove-curse':'65d3c175f3d820fa1add49d6', 'create-food-and-water':'65d3c168f3d820fa1add41b7', 'wind-wall':'65d3c16cf3d820fa1add44f8',
     fear:'65d3c171f3d820fa1add47ec', haste:'65d3c16af3d820fa1add43a1', 'leomunds-tiny-hut':'65d3c16bf3d820fa1add447a',
-    'water-walk':'65d3c169f3d820fa1add42b3', tongues:'65d3c176f3d820fa1add4a15'
+    'water-walk':'65d3c169f3d820fa1add42b3', tongues:'65d3c176f3d820fa1add4a15',
+    'mordenkainens-faithful-hound':'65d3c16af3d820fa1add4346', 'control-water':'65d3c171f3d820fa1add47fa', 'phantasmal-killer':'65d3c171f3d820fa1add47c2',
+    'conjure-woodland-beings':'65d3c176f3d820fa1add49eb', 'conjure-minor-elementals':'65d3c174f3d820fa1add4943', 'greater-invisibility':'65d3c16bf3d820fa1add443b',
+    'giant-insect':'65d3c170f3d820fa1add4752', 'ice-storm':'65d3c171f3d820fa1add4808', 'death-ward':'65d3c169f3d820fa1add42e4',
+    banishment:'65d3c16df3d820fa1add45ed', fabricate:'65d3c16af3d820fa1add4338', 'stone-shape':'65d3c16af3d820fa1add4369',
+    'mordenkainens-private-sanctum':'65d3c168f3d820fa1add41e8', stoneskin:'65d3c16af3d820fa1add43c4', 'arcane-eye':'65d3c16ff3d820fa1add46cd',
+    'hallucinatory-terrain':'65d3c16bf3d820fa1add4488', 'wall-of-fire':'65d3c16cf3d820fa1add451b', 'fire-shield':'65d3c16af3d820fa1add431c',
+    'dimension-door':'65d3c16ff3d820fa1add46db', 'dominate-beast':'65d3c170f3d820fa1add473d', 'locate-creature':'65d3c170f3d820fa1add4783',
+    'leomunds-secret-chest':'65d3c16af3d820fa1add4354', polymorph:'65d3c169f3d820fa1add42f2', divination:'65d3c16df3d820fa1add4599',
+    compulsion:'65d3c16af3d820fa1add4385', 'freedom-of-movement':'65d3c170f3d820fa1add479f', confusion:'65d3c16af3d820fa1add43cb',
+    'guardian-of-faith':'65d3c16ff3d820fa1add471a', 'otilukes-resilient-sphere':'65d3c169f3d820fa1add42a5', blight:'65d3c16cf3d820fa1add4496',
+    'evards-black-tentacles':'65d3c168f3d820fa1add41c5'
   };
-  // The same for the 183 SRD 2024 spells of circles 0-3 (circles 0-2 verified 2026-12-22, circle 3 — 2026-12-23). Ids of the two catalogues never coincide, and a sheet gets only the
-  // ids of its own edition. 30 spells of the 2024 Player's Handbook have no official card: they stay in the sheet text.
+  // The same for the 217 SRD 2024 spells of circles 0-4 (circles 0-2 verified 2026-12-22, circles 3 and 4 — 2026-12-23). Ids of the two catalogues never coincide, and a sheet gets only the
+  // ids of its own edition. 37 spells of the 2024 Player's Handbook have no official card: they stay in the sheet text.
   const SPELL_IDS_2024 = {
     'poison-spray':'698197b2a5dc6923c7028a63','true-strike':'698197b3a5dc6923c7028a7f','acid-splash':'698197b6a5dc6923c7028ae8',
     druidcraft:'698197baa5dc6923c7028b82',elementalism:'698197bca5dc6923c7028bcf','starry-wisp':'698197bfa5dc6923c7028c23',
@@ -136,7 +147,25 @@
     'stinking-cloud':'698197e8a5dc6923c7029186', 'remove-curse':'698197e8a5dc6923c7029194', 'create-food-and-water':'698197e8a5dc6923c702919b',
     'wind-wall':'698197eba5dc6923c70291ef', 'glyph-of-warding':'698197eca5dc6923c7029204', 'lightning-bolt':'698197f0a5dc6923c7029290',
     fear:'698197f0a5dc6923c7029297', haste:'698197f1a5dc6923c70292ba', 'phantom-steed':'698197f2a5dc6923c70292c1',
-    'leomunds-tiny-hut':'699196855cdd824d27d668b0', 'water-walk':'698197f2a5dc6923c70292d6', clairvoyance:'698197f5a5dc6923c7029331'
+    'leomunds-tiny-hut':'699196855cdd824d27d668b0', 'water-walk':'698197f2a5dc6923c70292d6', clairvoyance:'698197f5a5dc6923c7029331',
+    // Circle 4 (read 2026-12-23).
+    'arcane-eye':'698197b4a5dc6923c7028ab7', 'aura-of-life':'698197afa5dc6923c7028a16',
+    banishment:'698197c0a5dc6923c7028c3f', blight:'698197f0a5dc6923c7029289',
+    'charm-monster':'698197dba5dc6923c7028fcd', compulsion:'698197dda5dc6923c7029028',
+    confusion:'698197bda5dc6923c7028beb', 'conjure-minor-elementals':'698197dca5dc6923c7028ff7',
+    'conjure-woodland-beings':'698197dca5dc6923c7028ff0', 'control-water':'698197f1a5dc6923c70292a5',
+    'death-ward':'698197bea5dc6923c7028c07', 'dimension-door':'698197b8a5dc6923c7028b43',
+    divination:'698197dea5dc6923c702904b', 'dominate-beast':'698197d6a5dc6923c7028f2c',
+    'evards-black-tentacles':'698197f4a5dc6923c7029300', fabricate:'698197c0a5dc6923c7028c46',
+    'fire-shield':'698197d0a5dc6923c7028e61', 'freedom-of-movement':'698197e3a5dc6923c70290fa',
+    'giant-insect':'698197b8a5dc6923c7028b27', 'greater-invisibility':'698197b6a5dc6923c7028af6',
+    'guardian-of-faith':'698197eca5dc6923c702920b', 'hallucinatory-terrain':'698197c1a5dc6923c7028c62',
+    'ice-storm':'698197c5a5dc6923c7028cf5', 'leomunds-secret-chest':'698197eda5dc6923c702922e',
+    'locate-creature':'698197d7a5dc6923c7028f4f', 'mordenkainens-faithful-hound':'698197b3a5dc6923c7028a78',
+    'mordenkainens-private-sanctum':'698197c6a5dc6923c7028d18', 'otilukes-resilient-sphere':'698197e5a5dc6923c7029132',
+    'phantasmal-killer':'698197efa5dc6923c702927b', polymorph:'698197d7a5dc6923c7028f64',
+    'stone-shape':'698197daa5dc6923c7028fbf', stoneskin:'698197c3a5dc6923c7028ca1',
+    'vitriolic-sphere':'699198325cdd824d27d668d9', 'wall-of-fire':'698197cea5dc6923c7028e3e'
   };
   const spellCardIds = edition => String(edition) === '2024' ? SPELL_IDS_2024 : SPELL_IDS;
   const field = (name, value = '') => ({name,value:value ?? ''});
@@ -240,6 +269,10 @@
     // including spaces. Jack applies only when the proficiency multiplier is zero.
     if(options.jackOfAllTrades) for(const [name,skill] of Object.entries(data.skills)) {
       if(skill.isProf===0) data.bonuses.push({id:`bonus-creator-jack-${name.replaceAll(' ','-')}`,label:'Мастер на все руки',target:`skill.${name}`,expr:String(Math.floor(data.proficiency/2)),source:{kind:'user'}});
+    }
+    // Remarkable Athlete: half proficiency, rounded up, on untrained Strength, Dexterity and Constitution skills.
+    if(options.remarkableAthlete) for(const [name,skill] of Object.entries(data.skills)) {
+      if(skill.isProf===0&&['str','dex','con'].includes(skill.baseStat)) data.bonuses.push({id:`bonus-creator-athlete-${name.replaceAll(' ','-')}`,label:'Выдающийся атлет',target:`skill.${name}`,expr:String(Math.ceil(data.proficiency/2)),source:{kind:'user'}});
     }
     // Otherworldly Glamour adds to all Charisma checks, including proficient/expert skills.
     if(options.charismaCheckBonus) for(const [name,skill] of Object.entries(data.skills)) {

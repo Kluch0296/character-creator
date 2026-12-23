@@ -20,14 +20,14 @@ async function generate({sourceSet=readSources()}={}){
    const levels=(x.subclassFeatures||[]).map(v=>Number((typeof v==='string'?v:v.subclassFeature||'').split('|').at(-1))).filter(Number.isFinite);
    data.subclasses.push({id:alias(x.shortName||x.name),name:x.name,class:cls,source:x.source,level:Math.min(...levels.filter(n=>n>0)),url:'https://5e14.dnd.su/class/'+pages[cls]+'/',additionalSpells:x.additionalSpells||[],proficiencies:x.skillProficiencies||[],restrictions:x.source==='DMG'?'Опция для злодейских персонажей DMG: требуется разрешение Мастера.':x.name==='Bladesinging'&&x.source==='SCAG'?'SCAG: эльф/полуэльф; изменение ограничения решает Мастер.':x.name==='Path of the Battlerager'?'SCAG: дварф; изменение ограничения решает Мастер.':x.source==='EGW'?'Сеттинг Wildemount; магия дюнамантии требует разрешения Мастера.':['GGR','ERLW','DSotDQ'].includes(x.source)?'Сеттинговая опция: согласуйте с Мастером.':''});
   }
-  for(const x of [...raw.classFeature||[],...raw.subclassFeature||[]]) if(x.level<=6&&sources.includes(x.source)&&x.classSource===(cls==='artificer'?'TCE':'PHB')&&!x.isClassFeatureVariant) data.features.push({id:alias(x.name),name:x.name,class:cls,source:x.source,level:x.level,subclass:x.subclassShortName?alias(x.subclassShortName):null,url:'https://5e14.dnd.su/class/'+pages[cls]+'/'});
+  for(const x of [...raw.classFeature||[],...raw.subclassFeature||[]]) if(x.level<=7&&sources.includes(x.source)&&x.classSource===(cls==='artificer'?'TCE':'PHB')&&!x.isClassFeatureVariant) data.features.push({id:alias(x.name),name:x.name,class:cls,source:x.source,level:x.level,subclass:x.subclassShortName?alias(x.subclassShortName):null,url:'https://5e14.dnd.su/class/'+pages[cls]+'/'});
  }
  const lookup=await get('generated/gendata-spell-source-lookup.json');
  const index=await get('spells/index.json');
  for(const [source,file] of Object.entries(index)) {
   if(!sources.includes(source))continue;
   for(const x of (await get('spells/'+file)).spell||[]) {
-   if(x.level>3)continue;
+   if(x.level>4)continue;
    // No Russian publication of this 3rd-level adventure spell exists on 5e14.dnd.su, so it is left out.
    if(x.source==='AitFR-AVT'&&x.level===3)continue;
    const id=slug(x.name),record=lookup[x.source.toLowerCase()]?.[x.name.toLowerCase()]||{},classMap=record.class||{},variants=record.classVariant||{};

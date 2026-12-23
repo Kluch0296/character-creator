@@ -284,7 +284,7 @@ test('recognize refuses unsupported and corrupt entries with an error', () => {
   level3[0].data = JSON.stringify(data);
   const entry3 = entryOf(JSON.stringify(level3));
   assert.equal(entry3.support.ok, false);
-  assert.throws(() => I.recognize(entry3, deps), /6-го уровня/);
+  assert.throws(() => I.recognize(entry3, deps), new RegExp(L.maxLevel+'-го уровня'));
   const corrupt = entryOf(JSON.stringify([{jsonType: 'character', data: '{broken', info: {}}]));
   assert.equal(corrupt.support.ok, false);
   assert.throws(() => I.recognize(corrupt, deps), /./);
