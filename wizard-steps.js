@@ -544,7 +544,7 @@ function getCurrentChoiceValues() {
   const primary = classes.find(item => item.id === character.class)?.state;
   if (!primary) return {};
   const list = value => (Array.isArray(value) ? value : value ? [value] : []).filter(Boolean);
-  const styles = classes.flatMap(item => item.state.style !== undefined ? list(item.state.style) : [...list(item.id === 'fighter' && item.creation.creation_style), ...list(item.state.choices?.style)]);
+  const styles = classes.flatMap(item => item.state.style !== undefined ? list(item.state.style) : [...list(item.id === 'fighter' && item.creation.creation_style), ...list(item.state.choices?.style), ...list(item.state.choices?.style_10)]);
   const warlock = classes.find(item => item.id === 'warlock')?.state;
   const values = { creation_style: [...new Set(styles)] };
   for (const [field, value] of [['creation_cantrips', primary.cantrips], ['creation_known_spells', primary.known], ['creation_prepared', primary.prepared], ['creation_spellbook', primary.book]]) {

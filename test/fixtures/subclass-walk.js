@@ -41,9 +41,18 @@ const NINTH={
  rogue:id=>({'arcane-trickster':'Магическая засада',assassin:'Мастерство проникновения',thief:'Высшая скрытность',inquisitive:'Пристальный взгляд',mastermind:'Проницательный манипулятор',scout:'Превосходная мобильность',swashbuckler:'Щегольство',phantom:'Знаки ушедших',soulknife:'Клинки души'})[id],
  artificer:id=>({alchemist:'Восстанавливающие реагенты',armorer:'Модификации доспеха',artillerist:'Взрывная пушка','battle-smith':'Магический разряд'})[id]
 };
+// What level 10 brings; rogues take an ability score improvement, sorcerers a metamagic option.
+const TENTH={
+ barbarian:id=>({berserker:'Пугающее присутствие','totem-warrior':'Гуляющий с духами',battlerager:'Налёт бушующего в бою','ancestral-guardian':'Совет предков','storm-herald':'Ограждающая буря',zealot:'Фанатичное присутствие',beast:'Заразная ярость','wild-magic':'Нестабильная отдача',giant:'Пробуждение мощи'})[id],
+ bard:()=>'Тайны магии',cleric:()=>'Божественное вмешательство',monk:()=>'Чистота тела',paladin:()=>'Аура отваги',ranger:()=>'Маскировка на виду',artificer:()=>'Эксперт в обращении с магическими предметами',
+ druid:id=>({land:'Покровительство природы',moon:'Стихийный дикий облик',dreams:'Скрытые пути',shepherd:'Дух защитник',spores:'Распространение спор',stars:'Мерцающие созвездия',wildfire:'Прижигающее пламя'})[id],
+ fighter:id=>({champion:'Дополнительный боевой стиль','eldritch-knight':'Мистический удар',banneret:'Вдохновляющий всплеск',cavalier:'Держать строй',samurai:'Неутомимая душа','echo-knight':'Эхо-мученик','psi-warrior':'Защищённый разум','rune-knight':'Великий рост'})[id],
+ warlock:id=>({archfey:'Чарующая защита',fiend:'Устойчивость исчадия','great-old-one':'Ментальный щит',undying:'Бессмертная природа',celestial:'Небесное сопротивление',hexblade:'Проклятый доспех',fathomless:'Опутывающие щупальца',genie:'Спасительный сосуд',undead:'Омертвевшая оболочка'})[id],
+ wizard:id=>({abjuration:'Улучшенное ограждение',conjuration:'Фокусированный вызов',divination:'Третий глаз',enchantment:'Усиленное очарование',evocation:'Усиленное воплощение',illusion:'Собственная иллюзорность',necromancy:'Единение с не-жизнью',transmutation:'Перевёртыш',war:'Стойкая магия',chronurgy:'Сжатие магии',graviturgy:'Агрессивное притяжение',bladesinging:'Песнь защиты',scribes:'Мастер скриптория'})[id]
+};
 // The levelling walk ends at the limit of the engine; a higher limit needs its own expectations here.
 module.exports=classes=>test('every subclass of '+classes.join(', ')+' reaches levels 6 to '+L.maxLevel+' with their features and a clean journal',()=>{
- assert.equal(L.maxLevel,9);
+ assert.equal(L.maxLevel,10);
  for(const sub of D.subclasses.filter(x=>classes.includes(x.class))){
   const five=at(sub.class,sub.id,5),name=FEATURE[sub.class][sub.id];
   const c=advance(five,sub.id);clean(c);
@@ -65,7 +74,16 @@ module.exports=classes=>test('every subclass of '+classes.join(', ')+' reaches l
   else if(sub.class==='warlock'){assert.equal(L.inspect(nine,context(nine)).state.invocations.length,5,label);assert.deepEqual(sheet.spellcasting.pactSlots,{level:5,count:2},label);}
   else assert.equal(sheet.spellcasting.slotTiers[5],1,label);
   if(sub.class==='cleric')assert.ok(five9.filter(s=>s.source===nine.creation_domain||s.limitExempt).length>=2,label+': two domain spells of circle 5');
-  assert.throws(()=>L.begin(nine,context(nine)),/9-й уровень/,label);
+  const ten=advance(nine,sub.id);clean(ten);assert.equal(ten.level,10,label);assert.equal(stats(ten).proficiencyBonus,4,label);
+  const top=extras(ten);
+  const grown={'battle-master':['maneuvers',7],'arcane-archer':['arcane_shots',4]}[sub.id];
+  if(grown)assert.equal(L.inspect(ten,context(ten)).state.choices[grown[0]].length,grown[1],label);
+  else if(TENTH[sub.class]){const gained=TENTH[sub.class](sub.id);assert.ok(gained,'no level-10 expectation for '+label);assert.ok(feature(ten,gained),label+': '+gained);assert.ok(!feature(nine,gained),label+': '+gained+' appeared before level 10');}
+  else if(sub.class==='rogue')assert.ok(ten.advancement.entries.at(-1).choices.asi_mode,label+': ability score improvement');
+  else if(sub.class==='sorcerer')assert.equal(L.inspect(ten,context(ten)).state.choices.metamagic.length,3,label);
+  if(['bard','cleric','druid','sorcerer','warlock','wizard','artificer'].includes(sub.class)||['eldritch-knight','arcane-trickster'].includes(sub.id))assert.equal(ten.advancement.entries.at(-1).choices.new_cantrip!==undefined,true,label+': cantrip');
+  if(['bard','cleric','druid','sorcerer','wizard'].includes(sub.class))assert.equal(top.spellcasting.slotTiers[5],2,label);
+  assert.throws(()=>L.begin(ten,context(ten)),/10-й уровень/,label);
   if(sub.class==='fighter'){assert.ok(c.advancement.entries.at(-1).choices.asi_mode,sub.id);continue;}
   assert.ok(name,'no expectation for '+sub.class+':'+sub.id);
   assert.ok(feature(c,name),sub.class+':'+sub.id+': '+name);

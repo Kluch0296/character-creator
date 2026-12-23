@@ -306,6 +306,12 @@
         "source": "PHB",
         "level": 9,
         "classSource": "PHB"
+      },
+      {
+        "name": "Path feature",
+        "source": "PHB",
+        "level": 10,
+        "classSource": "PHB"
       }
     ],
     "subclassFeature": [
@@ -338,6 +344,13 @@
         "subclassShortName": "Giant"
       },
       {
+        "name": "Mighty Impel",
+        "source": "BGG",
+        "level": 10,
+        "classSource": "PHB",
+        "subclassShortName": "Giant"
+      },
+      {
         "name": "Path of the Berserker",
         "source": "PHB",
         "level": 3,
@@ -355,6 +368,13 @@
         "name": "Mindless Rage",
         "source": "PHB",
         "level": 6,
+        "classSource": "PHB",
+        "subclassShortName": "Berserker"
+      },
+      {
+        "name": "Intimidating Presence",
+        "source": "PHB",
+        "level": 10,
         "classSource": "PHB",
         "subclassShortName": "Berserker"
       },
@@ -457,6 +477,13 @@
         "subclassShortName": "Totem Warrior"
       },
       {
+        "name": "Spirit Walker",
+        "source": "PHB",
+        "level": 10,
+        "classSource": "PHB",
+        "subclassShortName": "Totem Warrior"
+      },
+      {
         "name": "Path of the Battlerager",
         "source": "SCAG",
         "level": 3,
@@ -485,6 +512,13 @@
         "subclassShortName": "Battlerager"
       },
       {
+        "name": "Battlerager Charge",
+        "source": "SCAG",
+        "level": 10,
+        "classSource": "PHB",
+        "subclassShortName": "Battlerager"
+      },
+      {
         "name": "Path of the Beast",
         "source": "TCE",
         "level": 3,
@@ -502,6 +536,13 @@
         "name": "Bestial Soul",
         "source": "TCE",
         "level": 6,
+        "classSource": "PHB",
+        "subclassShortName": "Beast"
+      },
+      {
+        "name": "Infectious Fury",
+        "source": "TCE",
+        "level": 10,
         "classSource": "PHB",
         "subclassShortName": "Beast"
       },
@@ -534,6 +575,13 @@
         "subclassShortName": "Wild Magic"
       },
       {
+        "name": "Unstable Backlash",
+        "source": "TCE",
+        "level": 10,
+        "classSource": "PHB",
+        "subclassShortName": "Wild Magic"
+      },
+      {
         "name": "Path of the Ancestral Guardian",
         "source": "XGE",
         "level": 3,
@@ -551,6 +599,13 @@
         "name": "Spirit Shield",
         "source": "XGE",
         "level": 6,
+        "classSource": "PHB",
+        "subclassShortName": "Ancestral Guardian"
+      },
+      {
+        "name": "Consult the Spirits",
+        "source": "XGE",
+        "level": 10,
         "classSource": "PHB",
         "subclassShortName": "Ancestral Guardian"
       },
@@ -618,6 +673,13 @@
         "subclassShortName": "Storm Herald"
       },
       {
+        "name": "Shielding Storm",
+        "source": "XGE",
+        "level": 10,
+        "classSource": "PHB",
+        "subclassShortName": "Storm Herald"
+      },
+      {
         "name": "Path of the Zealot",
         "source": "XGE",
         "level": 3,
@@ -642,6 +704,13 @@
         "name": "Fanatical Focus",
         "source": "XGE",
         "level": 6,
+        "classSource": "PHB",
+        "subclassShortName": "Zealot"
+      },
+      {
+        "name": "Zealous Presence",
+        "source": "XGE",
+        "level": 10,
         "classSource": "PHB",
         "subclassShortName": "Zealot"
       }
@@ -921,6 +990,24 @@
         "name": "Song of Rest (d8)",
         "source": "PHB",
         "level": 9,
+        "classSource": "PHB"
+      },
+      {
+        "name": "Bardic Inspiration (d10)",
+        "source": "PHB",
+        "level": 10,
+        "classSource": "PHB"
+      },
+      {
+        "name": "Expertise",
+        "source": "PHB",
+        "level": 10,
+        "classSource": "PHB"
+      },
+      {
+        "name": "Magical Secrets",
+        "source": "PHB",
+        "level": 10,
         "classSource": "PHB"
       }
     ],
@@ -2091,6 +2178,12 @@
         "source": "PHB",
         "level": 8,
         "classSource": "PHB"
+      },
+      {
+        "name": "Divine Intervention",
+        "source": "PHB",
+        "level": 10,
+        "classSource": "PHB"
       }
     ],
     "subclassFeature": [
@@ -3234,6 +3327,12 @@
         "source": "PHB",
         "level": 8,
         "classSource": "PHB"
+      },
+      {
+        "name": "Druid Circle feature",
+        "source": "PHB",
+        "level": 10,
+        "classSource": "PHB"
       }
     ],
     "subclassFeature": [
@@ -3273,6 +3372,13 @@
         "subclassShortName": "Land"
       },
       {
+        "name": "Nature's Ward",
+        "source": "PHB",
+        "level": 10,
+        "classSource": "PHB",
+        "subclassShortName": "Land"
+      },
+      {
         "name": "Circle of the Moon",
         "source": "PHB",
         "level": 2,
@@ -3297,6 +3403,13 @@
         "name": "Primal Strike",
         "source": "PHB",
         "level": 6,
+        "classSource": "PHB",
+        "subclassShortName": "Moon"
+      },
+      {
+        "name": "Elemental Wild Shape",
+        "source": "PHB",
+        "level": 10,
         "classSource": "PHB",
         "subclassShortName": "Moon"
       },
@@ -3332,6 +3445,13 @@
         "name": "Fungal Infestation",
         "source": "TCE",
         "level": 6,
+        "classSource": "PHB",
+        "subclassShortName": "Spores"
+      },
+      {
+        "name": "Spreading Spores",
+        "source": "TCE",
+        "level": 10,
         "classSource": "PHB",
         "subclassShortName": "Spores"
       },
@@ -3385,6 +3505,13 @@
         "subclassShortName": "Stars"
       },
       {
+        "name": "Twinkling Constellations",
+        "source": "TCE",
+        "level": 10,
+        "classSource": "PHB",
+        "subclassShortName": "Stars"
+      },
+      {
         "name": "Circle of Wildfire",
         "source": "TCE",
         "level": 2,
@@ -3413,6 +3540,13 @@
         "subclassShortName": "Wildfire"
       },
       {
+        "name": "Cauterizing Flames",
+        "source": "TCE",
+        "level": 10,
+        "classSource": "PHB",
+        "subclassShortName": "Wildfire"
+      },
+      {
         "name": "Circle of Dreams",
         "source": "XGE",
         "level": 2,
@@ -3430,6 +3564,13 @@
         "name": "Hearth of Moonlight and Shadow",
         "source": "XGE",
         "level": 6,
+        "classSource": "PHB",
+        "subclassShortName": "Dreams"
+      },
+      {
+        "name": "Hidden Paths",
+        "source": "XGE",
+        "level": 10,
         "classSource": "PHB",
         "subclassShortName": "Dreams"
       },
@@ -3458,6 +3599,13 @@
         "name": "Mighty Summoner",
         "source": "XGE",
         "level": 6,
+        "classSource": "PHB",
+        "subclassShortName": "Shepherd"
+      },
+      {
+        "name": "Guardian Spirit",
+        "source": "XGE",
+        "level": 10,
         "classSource": "PHB",
         "subclassShortName": "Shepherd"
       }
@@ -3815,6 +3963,12 @@
         "source": "PHB",
         "level": 9,
         "classSource": "PHB"
+      },
+      {
+        "name": "Martial Archetype feature",
+        "source": "PHB",
+        "level": 10,
+        "classSource": "PHB"
       }
     ],
     "subclassFeature": [
@@ -3843,6 +3997,13 @@
         "name": "Echo Avatar",
         "source": "EGW",
         "level": 7,
+        "classSource": "PHB",
+        "subclassShortName": "Echo Knight"
+      },
+      {
+        "name": "Shadow Martyr",
+        "source": "EGW",
+        "level": 10,
         "classSource": "PHB",
         "subclassShortName": "Echo Knight"
       },
@@ -3896,6 +4057,20 @@
         "subclassShortName": "Battle Master"
       },
       {
+        "name": "Additional Maneuvers",
+        "source": "PHB",
+        "level": 10,
+        "classSource": "PHB",
+        "subclassShortName": "Battle Master"
+      },
+      {
+        "name": "Improved Combat Superiority (d10)",
+        "source": "PHB",
+        "level": 10,
+        "classSource": "PHB",
+        "subclassShortName": "Battle Master"
+      },
+      {
         "name": "Champion",
         "source": "PHB",
         "level": 3,
@@ -3913,6 +4088,13 @@
         "name": "Remarkable Athlete",
         "source": "PHB",
         "level": 7,
+        "classSource": "PHB",
+        "subclassShortName": "Champion"
+      },
+      {
+        "name": "Additional Fighting Style",
+        "source": "PHB",
+        "level": 10,
         "classSource": "PHB",
         "subclassShortName": "Champion"
       },
@@ -3945,6 +4127,13 @@
         "subclassShortName": "Eldritch Knight"
       },
       {
+        "name": "Eldritch Strike",
+        "source": "PHB",
+        "level": 10,
+        "classSource": "PHB",
+        "subclassShortName": "Eldritch Knight"
+      },
+      {
         "name": "Purple Dragon Knight (Banneret)",
         "source": "SCAG",
         "level": 3,
@@ -3969,6 +4158,13 @@
         "name": "Royal Envoy",
         "source": "SCAG",
         "level": 7,
+        "classSource": "PHB",
+        "subclassShortName": "Purple Dragon Knight (Banneret)"
+      },
+      {
+        "name": "Inspiring Surge",
+        "source": "SCAG",
+        "level": 10,
         "classSource": "PHB",
         "subclassShortName": "Purple Dragon Knight (Banneret)"
       },
@@ -4029,6 +4225,13 @@
         "subclassShortName": "Psi Warrior"
       },
       {
+        "name": "Guarded Mind",
+        "source": "TCE",
+        "level": 10,
+        "classSource": "PHB",
+        "subclassShortName": "Psi Warrior"
+      },
+      {
         "name": "Rune Knight",
         "source": "TCE",
         "level": 3,
@@ -4067,6 +4270,20 @@
         "name": "Runic Shield",
         "source": "TCE",
         "level": 7,
+        "classSource": "PHB",
+        "subclassShortName": "Rune Knight"
+      },
+      {
+        "name": "Additional Rune Known",
+        "source": "TCE",
+        "level": 10,
+        "classSource": "PHB",
+        "subclassShortName": "Rune Knight"
+      },
+      {
+        "name": "Great Stature",
+        "source": "TCE",
+        "level": 10,
         "classSource": "PHB",
         "subclassShortName": "Rune Knight"
       },
@@ -4120,6 +4337,13 @@
         "subclassShortName": "Arcane Archer"
       },
       {
+        "name": "Additional Arcane Shot Option",
+        "source": "XGE",
+        "level": 10,
+        "classSource": "PHB",
+        "subclassShortName": "Arcane Archer"
+      },
+      {
         "name": "Cavalier",
         "source": "XGE",
         "level": 3,
@@ -4155,6 +4379,13 @@
         "subclassShortName": "Cavalier"
       },
       {
+        "name": "Hold the Line",
+        "source": "XGE",
+        "level": 10,
+        "classSource": "PHB",
+        "subclassShortName": "Cavalier"
+      },
+      {
         "name": "Samurai",
         "source": "XGE",
         "level": 3,
@@ -4179,6 +4410,13 @@
         "name": "Elegant Courtier",
         "source": "XGE",
         "level": 7,
+        "classSource": "PHB",
+        "subclassShortName": "Samurai"
+      },
+      {
+        "name": "Tireless Spirit",
+        "source": "XGE",
+        "level": 10,
         "classSource": "PHB",
         "subclassShortName": "Samurai"
       }
@@ -4562,6 +4800,12 @@
         "name": "Unarmored Movement improvement",
         "source": "PHB",
         "level": 9,
+        "classSource": "PHB"
+      },
+      {
+        "name": "Purity of Body",
+        "source": "PHB",
+        "level": 10,
         "classSource": "PHB"
       }
     ],
@@ -5351,6 +5595,12 @@
         "name": "Ability Score Improvement",
         "source": "PHB",
         "level": 8,
+        "classSource": "PHB"
+      },
+      {
+        "name": "Aura of Courage",
+        "source": "PHB",
+        "level": 10,
         "classSource": "PHB"
       }
     ],
@@ -6149,6 +6399,18 @@
         "source": "PHB",
         "level": 8,
         "classSource": "PHB"
+      },
+      {
+        "name": "Hide in Plain Sight",
+        "source": "PHB",
+        "level": 10,
+        "classSource": "PHB"
+      },
+      {
+        "name": "Natural Explorer improvement",
+        "source": "PHB",
+        "level": 10,
+        "classSource": "PHB"
       }
     ],
     "subclassFeature": [
@@ -6725,6 +6987,12 @@
         "name": "Roguish Archetype feature",
         "source": "PHB",
         "level": 9,
+        "classSource": "PHB"
+      },
+      {
+        "name": "Ability Score Improvement",
+        "source": "PHB",
+        "level": 10,
         "classSource": "PHB"
       }
     ],
@@ -7683,6 +7951,12 @@
         "source": "PHB",
         "level": 8,
         "classSource": "PHB"
+      },
+      {
+        "name": "Metamagic",
+        "source": "PHB",
+        "level": 10,
+        "classSource": "PHB"
       }
     ],
     "subclassFeature": [
@@ -8565,6 +8839,12 @@
         "source": "PHB",
         "level": 8,
         "classSource": "PHB"
+      },
+      {
+        "name": "Otherworldly Patron feature",
+        "source": "PHB",
+        "level": 10,
+        "classSource": "PHB"
       }
     ],
     "subclassFeature": [
@@ -8590,6 +8870,13 @@
         "subclassShortName": "Archfey"
       },
       {
+        "name": "Beguiling Defenses",
+        "source": "PHB",
+        "level": 10,
+        "classSource": "PHB",
+        "subclassShortName": "Archfey"
+      },
+      {
         "name": "The Fiend",
         "source": "PHB",
         "level": 1,
@@ -8607,6 +8894,13 @@
         "name": "Dark One's Own Luck",
         "source": "PHB",
         "level": 6,
+        "classSource": "PHB",
+        "subclassShortName": "Fiend"
+      },
+      {
+        "name": "Fiendish Resilience",
+        "source": "PHB",
+        "level": 10,
         "classSource": "PHB",
         "subclassShortName": "Fiend"
       },
@@ -8632,6 +8926,13 @@
         "subclassShortName": "Great Old One"
       },
       {
+        "name": "Thought Shield",
+        "source": "PHB",
+        "level": 10,
+        "classSource": "PHB",
+        "subclassShortName": "Great Old One"
+      },
+      {
         "name": "The Undying",
         "source": "SCAG",
         "level": 1,
@@ -8649,6 +8950,13 @@
         "name": "Defy Death",
         "source": "SCAG",
         "level": 6,
+        "classSource": "PHB",
+        "subclassShortName": "Undying"
+      },
+      {
+        "name": "Undying Nature",
+        "source": "SCAG",
+        "level": 10,
         "classSource": "PHB",
         "subclassShortName": "Undying"
       },
@@ -8688,6 +8996,13 @@
         "subclassShortName": "Fathomless"
       },
       {
+        "name": "Grasping Tentacles",
+        "source": "TCE",
+        "level": 10,
+        "classSource": "PHB",
+        "subclassShortName": "Fathomless"
+      },
+      {
         "name": "Bottled Respite",
         "source": "TCE",
         "level": 1,
@@ -8723,6 +9038,13 @@
         "subclassShortName": "Genie"
       },
       {
+        "name": "Sanctuary Vessel",
+        "source": "TCE",
+        "level": 10,
+        "classSource": "PHB",
+        "subclassShortName": "Genie"
+      },
+      {
         "name": "The Undead",
         "source": "VRGR",
         "level": 1,
@@ -8740,6 +9062,13 @@
         "name": "Grave Touched",
         "source": "VRGR",
         "level": 6,
+        "classSource": "PHB",
+        "subclassShortName": "Undead"
+      },
+      {
+        "name": "Necrotic Husk",
+        "source": "VRGR",
+        "level": 10,
         "classSource": "PHB",
         "subclassShortName": "Undead"
       },
@@ -8772,6 +9101,13 @@
         "subclassShortName": "Celestial"
       },
       {
+        "name": "Celestial Resilience",
+        "source": "XGE",
+        "level": 10,
+        "classSource": "PHB",
+        "subclassShortName": "Celestial"
+      },
+      {
         "name": "The Hexblade",
         "source": "XGE",
         "level": 1,
@@ -8796,6 +9132,13 @@
         "name": "Accursed Specter",
         "source": "XGE",
         "level": 6,
+        "classSource": "PHB",
+        "subclassShortName": "Hexblade"
+      },
+      {
+        "name": "Armor of Hexes",
+        "source": "XGE",
+        "level": 10,
         "classSource": "PHB",
         "subclassShortName": "Hexblade"
       }
@@ -9222,6 +9565,12 @@
         "source": "PHB",
         "level": 8,
         "classSource": "PHB"
+      },
+      {
+        "name": "Arcane Tradition feature",
+        "source": "PHB",
+        "level": 10,
+        "classSource": "PHB"
       }
     ],
     "subclassFeature": [
@@ -9254,6 +9603,13 @@
         "subclassShortName": "Chronurgy"
       },
       {
+        "name": "Arcane Abeyance",
+        "source": "EGW",
+        "level": 10,
+        "classSource": "PHB",
+        "subclassShortName": "Chronurgy"
+      },
+      {
         "name": "Graviturgy Magic",
         "source": "EGW",
         "level": 2,
@@ -9271,6 +9627,13 @@
         "name": "Gravity Well",
         "source": "EGW",
         "level": 6,
+        "classSource": "PHB",
+        "subclassShortName": "Graviturgy"
+      },
+      {
+        "name": "Violent Attraction",
+        "source": "EGW",
+        "level": 10,
         "classSource": "PHB",
         "subclassShortName": "Graviturgy"
       },
@@ -9303,6 +9666,13 @@
         "subclassShortName": "Abjuration"
       },
       {
+        "name": "Improved Abjuration",
+        "source": "PHB",
+        "level": 10,
+        "classSource": "PHB",
+        "subclassShortName": "Abjuration"
+      },
+      {
         "name": "School of Conjuration",
         "source": "PHB",
         "level": 2,
@@ -9327,6 +9697,13 @@
         "name": "Benign Transposition",
         "source": "PHB",
         "level": 6,
+        "classSource": "PHB",
+        "subclassShortName": "Conjuration"
+      },
+      {
+        "name": "Focused Conjuration",
+        "source": "PHB",
+        "level": 10,
         "classSource": "PHB",
         "subclassShortName": "Conjuration"
       },
@@ -9359,6 +9736,13 @@
         "subclassShortName": "Divination"
       },
       {
+        "name": "The Third Eye",
+        "source": "PHB",
+        "level": 10,
+        "classSource": "PHB",
+        "subclassShortName": "Divination"
+      },
+      {
         "name": "School of Enchantment",
         "source": "PHB",
         "level": 2,
@@ -9383,6 +9767,13 @@
         "name": "Instinctive Charm",
         "source": "PHB",
         "level": 6,
+        "classSource": "PHB",
+        "subclassShortName": "Enchantment"
+      },
+      {
+        "name": "Split Enchantment",
+        "source": "PHB",
+        "level": 10,
         "classSource": "PHB",
         "subclassShortName": "Enchantment"
       },
@@ -9415,6 +9806,13 @@
         "subclassShortName": "Evocation"
       },
       {
+        "name": "Empowered Evocation",
+        "source": "PHB",
+        "level": 10,
+        "classSource": "PHB",
+        "subclassShortName": "Evocation"
+      },
+      {
         "name": "School of Illusion",
         "source": "PHB",
         "level": 2,
@@ -9439,6 +9837,13 @@
         "name": "Malleable Illusions",
         "source": "PHB",
         "level": 6,
+        "classSource": "PHB",
+        "subclassShortName": "Illusion"
+      },
+      {
+        "name": "Illusory Self",
+        "source": "PHB",
+        "level": 10,
         "classSource": "PHB",
         "subclassShortName": "Illusion"
       },
@@ -9471,6 +9876,13 @@
         "subclassShortName": "Necromancy"
       },
       {
+        "name": "Inured to Undeath",
+        "source": "PHB",
+        "level": 10,
+        "classSource": "PHB",
+        "subclassShortName": "Necromancy"
+      },
+      {
         "name": "School of Transmutation",
         "source": "PHB",
         "level": 2,
@@ -9495,6 +9907,13 @@
         "name": "Transmuter's Stone",
         "source": "PHB",
         "level": 6,
+        "classSource": "PHB",
+        "subclassShortName": "Transmutation"
+      },
+      {
+        "name": "Shapechanger",
+        "source": "PHB",
+        "level": 10,
         "classSource": "PHB",
         "subclassShortName": "Transmutation"
       },
@@ -9534,6 +9953,13 @@
         "subclassShortName": "Bladesinging"
       },
       {
+        "name": "Song of Defense",
+        "source": "TCE",
+        "level": 10,
+        "classSource": "PHB",
+        "subclassShortName": "Bladesinging"
+      },
+      {
         "name": "Order of Scribes",
         "source": "TCE",
         "level": 2,
@@ -9562,6 +9988,13 @@
         "subclassShortName": "Scribes"
       },
       {
+        "name": "Master Scrivener",
+        "source": "TCE",
+        "level": 10,
+        "classSource": "PHB",
+        "subclassShortName": "Scribes"
+      },
+      {
         "name": "War Magic",
         "source": "XGE",
         "level": 2,
@@ -9586,6 +10019,13 @@
         "name": "Power Surge",
         "source": "XGE",
         "level": 6,
+        "classSource": "PHB",
+        "subclassShortName": "War"
+      },
+      {
+        "name": "Durable Magic",
+        "source": "XGE",
+        "level": 10,
         "classSource": "PHB",
         "subclassShortName": "War"
       }
@@ -9859,6 +10299,12 @@
         "name": "Artificer Specialist Feature",
         "source": "TCE",
         "level": 9,
+        "classSource": "TCE"
+      },
+      {
+        "name": "Magic Item Adept",
+        "source": "TCE",
+        "level": 10,
         "classSource": "TCE"
       }
     ],
