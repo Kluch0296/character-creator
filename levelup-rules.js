@@ -1663,7 +1663,7 @@
   if(sc?.id==='spores')reword('Ореол спор','1к4','1к6');
   if(sc?.id==='spirits')reword('Духовная фокусировка','барда.','барда. Урон или лечение заклинания барда, наложенного через неё, получает +1к6 к одному броску.');
   if(sc?.id==='creation')reword('Представление созидания','Средний или меньше','Большой или меньше');
-  if(c.class==='paladin'){const bonus=Math.max(1,mod(a.charisma));e.saveBonus=(e.saveBonus||0)+bonus;note('Аура защиты','Пока вы в сознании, вы и дружественные существа в пределах 10 футов получаете +'+bonus+' к спасброскам (модификатор Харизмы, минимум 1). В числах мастера бонус учтён, в спасбросках LSS прибавляйте его сами.','PHB');}
+  if(c.class==='paladin'){const bonus=Math.max(1,mod(a.charisma));e.saveBonus=(e.saveBonus||0)+bonus;note('Аура защиты','Пока вы в сознании, вы и дружественные существа в пределах 10 футов получаете +'+bonus+' к спасброскам (модификатор Харизмы, минимум 1). В числах мастера и в спасбросках LSS бонус уже учтён.','PHB');}
   if(c.class==='ranger'){
    if(s.choices.enemy_new){const O=optionsAPI(),kinds=s.choices.enemy_new==='humanoids'?': '+arr(s.choices.humanoids_new).map(id=>O.HUMANOIDS[id]).join(', '):'';note('Ещё один избранный враг',O.ENEMIES[s.choices.enemy_new]+kinds+'. Преимущество на проверки Мудрости (Выживание) для выслеживания и на проверки Интеллекта для воспоминания сведений.','PHB');}
    if(s.choices.terrain_new)note('Ещё одна избранная местность',optionsAPI().TERRAINS[s.choices.terrain_new]+'. Действуют все преимущества «Исследователя природы».','PHB');
