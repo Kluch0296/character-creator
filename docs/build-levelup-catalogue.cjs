@@ -20,7 +20,7 @@ async function generate({sourceSet=readSources()}={}){
    const levels=(x.subclassFeatures||[]).map(v=>Number((typeof v==='string'?v:v.subclassFeature||'').split('|').at(-1))).filter(Number.isFinite);
    data.subclasses.push({id:alias(x.shortName||x.name),name:x.name,class:cls,source:x.source,level:Math.min(...levels.filter(n=>n>0)),url:'https://5e14.dnd.su/class/'+pages[cls]+'/',additionalSpells:x.additionalSpells||[],proficiencies:x.skillProficiencies||[],restrictions:x.source==='DMG'?'Опция для злодейских персонажей DMG: требуется разрешение Мастера.':x.name==='Bladesinging'&&x.source==='SCAG'?'SCAG: эльф/полуэльф; изменение ограничения решает Мастер.':x.name==='Path of the Battlerager'?'SCAG: дварф; изменение ограничения решает Мастер.':x.source==='EGW'?'Сеттинг Wildemount; магия дюнамантии требует разрешения Мастера.':['GGR','ERLW','DSotDQ'].includes(x.source)?'Сеттинговая опция: согласуйте с Мастером.':''});
   }
-  for(const x of [...raw.classFeature||[],...raw.subclassFeature||[]]) if(x.level<=5&&sources.includes(x.source)&&x.classSource===(cls==='artificer'?'TCE':'PHB')&&!x.isClassFeatureVariant) data.features.push({id:alias(x.name),name:x.name,class:cls,source:x.source,level:x.level,subclass:x.subclassShortName?alias(x.subclassShortName):null,url:'https://5e14.dnd.su/class/'+pages[cls]+'/'});
+  for(const x of [...raw.classFeature||[],...raw.subclassFeature||[]]) if(x.level<=6&&sources.includes(x.source)&&x.classSource===(cls==='artificer'?'TCE':'PHB')&&!x.isClassFeatureVariant) data.features.push({id:alias(x.name),name:x.name,class:cls,source:x.source,level:x.level,subclass:x.subclassShortName?alias(x.subclassShortName):null,url:'https://5e14.dnd.su/class/'+pages[cls]+'/'});
  }
  const lookup=await get('generated/gendata-spell-source-lookup.json');
  const index=await get('spells/index.json');
@@ -45,6 +45,8 @@ async function generate({sourceSet=readSources()}={}){
  for(const x of optional.optionalfeature||[]) if(sources.includes(x.source)) data.options.push({id:slug(x.name),name:x.name,source:x.source,types:x.featureType||[],prerequisite:x.prerequisite||[],additionalSpells:x.additionalSpells||[]});
  const items=await get('items.json');data.replicaItems=[...new Set(['alchemy-jug','bag-of-holding','cap-of-water-breathing','goggles-of-night','rope-of-climbing','sending-stones','wand-of-magic-detection','wand-of-secrets',...(items.item||[]).filter(x=>x.rarity==='common'&&itemSources.includes(x.source)&&!['P','SC'].includes((x.type||'').split('|')[0])).map(x=>slug(x.name))])];
  const beastIndex=await get('bestiary/index.json'),companions=[];
+ // Replicate Magic Item: the items the artificer's 6th-level table adds to the common and 2nd-level ones.
+ data.replicaItemsByLevel={6:['boots-of-elvenkind','cloak-of-elvenkind','cloak-of-the-manta-ray','eyes-of-charming','gloves-of-thievery','lantern-of-revealing','pipes-of-haunting','ring-of-water-walking'].filter(id=>(items.item||[]).some(x=>slug(x.name)===id)||translations.labels[id])};
  for(const source of itemSources)if(beastIndex[source])for(const x of (await get('bestiary/'+beastIndex[source])).monster||[]){const type=typeof x.type==='string'?x.type:x.type?.type;const cr=typeof x.cr==='string'?x.cr:x.cr?.cr;const n=cr?.includes('/')?Number(cr.split('/')[0])/Number(cr.split('/')[1]):Number(cr);if(type==='beast'&&!x.type?.swarmSize&&!/^swarm of /i.test(x.name)&&n<=0.25&&x.size?.every(s=>['T','S','M'].includes(s)))companions.push({id:slug(x.name),name:x.name,source:x.source,cr});}
  data.companions=[...new Map(companions.map(x=>[x.id,x])).values()];
  // Translations are metadata snapshots, never live HTML in an ordinary build.
@@ -57,7 +59,7 @@ async function generate({sourceSet=readSources()}={}){
  for(const x of data.companions){const lookup=slug(x.name.normalize('NFKD').replace(/[\u0300-\u036f]/g,''));x.label=data.labels[x.id]||data.labels[lookup]||x.name;x.url=data.referenceLinks[x.id]||data.referenceLinks[lookup]||'https://5e14.dnd.su/bestiary/';if(x.label!==x.name){data.labels[x.id]=x.label;data.referenceLinks[x.id]=x.url;}}
  await require('./enrich-companions.cjs').enrich(data.companions,get,base);
  // Public bundle: keep only labels/links the runtime can ask for (catalogue ids + rule vocabulary); provenance stays in catalogue-sources/manifest.json (enrich-companions no longer emits dataUrl).
- const keep=new Set([...Object.keys(data.spells),...[data.options,data.subclasses,data.features,data.companions].flatMap(l=>l.map(x=>x.id)),...data.replicaItems,...RUNTIME_IDS]);
+ const keep=new Set([...Object.keys(data.spells),...[data.options,data.subclasses,data.features,data.companions].flatMap(l=>l.map(x=>x.id)),...data.replicaItems,...Object.values(data.replicaItemsByLevel).flat(),...RUNTIME_IDS]);
  for(const k of ['labels','referenceLinks'])data[k]=Object.fromEntries(Object.entries(data[k]).filter(([id])=>keep.has(id)));
  data.audit=translations.audit?structuredClone(translations.audit):{date:translations.auditDate,primary:'https://5e14.dnd.su/spells/',unmatchedOfficialLowSpells:translations.spellCards.filter(c=>Number(c.level)<=2&&!data.spells[slug(c.title_en)]).map(c=>c.title_en)};
  return data;

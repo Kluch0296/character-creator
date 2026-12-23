@@ -396,6 +396,8 @@
     if(character.race==='simic-hybrid'&&(character.creation_simic_adaptation==='climb'||extra.simicEnhancement==='climb'))climb=speed;
     if(character.race==='simic-hybrid'&&(character.creation_simic_adaptation==='swim'||extra.simicEnhancement==='swim'))swim=speed;
     swim=Math.max(swim,extra.swimOverride||0);
+    // Ranger's Roving (level 6): climbing and swimming speeds equal to the walking speed.
+    if(extra.roving){climb=Math.max(climb,speed);swim=Math.max(swim,speed);}
     if(raceData.flightRestriction==='medium-heavy'&&worn&&['medium','heavy'].includes(worn.type))fly=0;
     if(extra.armorClass!==undefined&&Number.isFinite(extra.armorClass))ac=extra.armorClass;
     const size=extra.sizeOverride||(['harengon','owlin','hadozee','plasmoid','thri-kreen'].includes(character.race)&&['small','medium'].includes(character.creation_size)?character.creation_size:raceData.size||'medium');
