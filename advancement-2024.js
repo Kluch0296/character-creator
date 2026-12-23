@@ -1,4 +1,4 @@
-/* Levelling to character level 6 with multiclassing, D&D 5e 2024 (PHB 2024). Same public interface as levelup-rules.js. Pure functions.
+/* Levelling to character level 7 with multiclassing, D&D 5e 2024 (PHB 2024). Same public interface as levelup-rules.js. Pure functions.
    A state is level-1 class projections plus the effect of every ledger entry; class texts and choices come from classes-2024.js. */
 (function (root, factory) {
   const node = typeof module === 'object' && module.exports;
@@ -25,13 +25,15 @@
   const ENTRY = {barbarian: {armor: ['shield'], weapon: ['martial']}, bard: {armor: ['light']}, cleric: {armor: ['light', 'medium', 'shield']}, druid: {armor: ['light', 'shield']}, fighter: {armor: ['light', 'medium', 'shield'], weapon: ['martial']}, monk: {}, paladin: {armor: ['light', 'medium', 'shield'], weapon: ['martial']}, ranger: {armor: ['light', 'medium', 'shield'], weapon: ['martial']}, rogue: {armor: ['light'], tool: ['thieves_tools']}, sorcerer: {}, warlock: {armor: ['light']}, wizard: {}};
   const CASTER = {bard: 'full', cleric: 'full', druid: 'full', sorcerer: 'full', wizard: 'full', paladin: 'half', ranger: 'half', warlock: 'pact'};
   const THIRD = ['eldritch-knight', 'arcane-trickster'];
-  const MAX_LEVEL = 6;
-  // Every table below is indexed by class level - 1 (PACT and TIERS too) and has at least MAX_LEVEL entries.
-  const PREPARED = {bard: [4, 5, 6, 7, 9, 10], cleric: [4, 5, 6, 7, 9, 10], druid: [4, 5, 6, 7, 9, 10], wizard: [4, 5, 6, 7, 9, 10], sorcerer: [2, 4, 6, 7, 9, 10], warlock: [2, 3, 4, 5, 6, 7], paladin: [2, 3, 4, 5, 6, 6], ranger: [2, 3, 4, 5, 6, 6], third: [0, 0, 3, 4, 4, 4]};
-  const TIERS = {full: [{1: 2}, {1: 3}, {1: 4, 2: 2}, {1: 4, 2: 3}, {1: 4, 2: 3, 3: 2}, {1: 4, 2: 3, 3: 3}], half: [{1: 2}, {1: 2}, {1: 3}, {1: 3}, {1: 4, 2: 2}, {1: 4, 2: 2}], third: [{}, {}, {1: 2}, {1: 3}, {1: 3}, {1: 3}]};
-  const PACT = [{level: 1, count: 1}, {level: 1, count: 2}, {level: 2, count: 2}, {level: 2, count: 2}, {level: 3, count: 2}, {level: 3, count: 2}];
+  const MAX_LEVEL = 7;
+  // Every table below is indexed by class level - 1 (PACT and TIERS too) and goes up to class level 10.
+  const FULL_PREPARED = [4, 5, 6, 7, 9, 10, 11, 12, 14, 15], HALF_PREPARED = [2, 3, 4, 5, 6, 6, 7, 7, 9, 9];
+  const PREPARED = {bard: FULL_PREPARED, cleric: FULL_PREPARED, druid: FULL_PREPARED, wizard: FULL_PREPARED, sorcerer: [2, 4, 6, 7, 9, 10, 11, 12, 14, 15], warlock: [2, 3, 4, 5, 6, 7, 8, 9, 10, 10], paladin: HALF_PREPARED, ranger: HALF_PREPARED, third: [0, 0, 3, 4, 4, 4, 5, 6, 6, 7]};
+  const TIERS = {full: [{1: 2}, {1: 3}, {1: 4, 2: 2}, {1: 4, 2: 3}, {1: 4, 2: 3, 3: 2}, {1: 4, 2: 3, 3: 3}, {1: 4, 2: 3, 3: 3, 4: 1}, {1: 4, 2: 3, 3: 3, 4: 2}, {1: 4, 2: 3, 3: 3, 4: 3, 5: 1}, {1: 4, 2: 3, 3: 3, 4: 3, 5: 2}],
+    half: [{1: 2}, {1: 2}, {1: 3}, {1: 3}, {1: 4, 2: 2}, {1: 4, 2: 2}, {1: 4, 2: 3}, {1: 4, 2: 3}, {1: 4, 2: 3, 3: 2}, {1: 4, 2: 3, 3: 2}], third: [{}, {}, {1: 2}, {1: 3}, {1: 3}, {1: 3}, {1: 4, 2: 2}, {1: 4, 2: 2}, {1: 4, 2: 2}, {1: 4, 2: 3}]};
+  const PACT = [{level: 1, count: 1}, {level: 1, count: 2}, {level: 2, count: 2}, {level: 2, count: 2}, {level: 3, count: 2}, {level: 3, count: 2}, {level: 4, count: 2}, {level: 4, count: 2}, {level: 5, count: 2}, {level: 5, count: 2}];
   // Class levels that bring an Ability Score Improvement, one more kind of weapon mastery, new invocations or a school savant spell.
-  const ASI_LEVELS = {default: [4, 8], fighter: [4, 6, 8], rogue: [4, 8, 10]}, MASTERY_LEVELS = {barbarian: [4, 10], fighter: [4, 10]}, INVOCATION_GAINS = {2: 2, 5: 2}, SAVANT_LEVELS = [3, 5];
+  const ASI_LEVELS = {default: [4, 8], fighter: [4, 6, 8], rogue: [4, 8, 10]}, MASTERY_LEVELS = {barbarian: [4, 10], fighter: [4, 10]}, INVOCATION_GAINS = {2: 2, 5: 2, 7: 1, 9: 1}, SAVANT_LEVELS = [3, 5, 7, 9];
   const asiAt = (cls, level) => (ASI_LEVELS[cls] || ASI_LEVELS.default).includes(level);
   // A repeatable general feat may be taken again; its other feats cannot.
   const REPEATABLE_FEATS = ['elemental-adept'];
@@ -142,7 +144,7 @@
     const pb = R.proficiencyBonus(total), m = id => mod(env.abilities[id]);
     return {level, total, sub, pb, mod: m, dc: id => 8 + pb + m(id), signed, min1: n => Math.max(1, n), plural: (n, forms) => R.ruPlural(n, forms), ONE_SHORT,
       equipment: {armor: null, shield: false}, skills: held.skills || [], expertise: held.expertise || [], tools: held.tools || [], languages: held.languages || [],
-      pick: id => uniq([...arr(own(picks, id))]), label, choose() {},
+      pick: id => uniq([...arr(own(picks, id))]), label, choose() {}, replace() {}, had: () => [], chosen: () => [], removed: () => null, styleOptions: () => [], saves: held.savingThrows || [],
       maneuverOptions: () => Object.entries(OPTIONS.MANEUVERS).map(([value, item]) => ({value, label: item.label, description: item.description})), maneuver: id => own(OPTIONS.MANEUVERS, id), spellOptions: () => [],
       list: kind => ({skill: () => Object.keys(R.SKILLS), tool: () => Object.keys(R.TOOLS), language: () => [...R.STANDARD_LANGUAGES, ...R.RARE_LANGUAGES].filter(id => id !== 'druidic' && id !== 'thieves_cant'), artisan: () => [...R.ARTISAN_TOOLS], instrument: () => [...R.INSTRUMENTS], standardLanguage: () => [...R.STANDARD_LANGUAGES], classSkill: () => [...R.CLASSES[cls].choices[0].options]})[kind]?.() || [],
       ...extra};
@@ -164,14 +166,18 @@
     return granted(envOf(c, {abilities: c.abilities || {}}), c.class, cs?.level || 1, cs?.subclass, cs?.picks || {}, state?.level || 1);
   }
   const casterType = (cls, level, sub) => own(CASTER, cls) || (level >= 3 && THIRD.includes(sub) ? 'third' : null);
-  const maxSpellLevel = (type, level) => type === 'full' || type === 'pact' ? Math.min(3, Math.ceil(level / 2)) : type === 'half' && level >= 5 ? 2 : 1;
+  // The spell data ends at circle 4.
+  const maxSpellLevel = (type, level) => type === 'full' || type === 'pact' ? Math.min(4, Math.ceil(level / 2)) : (type === 'half' && level >= 5) || (type === 'third' && level >= 7) ? 2 : 1;
+  // A replacement of an earlier pick of a class feature (Magical Discoveries, manoeuvres) rewrites the list of picks.
+  const REPLACED_PICKS = {lore_discoveries: ['lore_remove', 'lore_add'], maneuvers: ['maneuver_remove', 'maneuver_add']};
+  const replacePicks = (picks, ch) => { for (const [key, [remove, add]] of Object.entries(REPLACED_PICKS)) if (ch[remove] && ch[remove] !== 'none' && picks[key]) picks[key] = uniq(swap(picks[key], arr(ch[remove])[0], ch[add])); return picks; };
 
   // --- Choices -------------------------------------------------------------------------------------------------
   // Cantrips from the species and origin feats: class cantrip groups leave them out, as at creation.
   const knownCantrips = (env, state) => [...C.raceSpells(env.c).map(spell => spell.id), ...Object.values(state.feats).flatMap(feat => feat.cantrips)];
   // Book of Shadows spells must not be prepared already, whatever class, feat or species they come from.
   const preparedAlready = (env, state) => uniq([...C.speciesProgress(heroOf(env.c, state), {abilities: env.abilities}, Math.min(MAX_LEVEL, state.level + 1)).spells.map(spell => spell.id), ...knownCantrips(env, state), ...Object.values(state.feats).flatMap(feat => arr(feat.spell)), ...featSpells(state), ...Object.entries(state.classStates).flatMap(([id, cs]) => [...cs.cantrips, ...cs.extraCantrips, ...cs.styleCantrips, ...cs.prepared, ...granted(env, id, cs.level, cs.subclass, cs.picks, state.level)])]);
-  const heldStyles = state => [...Object.values(state.classStates).map(cs => cs.style), ...state.levelFeats.filter(f => styleFeat(f.id)).map(f => f.id)].filter(Boolean);
+  const heldStyles = state => [...Object.values(state.classStates).flatMap(cs => [cs.style, cs.extraStyle]), ...state.levelFeats.filter(f => styleFeat(f.id)).map(f => f.id)].filter(Boolean);
   const masteredBy = state => uniq([...Object.values(state.classStates).flatMap(cs => cs.mastery), ...state.levelFeats.flatMap(f => f.mastery || [])]);
   // Spells a general feat keeps prepared, fixed and chosen ones.
   const FEAT_SPELLS = {'fey-touched': ['misty-step'], 'shadow-touched': ['invisibility'], telepathic: ['detect-thoughts'], telekinetic: ['mage-hand']};
@@ -229,6 +235,7 @@
     const sub = level === 3 ? own(classData.subclasses, choices.subclass) && choices.subclass || null : cs.subclass;
     const picks = {...cs.picks};
     for (const [key, value] of Object.entries(choices)) picks[key] = uniq([...arr(own(cs.picks, key)), ...arr(value)]);
+    replacePicks(picks, choices);
     const always = granted(env, cls, level, sub, picks, total), others = knownCantrips(env, state), styles = heldStyles(state);
 
     // Fighting styles.
@@ -296,7 +303,9 @@
     // Choices of the class and subclass themselves.
     const k = helpers(env, cls, level, total, sub, picks, prof, {equipment: equipmentOf(env),
       // Spells of several lists, cantrips up to circle `max`, that the hero does not have yet.
-      spellOptions: (lists, max) => { const taken = preparedAlready(env, state); return uniq(lists.flatMap(list => Array.from({length: max + 1}, (_, i) => spellList(list, i)).flat())).filter(id => !taken.includes(id)); }, choose: (id, title, options, count = 1, extra = {}) => add(id, title, options, count, extra.section || 'class', extra.description)});
+      spellOptions: (lists, max) => { const taken = preparedAlready(env, state); return uniq(lists.flatMap(list => Array.from({length: max + 1}, (_, i) => spellList(list, i)).flat())).filter(id => !taken.includes(id)); }, choose: (id, title, options, count = 1, extra = {}) => add(id, title, options, count, extra.section || 'class', extra.description),
+      replace: (id, title, options, section) => replacement(id, title, options, section), removed, had: id => arr(own(cs.picks, id)), chosen: id => arr(choices[id]).filter(value => value !== 'none'),
+      styleOptions: () => Object.keys(C.STYLES).filter(id => !styles.includes(id)).map(styleOption)});
     classData.choices?.(k);
     if (level >= 3 && sub) classData.subclasses[sub].choices?.(k);
   }
@@ -466,9 +475,11 @@
       cs.level++;
       Object.assign(cs.choices, clone(ch));
       for (const [key, value] of Object.entries(ch)) cs.picks[key] = uniq([...arr(own(cs.picks, key)), ...arr(value)]);
+      replacePicks(cs.picks, ch);
       if (own(CLASSES[cls].subclasses, ch.subclass)) cs.subclass = ch.subclass;
       if (ch.style) cs.style = arr(ch.style)[0];
       if (ch.style_change && ch.style_change !== 'none') cs.style = ch.style_change;
+      if (ch.extra_style) cs.extraStyle = arr(ch.extra_style)[0];
       if (ch.style_cantrips) cs.styleCantrips = arr(ch.style_cantrips);
       cs.styleCantrips = swap(cs.styleCantrips, ch.style_cantrip_remove, ch.style_cantrip_add);
       if (asiAt(cls, cs.level) && ch.asi_mode) applyFeat(env, next, ch, cls, cs.level);
@@ -530,7 +541,7 @@
     const slots = e.proficiencySlots.slice(), grants = [], choices = {}, expertise = [], acFormulas = [], unarmed = [], rows = [], weaponNotes = [], skillBonuses = e.skillBonuses.slice();
     const bonus = {hpFlat: 0, speedBonus: 0, unarmoredSpeedBonus: 0, initiativeBonus: 0, darkvisionBonus: 0, climbSpeed: false, swimSpeed: false, jackOfAllTrades: false, charismaCheckBonus: 0, saveBonus: 0};
     let attacksPerAction = 1, martialDie = 6;
-    const saves = [], feats = state.levelFeats, hasFeat = id => feats.some(f => f.id === id);
+    const cantripBonuses = [], saves = [], feats = state.levelFeats, hasFeat = id => feats.some(f => f.id === id);
     for (const feat of feats) {
       if (feat.skill) grants.push({type: 'skill', id: feat.skill, source: 'Черта'});
       if (feat.expert) expertise.push(feat.expert);
@@ -573,6 +584,7 @@
           hp: n => { bonus.hpFlat += n; }, speed: n => { bonus.speedBonus += n; }, unarmoredSpeed: n => { bonus.unarmoredSpeedBonus += n; }, initiative: n => { bonus.initiativeBonus += n; }, darkvision: n => { bonus.darkvisionBonus += n; },
           climb: () => { bonus.climbSpeed = true; }, swim: () => { bonus.swimSpeed = true; }, saveBonus: n => { bonus.saveBonus += n; }, jack: () => { bonus.jackOfAllTrades = true; }, charismaCheck: n => { bonus.charismaCheckBonus += n; },
           extraAttack: at5 => { attacksPerAction = 2; feature('Дополнительная атака', 'Действием «Атака» вы атакуете дважды.', at5); },
+          save: id => saves.push(id), cantripBonus: value => cantripBonuses.push({cls, value}),
           unarmed: info => unarmed.push(info), attack: info => rows.push(info), weaponNote: (filter, text) => weaponNotes.push({filter, text}),
           // Option labels of the class's own choices are needed by k.label.
           label: id => optionLabel(env, cls, cs, total, held, id)});
@@ -580,6 +592,7 @@
         if (level >= 3 && cs.subclass) CLASSES[cls].subclasses[cs.subclass].apply?.(k);
       }
       if (cs.style && cls !== 'fighter') feature(`Боевой стиль: ${style(cs.style).label}`, style(cs.style).description, 2);
+      if (cs.extraStyle) feature(`Боевой стиль: ${style(cs.extraStyle).label}`, style(cs.extraStyle).description, 7);
       if (cls === 'monk' && level >= 5) martialDie = 8;
       for (const id of cs.invocations) {
         const item = invocation(id);
@@ -676,6 +689,11 @@
     e.attacks = C.buildAttacks({abilities, proficiencyBonus: pb, equipment: e.equipment, armor, shield, weapons: prof.weapons, styles: uniq(styles), mastered,
       martialArts: !!state.classStates.monk, martialDie, level: total, feats: C.originFeats(hero).map(feat => feat.id), pactWeapon: invocations.includes('pact-of-the-blade') ? warlock.pact : null,
       spells: e.spells.filter(s => s.ability).map(({id, label: title, ability}) => ({id, label: title, ability})), unarmed, boundCantrips: {agonizing: bound('agonizing-blast'), repelling: bound('repelling-blast'), spear: bound('eldritch-spear')}, warlockLevel: warlock?.level, distinct: true});
+    // Potent Spellcasting: the Wisdom modifier joins the damage of the cantrips the class itself gives.
+    for (const {cls, value} of cantripBonuses) {
+      const cs = state.classStates[cls], mine = [...cs.cantrips, ...cs.extraCantrips, ...granted(env, cls, cs.level, cs.subclass, cs.picks, total).filter(id => SPELLS[id].level === 0)];
+      for (const row of e.attacks) if (value && row.cantrip && row.ability === 'wisdom' && mine.includes(row.cantripId)) Object.assign(row, {damage: `${row.damage}${signed(value)}`, damageBonus: value});
+    }
     for (const info of rows) {
       const value = m(info.ability);
       e.attacks.push({group: 'natural', properties: [], notes: [], ...info, proficient: true, attackBonus: pb + value, damageBonus: value, damage: `${info.damage}${signed(value)}`});
@@ -726,6 +744,7 @@
     if (known !== id) return known;
     let found = id;
     const sub = cs.subclass, k = helpers(env, cls, 2, total, sub, cs.picks, held, {choose: (group, title, options) => { const item = options.find(o => o?.value === id); if (item) found = item.label; }});
+    k.styleOptions = () => Object.keys(C.STYLES).map(value => ({value, label: style(value).label}));
     for (let level = 2; level <= cs.level; level++) { k.level = level; CLASSES[cls].choices?.(k); if (level >= 3 && sub) CLASSES[cls].subclasses[sub].choices?.(k); }
     return found;
   }
