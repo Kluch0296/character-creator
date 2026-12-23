@@ -1,0 +1,51 @@
+// One hero per subclass of the catalogue, taken to the two newest levels. Split over two files to keep each one short.
+const test=require('node:test');
+const assert=require('node:assert/strict');
+const {context,create,advance,extras,stats}=require('./characters');
+const L=require('../../levelup-rules'),D=require('../../levelup-data');
+const BOUND={cleric:'creation_domain',sorcerer:'creation_origin',warlock:'creation_patron'};
+const at=(cls,sub,to)=>{let c=create(cls,sub,BOUND[cls]?{[BOUND[cls]]:sub}:{});for(let level=2;level<=to;level++)c=advance(c,sub);return c;};
+const feature=(c,name)=>extras(c).features.find(f=>f.name===name);
+const clean=c=>{const result=L.inspect(c,context(c));assert.deepEqual(result.errors,[]);assert.deepEqual(result.warnings,[]);};
+// One feature that must be present at 6 for every subclass that gets one. Fighters only get an ability score improvement.
+const FEATURE={
+ barbarian:{berserker:'Бездумная ярость','totem-warrior':'Аспект зверя',battlerager:'Полное безрассудство','ancestral-guardian':'Щит предков','storm-herald':'Душа бури',zealot:'Концентрация фанатика',beast:'Звериная душа','wild-magic':'Поддерживающая магия',giant:'Стихийный тесак'},
+ bard:{lore:'Дополнительные секреты магии',valor:'Дополнительная атака',glamour:'Мантия величия',swords:'Дополнительная атака',whispers:'Мантия шёпотов',creation:'Оживляющее выступление',eloquence:'Неисчерпаемое вдохновение',spirits:'Спиритический сеанс'},
+ cleric:{knowledge:'Божественный канал: чтение мыслей',life:'Благословенный целитель',light:'Улучшенная вспышка',nature:'Сдерживание стихий',tempest:'Удар грома',trickery:'Божественный канал: плащ теней',war:'Божественный канал: благословение бога войны',death:'Неизбежное разрушение',arcana:'Разрушитель заклинаний',forge:'Душа кузницы',grave:'Страж на пороге смерти',order:'Воплощение закона',peace:'Защитная связь',twilight:'Шаги ночи'},
+ druid:{land:'Тропами земли',moon:'Природный удар',dreams:'Очаг лунного света и тени',shepherd:'Могущественный призыватель',spores:'Грибковая инфекция',stars:'Космическое знамение',wildfire:'Усиленная связь'},
+ monk:{shadow:'Шаг тени','four-elements':'Энергетические удары','open-hand':'Исцеление тела','long-death':'Час жатвы','drunken-master':'Пьяная походка',kensei:'Единство с клинком','sun-soul':'Удар пылающей дуги',mercy:'Прикосновение целителя','astral-self':'Лик астрального тела','ascendant-dragon':'Расправленные крылья'},
+ paladin:{devotion:'Аура защиты',ancients:'Аура защиты',vengeance:'Аура защиты',oathbreaker:'Аура защиты',crown:'Аура защиты',conquest:'Аура защиты',redemption:'Аура защиты',glory:'Аура защиты',watchers:'Аура защиты'},
+ ranger:Object.fromEntries(D.subclasses.filter(s=>s.class==='ranger').map(s=>[s.id,'Ещё один избранный враг'])),
+ rogue:Object.fromEntries(D.subclasses.filter(s=>s.class==='rogue').map(s=>[s.id,'Компетентность'])),
+ sorcerer:{draconic:'Родство со стихией',wild:'Подчинение удачи','divine-soul':'Усиленное лечение',shadow:'Гончая дурного знамения',storm:'Сердце шторма','aberrant-mind':'Псионическое чародейство','clockwork-soul':'Бастион закона',lunar:'Лунные дары'},
+ warlock:{archfey:'Туманное исчезновение',fiend:'Удача Темнейшего','great-old-one':'Энтропическая опека',undying:'Отринув смерть',celestial:'Сияющая душа',hexblade:'Проклятый спектр',fathomless:'Океаническая душа',genie:'Стихийный дар',undead:'Затронутый могилой'},
+ wizard:{abjuration:'Проекция защиты',conjuration:'Безопасное перемещение',divination:'Эксперт прорицания',enchantment:'Инстинктивное очарование',evocation:'Мощный заговор',illusion:'Пластичные иллюзии',necromancy:'Неживые рабы',transmutation:'Камень преобразования',war:'Всплеск мощи',chronurgy:'Кратковременный стазис',graviturgy:'Гравитационный колодец',bladesinging:'Дополнительная атака',scribes:'Пробуждение разума'},
+ artificer:Object.fromEntries(D.subclasses.filter(s=>s.class==='artificer').map(s=>[s.id,'Компетентность во владении инструментами'])),
+ fighter:{}
+};
+
+// What level 7 brings: a named feature where the subclass or class has one, 4th-circle slots for full casters.
+const SEVENTH={
+ barbarian:()=>'Дикий инстинкт',monk:()=>'Увёртливость',rogue:()=>'Увёртливость',artificer:()=>'Проблеск гениальности',
+ paladin:id=>({devotion:'Аура преданности',ancients:'Аура опеки',vengeance:'Неумолимый мститель',oathbreaker:'Аура ненависти',crown:'Божественная преданность',conquest:'Аура покорения',redemption:'Аура защитника',glory:'Аура рвения',watchers:'Аура стража'})[id],
+ ranger:id=>({drakewarden:'Единство клыков и чешуи','beast-master':'Исключительная дрессировка',hunter:'Оборонительная тактика','fey-wanderer':'Заманивающий трюк',swarmkeeper:'Извивающаяся волна','gloom-stalker':'Железный разум','horizon-walker':'Эфирный шаг','monster-slayer':'Сверхъестественная защита'})[id],
+ fighter:id=>({'echo-knight':'Аватар эха','battle-master':'Познай своего врага',champion:'Выдающийся атлет','eldritch-knight':'Боевая магия',banneret:'Королевский посланник','psi-warrior':'Адепт телекинеза','rune-knight':'Рунический щит','arcane-archer':'Странствующая стрела',cavalier:'Защитный манёвр',samurai:'Элегантный придворный'})[id]
+};
+
+module.exports=classes=>test('every subclass of '+classes.join(', ')+' reaches levels 6 and 7 with their features and a clean journal',()=>{
+ for(const sub of D.subclasses.filter(x=>classes.includes(x.class))){
+  const five=at(sub.class,sub.id,5),name=FEATURE[sub.class][sub.id];
+  const c=advance(five,sub.id);clean(c);
+  assert.equal(c.level,6,sub.class+':'+sub.id);assert.equal(stats(c).proficiencyBonus,3);
+  const seven=advance(c,sub.id),label=sub.class+':'+sub.id;clean(seven);assert.equal(seven.level,7,label);
+  if(SEVENTH[sub.class]){const gained=SEVENTH[sub.class](sub.id);assert.ok(gained,'no level-7 expectation for '+label);assert.ok(feature(seven,gained),label+': '+gained);assert.ok(!feature(c,gained),label+': '+gained+' appeared before level 7');}
+  else if(sub.class==='warlock')assert.equal(L.inspect(seven,context(seven)).state.invocations.length,4,label);
+  else assert.equal(extras(seven).spellcasting.slotTiers[4],1,label);
+  if(sub.class==='fighter'){assert.ok(c.advancement.entries.at(-1).choices.asi_mode,sub.id);continue;}
+  assert.ok(name,'no expectation for '+sub.class+':'+sub.id);
+  assert.ok(feature(c,name),sub.class+':'+sub.id+': '+name);
+  // Extra attack and Expertise exist earlier elsewhere, so only the others are checked to be new.
+  if(!['Дополнительная атака','Компетентность'].includes(name))assert.ok(!feature(five,name),sub.class+':'+sub.id+': '+name+' appeared before level 6');
+ }
+});
+module.exports.FEATURE=FEATURE;

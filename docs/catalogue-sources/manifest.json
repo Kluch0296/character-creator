@@ -4,13 +4,13 @@
   "auditDate": "2026-10-03",
   "upstreamOrigin": {
     "repository": "https://github.com/5etools-mirror-3/5etools-src",
-    "retrievedAt": "2026-12-23T15:04:23.613Z"
+    "retrievedAt": "2026-12-23T15:43:22.216Z"
   },
   "translationOrigin": {
     "kind": "legacy-catalogue-metadata",
     "repositoryCommit": "fb2fa5d68f9acf702f51538542213efc96c7c745",
     "path": "levelup-data.js",
-    "note": "Committed labels, links and audit metadata only; historical dnd.su HTML was not recovered. 3rd-circle spell names and links were added from the live 5e14.dnd.su spell index (2026-12-23)."
+    "note": "Committed labels, links and audit metadata only; historical dnd.su HTML was not recovered. 3rd-circle spell names and links were added from the live 5e14.dnd.su spell index (2026-12-23). 4th-circle spell names and links were added the same way (2026-12-23)."
   },
   "rawResponses": [
     {
@@ -383,10 +383,10 @@
   ],
   "payloads": {
     "upstream.json": {
-      "sha256": "66800caec64f52df9178800268c85f15fb5718b7c1d97cdbca3e0fb26bfef1e7"
+      "sha256": "ba2a785838827b0cf1f1c39371bfcc05602d076b5067c56bd5d2e56be548ecdb"
     },
     "translations.json": {
-      "sha256": "d1dc06f9e6205d9d3f4c1cd8f883856bb9c2025e5c91483e5bf99f24b3c63f5c"
+      "sha256": "4963134033ac0780dac4cc2c49652d28db7c2d69d376a9d2bee60c776b984279"
     }
   }
 }

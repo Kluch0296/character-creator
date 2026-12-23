@@ -395,8 +395,56 @@
  });
  Object.assign(OPTION_NAMES,{"boots-of-the-winding-path":"Сапоги извилистого пути","radiant-weapon":"Излучающее свет оружие","repulsion-shield":"Отталкивающий щит","resistant-armor":"Доспех сопротивления","spell-refueling-ring":"Кольцо восстановления заклинаний","gong-of-the-summit":"Гонг на вершине горы","clench-of-the-north-wind":"Объятья северного ветра"});
  Object.assign(OPTION_RULES,{"boots-of-the-winding-path":"Обувь с настройкой: бонусным действием телепортация до 15 футов в видимое свободное место, где вы уже были в этом ходу.","radiant-weapon":"Простое или воинское оружие с настройкой: +1 к атаке и урону; бонусным действием свет; 4 заряда — реакцией на попадание по вам: спасбросок Телосложения, иначе атакующий ослеплён; восстанавливает 1к4 на рассвете.","repulsion-shield":"Щит с настройкой: +1 к КД; 4 заряда — реакцией на рукопашное попадание оттолкните атакующего на 15 футов; восстанавливает 1к4 на рассвете.","resistant-armor":"Доспех с настройкой: сопротивление одному виду урона, выбранному при инфузии (звук, излучение, кислота, некротический, огонь, психический, силовое поле, холод, молния или яд).","spell-refueling-ring":"Кольцо с настройкой: действием восстановите потраченную ячейку не выше 3-го круга; один раз до следующего рассвета.","gong-of-the-summit":"3 ци: заклинание Дребезги.","clench-of-the-north-wind":"3 ци: заклинание Удержание личности."});
+ Object.assign(FEATURE_RULES,{
+ // Level 7 (names as on 5e14.dnd.su, texts are our own paraphrase).
+ 'feral-instinct':['Дикий инстинкт','Преимущество на броски инициативы. Если вы застигнуты врасплох и дееспособны, можете действовать в первый ход, начав его с ярости.'],
+ 'evasion':['Увёртливость','При спасброске Ловкости ради половины урона: при успехе урона нет, при провале только половина.'],
+ 'stillness-of-mind':['Спокойствие разума','Действием прекратите на себе один эффект очарования или испуга.'],
+ 'flash-of-genius':['Проблеск гениальности','Реакцией добавьте модификатор Интеллекта к проверке характеристики или спасброску (вашему или видимого существа в 30 футах).'],
+ 'aura-of-devotion':['Аура преданности','Пока вы в сознании, вы и союзники в 10 футах не можете быть очарованы.'],
+ 'aura-of-warding':['Аура опеки','Вы и союзники в 10 футах получаете сопротивление урону от заклинаний.'],
+ 'relentless-avenger':['Неумолимый мститель','Попав провоцированной атакой, той же реакцией переместитесь на половину скорости, не провоцируя атак.'],
+ 'aura-of-hate':['Аура ненависти','Вы, исчадия и нежить в 10 футах добавляете ваш модификатор Харизмы (минимум +1) к урону рукопашным оружием; не складывается.'],
+ 'divine-allegiance':['Божественная преданность','Реакцией примите на себя урон, полученный существом в 5 футах; этот урон нельзя уменьшить.'],
+ 'aura-of-the-guardian':['Аура защитника','Реакцией примите на себя урон, полученный существом в 10 футах, без прочих эффектов; урон нельзя уменьшить.'],
+ 'aura-of-conquest':['Аура покорения','Пока вы дееспособны, испуганные вами существа в 10 футах имеют скорость 0 и в начале своего хода получают психический урон, равный половине уровня паладина.'],
+ 'aura-of-alacrity':['Аура рвения','Ваша скорость +10 футов; союзник, начинающий ход в 5 футах, получает +10 футов до конца хода, пока вы дееспособны.'],
+ 'aura-of-the-sentinel':['Аура стража','Пока вы дееспособны, вы и выбранные существа в 10 футах добавляете бонус мастерства к инициативе.'],
+ 'exceptional-training':['Исключительная дрессировка','Если зверь не атакует, бонусным действием прикажите ему Рывок, Отход или Помощь. Атаки зверя считаются магическими.'],
+ 'defensive-tactics':['Оборонительная тактика','Выбранный защитный приём охотника.'],
+ 'ethereal-step':['Эфирный шаг','Бонусным действием перейдите в Эфирный план до конца хода без траты ячейки; один раз за короткий или долгий отдых.'],
+ 'iron-mind':['Железный разум','Владение спасбросками Мудрости; если оно уже есть, взамен Интеллект или Харизма.'],
+ 'supernatural-defense':['Сверхъестественная защита','Когда цель вашей Добычи убийцы заставляет вас совершить спасбросок или вы вырываетесь из её захвата, добавьте 1к6.'],
+ 'beguiling-twist':['Заманивающий трюк','Преимущество на спасброски от очарования и испуга. Когда вы или видимое существо в 120 футах преуспевает в таком спасброске, реакцией другое видимое существо в 120 футах делает спасбросок Мудрости, иначе очаровано или испугано на 1 минуту (повторяет в конце своих ходов).'],
+ 'writhing-tide':['Извивающаяся волна','Бонусным действием получите скорость полёта 10 футов с парением на 1 минуту (пока дееспособны).'],
+ 'bond-of-fang-and-scale':['Единство клыков и чешуи','Призванный дрейк становится Средним, получает скорость полёта, равную ходьбе, и его можно оседлать (тогда без полёта). Укус наносит +1к6 урона типа сущности; вы получаете сопротивление этому типу.'],
+ 'additional-maneuvers':['Дополнительные приёмы','Изучены ещё два боевых приёма; один из известных можно было заменить.'],
+ 'additional-superiority-die':['Дополнительная кость превосходства','Костей превосходства пять.'],
+ 'know-your-enemy':['Познай своего врага','После минуты наблюдения вне боя узнайте, равны ли, выше или ниже ваших две характеристики цели: Сила, Ловкость, Телосложение, КД, текущие хиты, общий уровень или уровень воина.'],
+ 'remarkable-athlete':['Выдающийся атлет','Половина бонуса мастерства (округление вверх) добавляется к проверкам Силы, Ловкости и Телосложения без мастерства (инициатива и навыки учтены в числах). Прыжок в длину с разбега длиннее на модификатор Силы в футах.'],
+ 'war-magic':['Боевая магия','Сотворив заговор действием, бонусным действием совершите одну атаку оружием.'],
+ 'royal-envoy':['Королевский посланник','Владение Убеждением (если уже есть, другой навык на выбор) и удвоенный бонус мастерства на проверки Убеждения.'],
+ 'additional-arcane-shot-option':['Дополнительный мистический выстрел','Изучен ещё один вариант мистического выстрела.'],
+ 'curving-shot':['Странствующая стрела','Промахнувшись магической стрелой, бонусным действием перебросьте атаку по другой цели в 60 футах от первой.'],
+ 'magic-arrow':['Зачарованная стрела','Немагические стрелы из вашего лука считаются магическими.'],
+ 'warding-maneuver':['Защитный манёвр','Реакцией при попадании по вам или существу в 5 футах (нужно рукопашное оружие или щит) добавьте 1к8 к КД; если атака всё равно попала, цель получает сопротивление этому урону.'],
+ 'elegant-courtier':['Элегантный придворный','К проверкам Убеждения добавляется модификатор Мудрости; владение спасбросками Мудрости (если уже есть, взамен Интеллект или Харизма).'],
+ 'echo-avatar':['Аватар эха','Действием смотрите и слушайте через эхо (сами слепы и глухи) до 10 минут; эхо может удаляться до 1000 футов.'],
+ 'psi-powered-leap':['Усиленный пси-прыжок','Бонусным действием получите скорость полёта вдвое больше ходьбы до конца хода; раз за короткий или долгий отдых бесплатно, далее за псионическую кость.'],
+ 'telekinetic-thrust':['Телекинетический толчок','При уроне Псионическим ударом цель делает спасбросок Силы, иначе падает ничком или переносится до 10 футов.'],
+ 'telekinetic-adept':['Адепт телекинеза','Даёт Усиленный пси-прыжок и Телекинетический толчок.'],
+ 'additional-rune-known':['Дополнительная руна','Изучена ещё одна руна; открыты руны холма и бури.'],
+ 'runic-shield':['Рунический щит','Реакцией, когда по другому существу в 60 футах попадают атакой, заставьте атакующего перебросить к20 и использовать новый результат.']
+ });
+ Object.assign(OPTION_NAMES,{'escape-the-horde':'Побег от орды','multiattack-defense':'Защита от мультиатаки','steel-will':'Стальная воля','bewitching-whispers':'Завораживающий шёпот','dreadful-word':'Ужасающее слово','sculptor-of-flesh':'Скульптор плоти','ghostly-gaze':'Призрачный взор','relentless-hex':'Безжалостное проклятие','tricksters-escape':'Побег обманщика','protection-of-the-talisman':'Защита талисмана'});
+ Object.assign(OPTION_RULES,{'escape-the-horde':'Провоцированные атаки по вам совершаются с помехой.','multiattack-defense':'После попадания по вам +4 к КД против остальных атак того же существа в этот ход.','steel-will':'Преимущество на спасброски от испуга.',
+  'bewitching-whispers':'Принуждение ячейкой колдуна, один раз за долгий отдых.','dreadful-word':'Смятение ячейкой колдуна, один раз за долгий отдых.','sculptor-of-flesh':'Превращение ячейкой колдуна, один раз за долгий отдых.',
+  'ghostly-gaze':'Действием на 1 минуту (концентрация) видите сквозь объекты на 30 футов с тёмным зрением; один раз за короткий или долгий отдых.','relentless-hex':'Бонусным действием телепортируйтесь до 30 футов в свободное место в 5 футах от видимой цели вашего сглаза или проклятия.',
+  'tricksters-escape':'Свобода перемещения на себя без ячейки, один раз за долгий отдых.','protection-of-the-talisman':'Носитель талисмана добавляет 1к4 к проваленному спасброску; применений — бонус мастерства за долгий отдых.',
+  'hill-rune':'Преимущество на спасброски от отравления и сопротивление яду. Бонусным действием на 1 минуту сопротивление дробящему, колющему и рубящему урону; один раз за короткий или долгий отдых.',
+  'storm-rune':'Преимущество на проверки Магии (Интеллект), вас нельзя застать врасплох. Бонусным действием на 1 минуту пророческое состояние: реакцией дайте преимущество или помеху броску существа в 60 футах; один раз за короткий или долгий отдых.'});
  // Invocations whose granted spell still costs a warlock slot and works once per long rest.
- const SLOT_INVOCATIONS=['thief-of-five-fates','mire-the-mind','sign-of-ill-omen'];
+ const SLOT_INVOCATIONS=['thief-of-five-fates','mire-the-mind','sign-of-ill-omen','bewitching-whispers','dreadful-word','sculptor-of-flesh'];
  // Items the Replicate Magic Item infusion can copy (fallback list when the catalogue omits it).
  const REPLICAS=D.replicaItems||['alchemy-jug','bag-of-holding','cap-of-water-breathing','goggles-of-night','rope-of-climbing','sending-stones','wand-of-magic-detection','wand-of-secrets'];
  const label=id=>OPTION_NAMES[id]||SUBNAMES[id]||FEATURE_RULES[id]?.[0]||D.labels?.[id]||D.spells[id]?.label||D.spells[id]?.name||R.LABELS[id]||D.options.find(o=>o.id===id)?.name||String(id).replaceAll('-',' ');const infusionLabel=id=>String(id).startsWith('replicate:')?'Копия магического предмета: '+label(String(id).slice(10)):label(id);
@@ -432,7 +480,7 @@
   const group=sc.additionalSpells.find(x=>!x.name||slug(x.name)===(s.choices.land||c.creation_affinity||c.creation_genie))||sc.additionalSpells[0];
   const result=[];
   function visit(x){if(typeof x==='string') {const id=slug(x);if(D.spells[id])result.push(id);}else if(Array.isArray(x))x.forEach(visit);else if(x&&typeof x==='object')Object.entries(x).filter(([k])=>!['choose','all','name'].includes(k)).forEach(([,v])=>visit(v));}
-  for(const [k,v] of Object.entries(group?.[kind]||{})) if(k==='_'||Number(k.replace(/^s/,''))<=(k.startsWith('s')?Math.min(3,Math.ceil(level/2)):level))visit(v);
+  for(const [k,v] of Object.entries(group?.[kind]||{})) if(k==='_'||Number(k.replace(/^s/,''))<=(k.startsWith('s')?Math.min(5,Math.ceil(level/2)):level))visit(v);
   return uniq(result);
  }
  function spellList(cls,max,c={},s=firstState(c),exact=false){
@@ -655,20 +703,22 @@
   return result;
  }
  // Total character level limit. Class levels share it, so any multiclass up to this sum is supported.
- const MAX_LEVEL=6;
+ const MAX_LEVEL=7;
  // Progression tables by CLASS level. Later levels extend the rows instead of adding conditions.
  const DEFAULT_ASI=[4,8,12,16,19],ASI_LEVELS={fighter:[4,6,8,12,14,16,19],rogue:[4,8,10,12,16,19]};
  const asiAt=(cls,level)=>(ASI_LEVELS[cls]||DEFAULT_ASI).includes(level);
  // Value of the last row whose level is reached; rows are [level,value] in ascending order.
  const stepped=(rows,level)=>rows.reduce((value,[from,next])=>level>=from?next:value,0);
- const RAGE_USES=[[1,2],[3,3],[6,4]],CHANNEL_USES=[[1,1],[6,2]],MONK_SPEED=[[2,10],[6,15]];
- const INFUSIONS_KNOWN=[[2,4],[6,6]],INFUSED_ITEMS=[[2,2],[6,3]];
+ const RAGE_USES=[[1,2],[3,3],[6,4]],CHANNEL_USES=[[1,1],[6,2]],MONK_SPEED=[[2,10],[6,15],[10,20]];
+ const INFUSIONS_KNOWN=[[2,4],[6,6],[10,8]],INFUSED_ITEMS=[[2,2],[6,3],[10,4]];
  // Slot tables by class level (PHB). The full-caster table is also the multiclass spellcaster table.
- const FULL_SLOTS={1:{1:2},2:{1:3},3:{1:4,2:2},4:{1:4,2:3},5:{1:4,2:3,3:2},6:{1:4,2:3,3:3}};
- const HALF_SLOTS={1:{1:2},2:{1:2},3:{1:3},4:{1:3},5:{1:4,2:2},6:{1:4,2:2}};
- const THIRD_SLOTS={3:{1:2},4:{1:3},5:{1:3},6:{1:3}};
- const KNOWN_SPELLS={bard:[0,4,5,6,7,8,9],sorcerer:[0,2,3,4,5,6,7],warlock:[0,2,3,4,5,6,7],ranger:[0,0,2,3,3,4,4]};
- const THIRD_KNOWN={3:3,4:4,5:4,6:4};
+ const FULL_SLOTS={1:{1:2},2:{1:3},3:{1:4,2:2},4:{1:4,2:3},5:{1:4,2:3,3:2},6:{1:4,2:3,3:3},7:{1:4,2:3,3:3,4:1},8:{1:4,2:3,3:3,4:2},9:{1:4,2:3,3:3,4:3,5:1},10:{1:4,2:3,3:3,4:3,5:2}};
+ const HALF_SLOTS={1:{1:2},2:{1:2},3:{1:3},4:{1:3},5:{1:4,2:2},6:{1:4,2:2},7:{1:4,2:3},8:{1:4,2:3},9:{1:4,2:3,3:2},10:{1:4,2:3,3:2}};
+ const THIRD_SLOTS={3:{1:2},4:{1:3},5:{1:3},6:{1:3},7:{1:4,2:2},8:{1:4,2:2},9:{1:4,2:2},10:{1:4,2:3}};
+ const KNOWN_SPELLS={bard:[0,4,5,6,7,8,9,10,11,12,14],sorcerer:[0,2,3,4,5,6,7,8,9,10,11],warlock:[0,2,3,4,5,6,7,8,9,10,10],ranger:[0,0,2,3,3,4,4,5,5,6,6]};
+ const THIRD_KNOWN={3:3,4:4,5:4,6:4,7:5,8:6,9:6,10:7};
+ // Highest circle a class (not the combined multiclass table) can prepare or learn at its class level.
+ const topCircle=tiers=>Math.max(0,...Object.keys(tiers||{}).map(Number));
  // Magic items the Replicate Magic Item infusion adds at later artificer levels.
  const REPLICA_LEVELS=D.replicaItemsByLevel||{};
  const replicasFor=level=>[...REPLICAS,...Object.entries(REPLICA_LEVELS).filter(([from])=>level>=Number(from)).flatMap(([,ids])=>ids)];
@@ -882,8 +932,8 @@
   const prepClass=['cleric','druid','wizard','artificer','paladin'].includes(c.class);
   const prepareCount=prepClass?Math.max(1,mod(a[ability])+(c.class==='artificer'||c.class==='paladin'?Math.floor(s.level/2):s.level)):0;
   const half=['paladin','ranger','artificer'].includes(c.class);
-  const max=third?1:half?(s.level>=5?2:1):Math.min(3,Math.ceil(s.level/2));
   const tiers=c.class==='warlock'?{}:{...(third?THIRD_SLOTS:half?HALF_SLOTS:FULL_SLOTS)[s.level]};
+  const max=c.class==='warlock'?Math.min(5,Math.ceil(s.level/2)):topCircle(tiers);
   return {ability,knownQuota:third?THIRD_KNOWN[s.level]:knownQuota,prepareCount,max,tiers,pact:c.class==='warlock'?{level:max,count:s.level===1?1:2}:null,third};
  }
  // The state a level-up draft is evaluated against: the replayed state at the new level with the draft's own answers applied.
@@ -934,6 +984,30 @@
    add('magical_secrets','Дополнительные секреты магии: два заклинания любого класса',Object.values(D.spells).filter(x=>x.level<=circle&&!x.restrictions&&x.classes.length&&!held.has(x.id)).map(x=>x.id),2,'spells');
   }
  }
+ // Picks that level 7 brings (subclasses of fighter and ranger). Ids are saved in journals: never rename them.
+ // Banneret and the save-granting features ask only when the hero already holds what the feature would give.
+ const SAVE_FEATURES={samurai:'courtier_save','gloom-stalker':'iron_mind_save'};
+ function levelSevenGroups(c,p,context,old,s,sc,add){
+  if(p.to!==7||!sc)return;
+  const facts=()=>(context.heroFacts?context.heroFacts():heroFacts(c,context,old)).proficiencies;
+  if(c.class==='fighter'&&sc.id==='battle-master'){
+   // Earlier swaps count, and the manoeuvre of Superior Technique is one of the known ones.
+   const known=battleManeuvers(c,old),available=distinctManeuverOptions(optionList('MV:B',c,s),[...knownManeuvers(restyled(c,old)),...arr(context.knownManeuvers),...known]);
+   add('maneuvers_new','Два новых боевых приёма',available,2);
+   add('maneuver_remove','Заменить один известный приём',[option('none','Оставить прежние'),...known.map(id=>option(id))]);
+   if(p.choices.maneuver_remove&&p.choices.maneuver_remove!=='none')add('maneuver_add','Приём взамен',available.filter(o=>!arr(p.choices.maneuvers_new).includes(o.value)),1);
+  }
+  if(c.class==='fighter'&&sc.id==='arcane-archer'){const known=arr(old.choices.arcane_shots);add('arcane_shot_new','Новый мистический выстрел',optionList('AS',c,s).filter(o=>!known.includes(o.value)),1);}
+  if(c.class==='fighter'&&sc.id==='rune-knight'){
+   const known=arr(old.choices.runes),available=optionList('RN',c,s).filter(o=>!known.includes(o.value));
+   add('rune_new','Новая руна',available,1);
+   add('rune_remove','Заменить одну известную руну',[option('none','Оставить прежние'),...known.map(id=>option(id))]);
+   if(p.choices.rune_remove&&p.choices.rune_remove!=='none')add('rune_add','Руна взамен',available.filter(o=>!arr(p.choices.rune_new).includes(o.value)),1);
+  }
+  if(c.class==='fighter'&&sc.id==='banneret'){const skills=facts().skills;if(skills.includes('persuasion'))add('envoy_skill','Королевский посланник: другой навык',['animal_handling','insight','intimidation','performance'].filter(id=>!skills.includes(id)),1,'proficiencies','SCAG');}
+  if(SAVE_FEATURES[sc.id]){const saves=facts().savingThrows;if(saves.includes('wisdom'))add(SAVE_FEATURES[sc.id],'Владение спасброском взамен Мудрости',['intelligence','charisma'].filter(id=>!saves.includes(id)).map(id=>({value:id,label:ABILITY_NAMES[id],source:sc.source})),1,'proficiencies');}
+  if(c.class==='ranger'&&sc.id==='hunter')add('defensive_tactics','Защитная тактика',['escape-the-horde','multiattack-defense','steel-will']);
+ }
  function getChoicesSingle(c,p,context={},previous){
   const old=previous||inspectSingle(c,context).state, s=pendingState(old,p);
   const sc=subclass(c,s),result=[],a=pendingAbilities(c.class,context.abilities||R.finalAbilities(c),p);
@@ -969,8 +1043,8 @@
    const available=optionList('EI',c,s,knownElsewhere(context));
    if(p.to===2)add('invocations','Два воззвания',available,2);
    else {add('invocation_remove','Заменить одно известное воззвание',[option('none','Оставить прежние'),...old.invocations.map(id=>option(id))]);if(p.choices.invocation_remove&&p.choices.invocation_remove!=='none')add('invocation_add','Новое воззвание',available.filter(o=>!old.invocations.includes(o.value)));
-    // Third invocation at warlock level 5.
-    if(p.to===5)add('invocation_new','Дополнительное воззвание',available.filter(o=>!old.invocations.includes(o.value)&&!arr(p.choices.invocation_add).includes(o.value)));}
+    // Another invocation at warlock levels 5 and 7.
+    if(p.to===5||p.to===7)add('invocation_new','Дополнительное воззвание',available.filter(o=>!old.invocations.includes(o.value)&&!arr(p.choices.invocation_add).includes(o.value)));}
    if(p.to===3&&s.choices.pact==='tome')add('tome_cantrips','Гримуар: три заговора из списков классов',Object.values(D.spells).filter(x=>x.level===0&&x.classes.some(id=>R.CLASSES[id])&&!x.restrictions&&!uniq([...old.cantrips,...knownElsewhere(context)]).includes(x.id)).map(x=>x.id),3,'spells');
    const inv= p.to===2?arr(p.choices.invocations):old.invocations.filter(x=>x!==p.choices.invocation_remove).concat(arr(p.choices.invocation_add),arr(p.choices.invocation_new));
    if(inv.includes('book-of-ancient-secrets')&&!old.invocations.includes('book-of-ancient-secrets'))add('book_rituals','Книга древних тайн: два ритуала 1-го круга',Object.values(D.spells).filter(x=>x.level===1&&x.ritual).map(x=>x.id),2,'spells');
@@ -1023,6 +1097,7 @@
   if(p.to===3&&s.subclass==='land')add('land','Земля круга',subclass(c,s).additionalSpells.map(x=>slug(x.name)));
   if(p.to===3&&c.class==='wizard')add('variant_cantrip-formulas','Вариант TCE: Формулы заговоров',['no','yes'],1,'class','TCE');
   levelSixGroups(c,p,context,old,s,sc,add);
+  levelSevenGroups(c,p,context,old,s,sc,add);
   // Combat-time forms (wild shape, starry form, cannon, armor, drake essence) remain mutable.
   const m=magic(c,s,a);
   if(m){
@@ -1259,6 +1334,11 @@
    case 'invocation_add':return old.invocations;
    case 'invocation_new':return [...old.invocations,...pick('invocation_add')];
    case 'infusion_add':return old.infusions;
+   case 'maneuvers_new':return arr(old.choices.maneuvers);
+   case 'maneuver_add':return [...arr(old.choices.maneuvers),...pick('maneuvers_new')];
+   case 'arcane_shot_new':return arr(old.choices.arcane_shots);
+   case 'rune_new':return arr(old.choices.runes);
+   case 'rune_add':return [...arr(old.choices.runes),...pick('rune_new')];
    case 'infusion_new':return [...old.infusions,...pick('infusion_add')];
    case 'cantrip_add':case 'bonus_cantrip':case 'new_cantrip':return old.cantrips;
    case 'style_cantrip_add':return arr(old.choices.style_cantrips);
@@ -1348,6 +1428,17 @@
    let known=arr(old.choices.discipline);
    if(p.choices.discipline_remove&&p.choices.discipline_remove!=='none')known=swapEntry(known,p.choices.discipline_remove,p.choices.discipline_add);
    s.choices.discipline=uniq([...known,...arr(p.choices.discipline_new)]);
+  }
+  if(p.choices.maneuvers_new){
+   let known=arr(old.choices.maneuvers);const from=p.choices.maneuver_remove;
+   if(from&&from!=='none'){if(known.includes(from))known=swapEntry(known,from,p.choices.maneuver_add);else s.choices.superior_maneuver=arr(p.choices.maneuver_add)[0];}
+   s.choices.maneuvers=uniq([...known,...arr(p.choices.maneuvers_new)]);
+  }
+  if(p.choices.arcane_shot_new)s.choices.arcane_shots=uniq([...arr(old.choices.arcane_shots),...arr(p.choices.arcane_shot_new)]);
+  if(p.choices.rune_new){
+   let known=arr(old.choices.runes);
+   if(p.choices.rune_remove&&p.choices.rune_remove!=='none')known=swapEntry(known,p.choices.rune_remove,p.choices.rune_add);
+   s.choices.runes=uniq([...known,...arr(p.choices.rune_new)]);
   }
   if(p.choices.prepared)s.prepared=arr(p.choices.prepared);
   if(p.choices.style_cantrip_remove&&p.choices.style_cantrip_remove!=='none')s.choices.style_cantrips=swapEntry(arr(old.choices.style_cantrips),p.choices.style_cantrip_remove,p.choices.style_cantrip_add);
@@ -1444,7 +1535,7 @@
   if(sc?.id==='spores')reword('Ореол спор','1к4','1к6');
   if(sc?.id==='spirits')reword('Духовная фокусировка','барда.','барда. Урон или лечение заклинания барда, наложенного через неё, получает +1к6 к одному броску.');
   if(sc?.id==='creation')reword('Представление созидания','Средний или меньше','Большой или меньше');
-  if(c.class==='paladin'){const bonus=Math.max(1,mod(a.charisma));note('Аура защиты','Пока вы в сознании, вы и дружественные существа в пределах 10 футов получаете +'+bonus+' к спасброскам (модификатор Харизмы, минимум 1). Прибавка не включена в числа спасбросков листа: добавляйте её при броске.','PHB');}
+  if(c.class==='paladin'){const bonus=Math.max(1,mod(a.charisma));e.saveBonus=(e.saveBonus||0)+bonus;note('Аура защиты','Пока вы в сознании, вы и дружественные существа в пределах 10 футов получаете +'+bonus+' к спасброскам (модификатор Харизмы, минимум 1). В числах мастера бонус учтён, в спасбросках LSS прибавляйте его сами.','PHB');}
   if(c.class==='ranger'){
    if(s.choices.enemy_new){const O=optionsAPI(),kinds=s.choices.enemy_new==='humanoids'?': '+arr(s.choices.humanoids_new).map(id=>O.HUMANOIDS[id]).join(', '):'';note('Ещё один избранный враг',O.ENEMIES[s.choices.enemy_new]+kinds+'. Преимущество на проверки Мудрости (Выживание) для выслеживания и на проверки Интеллекта для воспоминания сведений.','PHB');}
    if(s.choices.terrain_new)note('Ещё одна избранная местность',optionsAPI().TERRAINS[s.choices.terrain_new]+'. Действуют все преимущества «Исследователя природы».','PHB');
@@ -1461,6 +1552,27 @@
   if(sc?.id==='genie'){const element=GENIE_ELEMENTS[c.creation_genie];note('Стихийный дар','Сопротивление '+(element||'урону стихии гения')+'. Бонусным действием получите скорость полёта 30 футов с парением на 10 минут; '+pb+' '+R.ruPlural(pb,['применение','применения','применений'])+' / долгий отдых.','TCE');}
   if(sc?.id==='open-hand')note('Исцеление тела','Действием восстановите '+3*s.level+' хитов (3 × уровень монаха). Один раз за долгий отдых.','PHB');
   if(sc?.id==='lore'){const ids=arr(s.choices.magical_secrets);ids.forEach(id=>spell(id,D.spells[id]?.level?'known':'cantrip',sc.label,'charisma',true));if(ids.length)note('Дополнительные секреты магии',ids.map(label).join(', ')+'. Считаются заклинаниями барда и не входят в число известных.','PHB');}
+ }
+ // Level-7 numbers and texts that depend on the hero; plain texts live in FEATURE_RULES.
+ function levelSevenFeatures(c,e,s,sc,a,{feature,resource,gain,pb}){
+  const is=id=>sc?.id===id;
+  const note=(name,text)=>{e.features=e.features.map(f=>f.name===name?{...f,description:f.description+' '+text}:f);};
+  const reword=(name,from,to)=>{e.features=e.features.map(f=>f.name===name?{...f,description:f.description.replace(from,to)}:f);};
+  if(c.class==='artificer')resource('flash-of-genius','Проблеск гениальности',Math.max(1,mod(a.intelligence)));
+  if(is('glory'))e.speedBonus=(e.speedBonus||0)+10;
+  if(is('watchers'))e.initiativeBonus=(e.initiativeBonus||0)+pb;
+  if(is('oathbreaker')){const bonus=Math.max(1,mod(a.charisma));e.attacks=(e.attacks||[]).map(attack=>{if(['unarmed','natural'].includes(attack.group)||(attack.properties||[]).includes('ranged')||String(attack.id).endsWith('-thrown')||attack.damageBonus===undefined)return attack;return {...withDamage(attack,attack.damageBonus+bonus),notes:[...(attack.notes||[]),'Аура ненависти: +'+bonus+' к урону учтено.']};});}
+  if(is('champion'))e.remarkableAthlete=true;
+  if(is('banneret')){const skill=s.choices.envoy_skill||'persuasion';gain('skill','persuasion');if(skill!=='persuasion')gain('skill',skill);e.fixedExpertise=uniq([...(e.fixedExpertise||[]),'persuasion']);}
+  if(is('samurai')||is('gloom-stalker'))gain('save',s.choices[SAVE_FEATURES[sc.id]]||'wisdom');
+  if(is('samurai'))e.skillBonuses=[...(e.skillBonuses||[]),{skill:'persuasion',label:'Элегантный придворный',value:mod(a.wisdom)}];
+  if(is('cavalier'))resource('warding-maneuver','Защитный манёвр (+1к8 к КД)',Math.max(1,mod(a.constitution)));
+  if(is('horizon-walker'))resource('ethereal-step','Эфирный шаг',1,'short-rest');
+  if(is('swarmkeeper'))resource('writhing-tide','Извивающаяся волна',pb);
+  if(is('rune-knight'))resource('runic-shield','Рунический щит',pb);
+  if(is('psi-warrior'))resource('psi-powered-leap','Усиленный пси-прыжок без кости',1,'short-rest');
+  if(is('drakewarden')){reword('Драконий спутник','Маленький дракон','Средний дракон (с 7-го уровня)');reword('Драконий спутник','скорость 40 футов','скорость 40 футов, полёт 40 футов (не под всадником)');note('Драконий спутник','Единство клыков и чешуи: укус +1к6 урона типа сущности.');}
+  if(is('battle-master'))note('Боевые приёмы','Костей превосходства: пять.');
  }
  function deriveSingle(c,context={},base={},providedState,onlyCreation=false){
   const inspected=providedState?{state:providedState,errors:[]}:inspectSingle(c,context),s=inspected.state,sc=subclass(c,s),a=context.abilities||R.finalAbilities(c,base),e=clone(base);
@@ -1531,7 +1643,7 @@
   if(c.class==='wizard'){
    resource('arcane-recovery','Магическое восстановление',1,'daily','одно применение раз в день, в конце короткого отдыха');
    e.features=e.features.filter(f=>!(f.name==='Умение 1-го уровня'&&f.description.startsWith('Магическое восстановление')));
-   const budget=Math.ceil(s.level/2);feature('Магическое восстановление','Один раз в день после короткого отдыха восстановите потраченные ячейки суммарного круга до '+budget+(budget===3?' (одна ячейка 3-го круга, ячейки 2-го и 1-го или три 1-го).':budget===2?' (одна ячейка 2-го круга или две 1-го).': ' (одна ячейка 1-го круга).')+' Ритуалы из книги не требуется подготавливать.');
+   const budget=Math.ceil(s.level/2);feature('Магическое восстановление','Один раз в день после короткого отдыха восстановите потраченные ячейки суммарного круга до '+budget+(budget===4?' (например, две ячейки 2-го круга или одна 3-го и одна 1-го).':budget===3?' (одна ячейка 3-го круга, ячейки 2-го и 1-го или три 1-го).':budget===2?' (одна ячейка 2-го круга или две 1-го).': ' (одна ячейка 1-го круга).')+' Ритуалы из книги не требуется подготавливать.');
   }
   if(!onlyCreation){
    if(c.class==='barbarian')resource('rage','Ярость',stepped(RAGE_USES,s.level));
@@ -1609,7 +1721,7 @@
    if(sc?.id==='storm-herald')feature('Аура бури',FEATURE_RULES['storm-aura'][1]+' Море: одно другое видимое существо в пределах 10 футов проходит спасбросок Ловкости Сл '+(8+pb+mod(a.constitution))+' (8 + бонус мастерства + модификатор Телосложения), получает 1к6 урона молнией при провале или половину при успехе. Полное укрытие блокирует ауру.');
    if(sc?.id==='cavalier'&&s.level>=3)resource('unwavering-mark','Непоколебимая метка: особая бонусная атака',Math.max(1,mod(a.strength)));
    if(sc?.id==='wild-magic'&&s.level>=3)resource('magic-awareness','Чувство магии',pb);
-   if(sc?.id==='battle-master')resource('superiority-dice','Кости превосходства (к8)',4,'short-rest');
+   if(sc?.id==='battle-master')resource('superiority-dice','Кости превосходства (к8)',s.level>=7?5:4,'short-rest');
    if(sc?.id==='arcane-archer'){resource('arcane-shot','Мистический выстрел',2,'short-rest');feature('Мистический выстрел',FEATURE_RULES['arcane-shot'][1]+' Сл спасброска '+(8+pb+mod(a.intelligence))+' (8 + бонус мастерства + модификатор Интеллекта).');}
    if(sc?.id==='samurai')resource('fighting-spirit','Боевой дух',3);
    if(sc?.id==='echo-knight')resource('unleash-incarnation','Высвобождение воплощения',Math.max(1,mod(a.constitution)));
@@ -1693,6 +1805,7 @@
    if(sc?.id==='totem-warrior'){spell('beast-sense','ritual',sc.label,'wisdom',true,'Только ритуал');spell('speak-with-animals','ritual',sc.label,'wisdom',true,'Только ритуал');}
    for(const id of [...s.invocations,...arr(s.choices.discipline)]){const o=D.options.find(o=>o.id===id);if(id==='beguiling-influence'){gain('skill','deception');gain('skill','persuasion');}if(o)for(const x of o.additionalSpells||[])for(const values of Object.values(x.innate||{})){const scan=v=>{if(typeof v==='string')spell(slug(v),s.invocations.includes(id)?'invocation':'feature',label(id),s.invocations.includes(id)?'charisma':'wisdom',true,SLOT_INVOCATIONS.includes(id)?'1 раз / долгий отдых; расходует ячейку колдуна.':s.invocations.includes(id)?'Без ячейки, по условиям воззвания':'За ци, по условиям дисциплины',!SLOT_INVOCATIONS.includes(id));else if(Array.isArray(v))v.forEach(scan);else if(v&&typeof v==='object')Object.values(v).forEach(scan);};scan(values);}}
    if(s.level>=6)levelSixFeatures(c,e,s,sc,a,{feature,resource,spell,pb});
+   if(s.level>=7)levelSevenFeatures(c,e,s,sc,a,{feature,resource,gain,pb});
    const style=s.choices.style||s.choices.swords_style;
    if(style==='defense'&&e.armor)e.acBonus=(e.acBonus||0)+1;
    if(style)feature('Боевой стиль',label(style));
@@ -1704,7 +1817,7 @@
    }
    if(style==='thrown-weapon-fighting'&&e.attacks)thrownStyle(e.attacks,a);
    if(c.class==='warlock'&&sc?.id==='fiend'){e.features=e.features.filter(f=>!f.name.startsWith('Покровитель:'));feature('Благословение тёмного','При снижении враждебного существа до 0 хитов получаете '+Math.max(1,s.level+mod(a.charisma))+' '+R.ruPlural(Math.max(1,s.level+mod(a.charisma)),['временный хит','временных хита','временных хитов'])+'.',sc.source,1);}
-   const CHOICE_LABELS={style:'Боевой стиль',metamagic:'Метамагия',totem:'Дух тотема',storm_environment:'Среда ауры бури',divine_damage:'Божественная ярость: вид урона',giant_cantrip:'Заговор Великана',giant_language:'Язык Великана',expertise:'Компетентность',subclass_skills:'Навыки подкласса',swords_style:'Стиль Коллегии Мечей',bonus_cantrip:'Дополнительный заговор',bladesinger_weapon:'Оружие Песни клинка',illusion_cantrip:'Дополнительный заговор школы Иллюзии',maneuvers:'Боевые приёмы',artisan_tool:'Ремесленный инструмент',arcane_shots:'Мистические выстрелы',archer_skill:'Навык мистического лучника',archer_cantrip:'Заговор мистического лучника',runes:'Руны',discipline:'Стихийная дисциплина',kensei_melee:'Рукопашное оружие кэнсэя',kensei_ranged:'Дальнобойное оружие кэнсэя',kensei_tool:'Путь кисти',dragon_language:'Язык Драконьего ученика',hunter_prey:'Добыча охотника',companion_rules:'Правила спутника',companion:'Спутник',fey_skill:'Навык Странника фей',swarm:'Облик роя',kensei_weapon:'Дополнительное оружие кэнсэя',tiger_skills:'Аспект тигра: навыки',gaming_set:'Игровой набор',languages:'Языки',specialist_tool:'Инструмент специальности',land:'Земля круга',pact:'Предмет договора'};
+   const CHOICE_LABELS={style:'Боевой стиль',metamagic:'Метамагия',totem:'Дух тотема',storm_environment:'Среда ауры бури',divine_damage:'Божественная ярость: вид урона',defensive_tactics:'Оборонительная тактика',giant_cantrip:'Заговор Великана',giant_language:'Язык Великана',expertise:'Компетентность',subclass_skills:'Навыки подкласса',swords_style:'Стиль Коллегии Мечей',bonus_cantrip:'Дополнительный заговор',bladesinger_weapon:'Оружие Песни клинка',illusion_cantrip:'Дополнительный заговор школы Иллюзии',maneuvers:'Боевые приёмы',artisan_tool:'Ремесленный инструмент',arcane_shots:'Мистические выстрелы',archer_skill:'Навык мистического лучника',archer_cantrip:'Заговор мистического лучника',runes:'Руны',discipline:'Стихийная дисциплина',kensei_melee:'Рукопашное оружие кэнсэя',kensei_ranged:'Дальнобойное оружие кэнсэя',kensei_tool:'Путь кисти',dragon_language:'Язык Драконьего ученика',hunter_prey:'Добыча охотника',companion_rules:'Правила спутника',companion:'Спутник',fey_skill:'Навык Странника фей',swarm:'Облик роя',kensei_weapon:'Дополнительное оружие кэнсэя',tiger_skills:'Аспект тигра: навыки',gaming_set:'Игровой набор',languages:'Языки',specialist_tool:'Инструмент специальности',land:'Земля круга',pact:'Предмет договора'};
    for(const [key,value] of Object.entries(s.choices))if(CHOICE_LABELS[key])feature(CHOICE_LABELS[key],arr(value).map(id=>label(id)+(OPTION_RULES[id]?': '+OPTION_RULES[id]:'')).join('; '));
   }
   const m=magic(c,s,a);
@@ -1962,7 +2075,8 @@
    const part=deriveSingle(member,{...context,baseExtras:seed},seed,x.state);Object.assign(part.progressionProficiencyChoices,seed.progressionProficiencyChoices);e.attacks=part.attacks;
    e.features.push(...part.features.filter(f=>!(['barbarian','monk'].includes(cls)&&e.unarmoredDefense!==cls&&f.description.startsWith('Защита без доспехов'))).map(f=>({...f,classId:cls,sourceClass:NAMES[cls]})));e.spells.push(...part.spells.map(sp=>({...sp,classId:cls})));e.fixedProficiencies.push(...part.fixedProficiencies);e.resources.push(...part.resources.map(r=>({...r,id:cls+':'+r.id,classId:cls})));e.proficiencySlots.push(...part.proficiencySlots);e.notes.push(...part.notes);e.fixedExpertise=uniq([...(e.fixedExpertise||[]),...(part.fixedExpertise||[])]);Object.assign(e.progressionProficiencyChoices,part.progressionProficiencyChoices);
    if(cls==='bard'&&x.state.level>=2&&R.RACES[c.race]?.initiativeProficiency)part.initiativeBonus=0;
-   for(const key of ['speedBonus','initiativeBonus','acBonus'])e[key]=(e[key]||0)+(part[key]||0);
+   for(const key of ['speedBonus','initiativeBonus','acBonus','saveBonus'])e[key]=(e[key]||0)+(part[key]||0);
+   e.remarkableAthlete=!!(e.remarkableAthlete||part.remarkableAthlete);e.skillBonuses=[...(e.skillBonuses||[]),...(part.skillBonuses||[])];
    for(const key of ['darkvisionOverride','swimOverride'])e[key]=Math.max(e[key]||0,part[key]||0);
    e.roving=!!(e.roving||part.roving);e.jackOfAllTrades=!!(e.jackOfAllTrades||part.jackOfAllTrades);e.acOptions.push(...part.acOptions);
    if(part.subclass)e.subclasses.push({...part.subclass,classId:cls});

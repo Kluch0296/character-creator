@@ -1,5 +1,5 @@
 // Level 6 of the 2014 edition: every class, every new choice, multiclass samples, older journals and the LSS circle.
-// The subclass walk is one hero per subclass; combinations of picks are sampled, not enumerated.
+// The subclass walk (levelup-2014-walk-*.test.js) is one hero per subclass; combinations of picks are sampled, not enumerated.
 const test=require('node:test');
 const assert=require('node:assert/strict');
 const {context,create,fill,advance,enter,extras,stats}=require('./fixtures/characters');
@@ -25,37 +25,8 @@ const clean=c=>{const result=L.inspect(c,context(c));assert.deepEqual(result.err
 const errorsOf=(c,p)=>L.transition(c,p,context(c)).errors;
 const apply=(c,p)=>{assert.deepEqual(errorsOf(c,p),[]);const next=L.commit(c,p,context(c));clean(next);return next;};
 
+const {FEATURE}=require('./fixtures/subclass-walk');
 const NEW_IDS=['enemy_new','humanoids_new','enemy_language_new','terrain_new','totem_aspect','tiger_skills','kensei_weapon','magical_secrets'];
-// One feature that must be present at 6 for every subclass that gets one. Fighters only get an ability score improvement.
-const FEATURE={
- barbarian:{berserker:'Бездумная ярость','totem-warrior':'Аспект зверя',battlerager:'Полное безрассудство','ancestral-guardian':'Щит предков','storm-herald':'Душа бури',zealot:'Концентрация фанатика',beast:'Звериная душа','wild-magic':'Поддерживающая магия',giant:'Стихийный тесак'},
- bard:{lore:'Дополнительные секреты магии',valor:'Дополнительная атака',glamour:'Мантия величия',swords:'Дополнительная атака',whispers:'Мантия шёпотов',creation:'Оживляющее выступление',eloquence:'Неисчерпаемое вдохновение',spirits:'Спиритический сеанс'},
- cleric:{knowledge:'Божественный канал: чтение мыслей',life:'Благословенный целитель',light:'Улучшенная вспышка',nature:'Сдерживание стихий',tempest:'Удар грома',trickery:'Божественный канал: плащ теней',war:'Божественный канал: благословение бога войны',death:'Неизбежное разрушение',arcana:'Разрушитель заклинаний',forge:'Душа кузницы',grave:'Страж на пороге смерти',order:'Воплощение закона',peace:'Защитная связь',twilight:'Шаги ночи'},
- druid:{land:'Тропами земли',moon:'Природный удар',dreams:'Очаг лунного света и тени',shepherd:'Могущественный призыватель',spores:'Грибковая инфекция',stars:'Космическое знамение',wildfire:'Усиленная связь'},
- monk:{shadow:'Шаг тени','four-elements':'Энергетические удары','open-hand':'Исцеление тела','long-death':'Час жатвы','drunken-master':'Пьяная походка',kensei:'Единство с клинком','sun-soul':'Удар пылающей дуги',mercy:'Прикосновение целителя','astral-self':'Лик астрального тела','ascendant-dragon':'Расправленные крылья'},
- paladin:{devotion:'Аура защиты',ancients:'Аура защиты',vengeance:'Аура защиты',oathbreaker:'Аура защиты',crown:'Аура защиты',conquest:'Аура защиты',redemption:'Аура защиты',glory:'Аура защиты',watchers:'Аура защиты'},
- ranger:Object.fromEntries(D.subclasses.filter(s=>s.class==='ranger').map(s=>[s.id,'Ещё один избранный враг'])),
- rogue:Object.fromEntries(D.subclasses.filter(s=>s.class==='rogue').map(s=>[s.id,'Компетентность'])),
- sorcerer:{draconic:'Родство со стихией',wild:'Подчинение удачи','divine-soul':'Усиленное лечение',shadow:'Гончая дурного знамения',storm:'Сердце шторма','aberrant-mind':'Псионическое чародейство','clockwork-soul':'Бастион закона',lunar:'Лунные дары'},
- warlock:{archfey:'Туманное исчезновение',fiend:'Удача Темнейшего','great-old-one':'Энтропическая опека',undying:'Отринув смерть',celestial:'Сияющая душа',hexblade:'Проклятый спектр',fathomless:'Океаническая душа',genie:'Стихийный дар',undead:'Затронутый могилой'},
- wizard:{abjuration:'Проекция защиты',conjuration:'Безопасное перемещение',divination:'Эксперт прорицания',enchantment:'Инстинктивное очарование',evocation:'Мощный заговор',illusion:'Пластичные иллюзии',necromancy:'Неживые рабы',transmutation:'Камень преобразования',war:'Всплеск мощи',chronurgy:'Кратковременный стазис',graviturgy:'Гравитационный колодец',bladesinging:'Дополнительная атака',scribes:'Пробуждение разума'},
- artificer:Object.fromEntries(D.subclasses.filter(s=>s.class==='artificer').map(s=>[s.id,'Компетентность во владении инструментами'])),
- fighter:{}
-};
-
-test('every subclass of the catalogue reaches level 6 with its own feature and a clean journal',()=>{
- for(const sub of D.subclasses){
-  const five=at(sub.class,sub.id,5),name=FEATURE[sub.class][sub.id];
-  const c=advance(five,sub.id);clean(c);
-  assert.equal(c.level,6,sub.class+':'+sub.id);assert.equal(stats(c).proficiencyBonus,3);
-  if(sub.class==='fighter'){assert.ok(c.advancement.entries.at(-1).choices.asi_mode,sub.id);continue;}
-  assert.ok(name,'no expectation for '+sub.class+':'+sub.id);
-  assert.ok(feature(c,name),sub.class+':'+sub.id+': '+name);
-  // Extra attack and Expertise exist earlier elsewhere, so only the others are checked to be new.
-  if(!['Дополнительная атака','Компетентность'].includes(name))assert.ok(!feature(five,name),sub.class+':'+sub.id+': '+name+' appeared before level 6');
- }
-});
-
 test('class tables at level 6: slots, known spells, resources and dice',()=>{
  const full={1:4,2:3,3:3};
  for(const [cls,sub] of [['bard','lore'],['cleric','life'],['druid','land'],['sorcerer','draconic'],['wizard','evocation']])assert.deepEqual(extras(at(cls,sub)).spellcasting.slotTiers,full,cls);
@@ -177,7 +148,7 @@ test('necromancer gets animate dead in the book without spending a pick',()=>{
 test('multiclass keeps class levels apart from the character level',()=>{
  let c=at('fighter','champion',5);c=enter(c,'wizard');clean(c);
  assert.equal(c.level,6);assert.equal(stats(c).proficiencyBonus,3);assert.ok(!c.advancement.entries.at(-1).choices.asi_mode,'no improvement from a new class');
- assert.deepEqual(extras(c).spellcasting.slotTiers,{1:2});assert.throws(()=>L.begin(c,context(c)),/6-й уровень/);
+ assert.deepEqual(extras(c).spellcasting.slotTiers,{1:2});clean(advance(c));
  // A fighter of class level 5 inside a character of level 6 takes the sixth-level improvement only when the class reaches 6.
  c=at('fighter','champion',4);c=enter(c,'wizard');let p=draft(c);assert.ok(!group(c,p,'asi_mode'),'fighter 5 has no improvement');apply(c,p);
  c=at('wizard','evocation',3);c=enter(c,'cleric',{'cleric:creation_domain':'life'});c=advance(c);c=advance(c);clean(c);
