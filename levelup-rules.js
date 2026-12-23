@@ -1454,7 +1454,7 @@
    auto.filter(id=>D.spells[id]?.level===0).forEach(id=>spell(id,'cantrip',sc?.label,m.ability,true));
    if(m.prepareCount){prepared.forEach(id=>spell(id,'prepared',auto.includes(id)?sc?.label:NAMES[c.class],m.ability,auto.includes(id)));s.book.filter(id=>!prepared.includes(id)).forEach(id=>spell(id,'spellbook',NAMES[c.class],m.ability,false));}
    else known.forEach(id=>spell(id,'known',auto.includes(id)?sc?.label:NAMES[c.class],m.ability,auto.includes(id)));
-   e.spellcasting={mode:c.class==='wizard'?'book':m.prepareCount?'prepared':'known',ability:m.ability,attackBonus:2+mod(a[m.ability]),saveDC:10+mod(a[m.ability]),slots:m.pact?.count||m.tiers[1]||0,slotLevel:m.pact?.level||1,slotTiers:m.tiers,pactSlots:m.pact,slotRecovery:m.pact?'short-rest':'long-rest',cantrips:uniq(e.spells.filter(x=>x.level===0&&x.ability===m.ability).map(x=>x.id)),known:m.prepareCount?[]:known,prepared:m.prepareCount?prepared:[],spellbook:s.book,alwaysPrepared:auto.filter(id=>D.spells[id]?.level>0),preparedCount:m.prepareCount,knownCount:m.knownQuota};
+   e.spellcasting={mode:c.class==='wizard'?'book':m.prepareCount?'prepared':'known',ability:m.ability,attackBonus:2+mod(a[m.ability]),saveDC:10+mod(a[m.ability]),slots:m.pact?.count||m.tiers[1]||0,slotLevel:m.pact?.level||1,slotTiers:m.tiers,pactSlots:m.pact,slotRecovery:m.pact?'short-rest':'long-rest',...(m.third?{third:true}:{}),cantrips:uniq(e.spells.filter(x=>x.level===0&&x.ability===m.ability).map(x=>x.id)),known:m.prepareCount?[]:known,prepared:m.prepareCount?prepared:[],spellbook:s.book,alwaysPrepared:auto.filter(id=>D.spells[id]?.level>0),preparedCount:m.prepareCount,knownCount:m.knownQuota};
   }
   // Racial unlocks use character level and their own casting ability/usage.
   if(total>=3){
