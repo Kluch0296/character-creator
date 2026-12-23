@@ -42,6 +42,11 @@ function refreshAdvancement(p, context, focusKey, groupId) {
   else {
     const active = new Set(activeLevelUp().getChoices(character, p, context).map(group => group.id));
     for (const key of Object.keys(p.choices)) if (!active.has(key)) delete p.choices[key];
+    // A group can shrink when an earlier answer changes (two characteristics by +1 -> one by +2): keep no surplus picks.
+    for (const group of activeLevelUp().getChoices(character, p, context)) {
+      const value = p.choices[group.id];
+      if (Array.isArray(value) && value.length > group.count) p.choices[group.id] = group.count === 1 ? value[0] : value.slice(0, group.count);
+    }
   }
   saveDraft('result');renderPage();
   if (focusKey) {
@@ -181,6 +186,9 @@ function advancementHp(p, context) {
   return {die,raw,constitution,bonus,gain:activeRules().levelHp(raw,constitution,bonus)};
 }
 
+// Hit points the maximum grows by: the new level plus what a raised Constitution or Tough adds to the earlier ones (2014).
+function advancementHpTotal(hp){return hp.gain+(hp.retroactive||0);}
+
 // The 1-HP minimum applies to die + CON, so the formula shows it whenever it kicks in.
 function hpFloorNote(hp){return hp.raw+hp.constitution<1?' → минимум 1':'';}
 
@@ -208,9 +216,16 @@ function advancementHpField(card, p, context, onChange) {
     if(!valid){strip.classList.add('is-invalid');strip.textContent=`Введите целый бросок от 1 до ${die}.`;return;}
     const formula=createElement('span','advancement-hp-strip__formula',`${hp.raw} кость + (${signedValue(hp.constitution)}) ТЕЛ${hpFloorNote(hp)}${hp.bonus ? ` + ${hp.bonus} бонусы` : ''} = `);
     formula.appendChild(createElement('strong','advancement-hp-strip__gain',`+${hp.gain} ${activeRules().ruPlural(hp.gain,['хит','хита','хитов'])}`));strip.appendChild(formula);
-    strip.appendChild(createElement('span','advancement-hp-strip__total',`Максимум хитов: ${before} → ${before+hp.gain}`));
+    if(hp.retroactive)strip.appendChild(createElement('span','advancement-hp-strip__retro',`${signedValue(hp.retroactive)} за прошлые уровни (рост ТЕЛ или «Крепкий орешек»)`));
+    strip.appendChild(createElement('span','advancement-hp-strip__total',`Максимум хитов: ${before} → ${before+advancementHpTotal(hp)}`));
   };updateStrip();
   card.appendChild(field);
+}
+
+// 2014 has no normalize(): an untouched group with a resting answer («Без замены») starts with it, so it never blocks the level.
+function fillAdvancementDefaults(p, context) {
+  if (activeLevelUp().normalize) return;
+  for (const group of activeLevelUp().getChoices(character, p, context)) if (group.default !== undefined && p.choices[group.id] === undefined) p.choices[group.id] = group.default;
 }
 
 function showAdvancement(container) {
@@ -242,6 +257,7 @@ function showAdvancement(container) {
     target.appendChild(index);target.appendChild(createElement('span','advancement-progress__name',name));item.appendChild(target);progress.appendChild(item);
   });card.appendChild(progress);
   // Per-render values are computed once: this page re-renders on every card click, and each rules call replays the ledger.
+  fillAdvancementDefaults(p,context);
   const transition=activeLevelUp().transition(character,p,context),errors=transition.errors;
   const groups=step>=2?activeLevelUp().getChoices(character,p,context):[];
   const aside=createElement('aside','character-sheet advancement-sheet');aside.setAttribute('aria-label','Лист персонажа при повышении');
@@ -254,7 +270,7 @@ function showAdvancement(container) {
     const stats=activeRules().derivedStats(character,extras),hp=advancementHp(p,context);
     const eligible=!!selectedClass?.eligible;
     const validHp=eligible&&Number.isInteger(hp.raw)&&hp.raw>=1&&hp.raw<=hp.die&&(p.hp.mode==='roll'||p.hp.mode==='average'&&hp.raw===hp.die/2+1);
-    if (current.errors.length&&validHp) {stats.hp+=hp.gain;stats.maxHp=stats.hp;}
+    if (current.errors.length&&validHp) {stats.hp+=advancementHpTotal(hp);stats.maxHp=stats.hp;}
     renderCharacterSheet(aside,null,{character,extras,stats,label:current.errors.length?(validHp?'Предпросмотр хитов':'Сохранённый герой'):'Предпросмотр повышения',note:current.errors.length?(validHp?'Умения и магия показывают сохранённого героя, пока выборы не завершены. Хиты учитывают допустимую прибавку.':'Укажите допустимые класс, хиты и решения. До проверки здесь показан сохранённый герой.'):'Все решения проверены. Изменения применятся после подтверждения.'});
   };
   // The HP input changes the draft without a re-render, so only that path recomputes the transition.
@@ -272,7 +288,7 @@ function showAdvancement(container) {
     if(errors.length){const list=createElement('ul','validation-summary');list.setAttribute('role','alert');errors.forEach(e=>list.appendChild(createElement('li','',e.message)));card.appendChild(list);}
     else {
       const extra=previewExtras(transition.state),after=activeRules().derivedStats(character,extra),before=getDerivedCharacter();
-      const review=createElement('dl','summary-grid');appendDefinition(review,'Общий уровень',`${p.from} → ${p.to}`);appendDefinition(review,'Классы',characterClassLabel(character,extra));appendDefinition(review,'Максимум хитов',`${before.hp} → ${after.hp} (+${advancementHp(p,context).gain})`);appendDefinition(review,'Кости хитов',characterHitDiceLabel(after,extra));appendDefinition(review,'Подклассы',advancementSubclassLabel(extra)||'—');
+      const review=createElement('dl','summary-grid');appendDefinition(review,'Общий уровень',`${p.from} → ${p.to}`);appendDefinition(review,'Классы',characterClassLabel(character,extra));const hp=advancementHp(p,context);appendDefinition(review,'Максимум хитов',`${before.hp} → ${after.hp} (+${advancementHpTotal(hp)}${hp.retroactive?`: ${hp.gain} за новый уровень и ${hp.retroactive} за прошлые`:''})`);appendDefinition(review,'Кости хитов',characterHitDiceLabel(after,extra));appendDefinition(review,'Подклассы',advancementSubclassLabel(extra)||'—');
       appendDefinition(review,'Характеристики',ABILITY_LABELS.filter(a=>before.abilities?.[a.id]!==after.abilities?.[a.id]).map(a=>`${a.label}: ${before.abilities[a.id]} → ${after.abilities[a.id]}`).join(', '));
       const slots=Object.entries(extra.spellcasting?.slotTiers||{}).map(([level,count])=>`${count} × ${level}-й круг`);if(extra.spellcasting?.pactSlots) slots.push(`${extra.spellcasting.pactSlots.count} × ${extra.spellcasting.pactSlots.level}-й круг (договор, короткий отдых)`);appendDefinition(review,'Ячейки',slots.join('; ')||'—');card.appendChild(review);
       appendResultList(card,'Ресурсы',(extra.resources||[]).map(x=>`${x.name}: ${x.max}, ${x.recovery||(x.rest==='short-rest'?'короткий или долгий':'долгий')+' отдых'}`));

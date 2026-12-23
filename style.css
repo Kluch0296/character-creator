@@ -3630,6 +3630,7 @@ noscript {
 .advancement-hp-strip { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 18px; padding: 16px 18px; border: 1px solid color-mix(in srgb, var(--green) 35%, transparent); border-radius: var(--radius-md); color: var(--success-text); background: var(--green-soft); font-variant-numeric: tabular-nums; }
 .advancement-hp-strip__formula { font-size: 1rem; }
 .advancement-hp-strip__gain { color: var(--green); font-size: 1.35rem; }
+.advancement-hp-strip__retro { color: var(--text-soft); font-size: .85rem; }
 .advancement-hp-strip__total { color: var(--text-soft); font-size: .85rem; font-weight: 700; }
 .advancement-hp-strip.is-invalid { border-color: color-mix(in srgb, var(--red) 38%, transparent); color: var(--error-text); background: var(--red-soft); }
 

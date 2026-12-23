@@ -155,6 +155,9 @@
   --font-body: "Alegreya Sans", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 
   /* A pointed window: the shape of every picture. */
+  --figure-shade: rgba(5, 5, 6, 0.32);
+  /* The picture sits between 37.9% and 72.5% of the light. */
+  --figure-leads: linear-gradient(transparent 37%, var(--bg) 37% 37.9%, transparent 37.9% 72.5%, var(--bg) 72.5% 73.4%, transparent 73.4%);
   --lancet: polygon(0 100%, 0 34%, 3.5% 25%, 11% 17%, 22% 10.5%, 35% 5%, 50% 0, 65% 5%, 78% 10.5%, 89% 17%, 96.5% 25%, 100% 34%, 100% 100%);
 
   /* Forum has a single weight; a fallback face still uses its real bold. */
@@ -480,7 +483,11 @@
   width: 30.6%;
   height: 78.65%;
   clip-path: polygon(0 100%, 0 16.5%, 13% 8.8%, 30% 3.9%, 50% 0, 70% 3.9%, 87% 8.8%, 100% 16.5%, 100% 100%);
-  object-fit: cover;
+  object-fit: contain;
+  object-position: 50% 58%;
+  background-position: 0 0, 0 0, 0 0;
+  background-size: 100% 100%, 100% 100%, 520% auto;
+  background-repeat: no-repeat, no-repeat, repeat;
   filter: brightness(0.45) saturate(0.5);
 }
 
@@ -745,4 +752,18 @@
 /* A full quota must not make the rest of the list unreadable: players still compare. */
 [data-theme="glass"] :is(.pick-card, .spell-card).is-locked {
   opacity: 0.78;
+}
+
+/* Alegreya Sans draws old-style figures by default: «1к12» and «120 фт» would jump up and down. */
+[data-theme="glass"] body {
+  font-variant-numeric: lining-nums;
+}
+
+[data-theme="glass"] :is(.summary-grid, .character-sheet, .spell-card, .advancement-hp-strip, .pick-counter) {
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+/* The wizard's top left corner holds the head of the staff; the plain glass is on the right. */
+[data-theme="glass"] .hero-window__stage .hero-window__figure[src$="glass-wizard.png"] {
+  background-position: 0 0, 0 0, 100% 0;
 }

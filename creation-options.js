@@ -149,7 +149,9 @@
     const merged=new Map(); all.forEach(([id,quantity])=>merged.set(id,(merged.get(id)||0)+quantity));
     return [...merged].map(([id,quantity])=>({id,label:ITEMS[id]||catalogs().TOOLS?.[id]||id,quantity}));
   }
-  function levelup() { const api=typeof module==='object'&&module.exports ? require('./levelup-rules') : (typeof LevelUpRules!=='undefined'?LevelUpRules:null); if(api)api.setSpellNames(SPELL_NAMES);return api; }
+  // The two name tables are static, so they are merged once per engine: every derive() asks for the engine.
+  let namedEngine=null;
+  function levelup() { const api=typeof module==='object'&&module.exports ? require('./levelup-rules') : (typeof LevelUpRules!=='undefined'?LevelUpRules:null); if(api&&api!==namedEngine){api.setSpellNames(SPELL_NAMES);namedEngine=api;}return api; }
   function getChoices(c={},context={}) {
     const a=context.abilities||c.abilities||{};
     const result=[];

@@ -543,8 +543,14 @@ test('advancement UI restores a legacy draft, resumes/cancels and commits each l
   assert.equal(result.character.level,3);assert.equal(result.stats.hp,34);assert.equal(result.stats.ac,19);assert.equal(result.character.advancement.entries.length,2);
   for(const key of Object.keys(original))if(key!=='level')assert.deepEqual(result.character[key],original[key]);
   const native=JSON.parse(result.native[0].data);assert.equal(native.info.level.value,3);assert.equal(native.vitality['hp-max'].value,result.stats.hp);assert.equal(native.vitality['hp-dice-current'].value,3);
-  assert.ok(!dom.root.textContent.includes('Повысить до 4-го уровня'));
-  click('← Вернуться к редактированию');assert.ok(dom.document.getElementById('progression-reset-dialog'));click('Оставить героя');assert.equal(vm.runInContext('character.level',context),3);
+  const pick=key=>{const card=dom.root.querySelectorAll('button').find(button=>button.getAttribute('data-focus-key')===key);assert.ok(card,key);card.click();};
+  click('Повысить до 4-го уровня');click('Далее →');click('Далее →');pick('asi_mode:plus2');pick('asi_ability:strength');click('Далее →');click('Далее →');click('Применить повышение');
+  click('Повысить до 5-го уровня');click('Далее →');click('Далее →');click('Далее →');click('Далее →');click('Применить повышение');
+  const fifth=JSON.parse(vm.runInContext('JSON.stringify({character,stats:getDerivedCharacter(),native:getExportData()})',context));
+  assert.equal(fifth.character.level,5);assert.equal(fifth.character.advancement.entries.length,4);assert.equal(fifth.stats.abilities.strength,result.stats.abilities.strength+2);
+  const sheet=JSON.parse(fifth.native[0].data);assert.equal(sheet.info.level.value,5);assert.equal(sheet.vitality['hp-max'].value,fifth.stats.hp);assert.equal(sheet.vitality['hp-dice-current'].value,5);
+  assert.ok(!dom.root.textContent.includes('Повысить до 6-го уровня'));
+  click('← Вернуться к редактированию');assert.ok(dom.document.getElementById('progression-reset-dialog'));click('Оставить героя');assert.equal(vm.runInContext('character.level',context),5);
   click('← Вернуться к редактированию');click('Сбросить прокачку и продолжить');assert.equal(vm.runInContext('character.level',context),1);assert.equal(vm.runInContext('character.name',context),original.name);
 });
 
