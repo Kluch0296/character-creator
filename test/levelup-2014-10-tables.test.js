@@ -26,3 +26,8 @@ test('class tables at level 10: slots, cantrips, known spells, pools and dice',(
  assert.equal(stats(at('wizard','war',10)).proficiencyBonus,4);
 });
 
+test('every item an artificer may replicate has a Russian name',()=>{
+ const {replicaItems,replicaItemsByLevel}=require('../levelup-data'),L=require('../levelup-rules');
+ const ids=[replicaItems,Object.values(replicaItemsByLevel||{})].flat(3).map(x=>x?.id||x);assert.ok(ids.length>60);
+ for(const id of ids)assert.match(L.label(id),/[а-яё]/i,id);
+});
