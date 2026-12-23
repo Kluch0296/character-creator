@@ -1,8 +1,8 @@
 {
   "name": "character-creator",
-  "version": "3.12.0",
+  "version": "3.13.0",
   "private": true,
-  "description": "Мастер создания и прокачки персонажа D&D 5e 2014 и 2024 (до 9-го уровня) с экспортом Long Story Short",
+  "description": "Мастер создания и прокачки персонажа D&D 5e 2014 и 2024 (до 10-го уровня) с экспортом Long Story Short",
   "scripts": {
     "start": "node dev-server.js",
     "test": "node --test",

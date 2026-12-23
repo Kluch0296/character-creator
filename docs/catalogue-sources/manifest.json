@@ -4,7 +4,7 @@
   "auditDate": "2026-10-03",
   "upstreamOrigin": {
     "repository": "https://github.com/5etools-mirror-3/5etools-src",
-    "retrievedAt": "2026-12-23T16:55:19.728Z"
+    "retrievedAt": "2026-12-23T17:46:55.713Z"
   },
   "translationOrigin": {
     "kind": "legacy-catalogue-metadata",
@@ -383,7 +383,7 @@
   ],
   "payloads": {
     "upstream.json": {
-      "sha256": "cbde4203afbd54c73b61368390654225dcdfbe5bbc7b089697ada7f88c5c7df4"
+      "sha256": "9f899ae93676c4bc36ee1cb0033814aa1947dad9fc268007a4f884ca954d0888"
     },
     "translations.json": {
       "sha256": "6107769463e4b0d8dd851055dfe5cc0e9049b376c312bb6e1f6b8c805c75e7b8"

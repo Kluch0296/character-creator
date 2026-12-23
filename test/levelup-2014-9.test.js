@@ -5,7 +5,7 @@ const assert=require('node:assert/strict');
 const {L,D,extras,at,draft,groups,values,resources,feature}=require('./fixtures/level-9');
 
 test('class tables at level 9: slots, circle 5, known spells, resources and dice',()=>{
- assert.equal(L.maxLevel,9);
+ assert.equal(L.maxLevel,10);
  for(const [cls,sub] of [['bard','lore'],['cleric','life'],['druid','land'],['sorcerer','draconic'],['wizard','evocation']])assert.deepEqual(extras(at(cls,sub)).spellcasting.slotTiers,{1:4,2:3,3:3,4:3,5:1},cls);
  for(const [cls,sub] of [['paladin','devotion'],['ranger','hunter'],['artificer','alchemist']])assert.deepEqual(extras(at(cls,sub)).spellcasting.slotTiers,{1:4,2:3,3:2},cls);
  for(const [cls,sub] of [['fighter','eldritch-knight'],['rogue','arcane-trickster']]){const casting=extras(at(cls,sub)).spellcasting;assert.deepEqual(casting.slotTiers,{1:4,2:2},sub);assert.equal(casting.knownCount,6,sub);}
