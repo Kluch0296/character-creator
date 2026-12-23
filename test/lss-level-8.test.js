@@ -39,10 +39,10 @@ function restore(original){
  }
  return {result,plans};
 }
-const picks=/(^|:)(maneuvers_new|arcane_shot_new|rune_new|discipline_new|totem_aspect|defensive_tactics|enemy_new|terrain_new|expertise|kensei_weapon|magical_secrets|invocation_new)$/;
+const picks=/(^|:)(maneuvers_new|arcane_shot_new|rune_new|discipline_new|totem_aspect|defensive_tactics|enemy_new|humanoids_new|terrain_new|expertise|kensei_weapon|magical_secrets|invocation_new)$/;
 // Every later pick named by one line of the sheet is restored at its level.
-function restoresPicks(cls,sub,expected){
- const {plans}=restore(at(cls,sub));const seen=[];
+function restoresPicks(cls,sub,expected,pins){
+ const {plans}=restore(at(cls,sub,pins));const seen=[];
  for(const {want,plan} of plans)for(const [key,value] of Object.entries(want.choices))if(picks.test(key)&&expected.includes(key+'@'+want.to)){
   assert.deepEqual(values(plan.choices[key]).sort(),values(value).sort(),sub+' '+key+' at '+want.to);seen.push(key+'@'+want.to);
  }
@@ -58,6 +58,7 @@ test('text only: manoeuvres, shots and runes of level 7 come back from their lin
 test('text only: totem aspect, favoured enemy and terrain, tactics, disciplines, weapon, secrets, expertise and the later invocation',()=>{
  restoresPicks('barbarian','totem-warrior',['totem_aspect@6']);
  restoresPicks('ranger','hunter',['enemy_new@6','terrain_new@6','defensive_tactics@7']);
+ restoresPicks('ranger','hunter',['enemy_new@6','humanoids_new@6'],{6:{enemy_new:'humanoids',humanoids_new:['elves','dwarves']}});
  restoresPicks('monk','four-elements',['discipline_new@6']);
  restoresPicks('monk','kensei',['kensei_weapon@6']);
  restoresPicks('rogue','thief',['expertise@6']);

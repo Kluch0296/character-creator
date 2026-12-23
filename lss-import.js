@@ -394,7 +394,7 @@
   // Later picks our export names one by one on a line of their own: «<line>: <name>: <rule>; <name>: <rule>».
   const LINE_PICKS = {invocation_new: 'Воззвания', maneuvers_new: 'Боевые приёмы', arcane_shot_new: 'Мистические выстрелы', rune_new: 'Руны', discipline_new: 'Стихийная дисциплина',
     totem_aspect: 'Аспект зверя', defensive_tactics: 'Оборонительная тактика', enemy_new: 'Ещё один избранный враг', terrain_new: 'Ещё одна избранная местность',
-    humanoids_new: 'Ещё один избранный враг: Гуманоиды', expertise: 'Компетентность', kensei_weapon: 'Дополнительное оружие кэнсэя', magical_secrets: 'Дополнительные секреты магии'};
+    humanoids_new: 'Ещё один избранный враг: Два вида гуманоидов', expertise: 'Компетентность', kensei_weapon: 'Дополнительное оружие кэнсэя', magical_secrets: 'Дополнительные секреты магии'};
   function namedOnLine(lines, head, key, options) {
     // These lines carry every rule text of the list, so they are far longer than MAX_LINE; splitting them stays linear.
     const rest = lines.map(t => t.slice(0, 20 * MAX_LINE)).filter(t => t.startsWith(head + ': ')).map(t => t.slice(head.length + 2));
@@ -1878,6 +1878,9 @@
     /* Feat lines of the levels, each with its own details. Taken feats use theirs up (the closest one of the same name), then
        the line that names the class level being restored comes first, then lines without a level. */
     const classLevel = (state.classStates[p.classId]?.level || 0) + 1;
+    // A feat line names a class level but not the class: another class that has yet to reach the same level may own it.
+    const shared = Object.keys(D.rules.CLASSES).some(id => id !== p.classId && (state.classStates[id]?.level || 0) < classLevel
+      && [character.class, ...(restore.levels || [])].filter(x => x === id).length >= classLevel);
     const featRows = unique(lines.filter(line => /^Черта: [^:]{1,60}:/.test(line) && !/\((?:Предыстория|Человек|уроки древних)\)/i.test(line)))
       .map(line => ({line, name: /^Черта: ([^:]{1,60}):/.exec(line)[1], level: Number(/\((\d{1,2})-й уровень\)/.exec(line)?.[1]) || 0}))
       .filter(row => values(restore.levelFeats).includes(row.name));
@@ -1923,7 +1926,7 @@
       // The sheet does not say which level took what: ability increases come first, then feats not taken yet.
       const asis = restore.asiList || (restore.asi ? [restore.asi] : []), asi = asis[taken.filter(f => f.id === 'asi').length];
       const styles = () => styleLines(L.getChoices(character, {...p, choices: {...p.choices, asi_mode: 'feat'}}, context).find(x => x.id === 'feat')?.options || []);
-      if (name === 'asi_mode') return featRows[0]?.level === classLevel ? ['feat'] : asi ? [asi.mode] : featRows.length || styles().length ? ['feat'] : [];
+      if (name === 'asi_mode') return featRows[0]?.level === classLevel && !(asi && shared) ? ['feat'] : asi ? [asi.mode] : featRows.length || styles().length ? ['feat'] : [];
       if (name === 'asi_ability') return asi?.ids || [];
       // The next feat line of the sheet; a line no option answers to is passed over.
       if (name === 'feat') {

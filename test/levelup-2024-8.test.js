@@ -321,6 +321,13 @@ test('2024 LSS: without the mark every improvement and feat of level 8 returns w
   }
 });
 
+test('2024 LSS: a feat of the other class with the same class level does not displace the improvement', () => {
+  let c = create({class: 'fighter', abilityMethod: 'manual', abilities: Object.fromEntries(R.ABILITIES.map(id => [id, 14]))});
+  for (const [cls, picks] of [...Array(2).fill(['fighter', {}]), ['fighter', {asi_mode: 'plus2', asi_ability: 'strength'}], ...Array(3).fill(['wizard', {}]), ['wizard', {asi_mode: 'feat', feat: 'tough'}]]) c = levelUp(c, cls, {picks});
+  const took = hero => hero.advancement.entries.filter(e => e.choices.asi_mode).map(e => [e.classId, e.choices.asi_mode, e.choices.feat || e.choices.asi_ability]);
+  assert.deepEqual(took(restoredByText(c)), took(c));
+});
+
 test('2024 LSS: a list of Magic Initiate that the sheet does not settle is left to the player, not guessed', () => {
   // Every spell of the druid and cleric feats here is a wizard spell too, or could be.
   const pick = (list, ability, cantrips, spell) => feat('magic-initiate', {feat_magic_list: list, feat_magic_ability: ability, feat_magic_cantrips: cantrips, feat_magic_spell: spell});
