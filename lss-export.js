@@ -481,6 +481,12 @@
   const normText = value => String(value ?? '').toLowerCase().replace(/ё/g,'е').replace(/\s+/g,' ').trim();
   const normName = value => normText(value).replace(/[^\p{L}\p{N}\s]+/gu,' ').replace(/\s+/g,' ').trim();
   const paragraphKey = text => normText(text.split(/:| \(/)[0]).replace(/^[^\p{L}\p{N}]+/u,'').trim();
+  // Features renamed after sheets with the old name were written: the old line is ours when the new export has the new one.
+  const RENAMED_KEYS = Object.fromEntries([['Неослабевающая ярость','Непреклонная ярость'],['Хранилище заклинаний','Хранящий заклинания предмет'],['Облик змея','Аспект вирма'],
+    ['Безмятежность','Умиротворение'],['Покров теней','Плащ теней'],['Власть над смертью','Мастерство смерти'],['Тело астрального Я','Торс астрального тела'],
+    ['Шквал лечения и вреда','Шквал исцеления и повреждения'],['Пьяная удача','Удача пьяницы'],['Заточка клинка','Заостренный клинок'],
+    ['Палящая солнечная вспышка','Пылающий солнечный взрыв'],['Феи на подмогу','Подкрепление фей'],['Могучий рой','Могущественный рой'],
+    ['Шквал преследователя','Охотничья ярость'],['Дальний удар','Далёкий удар'],['Немезида магов','Враг заклинателя']].map(pair => pair.map(paragraphKey)));
   // Lines the exporter writes itself (checked on every original paragraph, so a previous export is never read back as the user's text).
   const CREATOR_LINE = [
     /^Умение \d+-го уровня:/, /^Умение домена:/, /^Покровитель: /,
@@ -562,7 +568,7 @@
     if(marker >= 0) own = own.slice(marker + 1);
     // Before the marker a paragraph is the user's only if no generated shape or key claims it. After the marker it was the user's already,
     // so it stays unless it is an exact copy of generated text; this keeps lines such as «Оружие: …» the user wrote below the marker.
-    own = own.filter(text => text !== MERGE_MARKER && (marker >= 0 ? !texts.has(normText(text)) : !isCreatorLine(text, shapes2024) && !keys.has(lineKey(text, is2024)) && !texts.has(normText(text)) && !old.has(normText(text))));
+    own = own.filter(text => text !== MERGE_MARKER && (marker >= 0 ? !texts.has(normText(text)) : !isCreatorLine(text, shapes2024) && !keys.has(lineKey(text, is2024)) && !(!is2024 && keys.has(RENAMED_KEYS[paragraphKey(text)])) && !texts.has(normText(text)) && !old.has(normText(text))));
     block.value.data.content.push(...extraLines.map(paragraphNode));
     if(own.length) block.value.data.content.push(paragraphNode(MERGE_MARKER), ...own.map(paragraphNode));
     return block;

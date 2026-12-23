@@ -117,3 +117,14 @@ test('a level-12 sheet of every class is restored whole by the mark and merges f
   assert.deepEqual(again[0].spells,merged[0].spells,label);
  }
 });
+
+test('a level-11 sheet with a feature under its former name merges without keeping the old line',()=>{
+ for(const [cls,sub,now,before] of [['barbarian','berserker','Непреклонная ярость','Неослабевающая ярость'],['ranger','fey-wanderer','Подкрепление фей','Феи на подмогу'],['monk','shadow','Плащ теней','Покров теней']]){
+  const eleven=at(cls,sub,{},11),previous=exportOf(eleven),next=exportOf(advance(eleven,sub));
+  const old=clone(previous.data),line=old.text.traits.value.data.content.flatMap(p=>p.content||[]).find(t=>t.text.startsWith(now+':'));
+  assert.ok(line,cls+': '+now);line.text=line.text.replace(now,before);
+  const merged=X.mergeLssExport([clone(next.wrapper)],{...previous.wrapper,data:old});
+  const text=JSON.parse(merged[0].data).text.traits.value.data.content.map(p=>(p.content||[]).map(t=>t.text).join(''));
+  assert.ok(!text.includes(X.MERGE_MARKER)&&!text.some(t=>t.startsWith(before)),cls+': '+text.join(' | '));
+ }
+});

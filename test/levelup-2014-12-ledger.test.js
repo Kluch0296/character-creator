@@ -5,12 +5,14 @@ const {L,extras,stats,advance,clean,context}=require('./fixtures/level-9'),{copy
 const elapsed=require('./fixtures/timing');
 const saved=require('./fixtures/ledger-2014-level11.json');
 
+// Feature names brought in line with 5e14.dnd.su after the fixture was taken.
+const RENAMED={'Неослабевающая ярость':'Непреклонная ярость','Хранилище заклинаний':'Хранящий заклинания предмет','Феи на подмогу':'Подкрепление фей'};
 test('level-11 ledgers read unchanged and go up to 12',()=>{
  for(const [name,{character,hp,features,spells}] of Object.entries(saved)){
   clean(character);
   const sheet=extras(character);
   assert.equal(stats(character).hp,hp,name);
-  assert.deepEqual(sheet.features.map(f=>f.name),features,name);
+  assert.deepEqual(sheet.features.map(f=>f.name),features.map(f=>RENAMED[f]||f),name);
   assert.deepEqual(sheet.spells.map(s=>s.id).sort(),spells,name);
   const twelve=advance(character,sheet.subclass?.id);clean(twelve);assert.equal(twelve.level,12,name);
  }

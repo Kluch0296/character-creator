@@ -1,1 +1,1 @@
-require('./fixtures/subclass-walk')(['ranger','rogue']);
+require('./fixtures/subclass-walk')(['wizard','sorcerer','paladin','artificer']);
