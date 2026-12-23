@@ -525,14 +525,16 @@
    }
   }
  }
- function dedicatedWeaponAttacks(e,a){
+ // A dedicated weapon gains Dexterity and, from monk level 5, the Martial Arts die; the ordinary row stays.
+ function dedicatedWeaponAttacks(e,a,level,kensei){
   if(e.armor||e.shield||!e.attacks)return;
   for(const attack of [...e.attacks]){
    const props=attack.properties||[];
-   if(!['simple','martial'].includes(attack.group)||!attack.proficient||attack.ability!=='strength'||attack.thrownVariant||attack.hexWarrior||attack.battleReady||['heavy','special'].some(x=>props.includes(x))||mod(a.dexterity)<=mod(a.strength))continue;
+   if(!['simple','martial'].includes(attack.group)||!attack.proficient||attack.thrownVariant||attack.hexWarrior||attack.battleReady||['heavy','special'].some(x=>props.includes(x))||isMonkWeapon(attack,kensei))continue;
    const id=attack.id+'-dedicated';if(e.attacks.some(x=>x.id===id))continue;
-   const shift=mod(a.dexterity)-mod(a.strength);
-   e.attacks.push({...withDamage(attack,attack.damageBonus+shift),id,label:(attack.label||attack.name||attack.id)+' (специальное оружие)',ability:'dexterity',attackBonus:attack.attackBonus+shift,dedicatedWeapon:true,notes:['Только если это единственное оружие, назначенное специальным после короткого или долгого отдыха; исходная атака остаётся доступной.',...(attack.notes||[])]});
+   const shift=attack.ability==='strength'?Math.max(0,mod(a.dexterity)-mod(a.strength)):0,damage=level>=5?martialDamage(attack.damage):attack.damage;
+   if(!shift&&damage===attack.damage)continue;
+   e.attacks.push({...withDamage({...attack,damage},attack.damageBonus+shift),id,label:(attack.label||attack.name||attack.id)+' (специальное оружие)',ability:shift?'dexterity':attack.ability,attackBonus:attack.attackBonus+shift,dedicatedWeapon:true,notes:['Только если это единственное оружие, назначенное специальным после короткого или долгого отдыха; исходная атака остаётся доступной.',...(attack.notes||[])]});
   }
  }
  function publishedOptions(ids,known=[]){const missing=ids.filter(id=>!known.includes(id));return missing.length?missing:ids;}
@@ -1677,7 +1679,7 @@
   const inspected=providedState?{state:providedState,errors:[]}:inspect(c,context),s=inspected.state;
   const hero=restyled(c,s.classStates?s.classStates[c.class].state:s),applied=applyAdvances(hero,context,base,heroAdvances(s),s.level);
   c=hero;context=applied.context;base=applied.base;
-  if(!s.classStates){const single=deriveSingle(c,context,base,s),abilities=context.abilities||R.finalAbilities(c,base);if(s.level>1)weaponProficiencies(c,single,false);if(c.class==='monk')martialDie(single,s.level);if(s.choices?.['variant_dedicated-weapon']==='yes')dedicatedWeaponAttacks(single,abilities);subclassAttacks(single,abilities);cantripAttacks(single,abilities,arr(s.invocations),c);return finishHero(c,single,s);}
+  if(!s.classStates){const single=deriveSingle(c,context,base,s),abilities=context.abilities||R.finalAbilities(c,base);if(s.level>1)weaponProficiencies(c,single,false);const kensei=kenseiWeapons(s.choices);if(c.class==='monk')martialDie(single,s.level,abilities,kensei);if(s.choices?.['variant_dedicated-weapon']==='yes')dedicatedWeaponAttacks(single,abilities,s.level,kensei);subclassAttacks(single,abilities);cantripAttacks(single,abilities,arr(s.invocations),c);return finishHero(c,single,s);}
   const primary=s.classStates[c.class],e=deriveSingle(c,context,base,primary.state);
   e.classes=Object.entries(s.classStates).filter(([id])=>R.CLASSES[id]).map(([id,x])=>({id,label:NAMES[id],level:x.state.level}));e.effectiveLevel=s.level;e.progressionErrors=inspected.errors;
   e.hitDicePools=Object.entries(e.classes.reduce((pool,x)=>{const die=R.CLASSES[x.id].hitDie;pool[die]=(pool[die]||0)+x.level;return pool;},{})).map(([die,count])=>({die:Number(die),count}));
@@ -1721,8 +1723,9 @@
   }
   weaponProficiencies(c,e,true);
   const abilities=context.abilities||R.finalAbilities(c,base);
-  if(s.classStates.monk)martialDie(e,s.classStates.monk.state.level);
-  if(s.classStates.monk?.state.choices['variant_dedicated-weapon']==='yes')dedicatedWeaponAttacks(e,abilities);
+  const monk=s.classStates.monk?.state,kensei=kenseiWeapons(monk?.choices);
+  if(monk)martialDie(e,monk.level,abilities,kensei);
+  if(monk?.choices['variant_dedicated-weapon']==='yes')dedicatedWeaponAttacks(e,abilities,monk.level,kensei);
   subclassAttacks(e,abilities);cantripAttacks(e,abilities,arr(s.classStates.warlock?.state.invocations),c);
   return finishHero(c,e,s);
  }
@@ -1738,15 +1741,26 @@
    if(allowed)attack.notes=(attack.notes||[]).filter(note=>!note.startsWith('Нет владения'));
   }
  }
- // Martial Arts die grows to d6 at monk level 5 for unarmed strikes and weaker monk weapons.
- function martialDie(e,level){
-  if(level<5||e.armor||e.shield)return;
+ // Monk weapons: shortswords, simple melee weapons that are neither two-handed nor heavy, and the kensei's own (TCE).
+ const weaponId=attack=>String(attack.id).replace(/-thrown$/,'').replaceAll('-','_');
+ function isMonkWeapon(attack,kensei){
+  const props=attack.properties||[];
+  return attack.id==='shortsword'||kensei.includes(weaponId(attack))||(attack.group==='simple'&&!['two-handed','heavy','ranged'].some(x=>props.includes(x)));
+ }
+ const kenseiWeapons=choices=>[...arr(choices?.kensei_melee),...arr(choices?.kensei_ranged)].map(id=>id.replaceAll('-','_'));
+ // The Martial Arts die of monk level 5 replaces a smaller one (d4 or a flat 1).
+ const martialDamage=damage=>damage.replace(/^(1d4(?!\d)|1(?![\dd]))/,'1d6');
+ // Unarmed strikes include the natural weapons of a species; a kensei weapon follows Dexterity like other monk weapons.
+ function martialDie(e,level,a,kensei){
+  if(e.armor||e.shield)return;
   for(const attack of e.attacks||[]){
-   const props=attack.properties||[],monk=attack.group==='unarmed'||attack.id==='shortsword'||(attack.group==='simple'&&!props.includes('two-handed')&&!props.includes('heavy')&&!props.includes('ranged'))||(attack.id==='dart');
-   if(!monk)continue;
-   const die=/^1d(\d+)/.exec(attack.damage);
-   if(die&&Number(die[1])<6)attack.damage=attack.damage.replace(/^1d\d+/,'1d6');
-   else if(!die&&attack.group==='unarmed')attack.damage='1d6'+(attack.damageBonus>=0?'+':'')+attack.damageBonus;
+   const unarmed=attack.group==='unarmed'||attack.group==='natural';
+   if(!unarmed&&!isMonkWeapon(attack,kensei))continue;
+   if(kensei.includes(weaponId(attack))&&attack.ability==='strength'&&mod(a.dexterity)>mod(a.strength)){
+    const shift=mod(a.dexterity)-mod(a.strength);
+    Object.assign(attack,withDamage(attack,attack.damageBonus+shift),{ability:'dexterity',attackBonus:attack.attackBonus+shift});
+   }
+   if(level>=5)attack.damage=martialDamage(attack.damage);
   }
  }
  // Attack rows and spellcasting numbers are built with proficiency +2; the total level's bonus is applied here, once.

@@ -16,3 +16,17 @@ const monk=(sub,pins,o={})=>up(hero('monk',{abilities:DEX,...o}),sub,5,pins);
 test('the Steel Defender keeps AC 15 at every level',()=>{
  const c=up(hero('artificer'),'battle-smith',5);assert.match(feature(c,'Стальной защитник').description,/КД 15 \(природный доспех\)/);
 });
+
+test('kensei weapons are monk weapons',()=>{
+ const c=monk('kensei',{3:{kensei_melee:'whip',kensei_ranged:'sling'}},{creation_weapon:'sling'});
+ assert.match(attacks(c).sling.damage,/^1d6/);
+ const whip=rows(c,[row('whip','1d4','martial',['finesse','reach'])]).whip;
+ assert.equal(whip.damage,'1d6+3');assert.equal(whip.ability,'dexterity');
+});
+
+test('a dedicated sling or dart gets the Martial Arts die in its own row',()=>{
+ for(const weapon of ['dart','sling']){
+  const all=attacks(monk('open-hand',{2:{'variant_dedicated-weapon':'yes'}},{creation_weapon:weapon}));
+  assert.match(all[weapon].damage,/^1d4/,weapon);assert.match(all[weapon+'-dedicated']?.damage||'',/^1d6/,weapon);
+ }
+});
