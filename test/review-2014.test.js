@@ -63,3 +63,7 @@ test('the Zealot keeps the rule text next to the chosen damage type',()=>{
  const c=up(hero('barbarian'),'zealot',5);
  assert.match(feature(c,'Божественная ярость').description,/1к6/);
 });
+
+test('the armor feats describe themselves',()=>{
+ for(const id of ['lightly-armored','moderately-armored','heavily-armored'])assert.match(O.featEffects(id).features[0][1]||'',/доспех/,id);
+});
