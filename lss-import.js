@@ -1712,7 +1712,11 @@
           return sure(proven ? [proven, ...ids.filter(id => id !== proven)] : ids, 'LSS: черты');
         }
         if (name === 'pact_weapon') return sure(pactWeaponNames(sheet, lines, g.options));
-        if (name === 'weapon_mastery') return sure(masteryNames(lines, g.options), 'LSS: черты');
+        if (name === 'weapon_mastery') {
+          // A Barbarian or Fighter line also names the kinds of class levels 4 and 10, after the ones of creation.
+          const ids = masteryNames(lines, g.options), grown = ['barbarian', 'fighter'].includes(character.class) && ids.length <= g.count + 2;
+          return sure(grown ? ids.slice(0, g.count) : ids, 'LSS: черты');
+        }
         if (name === 'size') {
           const line = lines.map(l => /^(?:размер|size)\s*:\s*(маленьк|средн|small|medium)/i.exec(l.slice(0, 80))).find(Boolean);
           return line ? sure([/^(?:маленьк|small)/i.test(line[1]) ? 'small' : 'medium']) : false;
@@ -1953,7 +1957,7 @@
       // Magical Discoveries of the College of Lore: our export names them on their spell lines.
       if (name === 'lore_discoveries') return unique(sheetSpells.filter(s => options.has(s.id) && s.source === 'магические открытия').map(s => s.id));
       if (name === 'invocation' || name === 'invocations') return namedOptions(lines, ['Воззвание', 'Таинственное воззвание'], g.options).filter(id => !values(state.invocations).includes(id));
-      if (name === 'metamagic') return namedOptions(lines, ['Метамагия'], g.options);
+      if (name === 'metamagic') return namedOptions(lines, ['Метамагия'], g.options).slice(0, g.count);
       // Manoeuvres of two levels share these lines: each level takes its own, in the order of the sheet.
       if (name === 'maneuvers') return namedOptions(lines, ['Приём'], g.options).slice(0, g.count);
       // The Champion's second style: the style lines no other source of the hero holds.
@@ -1962,6 +1966,8 @@
       if (name === 'order') return namedOptions(lines, ['Божественный орден', 'Природный орден'], g.options);
       if (name === 'pact_weapon') return restore.pactWeapons || [];
       if (name === 'weapon_mastery') return masteryNames(lines, g.options);
+      // The kinds added by class levels 4 and 10 are on the same line: each takes the first one not held yet.
+      if (name === 'mastery_add') return masteryNames(lines, g.options).slice(0, g.count);
       if (/_magic_(?:list|ability)$/.test(name)) {
         const found = sheetSpells.filter(s => s.cat === 'feat' && !featHeld.has(s.id));
         const fits = spells => spells.length ? [...options].filter(list => spells.every(s => [...D.creation.spellList(list, 0), ...D.creation.spellList(list, 1)].includes(s.id))) : [];
@@ -1989,7 +1995,7 @@
       let changed = false;
       const groups = L.getChoices(character, p, context);
       for (const g of groups) {
-        if (/(?:_remove|_add|style_change)$/.test(g.id) && !/(^|:)book_add$/.test(g.id)) continue;
+        if (/(?:_remove|_add|style_change)$/.test(g.id) && !/(^|:)(?:book|mastery)_add$/.test(g.id)) continue;
         if ((g.section === 'spells') !== spellPhase || set.has(g.id)) continue;
         let cands = unique(candidates(g)).filter(id => g.options.some(o => o.value === id));
         // Cards without a line may be extra (a scroll copied into the book): when all do not fit, the spells the text names are the answer.
