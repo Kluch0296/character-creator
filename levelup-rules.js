@@ -435,7 +435,7 @@
  Object.assign(FEATURE_RULES,{
   'extra-attack':['Дополнительная атака','Действие Атака в свой ход даёт две атаки вместо одной. Умения «Дополнительная атака» из разных классов не складываются.'],
   'fast-movement':['Быстрое передвижение','+10 футов скорости, пока не надет тяжёлый доспех.'],
-  'bardic-inspiration-d8':['Вдохновение барда: к8','Кость Бардовского вдохновения становится к8.'],
+  'bardic-inspiration-d8':['Вдохновение барда: к8','Кость Бардовского вдохновения становится к8.'],'bardic-inspiration-d10':['Вдохновение барда: к10','Кость Бардовского вдохновения становится к10.'],
   'font-of-inspiration':['Источник вдохновения','Потраченные применения Бардовского вдохновения восстанавливаются после короткого или долгого отдыха.'],
   'destroy-undead-cr-1':['Уничтожение нежити','Нежить с показателем опасности 1 и ниже, провалившая спасбросок против вашего Изгнания нежити, немедленно уничтожается.'],
   'divine-strike':['Божественный удар','Один раз в каждый свой ход при попадании атакой оружием добавьте 1к8 урона; вид урона задаёт домен.'],
@@ -1722,7 +1722,7 @@
   const reword=(name,from,to)=>{e.features=e.features.map(f=>f.name===name?{...f,description:f.description.split(from).join(to)}:f);};
   const named=id=>FEATURE_RULES[id]?.[0]||id;
   if(c.class==='bard'){
-   for(const item of e.resources)if(item.id==='bardic-inspiration')item.name='Бардовское вдохновение (к10)';
+   for(const item of e.resources)if(item.id==='bardic-inspiration')item.name='Бардовское вдохновение (к10)';e.features=e.features.filter(f=>f.name!==named('bardic-inspiration-d8'));
    for(const id of ['mote-of-potential','blade-flourish','cutting-words','combat-inspiration'])reword(named(id),'(к8)','(к10)');
    reword(named('blade-flourish'),'к8','к10');
    reword(named('psychic-blades'),'3к6','5к6');reword(named('mantle-of-inspiration'),'получает 8 временных','получает 11 временных');

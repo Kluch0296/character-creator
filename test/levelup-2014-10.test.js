@@ -116,3 +116,11 @@ test('Tireless adds the real Wisdom modifier: the minimum of 1 is for the total'
   assert.equal(modifier<0,wisdom===6);assert.ok(text.includes('1к8 '+(modifier<0?'− ':'+ ')+Math.abs(modifier)+' временных хитов'),text);assert.match(text,/в сумме не меньше 1/);
  }
 });
+
+test('the d10 inspiration die replaces the d8 entry for every kind of bard',()=>{
+ for(const branch of ['lore','valor']){
+  const nine=at('bard',branch,9),ten=at('bard',branch,10);
+  assert.ok(feature(nine,'Вдохновение барда: к8'));assert.ok(!feature(nine,'Вдохновение барда: к10'));
+  assert.ok(feature(ten,'Вдохновение барда: к10'));assert.ok(!feature(ten,'Вдохновение барда: к8'));
+ }
+});
