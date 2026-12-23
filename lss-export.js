@@ -72,8 +72,8 @@
     fear:'65d3c171f3d820fa1add47ec', haste:'65d3c16af3d820fa1add43a1', 'leomunds-tiny-hut':'65d3c16bf3d820fa1add447a',
     'water-walk':'65d3c169f3d820fa1add42b3', tongues:'65d3c176f3d820fa1add4a15'
   };
-  // The same for the 183 SRD 2024 spells of circles 0-3 (circles 0-2 verified 2026-12-22, circle 3 — 2026-12-23). Ids of the two catalogues never coincide, and a sheet gets only the
-  // ids of its own edition. 30 spells of the 2024 Player's Handbook have no official card: they stay in the sheet text.
+  // The same for the 217 SRD 2024 spells of circles 0-4 (circles 0-2 verified 2026-12-22, circles 3 and 4 — 2026-12-23). Ids of the two catalogues never coincide, and a sheet gets only the
+  // ids of its own edition. 37 spells of the 2024 Player's Handbook have no official card: they stay in the sheet text.
   const SPELL_IDS_2024 = {
     'poison-spray':'698197b2a5dc6923c7028a63','true-strike':'698197b3a5dc6923c7028a7f','acid-splash':'698197b6a5dc6923c7028ae8',
     druidcraft:'698197baa5dc6923c7028b82',elementalism:'698197bca5dc6923c7028bcf','starry-wisp':'698197bfa5dc6923c7028c23',
@@ -136,7 +136,25 @@
     'stinking-cloud':'698197e8a5dc6923c7029186', 'remove-curse':'698197e8a5dc6923c7029194', 'create-food-and-water':'698197e8a5dc6923c702919b',
     'wind-wall':'698197eba5dc6923c70291ef', 'glyph-of-warding':'698197eca5dc6923c7029204', 'lightning-bolt':'698197f0a5dc6923c7029290',
     fear:'698197f0a5dc6923c7029297', haste:'698197f1a5dc6923c70292ba', 'phantom-steed':'698197f2a5dc6923c70292c1',
-    'leomunds-tiny-hut':'699196855cdd824d27d668b0', 'water-walk':'698197f2a5dc6923c70292d6', clairvoyance:'698197f5a5dc6923c7029331'
+    'leomunds-tiny-hut':'699196855cdd824d27d668b0', 'water-walk':'698197f2a5dc6923c70292d6', clairvoyance:'698197f5a5dc6923c7029331',
+    // Circle 4 (read 2026-12-23).
+    'arcane-eye':'698197b4a5dc6923c7028ab7', 'aura-of-life':'698197afa5dc6923c7028a16',
+    banishment:'698197c0a5dc6923c7028c3f', blight:'698197f0a5dc6923c7029289',
+    'charm-monster':'698197dba5dc6923c7028fcd', compulsion:'698197dda5dc6923c7029028',
+    confusion:'698197bda5dc6923c7028beb', 'conjure-minor-elementals':'698197dca5dc6923c7028ff7',
+    'conjure-woodland-beings':'698197dca5dc6923c7028ff0', 'control-water':'698197f1a5dc6923c70292a5',
+    'death-ward':'698197bea5dc6923c7028c07', 'dimension-door':'698197b8a5dc6923c7028b43',
+    divination:'698197dea5dc6923c702904b', 'dominate-beast':'698197d6a5dc6923c7028f2c',
+    'evards-black-tentacles':'698197f4a5dc6923c7029300', fabricate:'698197c0a5dc6923c7028c46',
+    'fire-shield':'698197d0a5dc6923c7028e61', 'freedom-of-movement':'698197e3a5dc6923c70290fa',
+    'giant-insect':'698197b8a5dc6923c7028b27', 'greater-invisibility':'698197b6a5dc6923c7028af6',
+    'guardian-of-faith':'698197eca5dc6923c702920b', 'hallucinatory-terrain':'698197c1a5dc6923c7028c62',
+    'ice-storm':'698197c5a5dc6923c7028cf5', 'leomunds-secret-chest':'698197eda5dc6923c702922e',
+    'locate-creature':'698197d7a5dc6923c7028f4f', 'mordenkainens-faithful-hound':'698197b3a5dc6923c7028a78',
+    'mordenkainens-private-sanctum':'698197c6a5dc6923c7028d18', 'otilukes-resilient-sphere':'698197e5a5dc6923c7029132',
+    'phantasmal-killer':'698197efa5dc6923c702927b', polymorph:'698197d7a5dc6923c7028f64',
+    'stone-shape':'698197daa5dc6923c7028fbf', stoneskin:'698197c3a5dc6923c7028ca1',
+    'vitriolic-sphere':'699198325cdd824d27d668d9', 'wall-of-fire':'698197cea5dc6923c7028e3e'
   };
   const spellCardIds = edition => String(edition) === '2024' ? SPELL_IDS_2024 : SPELL_IDS;
   const field = (name, value = '') => ({name,value:value ?? ''});

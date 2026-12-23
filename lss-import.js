@@ -1878,7 +1878,10 @@
       if (name === 'lore_discoveries') return unique(sheetSpells.filter(s => options.has(s.id) && s.source === 'магические открытия').map(s => s.id));
       if (name === 'invocation' || name === 'invocations') return namedOptions(lines, ['Воззвание', 'Таинственное воззвание'], g.options).filter(id => !values(state.invocations).includes(id));
       if (name === 'metamagic') return namedOptions(lines, ['Метамагия'], g.options);
-      if (name === 'maneuvers') return namedOptions(lines, ['Приём'], g.options);
+      // Manoeuvres of two levels share these lines: each level takes its own, in the order of the sheet.
+      if (name === 'maneuvers') return namedOptions(lines, ['Приём'], g.options).slice(0, g.count);
+      // The Champion's second style: the style lines no other source of the hero holds.
+      if (name === 'extra_style') return namedOptions(lines, ['Боевой стиль'], g.options).slice(0, g.count);
       if (name === 'style') return namedOptions(lines, ['Боевой стиль'], g.options);
       if (name === 'order') return namedOptions(lines, ['Божественный орден', 'Природный орден'], g.options);
       if (name === 'pact_weapon') return restore.pactWeapons || [];
