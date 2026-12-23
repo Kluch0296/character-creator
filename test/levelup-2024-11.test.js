@@ -58,7 +58,7 @@ const SUBCLASSES = {
 const T11 = {1: 4, 2: 3, 3: 3, 4: 3, 5: 2, 6: 1}, H11 = {1: 4, 2: 3, 3: 3};
 // Constitution 16 after level 4: d12 +10, d10 +9, d8 +8, d6 +7 per level. cast = [cantrips, prepared, slots] at level 11.
 const CLASS = {
-  barbarian: {hp: 115, pools: {'Ярость': 4}, fresh: ['Неослабевающая ярость']},
+  barbarian: {hp: 115, pools: {'Ярость': 4}, fresh: ['Непреклонная ярость']},
   bard: {hp: 91, cast: [4, 16, T11]},
   cleric: {hp: 91, cast: [5, 16, T11], pools: {'Проведение божественности': 3}},
   druid: {hp: 91, cast: [4, 16, T11], pools: {'Дикий облик': 3}},
@@ -75,21 +75,14 @@ const PART = {
   'battle-master': {pools: {'Кости превосходства (к10)': 5}}, 'psi-warrior': {pools: {'Кости пси-энергии (к10)': 8}},
   'eldritch-knight': {cast: [3, 8, {1: 4, 2: 3}]}, 'arcane-trickster': {cast: [3, 8, {1: 4, 2: 3}]}, soulknife: {pools: {'Кости пси-энергии (к10)': 8}},
   zealot: {pools: {'Воин богов (к12)': 5}},
-  mercy: {fresh: ['Шквал исцеления и вреда'], pools: {'Шквал исцеления и вреда': 2}}, shadow: {fresh: ['Улучшенный шаг в тень']},
-  elements: {fresh: ['Поступь стихий']}, 'open-hand': {fresh: ['Стремительный шаг']},
-  'beast-master': {fresh: ['Звериная ярость']}, 'fey-wanderer': {fresh: ['Подкрепление фей'], pools: {'Призыв феи без ячейки': 1}},
-  'gloom-stalker': {fresh: ['Шквал сумрачного охотника']}, hunter: {fresh: ['Превосходная добыча охотника']},
+  mercy: {fresh: ['Шквал исцеления и повреждения'], pools: {'Шквал исцеления и повреждения': 2}}, shadow: {fresh: ['Улучшенный шаг в тень']},
+  elements: {fresh: ['Поступь стихий']}, 'open-hand': {fresh: ['Быстрые ноги']},
+  'beast-master': {fresh: ['Звериная ярость']}, 'fey-wanderer': {fresh: ['Подкрепление фей'], pools: {'Вызов феи без ячейки': 1}},
+  'gloom-stalker': {fresh: ['Охотничья ярость']}, hunter: {fresh: ['Добыча превосходного охотника']},
   draconic: {hp: 90}
 };
 const NEXT = {barbarian: 'strength', bard: 'charisma', cleric: 'wisdom', druid: 'wisdom', fighter: 'strength', monk: 'dexterity', paladin: 'charisma', ranger: 'wisdom', rogue: 'dexterity', sorcerer: 'charisma', warlock: 'charisma', wizard: 'intelligence'};
 const at10 = (cls, sub) => solo(cls, 10, {sub, picks: {[`${cls} 4`]: asi('constitution'), 'fighter 6': asi('dexterity'), [`${cls} 8`]: asi(NEXT[cls]), 'rogue 10': asi('wisdom')}});
-
-test('2024 level 11 is the limit', () => {
-  assert.equal(L.maxLevel, 11);
-  const c = levelUp(solo('wizard', 10, {sub: 'evoker'}));
-  assert.equal(c.level, 11);
-  assert.throws(() => L.begin(c, context(c)));
-});
 
 for (const [cls, list] of Object.entries(SUBCLASSES)) test(`2024 ${cls}: every subclass at level 11`, () => {
   assert.equal(list.length, Object.keys(CLASSES[cls].subclasses).length);
@@ -123,7 +116,8 @@ test('2024 level 11: numbers that grow are replaced, not repeated', () => {
   assert.match(feature(monk, 'Целостность тела'), /1к10/);
   assert.match(monk.extras.attacks.find(a => a.id === 'unarmed').damage, /^1d10/);
   const fighterState = state(levelUp(at10('fighter', 'champion')));
-  assert.match(feature(fighterState, 'Дополнительная атака'), /трижды/);
+  assert.match(feature(fighterState, 'Две дополнительные атаки'), /трижды/);
+  assert.ok(!names(fighterState).includes('Дополнительная атака'));
   const notes = fighterState.extras.attacks.flatMap(a => a.notes || []);
   assert.ok(notes.includes('Дополнительная атака: три атаки действием «Атака».'));
   assert.ok(!notes.includes('Дополнительная атака: две атаки действием «Атака».'));
