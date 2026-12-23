@@ -1,4 +1,4 @@
-// One hero per subclass of the catalogue, taken through the levels from 6 to the limit. Split over two files to keep each one short.
+// One hero per subclass of the catalogue, taken through the levels from 6 to the limit. Split over four files to keep each one short.
 const test=require('node:test');
 const assert=require('node:assert/strict');
 const {context,create,advance,extras,stats}=require('./characters');
@@ -35,7 +35,15 @@ const SEVENTH={
 // What level 8 brings: cleric domains their strike or spellcasting bonus; everyone an ability score improvement.
 const STRIKE=['death','life','nature','tempest','trickery','war','order','twilight','forge'];
 
-module.exports=classes=>test('every subclass of '+classes.join(', ')+' reaches levels 6, 7 and 8 with their features and a clean journal',()=>{
+// What level 9 brings: a named feature where the subclass or class has one, 3rd or 5th circle slots and a fifth invocation otherwise.
+const NINTH={
+ barbarian:()=>'Сильный критический удар',bard:()=>'Песнь отдыха (к8)',monk:()=>'Движение по стенам и воде',
+ rogue:id=>({'arcane-trickster':'Магическая засада',assassin:'Мастерство проникновения',thief:'Высшая скрытность',inquisitive:'Пристальный взгляд',mastermind:'Проницательный манипулятор',scout:'Превосходная мобильность',swashbuckler:'Щегольство',phantom:'Знаки ушедших',soulknife:'Клинки души'})[id],
+ artificer:id=>({alchemist:'Восстанавливающие реагенты',armorer:'Модификации доспеха',artillerist:'Взрывная пушка','battle-smith':'Магический разряд'})[id]
+};
+// The levelling walk ends at the limit of the engine; a higher limit needs its own expectations here.
+module.exports=classes=>test('every subclass of '+classes.join(', ')+' reaches levels 6 to '+L.maxLevel+' with their features and a clean journal',()=>{
+ assert.equal(L.maxLevel,9);
  for(const sub of D.subclasses.filter(x=>classes.includes(x.class))){
   const five=at(sub.class,sub.id,5),name=FEATURE[sub.class][sub.id];
   const c=advance(five,sub.id);clean(c);
@@ -49,6 +57,15 @@ module.exports=classes=>test('every subclass of '+classes.join(', ')+' reaches l
   if(sub.class==='cleric'){const gained=STRIKE.includes(sub.id)?'Божественный удар':'Мощное колдовство';assert.ok(feature(eight,gained),label+': '+gained);assert.ok(!feature(seven,gained),label+': '+gained+' appeared before level 8');}
   if(sub.class==='ranger')assert.ok(feature(eight,'Тропами земли')&&!feature(seven,'Тропами земли'),label);
   if(sub.class==='druid')assert.ok(feature(eight,'Дикий облик').description.includes('плавание и полёт доступны'),label);
+  const nine=advance(eight,sub.id);clean(nine);assert.equal(nine.level,9,label);assert.equal(stats(nine).proficiencyBonus,4,label);
+  const sheet=extras(nine),five9=sheet.spells.filter(s=>s.level===5);
+  if(NINTH[sub.class]){const gained=NINTH[sub.class](sub.id);assert.ok(gained,'no level-9 expectation for '+label);assert.ok(feature(nine,gained),label+': '+gained);assert.ok(!feature(eight,gained),label+': '+gained+' appeared before level 9');}
+  else if(sub.class==='fighter'){assert.ok(sheet.resources.some(r=>r.id==='indomitable'),label);assert.ok(!extras(eight).resources.some(r=>r.id==='indomitable'),label);}
+  else if(['paladin','ranger'].includes(sub.class))assert.equal(sheet.spellcasting.slotTiers[3],2,label);
+  else if(sub.class==='warlock'){assert.equal(L.inspect(nine,context(nine)).state.invocations.length,5,label);assert.deepEqual(sheet.spellcasting.pactSlots,{level:5,count:2},label);}
+  else assert.equal(sheet.spellcasting.slotTiers[5],1,label);
+  if(sub.class==='cleric')assert.ok(five9.filter(s=>s.source===nine.creation_domain||s.limitExempt).length>=2,label+': two domain spells of circle 5');
+  assert.throws(()=>L.begin(nine,context(nine)),/9-й уровень/,label);
   if(sub.class==='fighter'){assert.ok(c.advancement.entries.at(-1).choices.asi_mode,sub.id);continue;}
   assert.ok(name,'no expectation for '+sub.class+':'+sub.id);
   assert.ok(feature(c,name),sub.class+':'+sub.id+': '+name);
