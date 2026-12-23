@@ -2085,7 +2085,7 @@ fieldset.form-field {
   margin-bottom: 12px;
 }
 
-.picker-filters:empty {
+.picker-filters:has(> .picker-empty[hidden]:only-child) {
   display: none;
 }
 
@@ -3885,4 +3885,119 @@ noscript {
   margin: 0;
   color: var(--text-muted);
   font-size: 0.78rem;
+}
+
+/* Touch screens: every control is at least 44 px tall, and the smallest captions stay readable. */
+@media (max-width: 640px), (pointer: coarse) {
+  .header-button,
+  .stepper-button,
+  .secondary-button,
+  .text-button,
+  .filter-chip,
+  .sheet-toggle,
+  .quick-value,
+  .spell-card__prep,
+  .popup-open-button,
+  .search-field input,
+  .race-sort select,
+  .bonus-plan,
+  .bonus-choice select,
+  .advancement-progress__link,
+  .advancement-selected__clear,
+  .modal-close {
+    min-height: 44px;
+  }
+
+  .quick-value,
+  .modal-close {
+    min-width: 44px;
+  }
+
+  .stepper-button {
+    justify-content: center;
+  }
+
+  /* Links standing on their own line; links inside a sentence keep the text flow. */
+  .selection-detail .reference-link,
+  .race-hero__copy .reference-link,
+  .subrace-section > .reference-link,
+  .advancement-field > .reference-link,
+  .spell-card > .reference-link,
+  .advancement-class__link {
+    display: inline-flex;
+    min-height: 44px;
+    align-items: center;
+  }
+
+  .sheet-vital dt,
+  .source-badge,
+  .pool-chip__where {
+    font-size: 0.6875rem;
+  }
+}
+
+.filter-chip em {
+  color: var(--text-muted);
+}
+
+/* A narrow sheet leaves the hero's name more room. */
+@media (max-width: 480px) {
+  .sheet-hero { gap: 10px; padding-inline: 14px; }
+  .sheet-portrait { width: 52px; height: 52px; }
+  .sheet-portrait__class { width: 26px; height: 26px; }
+  .sheet-name { font-size: 1.1rem; }
+}
+
+.validation-summary__list {
+  padding: 0;
+  margin: 4px 0 0;
+  list-style: none;
+}
+
+.validation-summary__jump,
+.wizard-status__jump {
+  padding: 0;
+  border: 0;
+  color: inherit;
+  background: none;
+  cursor: pointer;
+  font: inherit;
+  text-align: left;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.validation-summary__jump {
+  min-height: 44px;
+}
+
+.picker-empty {
+  display: flex;
+  width: 100%;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  color: var(--text-muted);
+}
+
+.picker-empty[hidden] {
+  display: none;
+}
+
+.picker-empty p {
+  margin: 0;
+}
+
+.advancement-option__ability {
+  color: var(--gold-bright);
+  font-weight: 700;
+}
+
+.draft-damaged {
+  padding: 12px 16px;
+  border: 1px solid rgba(255, 141, 141, 0.38);
+  border-radius: var(--radius-md);
+  margin: 0 0 16px;
+  color: #ffd8d8;
+  background: var(--red-soft);
 }

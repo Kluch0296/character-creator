@@ -426,7 +426,11 @@ function updateActionStatus(node, errors) {
     return;
   }
   node.appendChild(createElement('strong', '', `Осталось: ${errors.length}`));
-  node.appendChild(document.createTextNode(` · ${errors[0].message}`));
+  node.appendChild(document.createTextNode(' · '));
+  const jump = createElement('button', 'wizard-status__jump', errors[0].message);
+  jump.type = 'button';
+  jump.addEventListener('click', () => showValidationErrors(errors));
+  node.appendChild(jump);
 }
 
 /* ---------- Live refresh ---------- */
@@ -750,6 +754,7 @@ function renderRaceSelection(container, element) {
     chip.type = 'button';
     chip.appendChild(createElement('span', '', filter.label));
     chip.appendChild(createElement('em', '', String(entries.filter(filter.test).length)));
+    chip.setAttribute('aria-label', `${filter.label}: ${entries.filter(filter.test).length}`);
     chip.addEventListener('click', () => {
       raceViewState.filter = filter.id;
       apply();
@@ -1041,6 +1046,14 @@ function renderAbilities(container) {
     button.type = 'button';
     const selected = item.value === method;
     setAttributes(button, { role: 'radio', 'aria-checked': selected ? 'true' : 'false', 'data-focus-key': `method-${item.value}` });
+    button.tabIndex = selected ? 0 : -1;
+    button.addEventListener('keydown', event => {
+      const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[event.key];
+      if (!step) return;
+      event.preventDefault();
+      const count = ABILITY_METHODS.length;
+      switcher.querySelectorAll('button')[(ABILITY_METHODS.indexOf(item) + step + count) % count].click();
+    });
     toggleClass(button, 'is-selected', selected);
     button.appendChild(createElement('span', 'method-option__title', item.label));
     button.appendChild(createElement('span', 'method-option__hint', item.hint));
@@ -1064,7 +1077,9 @@ function renderAbilities(container) {
   const refresh = focusKey => {
     fillAbilityToolbar(toolbar, method, onChange);
     fillAbilityBoard(board, method, onChange);
-    focusByKey(wrapper, focusKey);
+    // A point-buy button that has just reached its limit cannot hold focus: its pair takes it.
+    const target = focusKey && wrapper.querySelector(`[data-focus-key="${focusKey}"]`);
+    focusByKey(wrapper, target?.disabled ? focusKey.replace(/^(plus|minus)/, side => side === 'plus' ? 'minus' : 'plus') : focusKey);
   };
   const onChange = focusKey => {
     clearValidationFor('abilities');

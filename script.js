@@ -15,6 +15,7 @@ let lssPickMode = 'import';
 let lssFlash = '';
 
 let editionSwitching = false;
+let draftDamaged = false;
 let editionNotice = '';
 const editionStash = new Map();
 
@@ -59,6 +60,7 @@ function activeSpells() { return activeEdition().spells; }
 function activeTerms() { return activeEdition().terms; }
 function activeLevelUp() { return activeEdition().levelup; }
 function advancementEnabled() { return !!activeLevelUp() && activeEdition().advancement; }
+function maxLevel() { return activeLevelUp()?.maxLevel || 3; }
 function stepLabel(page) { return page.id === 'race' ? activeTerms().race : STEP_LABELS[page.id] || page.title; }
 
 function readSavedEdition() {
@@ -297,10 +299,12 @@ function restoreDraft() {
   const base = { level: config.meta && config.meta.level ? config.meta.level : 1 };
   character = base;
   currentPageIndex = 0;
+  draftDamaged = false;
+  let raw = null;
 
   try {
     if (typeof window === 'undefined' || !window.localStorage) return;
-    const raw = window.localStorage.getItem(activeEdition().storageKey);
+    raw = window.localStorage.getItem(activeEdition().storageKey);
     if (!raw) return;
     const draft = JSON.parse(raw);
     if (!draft || !draft.character || draft.edition !== config.meta.edition) return;
@@ -355,6 +359,8 @@ function restoreDraft() {
   } catch (error) {
     character = base;
     currentPageIndex = 0;
+    // Blocked storage is not a damaged draft: only a draft that was actually read can be damaged.
+    draftDamaged = !!raw;
   }
 }
 
@@ -434,6 +440,12 @@ function renderPage() {
   card.appendChild(content);
   const status = renderNavigation(card);
   if (currentPageIndex === 0) renderEditionSwitch(main);
+  if (draftDamaged) {
+    const notice = createElement('p', 'draft-damaged', 'Сохранённый черновик повреждён и не открылся. Начат новый герой.');
+    notice.setAttribute('role', 'alert');
+    main.appendChild(notice);
+    draftDamaged = false;
+  }
   renderLssImportNote(main, true);
   main.appendChild(card);
   renderScopeNote(main);
@@ -799,6 +811,15 @@ function openPopup(field, resultContainer, opener) {
   };
   const onKeyDown = event => {
     if (event.key === 'Escape') closeModal(false, true);
+    if (event.key !== 'Tab') return;
+    // Keyboard focus stays inside the open dialog.
+    const controls = [...dialog.querySelectorAll('button, input, select, textarea')].filter(node => !node.disabled);
+    const first = controls[0], last = controls[controls.length - 1];
+    const inside = controls.includes(document.activeElement);
+    if (event.shiftKey ? !inside || document.activeElement === first : !inside || document.activeElement === last) {
+      event.preventDefault();
+      (event.shiftKey ? last : first)?.focus();
+    }
   };
 
   close.addEventListener('click', () => closeModal(false, true));
@@ -951,6 +972,9 @@ function getRacialAbilityBonuses() { return activeRules().abilityBonuses(charact
 function getFinalAbilityValue(abilityId) {
   const base = character.abilities && character.abilities[abilityId];
   if (base === undefined || base === null || base === '') return undefined;
+  // Ability increases taken on level-ups are known to the rules engine only.
+  const advanced = character.advancement?.entries?.length ? getDerivedCharacter().abilities?.[abilityId] : undefined;
+  if (Number.isFinite(advanced)) return advanced;
   const extra = typeof CreationOptions !== 'undefined' ? getCreationExtras().abilityBonuses?.[abilityId] || 0 : 0;
   return Math.min(20, Number(base) + (getRacialAbilityBonuses()[abilityId] || 0) + extra);
 }
@@ -1156,8 +1180,18 @@ function showValidationErrors(errors) {
     validationSummaryNode.innerHTML = '';
     validationSummaryNode.hidden = false;
     validationSummaryNode.appendChild(createElement('strong', '', 'Нужно ещё немного заполнить'));
-    validationSummaryNode.appendChild(createElement('p', '', errors[0].message));
-    if (errors.length > 1) validationSummaryNode.appendChild(createElement('small', '', `Ещё незаполненных пунктов: ${errors.length - 1}`));
+    // Every missing item leads to its field.
+    const list = createElement('ul', 'validation-summary__list');
+    errors.slice(0, 6).forEach(error => {
+      const item = createElement('li');
+      const jump = createElement('button', 'validation-summary__jump', error.message);
+      jump.type = 'button';
+      jump.addEventListener('click', () => focusErrorField(error.id));
+      item.appendChild(jump);
+      list.appendChild(item);
+    });
+    validationSummaryNode.appendChild(list);
+    if (errors.length > 6) validationSummaryNode.appendChild(createElement('small', '', `Ещё незаполненных пунктов: ${errors.length - 6}`));
   }
 
   errors.forEach(error => {
@@ -1168,12 +1202,22 @@ function showValidationErrors(errors) {
     });
   });
 
-  const firstNodes = renderedFieldNodes.get(errors[0].id) || [];
-  const firstNode = firstNodes[0];
-  if (firstNode) {
-    const focusTarget = firstNode.querySelector('input') || firstNode.querySelector('select') || firstNode.querySelector('button') || firstNode.querySelector('textarea');
-    if (focusTarget && typeof focusTarget.focus === 'function') focusTarget.focus();
-  }
+  focusErrorField(errors[0].id);
+}
+
+// The control that still needs an answer: an empty ability tile or bonus select before the first control of the field.
+function errorFocusTarget(node) {
+  const emptyTile = node.querySelector('.ability-tile.is-empty');
+  const emptyBonus = [...node.querySelectorAll('.bonus-choice')].map(item => item.querySelector('select')).find(select => select && !select.value);
+  return (emptyTile && (emptyTile.querySelector('button') || emptyTile.querySelector('select'))) || emptyBonus
+    || node.querySelector('input') || node.querySelector('select') || node.querySelector('button') || node.querySelector('textarea');
+}
+
+function focusErrorField(id) {
+  const node = (renderedFieldNodes.get(id) || [])[0];
+  if (!node) return;
+  const target = errorFocusTarget(node);
+  if (target && typeof target.focus === 'function') target.focus();
 }
 
 function clearValidationFor(id) {
@@ -1408,8 +1452,8 @@ function showResult(container) {
     const card = createElement('div', 'result-ability');
     card.appendChild(createElement('span', '', ability.short));
     const baseValue = character.abilities && character.abilities[ability.id];
-    const bonus = (racialBonuses[ability.id] || 0) + (getCreationExtras().abilityBonuses?.[ability.id] || 0);
     const finalValue = getFinalAbilityValue(ability.id);
+    const bonus = character.advancement?.entries?.length ? finalValue - baseValue : (racialBonuses[ability.id] || 0) + (getCreationExtras().abilityBonuses?.[ability.id] || 0);
     card.appendChild(createElement('strong', '', finalValue === undefined ? '—' : String(finalValue)));
     const details = baseValue === undefined
       ? '—'
@@ -1498,9 +1542,10 @@ function showResult(container) {
   const edit = createElement('button', 'secondary-button', '← Вернуться к редактированию');
   edit.type = 'button';
   edit.addEventListener('click', () => {
-    if(advancementEnabled()&&!confirmProgressionResetForEdit(()=>{currentPageIndex=config.pages.length-1;renderPage();}))return;
+    if(advancementEnabled()&&!confirmProgressionResetForEdit(()=>{currentPageIndex=config.pages.length-1;renderPage();scrollToPageTop();}))return;
     currentPageIndex = config.pages.length - 1;
     renderPage();
+    scrollToPageTop();
   });
   const copy = createElement('button', 'secondary-button', 'Копировать JSON');
   copy.type = 'button';
@@ -1510,7 +1555,7 @@ function showResult(container) {
   download.addEventListener('click', () => { downloadCharacterData(); if (lastExportNotice) status.textContent = lastExportNotice; });
   const restart = createElement('button', 'text-button', 'Создать нового героя');
   restart.type = 'button';
-  restart.addEventListener('click', restartWizard);
+  restart.addEventListener('click', confirmRestart);
   actions.appendChild(edit);
   let notes=[];
   if(advancementEnabled()) {
@@ -1522,8 +1567,8 @@ function showResult(container) {
       copy.disabled=true;download.disabled=true;
       const reset=createElement('button','secondary-button','Сбросить повреждённую прокачку до уровня 1');reset.type='button';reset.addEventListener('click',()=>{if(confirmProgressionResetForEdit())renderPage();});actions.appendChild(reset);
     } else if(restoring){const planned=lssRestorePlanAvailable();if(planned){const restore=createElement('button','primary-button',`Восстановить ${ledger.state.level+1}-й уровень из листа`);restore.type='button';restore.addEventListener('click',()=>restoreLssLevel(status));actions.appendChild(restore);}const advance=createElement('button',planned?'secondary-button':'primary-button',`Повысить до ${ledger.state.level+1}-го уровня`);advance.type='button';advance.addEventListener('click',startAdvancement);actions.appendChild(advance);copy.disabled=true;download.disabled=true;status.textContent=planned?`Сначала восстановите ${character.lssImport.sourceLevel}-й уровень из листа — иначе в LSS попадёт персонаж ниже исходного уровня.`:`Сначала повысьте до ${character.lssImport.sourceLevel}-го уровня — иначе в LSS попадёт персонаж ниже исходного уровня.`;}
-    else if(ledger.state.level<3){const advance=createElement('button','primary-button',`Повысить до ${ledger.state.level+1}-го уровня`);advance.type='button';advance.addEventListener('click',startAdvancement);actions.appendChild(advance);}
-    else status.textContent='Поддерживается прокачка до 3-го уровня включительно.';
+    else if(ledger.state.level<maxLevel()){const advance=createElement('button','primary-button',`Повысить до ${ledger.state.level+1}-го уровня`);advance.type='button';advance.addEventListener('click',startAdvancement);actions.appendChild(advance);}
+    else status.textContent=`Поддерживается прокачка до ${maxLevel()}-го уровня включительно.`;
   }
   actions.appendChild(copy);
   actions.appendChild(download);
@@ -2165,10 +2210,19 @@ function focusPageTitle(title) {
   title.focus({ preventScroll: true });
 }
 
+// On a phone the sheet stands above the step: a later step opens at its own heading, not at the sheet.
+function stepScrollTop() {
+  if (!window.matchMedia || !window.matchMedia('(max-width: 640px)').matches) return 0;
+  const later = character.pendingAdvancement ? true : currentPageIndex > 0 && currentPageIndex < (config?.pages.length || 0);
+  const heading = later && getApp()?.querySelector(character.pendingAdvancement ? '.advancement-head' : '.page-heading');
+  if (!heading || typeof heading.getBoundingClientRect !== 'function') return 0;
+  return Math.max(0, Math.round(heading.getBoundingClientRect().top + (window.scrollY || 0) - 12));
+}
+
 function scrollToPageTop() {
   if (typeof window !== 'undefined' && typeof window.scrollTo === 'function') {
     const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    window.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' });
+    window.scrollTo({ top: stepScrollTop(), behavior: reduced ? 'auto' : 'smooth' });
   }
 }
 

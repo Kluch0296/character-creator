@@ -409,6 +409,7 @@ function renderPickerFilters(choice, cards, spell) {
         chip.setAttribute('data-kind', kind.id);
         chip.appendChild(createElement('span', '', kind.label));
         chip.appendChild(createElement('em', '', String(kind.count)));
+        chip.setAttribute('aria-label', `${kind.label}: ${kind.count}`);
         chip.addEventListener('click', () => {
           state.kind = kind.id;
           applyPickerFilter(choice.id, cards, spell, chips);
@@ -437,6 +438,23 @@ function renderPickerFilters(choice, cards, spell) {
   } else {
     state.query = '';
   }
+  const empty = createElement('div', 'picker-empty');
+  empty.setAttribute('role', 'status');
+  empty.hidden = true;
+  empty.appendChild(createElement('p', '', 'Ничего не найдено.'));
+  const reset = createElement('button', 'secondary-button', 'Сбросить фильтр');
+  reset.type = 'button';
+  reset.addEventListener('click', () => {
+    state.kind = 'all';
+    state.query = '';
+    const input = bar.querySelector('input');
+    if (input) input.value = '';
+    applyPickerFilter(choice.id, cards, spell, chips);
+    input?.focus({ preventScroll: true });
+  });
+  empty.appendChild(reset);
+  bar.appendChild(empty);
+  state.empty = empty;
   return { bar, chips };
 }
 
@@ -449,6 +467,7 @@ function applyPickerFilter(choiceId, cards, spell, chips) {
     const haystack = `${option.label} ${info ? info.text : describeOption(option)}`.toLocaleLowerCase('ru');
     card.hidden = !(kindMatch && (!query || haystack.includes(query))) && !(option.value === 'none' && activeEdition().pinKeepOption);
   });
+  if (state.empty) state.empty.hidden = !cards.length || cards.some(({ card, option }) => !card.hidden && !(option.value === 'none' && activeEdition().pinKeepOption));
   if (!chips) return;
   Array.from(chips.children).forEach(chip => {
     const on = chip.getAttribute('data-kind') === state.kind;
@@ -524,6 +543,51 @@ function renderProficiencies(container) {
   if (activeErrors.length) showValidationErrors(activeErrors);
 }
 
+/* Level-ups can replace a decision made at creation, so for an advanced hero the summary reads the replayed state, not the creation
+   answers. Returns {creation field id: current ids}; empty for a level-1 hero. 2014 keeps a class's state in `state`, 2024 keeps it flat. */
+function getCurrentChoiceValues() {
+  if (!advancementEnabled() || !character.advancement?.entries?.length) return {};
+  const { state, errors } = activeLevelUp().inspect(character, getAdvancementContext());
+  if (errors.length || !state.classStates) return {};
+  const classes = Object.entries(state.classStates).map(([id, item]) => ({ id, state: item.state || item, creation: item.character || {} }));
+  const primary = classes.find(item => item.id === character.class)?.state;
+  if (!primary) return {};
+  const list = value => (Array.isArray(value) ? value : value ? [value] : []).filter(Boolean);
+  const styles = classes.flatMap(item => item.state.style !== undefined ? list(item.state.style) : [...list(item.id === 'fighter' && item.creation.creation_style), ...list(item.state.choices?.style)]);
+  const warlock = classes.find(item => item.id === 'warlock')?.state;
+  const values = { creation_style: [...new Set(styles)] };
+  for (const [field, value] of [['creation_cantrips', primary.cantrips], ['creation_known_spells', primary.known], ['creation_prepared', primary.prepared], ['creation_spellbook', primary.book]]) {
+    if (value) values[field] = value;
+  }
+  if (warlock && warlock.tome !== undefined) Object.assign(values, { creation_invocation: warlock.invocations, creation_pact_weapon: list(warlock.pact), creation_tome_cantrips: warlock.tome, creation_tome_rituals: warlock.rituals });
+  for (const [owner, feat] of Object.entries(state.feats || {})) {
+    values[`creation_${owner}_magic_cantrips`] = feat.cantrips;
+    values[`creation_${owner}_magic_spell`] = list(feat.spell);
+  }
+  return values;
+}
+
+// Creation labels name the 1st-level amounts («шесть заклинаний 1-го уровня»), which no longer hold after a level-up.
+const ADVANCED_CHOICE_LABELS = { creation_cantrips: 'Заговоры класса', creation_known_spells: 'Известные заклинания', creation_prepared: 'Подготовленные заклинания', creation_spellbook: 'Книга волшебника', creation_invocation: 'Таинственные воззвания', creation_style: 'Боевой стиль' };
+
+function renderChoiceSummary(list, extras) {
+  const choices = activeCreation().getChoices(character, getCreationContext());
+  const current = getCurrentChoiceValues();
+  const mastery = (extras.weaponMastery || []).join(', ');
+  const idsOf = value => (Array.isArray(value) ? value : [value]).filter(Boolean);
+  const nameOf = (choice, id) => choice?.options.find(option => option.value === id)?.label || activeSpells().get(id)?.label || activeLevelUp()?.label(id) || id;
+  const append = (id, choice) => {
+    if (mastery && id === 'creation_weapon_mastery') { appendDefinition(list, choice.label, mastery); return; }
+    if (current[id]) appendDefinition(list, ADVANCED_CHOICE_LABELS[id] || choice.label, current[id].map(value => nameOf(choice, value)).join(', '));
+    else appendDefinition(list, choice.label, idsOf(character[id]).map(value => choice.options.find(option => option.value === value)?.label).filter(Boolean).join(', '));
+  };
+  const listed = new Set(choices.map(choice => choice.id));
+  if (mastery && !listed.has('creation_weapon_mastery')) appendDefinition(list, 'Оружейное мастерство', mastery);
+  // A style or invocations gained on a level-up have no creation group to replace.
+  for (const id of ['creation_style', 'creation_invocation']) if (current[id] && !listed.has(id)) appendDefinition(list, ADVANCED_CHOICE_LABELS[id], current[id].map(value => nameOf(null, value)).join(', '));
+  choices.forEach(choice => append(choice.id, choice));
+}
+
 function renderMechanicalSummary(container) {
   const stats = getDerivedCharacter();
   const extras = getCreationExtras();
@@ -536,7 +600,7 @@ function renderMechanicalSummary(container) {
   appendDefinition(list, 'Скорость', typeof stats.speed === 'number' ? `${stats.speed} футов` : stats.speed?.walk);
   appendDefinition(list, 'Инициатива', signedNumber(stats.initiative));
   appendDefinition(list, 'Кости хитов', characterHitDiceLabel(stats, extras));
-  appendDefinition(list, 'Бонус мастерства', '+2');
+  appendDefinition(list, 'Бонус мастерства', signedNumber(2 + Math.floor(((extras.effectiveLevel || character.level || 1) - 1) / 4)));
   appendDefinition(list, 'Пассивное Восприятие', stats.passivePerception);
   for (const [id, label] of [['darkvision','Тёмное зрение'],['fly','Полёт'],['swim','Плавание'],['climb','Лазание']]) if (stats[id]) appendDefinition(list, label, `${stats[id]} футов`);
   for (const [key, type, label] of [['skills', 'skill', 'Навыки'], ['tools', 'tool', 'Инструменты'], ['languages', 'language', 'Языки'], ['weapons', 'weapon', 'Оружие'], ['armor', 'armor', 'Доспехи'], ['savingThrows', 'save', 'Спасброски'], ['expertise', 'expertise', 'Компетентность']]) {
@@ -544,15 +608,8 @@ function renderMechanicalSummary(container) {
     if (Array.isArray(values)) appendDefinition(list, label, values.map(item => proficiencyLabel(type, typeof item === 'string' ? item : item.id)).join(', '));
   }
   section.appendChild(list);
-  const choices = activeCreation().getChoices(character, getCreationContext());
   const choiceList = createElement('dl', 'summary-grid');
-  const mastery = (extras.weaponMastery || []).join(', ');
-  if (mastery && !choices.some(choice => choice.id === 'creation_weapon_mastery')) appendDefinition(choiceList, 'Оружейное мастерство', mastery);
-  choices.forEach(choice => {
-    if (mastery && choice.id === 'creation_weapon_mastery') { appendDefinition(choiceList, choice.label, mastery); return; }
-    const values = Array.isArray(character[choice.id]) ? character[choice.id] : [character[choice.id]];
-    appendDefinition(choiceList, choice.label, values.map(value => choice.options.find(option => option.value === value)?.label).filter(Boolean).join(', '));
-  });
+  renderChoiceSummary(choiceList, extras);
   section.appendChild(choiceList);
   container.appendChild(section);
   const checks = createElement('section', 'result-section');
