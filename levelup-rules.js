@@ -1887,7 +1887,7 @@
  }
  // Per-turn extra damage is noted on the rows it can apply to; the dice are not added to their damage.
  function strikeNotes(e){
-  if(e.improvedSmite)for(const attack of e.attacks||[])if(!['spell','unarmed'].includes(attack.group)&&!(attack.properties||[]).includes('ranged')&&!String(attack.id).endsWith('-thrown'))attack.notes=[...(attack.notes||[]),'Улучшенная божественная кара: +1к8 излучением при каждом попадании.'];
+  if(e.improvedSmite)for(const attack of e.attacks||[])if(!['spell','unarmed'].includes(attack.group)&&!(attack.properties||[]).includes('ranged'))attack.notes=[...(attack.notes||[]),'Улучшенная божественная кара: +1к8 излучением при каждом попадании.'];
   if(!e.divineStrike&&!e.blessedStrikes)return;
   for(const attack of e.attacks||[]){
    if(e.blessedStrikes&&(attack.group!=='spell'||attack.cantrip))attack.notes=[...(attack.notes||[]),'Благословенные удары: раз за ход +1к8 излучением.'];

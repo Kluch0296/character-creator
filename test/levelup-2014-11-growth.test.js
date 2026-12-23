@@ -10,7 +10,7 @@ test('monk, fighter, cleric, paladin, artificer, psionic dice and dragonborn bre
  assert.match(extras(monk).attacks.find(a=>a.id==='unarmed').damage,/^1d8/);assert.equal(resources(monk).ki,11);
  assert.match(extras(at('monk','sun-soul',11)).attacks.find(a=>a.id==='radiant-sun-bolt').damage,/^1d8/);
  const paladin=at('paladin','devotion',11);
- assert.ok(extras(paladin).attacks.filter(a=>a.group==='simple'||a.group==='martial').filter(a=>!a.properties?.includes('ranged')&&!a.id.endsWith('-thrown')).every(a=>a.notes.some(n=>n.startsWith('Улучшенная божественная кара'))));
+ assert.ok(extras(paladin).attacks.filter(a=>a.group==='simple'||a.group==='martial').filter(a=>!a.properties?.includes('ranged')).every(a=>a.notes.some(n=>n.startsWith('Улучшенная божественная кара'))));
  assert.ok(!extras(at('paladin','devotion',10)).attacks.some(a=>a.notes?.some(n=>n.startsWith('Улучшенная'))));
  assert.equal(resources(at('artificer','alchemist',11))['spell-storing-item'],Math.max(2,2*stats(at('artificer','alchemist',11)).modifiers.intelligence));
  assert.ok(extras(at('rogue','soulknife',11)).resources.some(r=>r.name==='Псионические кости (к10)'));
