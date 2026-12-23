@@ -1307,6 +1307,7 @@ test('LSS import: header opens a level-1 sheet, review confirms it and the wizar
   assert.ok(buttonNamed(dom.root, 'Загрузить из LSS'));
   await chooseLssFile(dom, lssFile('barbarian.json', lssFixture('lss-native-barbarian-1.json')));
   assert.ok(dom.root.textContent.includes('Загрузка листа персонажа'));
+  assert.ok(dom.root.textContent.includes(`с 1-го по ${require('../levelup-rules.js').maxLevel}-й уровень`), 'the stated limit is the one of the engine');
   assert.ok(dom.root.querySelector('.lss-import-report'));
   assert.ok(dom.root.querySelector('.is-check'), 'a checked item is marked by a chip');
   assert.ok(dom.root.querySelector('.is-recognized') === null, 'recognised items have no chips in the review');

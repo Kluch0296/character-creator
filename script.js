@@ -2056,7 +2056,7 @@ function renderLssImport(app) {
   head.appendChild(title);
   head.appendChild(createElement('p', 'page-description', session.mode === 'attach'
     ? 'Персонаж не меняется: мастер только прикрепит исходный лист, чтобы выгрузка снова объединила заметки, снаряжение и монеты.'
-    : 'Мастер распознает лист, а недостающие решения вы подтвердите по шагам. Поддерживаются персонажи с 1-го по 5-й уровень.'));
+    : `Мастер распознает лист, а недостающие решения вы подтвердите по шагам. Поддерживаются персонажи с 1-го по ${maxLevel()}-й уровень.`));
   if (session.fileName) head.appendChild(createElement('p', 'lss-import-file', `Файл: ${session.fileName}`));
   Themes.render('renderEmblem', head, 'import');
   card.appendChild(head);
