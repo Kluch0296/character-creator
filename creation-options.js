@@ -45,11 +45,11 @@
     grappler:{label:'Борец',requires:['strength',13],text:'Преимущество на атаки захваченного вами существа; действие для попытки удержать его (оба становитесь опутанными).'},
     'great-weapon-master':{label:'Мастер большого оружия',text:'После критического попадания или убийства рукопашным оружием — бонусная атака; знакомое тяжёлое оружие допускает −5 к атаке ради +10 урона.'},
     healer:{label:'Лекарь',text:'Комплект целителя стабилизирует с восстановлением 1 хита; действие и заряд восстанавливают 1к6 + 4 + число костей хитов (раз на короткий/долгий отдых для цели).'},
-    'heavily-armored':{label:'Тяжелобронированный',fixed:'strength',armorPrerequisite:'medium',armor:['heavy']},
+    'heavily-armored':{label:'Тяжелобронированный',fixed:'strength',armorPrerequisite:'medium',armor:['heavy'],text:'+1 к Силе; владение тяжёлыми доспехами.'},
     'heavy-armor-master':{label:'Мастер тяжёлых доспехов',fixed:'strength',armorPrerequisite:'heavy',text:'В тяжёлых доспехах −3 дробящего, колющего и рубящего урона от немагического оружия.'},
     'inspiring-leader':{label:'Воодушевляющий лидер',requires:['charisma',13],text:'После 10 минут речи до шести союзников получают временные хиты: 1 + модификатор Харизмы, один раз между отдыхами для каждой цели.'},
     'keen-mind':{label:'Отличная память',fixed:'intelligence',text:'Знание севера, времени до заката/рассвета и точная память о событиях последнего месяца.'},
-    'lightly-armored':{label:'Легкобронированный',ability:['strength','dexterity'],armor:['light']},
+    'lightly-armored':{label:'Легкобронированный',ability:['strength','dexterity'],armor:['light'],text:'+1 к Силе или Ловкости; владение лёгкими доспехами.'},
     linguist:{label:'Лингвист',fixed:'intelligence',text:'Три дополнительных языка; создание шифров.'},
     lucky:{label:'Везунчик',text:'3 очка удачи на долгий отдых: дополнительная к20 для атаки, проверки, спасброска либо атаки против вас.'},
     'mage-slayer':{label:'Убийца магов',text:'Реакция-атака на заклинание в 5 футах; помеха концентрации после вашего урона; преимущество на спасброски от заклинаний существ в 5 футах.'},
@@ -57,7 +57,7 @@
     'martial-adept':{label:'Воинский адепт',text:'Два приёма мастера боевых искусств и одна кость превосходства к6 на короткий/долгий отдых.'},
     'medium-armor-master':{label:'Мастер средних доспехов',armorPrerequisite:'medium',text:'Средние доспехи не дают помеху Скрытности; предел бонуса Ловкости к КД увеличен с 2 до 3.'},
     mobile:{label:'Подвижный',text:'+10 футов скорости; после рукопашной атаки цель не совершает по вам провоцированную атаку в этот ход; Рывок игнорирует дополнительные затраты труднопроходимой местности.'},
-    'moderately-armored':{label:'Среднебронированный',ability:['strength','dexterity'],armorPrerequisite:'light',armor:['medium','shield']},
+    'moderately-armored':{label:'Среднебронированный',ability:['strength','dexterity'],armorPrerequisite:'light',armor:['medium','shield'],text:'+1 к Силе или Ловкости; владение средними доспехами и щитами.'},
     'mounted-combatant':{label:'Верховой боец',text:'Преимущество рукопашных атак по меньшим пешим целям; перенаправление атак с ездового животного; улучшенные спасброски Ловкости животного.'},
     observant:{label:'Внимательный',ability:['intelligence','wisdom'],text:'+5 к пассивным Восприятию и Анализу; чтение по губам на известном языке.'},
     'polearm-master':{label:'Мастер древкового оружия',text:'Бонусная атака обратным концом глефы, алебарды, боевого посоха или копья (к4); провоцированная атака при входе в вашу досягаемость подходящего древкового оружия.'},
@@ -149,7 +149,9 @@
     const merged=new Map(); all.forEach(([id,quantity])=>merged.set(id,(merged.get(id)||0)+quantity));
     return [...merged].map(([id,quantity])=>({id,label:ITEMS[id]||catalogs().TOOLS?.[id]||id,quantity}));
   }
-  function levelup() { const api=typeof module==='object'&&module.exports ? require('./levelup-rules') : (typeof LevelUpRules!=='undefined'?LevelUpRules:null); if(api)api.setSpellNames(SPELL_NAMES);return api; }
+  // The names are exchanged once per engine: the exchange walks both catalogues and level-up rules are asked for on every derivation.
+  let named=null;
+  function levelup() { const api=typeof module==='object'&&module.exports ? require('./levelup-rules') : (typeof LevelUpRules!=='undefined'?LevelUpRules:null); if(api&&api!==named){api.setSpellNames(SPELL_NAMES);named=api;}return api; }
   function getChoices(c={},context={}) {
     const a=context.abilities||c.abilities||{};
     const result=[];
@@ -263,8 +265,28 @@
     if(c.race==='tortle'&&worn) error('creation_worn_armor','Тортл не может носить доспех: выберите «Без доспеха».');
     return errors;
   }
+  // Numeric and permanent effects of one feat, shared by the variant human's feat and the feats taken at class level 4.
+  // `picks`: {ability, element, maneuvers}; `pb`: proficiency bonus used by save DCs.
+  function featEffects(featId,picks={},a={},pb=2) {
+    const feat=FEATS[featId],out={abilityBonuses:{},grants:[],saves:[],hpBonus:0,initiativeBonus:0,speedBonus:0,passiveBonus:0,features:[]};
+    if(!feat)return out;
+    out.features.push([`Черта: ${feat.label}`,feat.text]);
+    const ab=feat.fixed||(feat.ability?.includes(picks.ability)?picks.ability:null);
+    if(ab) out.abilityBonuses[ab]=1;
+    (feat.armor||[]).forEach(id=>out.grants.push(['armor',id,feat.label]));
+    if(featId==='resilient'&&ab) out.saves.push(ab);
+    if(featId==='tough') out.hpBonus=2;
+    if(featId==='alert') out.initiativeBonus=5;
+    if(featId==='mobile') out.speedBonus=10;
+    if(featId==='observant') out.passiveBonus=5;
+    if(featId==='tavern-brawler') out.grants.push(['weapon','improvised','Драчун']);
+    if(featId==='elemental-adept'&&picks.element) out.features.push(['Адепт стихий: выбранная стихия',picks.element]);
+    if(featId==='martial-adept') out.features.push(['Боевые приёмы',values(picks.maneuvers).filter(id=>MANEUVERS[id]).map(id=>MANEUVERS[id]).join(', ')+`; кость превосходства 1к6; Сл ${8+pb+Math.max(mod(a.strength),mod(a.dexterity))}`]);
+    return out;
+  }
   function derive(c={},context={}) {
     const r=catalogs();
+    const pb=2+Math.floor((Math.max(1,context.level||1)-1)/4);
     const a=context.abilities||c.abilities||{};
     const featId=activeFeat(c),feat=FEATS[featId];
     const domain=c.class==='cleric'?c.creation_domain:null;
@@ -274,21 +296,15 @@
     const feature=(name,text)=>result.features.push({name,description:text||''});
     if(BACKGROUND_FEATURES[c.background]) feature(...BACKGROUND_FEATURES[c.background]);
     if(feat) {
-      feature(`Черта: ${feat.label}`,feat.text);
-      const ab=feat.fixed||(feat.ability?.includes(c.creation_feat_ability)?c.creation_feat_ability:null);
-      if(ab) result.abilityBonuses[ab]=1;
-      (feat.armor||[]).forEach(id=>grant('armor',id,feat.label));
-      if(featId==='resilient'&&ab) result.savingThrowProficiencies.push(ab);
-      if(featId==='tough') result.hpBonus+=2;
-      if(featId==='alert') result.initiativeBonus=5;
-      if(featId==='mobile') result.speedBonus=10;
-      if(featId==='observant') result.passiveBonus=5;
-      if(featId==='tavern-brawler') grant('weapon','improvised','Драчун');
+      const fx=featEffects(featId,{ability:c.creation_feat_ability,element:c.creation_feat_element,maneuvers:c.creation_maneuvers},a,pb);
+      fx.features.forEach(([name,text])=>feature(name,text));
+      Object.assign(result.abilityBonuses,fx.abilityBonuses);
+      fx.grants.forEach(([type,id,source])=>grant(type,id,source));
+      result.savingThrowProficiencies.push(...fx.saves);
+      for(const key of ['hpBonus','initiativeBonus','speedBonus','passiveBonus']) result[key]+=fx[key];
       if(featId==='skilled') slot('skilled','skillOrTool',[...Object.keys(r.SKILLS||{}),...Object.keys(r.TOOLS||{})],'Умелый: навык или инструмент',3);
       if(featId==='linguist') slot('linguist','language',r.CHOICE_LANGUAGES||[],'Лингвист: язык',3);
       if(featId==='weapon-master') slot('weapon-master','weapon',Object.keys(WEAPONS).map(id=>id.replaceAll('-','_')),'Мастер оружия',4);
-      if(featId==='elemental-adept'&&c.creation_feat_element) feature('Адепт стихий: выбранная стихия',c.creation_feat_element);
-      if(featId==='martial-adept') feature('Боевые приёмы',values(c.creation_maneuvers).filter(id=>MANEUVERS[id]).map(id=>MANEUVERS[id]).join(', ')+`; кость превосходства 1к6; Сл ${10+Math.max(mod(a.strength),mod(a.dexterity))}`);
     }
     const CLASS_FEATURES={barbarian:['Ярость: 2 / долгий отдых. Бонусным действием в свой ход войдите в ярость максимум на 1 минуту. Только без тяжёлого доспеха: преимущество на проверки и спасброски Силы; +2 к урону рукопашных атак оружием от Силы; сопротивление дробящему, колющему и рубящему урону. Пока ярость действует, нельзя накладывать заклинания или поддерживать концентрацию. Ярость заканчивается при потере сознания либо в конце вашего хода, если с конца прошлого хода вы не атаковали враждебное существо и не получали урон. Можно закончить её бонусным действием в свой ход. Применения восстанавливаются после долгого отдыха.','Защита без доспехов: 10 + ЛОВ + ТЕЛ, разрешён щит.'],bard:[`Бардовское вдохновение: к6; ${Math.max(1,mod(a.charisma))} / долгий отдых; бонусное действие, союзник в 60 футах.`],cleric:[],druid:['Друидический язык; ритуальное колдовство для подготовленных ритуалов. Дикий облик появляется только на 2-м уровне.'],fighter:['Второе дыхание: бонусное действие, 1к10 + 1 хит, 1 / короткий или долгий отдых.'],monk:['Защита без доспехов: 10 + ЛОВ + МДР без щита.','Боевые искусства: к4; без доспеха/щита и с монашеским оружием можно использовать Ловкость и атаковать безоружно бонусным действием.'],paladin:[`Божественное чувство: ${Math.max(0,1+mod(a.charisma))} / долгий отдых, 60 футов.`, 'Наложение рук: запас 5 хитов / долгий отдых. Заклинания и Божественная кара появятся на 2-м уровне.'],ranger:['Избранный враг: преимущество на Выживание для выслеживания и Интеллект для воспоминаний о врагах.','Исследователь природы: удвоение владения подходящих проверок Интеллекта/Мудрости в избранной местности и бонусы путешествий. Заклинания появятся на 2-м уровне.'],rogue:['Скрытая атака: +1к6 раз в ход при подходящих условиях и фехтовальном/дальнобойном оружии.','Воровской жаргон. Компетентность: два владения на итоговом шаге.'],sorcerer:[],warlock:['Магия договора: одна ячейка 1-го уровня, восстанавливается за короткий или долгий отдых. Воззвания появятся на 2-м уровне.'],wizard:['Магическое восстановление: один раз в день после короткого отдыха вернуть одну ячейку 1-го уровня. Ритуалы из книги не требуется подготавливать.'],artificer:[`Магическое мастерство: до ${Math.max(1,mod(a.intelligence))} крошечных предметов с незначительными эффектами. Для всех заклинаний нужны знакомые воровские/ремесленные инструменты как фокусировка.`]};
     (CLASS_FEATURES[c.class]||[]).forEach(text=>feature('Умение 1-го уровня',text));
@@ -369,13 +385,13 @@
     if(c.race==='dragonborn'&&DRAGONS[c.creation_dragonborn_ancestry]) {
       const color=c.creation_dragonborn_ancestry,cone=['gold','green','red','silver','white'].includes(color),conSave=['green','silver','white'].includes(color);
       feature('Драконье наследие',DRAGONS[color]+'; сопротивление соответствующему типу урона.');
-      feature('Оружие дыхания',`Действие; 2к6 урона; ${cone?'15-футовый конус':'линия 5 × 30 футов'}; ${conSave?'Телосложение':'Ловкость'}, Сл ${10+mod(a.constitution)}, при успехе половина; 1 / короткий или долгий отдых.`);
+      feature('Оружие дыхания',`Действие; 2к6 урона; ${cone?'15-футовый конус':'линия 5 × 30 футов'}; ${conSave?'Телосложение':'Ловкость'}, Сл ${8+pb+mod(a.constitution)}, при успехе половина; 1 / короткий или долгий отдых.`);
     }
     if(c.race==='simic-hybrid') {
       const texts={climb:'Скорость лазания равна скорости ходьбы.',swim:'Дыхание воздухом и водой; скорость плавания равна скорости ходьбы.',glide:'При падении и в сознании вычитайте 100 футов при расчёте урона; на каждый фут снижения можете переместиться до 2 футов горизонтально.'};
       if(texts[c.creation_simic_adaptation]) feature('Животное улучшение',texts[c.creation_simic_adaptation]);
     }
-    if(c.race==='kender'&&['intelligence','wisdom','charisma'].includes(c.creation_kender_ability)) feature('Насмешка',`Бонусное действие, видимое существо в 60 футах, слышащее и понимающее вас; МДР Сл ${10+mod(a[c.creation_kender_ability])}; при провале помеха на атаки не по вам до начала вашего следующего хода. 2 / долгий отдых.`);
+    if(c.race==='kender'&&['intelligence','wisdom','charisma'].includes(c.creation_kender_ability)) feature('Насмешка',`Бонусное действие, видимое существо в 60 футах, слышащее и понимающее вас; МДР Сл ${8+pb+mod(a[c.creation_kender_ability])}; при провале помеха на атаки не по вам до начала вашего следующего хода. 2 / долгий отдых.`);
     const casting=CASTING[c.class];
     if(casting) {
       const [ability,count,mode]=casting;
@@ -414,5 +430,5 @@
     result.savingThrowProficiencies=[];result.abilityBonuses={};result.raceSpells=[];
     return result;
   }
-  return {getChoices,validate,derive,classChoices,classExtras,getEquipment,raceSpells,spellList,FEATS,DOMAINS,PATRONS,SPELL_NAMES,LISTS,WEAPONS,ARMOR,CASTING};
+  return {getChoices,validate,derive,classChoices,classExtras,getEquipment,raceSpells,spellList,featEffects,baseArmor,FEATS,MANEUVERS,RITUALS,ATTACK_CANTRIPS,SPELL_CLASSES:CLASSES,DOMAINS,PATRONS,SPELL_NAMES,LISTS,WEAPONS,ARMOR,CASTING};
 });

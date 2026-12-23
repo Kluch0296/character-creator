@@ -527,6 +527,14 @@ function characterClassLabel(model, extras) {
     : `${plainLabel(getSelectedOption('class', model.class)?.label)} ${extras?.effectiveLevel || model.level || 1}`;
 }
 
+// «Волшебник, 1-й уровень» under the hero's picture; a multiclass hero lists the classes instead.
+function heroCaption(model, extras) {
+  const classOption = getSelectedOption('class', model.class);
+  if (!classOption) return '';
+  if (extras?.classes?.length > 1) return characterClassLabel(model, extras);
+  return `${plainLabel(classOption.label)}, ${extras?.effectiveLevel || model.level || 1}-й уровень`;
+}
+
 function characterHitDiceLabel(stats, extras) {
   const pools = extras?.hitDicePools || stats?.hitDicePools;
   return pools?.length ? pools.map(pool => `${pool.count}к${pool.die}`).join(' + ') : `${stats?.hitDice || stats?.level || 1}к${stats?.hitDie || '—'}`;
@@ -554,12 +562,14 @@ function renderCharacterSheet(aside, steps, view = {}) {
   const finalAbilities = stats?.abilities || {};
   const hasScore = id => model.abilities?.[id] !== undefined && model.abilities[id] !== null && model.abilities[id] !== '' && Number.isFinite(Number(model.abilities[id]));
 
+  Themes.render('renderHeroWindow', aside, { steps, reached: currentPageIndex, classId: classOption?.value, classImage: classOption?.image, caption: heroCaption(model, extras) });
+
   const summary = createElement('div', 'sheet-summary');
   const hero = createElement('div', 'sheet-hero');
   const portrait = createElement('div', 'sheet-portrait');
   if (race && race.image) {
     const image = createElement('img', 'sheet-portrait__race');
-    image.src = race.image;
+    image.src = Themes.image('race', race.value, race.image);
     image.alt = '';
     image.width = 80;
     image.height = 80;
@@ -569,7 +579,7 @@ function renderCharacterSheet(aside, steps, view = {}) {
   }
   if (classOption && classOption.image) {
     const badge = createElement('img', 'sheet-portrait__class');
-    badge.src = classOption.image;
+    badge.src = Themes.image('class', classOption.value, classOption.image);
     badge.alt = '';
     badge.width = 36;
     badge.height = 36;
@@ -891,7 +901,7 @@ function createRaceCard(entry, guide) {
   button.setAttribute('data-value', String(option.value));
   if (option.image) {
     const image = createElement('img', 'race-card__image');
-    image.src = option.image;
+    image.src = Themes.image('race', option.value, option.image);
     image.alt = '';
     image.loading = 'lazy';
     image.decoding = 'async';
@@ -943,7 +953,7 @@ function updateRaceDetails(panel, raceOption) {
   const hero = createElement('div', 'race-hero');
   if (raceOption.image) {
     const image = createElement('img', 'race-hero__image');
-    image.src = raceOption.image;
+    image.src = Themes.image('race', raceOption.value, raceOption.image);
     image.alt = '';
     image.width = 72;
     image.height = 72;
@@ -1095,7 +1105,7 @@ function renderAbilities(container) {
     const classOption = getSelectedOption('class', character.class);
     if (classOption && classOption.image) {
       const image = createElement('img', 'class-tip__image');
-      image.src = classOption.image;
+      image.src = Themes.image('class', classOption.value, classOption.image);
       image.alt = '';
       image.width = 40;
       image.height = 40;

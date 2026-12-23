@@ -1,4 +1,4 @@
-/* Levelling to character level 3 with multiclassing, D&D 5e 2024 (PHB 2024). Same public interface as levelup-rules.js. Pure functions.
+/* Levelling to character level 5 with multiclassing, D&D 5e 2024 (PHB 2024). Same public interface as levelup-rules.js. Pure functions.
    A state is level-1 class projections plus the effect of every ledger entry; class texts and choices come from classes-2024.js. */
 (function (root, factory) {
   const node = typeof module === 'object' && module.exports;
@@ -25,9 +25,14 @@
   const ENTRY = {barbarian: {armor: ['shield'], weapon: ['martial']}, bard: {armor: ['light']}, cleric: {armor: ['light', 'medium', 'shield']}, druid: {armor: ['light', 'shield']}, fighter: {armor: ['light', 'medium', 'shield'], weapon: ['martial']}, monk: {}, paladin: {armor: ['light', 'medium', 'shield'], weapon: ['martial']}, ranger: {armor: ['light', 'medium', 'shield'], weapon: ['martial']}, rogue: {armor: ['light'], tool: ['thieves_tools']}, sorcerer: {}, warlock: {armor: ['light']}, wizard: {}};
   const CASTER = {bard: 'full', cleric: 'full', druid: 'full', sorcerer: 'full', wizard: 'full', paladin: 'half', ranger: 'half', warlock: 'pact'};
   const THIRD = ['eldritch-knight', 'arcane-trickster'];
-  const PREPARED = {bard: [4, 5, 6], cleric: [4, 5, 6], druid: [4, 5, 6], wizard: [4, 5, 6], sorcerer: [2, 4, 6], warlock: [2, 3, 4], paladin: [2, 3, 4], ranger: [2, 3, 4], third: [0, 0, 3]};
-  const TIERS = {full: [{1: 2}, {1: 3}, {1: 4, 2: 2}], half: [{1: 2}, {1: 2}, {1: 3}], third: [{}, {}, {1: 2}]};
-  const PACT = [{level: 1, count: 1}, {level: 1, count: 2}, {level: 2, count: 2}];
+  const MAX_LEVEL = 5;
+  const PREPARED = {bard: [4, 5, 6, 7, 9], cleric: [4, 5, 6, 7, 9], druid: [4, 5, 6, 7, 9], wizard: [4, 5, 6, 7, 9], sorcerer: [2, 4, 6, 7, 9], warlock: [2, 3, 4, 5, 6], paladin: [2, 3, 4, 5, 6], ranger: [2, 3, 4, 5, 6], third: [0, 0, 3, 4, 4]};
+  const TIERS = {full: [{1: 2}, {1: 3}, {1: 4, 2: 2}, {1: 4, 2: 3}, {1: 4, 2: 3, 3: 2}], half: [{1: 2}, {1: 2}, {1: 3}, {1: 3}, {1: 4, 2: 2}], third: [{}, {}, {1: 2}, {1: 3}, {1: 3}]};
+  const PACT = [{level: 1, count: 1}, {level: 1, count: 2}, {level: 2, count: 2}, {level: 2, count: 2}, {level: 3, count: 2}];
+  const ELEMENTS = {acid: 'Кислота', cold: 'Холод', fire: 'Огонь', lightning: 'Электричество', thunder: 'Звук'};
+  const ASI_MODES = {plus2: ['+2 к одной характеристике', 'Увеличение характеристик: одна растёт на 2, но не выше 20.'], plus1x2: ['+1 к двум характеристикам', 'Увеличение характеристик: две разные растут на 1, но не выше 20.'], feat: ['Другая черта', 'Общая черта, черта происхождения или боевого стиля, требования которой вы выполняете.']};
+  // Feat choices are asked under feat_* ids; the origin feat ones are stored under the hero keys creation-2024.js understands.
+  const MAGIC_PARTS = ['list', 'ability', 'cantrips', 'spell'];
   const LEARNERS = ['bard', 'sorcerer', 'warlock'], CANTRIP_SWAP = ['bard', 'cleric', 'druid', 'sorcerer', 'warlock', 'wizard'];
   const SAVANT = {abjurer: 'abj', diviner: 'div', evoker: 'evo', illusionist: 'ill'};
   const ATTACK_CANTRIPS = ['chill-touch', 'eldritch-blast', 'fire-bolt', 'poison-spray', 'produce-flame', 'ray-of-frost', 'shocking-grasp', 'sorcerous-burst', 'starry-wisp', 'thorn-whip', 'true-strike'];
@@ -38,6 +43,11 @@
   const isClass = cls => !!own(CLASSES, cls) && !!own(R.CLASSES, cls);
   const style = id => { const item = own(C.STYLES, id); if (item) return {label: item[0], description: item[1]}; return own(OPTIONS.STYLES_EXTRA, id) || null; };
   const headOf = id => String(id).split(':')[0], tailOf = id => String(id).split(':')[1];
+  const generalFeat = id => own(OPTIONS.FEATS, id), originFeat = id => own(C.FEATS, id), styleFeat = id => own(C.STYLES, id);
+  const featOwner = id => `level_${id.replaceAll('-', '_')}`;
+  const raise = (abilities, bonuses) => Object.fromEntries(Object.entries(abilities).map(([id, value]) => [id, value === null || value === undefined ? value : value + (bonuses[id] || 0)]));
+  // The environment as this state sees it: creation abilities plus the increases of its levels.
+  const at = (env, state) => ({...env, abilities: raise(env.origin, state.bonuses || {})});
   const invocation = id => own(OPTIONS.INVOCATIONS, headOf(id));
   const lessonsOf = list => list.filter(id => invocation(id)?.feat && tailOf(id)).map(tailOf);
   const lessonKey = feat => `lesson_${feat.replaceAll('-', '_')}`;
@@ -49,7 +59,7 @@
     if (id === 'none') return 'Не заменять';
     if (typeof id !== 'string') return String(id);
     if (id.includes(':') && invocation(id)) return `${invocation(id).label}: ${label(tailOf(id))}`;
-    const named = own(SPELLS, id)?.label || own(R.LABELS, id) || own(C.WEAPONS, id)?.label || own(C.FEATS, id)?.label || style(id)?.label || own(OPTIONS.INVOCATIONS, id)?.label || own(OPTIONS.METAMAGIC, id)?.label || own(OPTIONS.MANEUVERS, id)?.label || own(NAMES, id);
+    const named = own(SPELLS, id)?.label || own(R.LABELS, id) || own(C.WEAPONS, id)?.label || originFeat(id)?.label || generalFeat(id)?.label || style(id)?.label || own(OPTIONS.INVOCATIONS, id)?.label || own(OPTIONS.METAMAGIC, id)?.label || own(OPTIONS.MANEUVERS, id)?.label || own(NAMES, id) || own(ASI_MODES, id)?.[0] || own(ELEMENTS, id) || own(ABILITY_NAMES, id);
     if (named) return named;
     for (const cls of Object.values(CLASSES)) { const sub = own(cls.subclasses, id); if (sub) return sub.label; }
     return id;
@@ -76,7 +86,7 @@
     return state;
   }
   function firstState(c) {
-    const state = {level: 1, entries: [], classStates: {}, feats: {}, lessons: {}};
+    const state = {level: 1, entries: [], classStates: {}, feats: {}, lessons: {}, bonuses: {}, levelFeat: null};
     if (isClass(c.class)) {
       const {advancement, pendingAdvancement, lssImport, ...saved} = c;
       state.classStates[c.class] = classState({...clone(saved), level: 1});
@@ -96,10 +106,12 @@
   // The hero as C sees it: lesson feats from invocations and the current Magic Initiate spells.
   function heroOf(c, state, extra = {}) {
     const lessons = uniq([...lessonsOf(state.classStates.warlock?.invocations || []), ...(extra.lessons || [])]);
-    if (!lessons.length && !Object.keys(state.feats).length) return c;
+    const chosen = extra.levelFeat || state.levelFeat?.id, level = originFeat(chosen) ? [chosen] : [];
+    if (!lessons.length && !level.length && !Object.keys(state.feats).length) return c;
     const hero = {...c};
     if (lessons.length) hero.creation_lesson_feats = lessons;
-    for (const [key, value] of Object.entries({...state.lessons, ...(extra.answers || {})})) if (key.startsWith('creation_lesson_')) hero[key] = value;
+    if (level.length) hero.creation_level_feats = level;
+    for (const [key, value] of Object.entries({...state.lessons, ...(extra.answers || {})})) if (key.startsWith('creation_')) hero[key] = value;
     for (const [owner, feat] of Object.entries(state.feats)) { hero[`creation_${owner}_magic_cantrips`] = feat.cantrips; hero[`creation_${owner}_magic_spell`] = feat.spell; }
     return hero;
   }
@@ -107,7 +119,7 @@
   // --- Environment and caches ----------------------------------------------------------------------------------
   function envOf(c, context = {}) {
     const env = {c, context, profs: new WeakMap()};
-    env.abilities = context.abilities || R.finalAbilities(c, context.baseExtras || {});
+    env.abilities = env.origin = context.abilities || R.finalAbilities(c, context.baseExtras || {});
     let base = context.baseExtras;
     env.base = () => base || (base = C.derive(c, {abilities: env.abilities}));
     return env;
@@ -135,6 +147,7 @@
     if (level >= 2) add(CLASSES[cls].spells);
     const chosen = level >= 3 && own(CLASSES[cls].subclasses, sub);
     if (chosen) add(chosen.spells);
+    if (chosen && level >= 5) add(chosen.spells5);
     if (chosen && cls === 'wizard' && sub === 'illusionist') result.push('minor-illusion');
     return spellsOnly(result);
   }
@@ -144,18 +157,23 @@
     return granted(envOf(c, {abilities: c.abilities || {}}), c.class, cs?.level || 1, cs?.subclass, cs?.picks || {}, state?.level || 1);
   }
   const casterType = (cls, level, sub) => own(CASTER, cls) || (level >= 3 && THIRD.includes(sub) ? 'third' : null);
-  const maxSpellLevel = (type, level) => (type === 'full' || type === 'pact') && level >= 3 ? 2 : 1;
+  const maxSpellLevel = (type, level) => type === 'full' || type === 'pact' ? Math.min(3, Math.ceil(level / 2)) : type === 'half' && level >= 5 ? 2 : 1;
 
   // --- Choices -------------------------------------------------------------------------------------------------
   // Cantrips from the species and origin feats: class cantrip groups leave them out, as at creation.
   const knownCantrips = (env, state) => [...C.raceSpells(env.c).map(spell => spell.id), ...Object.values(state.feats).flatMap(feat => feat.cantrips)];
   // Book of Shadows spells must not be prepared already, whatever class, feat or species they come from.
-  const preparedAlready = (env, state) => uniq([...C.speciesProgress(heroOf(env.c, state), {abilities: env.abilities}, Math.min(3, state.level + 1)).spells.map(spell => spell.id), ...knownCantrips(env, state), ...Object.values(state.feats).flatMap(feat => arr(feat.spell)), ...Object.entries(state.classStates).flatMap(([id, cs]) => [...cs.cantrips, ...cs.extraCantrips, ...cs.styleCantrips, ...cs.prepared, ...granted(env, id, cs.level, cs.subclass, cs.picks, state.level)])]);
-  const heldStyles = state => Object.values(state.classStates).map(cs => cs.style).filter(Boolean);
+  const preparedAlready = (env, state) => uniq([...C.speciesProgress(heroOf(env.c, state), {abilities: env.abilities}, Math.min(MAX_LEVEL, state.level + 1)).spells.map(spell => spell.id), ...knownCantrips(env, state), ...Object.values(state.feats).flatMap(feat => arr(feat.spell)), ...featSpells(state), ...Object.entries(state.classStates).flatMap(([id, cs]) => [...cs.cantrips, ...cs.extraCantrips, ...cs.styleCantrips, ...cs.prepared, ...granted(env, id, cs.level, cs.subclass, cs.picks, state.level)])]);
+  const heldStyles = state => [...Object.values(state.classStates).map(cs => cs.style), styleFeat(state.levelFeat?.id) ? state.levelFeat.id : null].filter(Boolean);
+  const masteredBy = state => uniq([...Object.values(state.classStates).flatMap(cs => cs.mastery), ...(state.levelFeat?.mastery || [])]);
+  // Spells a general feat keeps prepared, fixed and chosen ones.
+  const FEAT_SPELLS = {'fey-touched': ['misty-step'], 'shadow-touched': ['invisibility'], telepathic: ['detect-thoughts'], telekinetic: ['mage-hand']};
+  const featSpells = state => state.levelFeat ? [...(own(FEAT_SPELLS, state.levelFeat.id) || []), ...(state.levelFeat.spells || [])] : [];
 
   function choiceList(env, state, p) {
     const cls = p?.classId, choices = record(p?.choices) ? p.choices : {};
-    if (!isClass(cls) || state.level >= 3 || !isClass(env.c.class)) return [];
+    if (!isClass(cls) || state.level >= MAX_LEVEL || !isClass(env.c.class)) return [];
+    env = at(env, state);
     const groups = [], option = value => typeof value === 'object' ? value : {value, label: label(value), ...(own(SPELLS, value) ? {level: SPELLS[value].level} : {})};
     // `preset` seeds normalize(): a fixed answer ('none') or the current list filtered by what is still offered.
     const add = (id, title, values, count = 1, section = 'class', description, preset) => {
@@ -172,13 +190,15 @@
     if (!cs) entryGroups(env, state, cls, choices, add);
     else levelGroups(env, state, cls, cs, choices, add, replacement, removed);
     magicGroups(env, state, cls, choices, replacement, add, removed);
+    // Ritual Caster adds one more ritual when the proficiency bonus rises.
+    if (state.levelFeat?.id === 'ritual-caster' && state.level + 1 === 5) add('feat_ritual_add', 'Ритуальный заклинатель: ещё один ритуал', ritualSpells(env, state), 1, 'spells');
     return groups;
   }
 
   function entryGroups(env, state, cls, choices, add) {
     const prof = profOf(env, state), prefix = `${cls}:`, q = entryCharacter(env.c, cls, choices);
     const entrySkill = ['bard', 'ranger', 'rogue'].includes(cls) ? arr(choices[prefix + 'entry_skill']) : [];
-    const weapons = [...prof.weapons, ...(ENTRY[cls].weapon || [])], mastered = Object.values(state.classStates).flatMap(cs => cs.mastery), styles = heldStyles(state);
+    const weapons = [...prof.weapons, ...(ENTRY[cls].weapon || [])], mastered = masteredBy(state), styles = heldStyles(state);
     for (const group of C.classChoices(q)) {
       let options = group.options;
       if (group.id === 'creation_weapon_mastery') options = options.filter(o => !mastered.includes(o.value) && (!['paladin', 'ranger', 'rogue'].includes(cls) || weapons.includes(C.WEAPONS[o.value].group) || weapons.includes(o.value.replaceAll('-', '_'))));
@@ -196,6 +216,8 @@
 
   function levelGroups(env, state, cls, cs, choices, add, replacement, removed) {
     const level = cs.level + 1, total = state.level + 1, prof = profOf(env, state), classData = CLASSES[cls];
+    if (level === 4) asiGroups(env, state, cls, cs, choices, add);
+    if (level === 4 && (cls === 'barbarian' || cls === 'fighter')) add('mastery_add', 'Оружейное мастерство: ещё один вид оружия', C.masteryRule({class: cls}).options.filter(id => !masteredBy(state).includes(id) && !arr(choices.feat_mastery).includes(id)).map(value => ({value, ...C.weaponChoices[value]})), 1);
     if (level === 3) add('subclass', 'Подкласс', Object.entries(classData.subclasses).map(([value, s]) => ({value, label: s.label, description: s.hint, url: s.url, source: 'PH24'})), 1);
     const sub = level === 3 ? own(classData.subclasses, choices.subclass) && choices.subclass || null : cs.subclass;
     const picks = {...cs.picks};
@@ -215,15 +237,17 @@
 
     const type = casterType(cls, level, sub), target = type ? PREPARED[type === 'third' ? 'third' : cls][level - 1] : 0, max = maxSpellLevel(type, level);
     const list = type === 'third' ? 'wizard' : cls, current = cs.prepared.filter(id => !always.includes(id));
-    const gone = removed('cantrip_remove'), cantrips = type === 'third' && !cs.cantrips.length ? arr(choices.third_cantrips) : uniq([...swap(cs.cantrips, gone, []), ...arr(choices.cantrip_add)]);
+    const gone = removed('cantrip_remove'), starting = type === 'third' && !cs.cantrips.length, cantrips = starting ? arr(choices.third_cantrips) : uniq([...swap(cs.cantrips, gone, []), ...arr(choices.cantrip_add), ...arr(choices.cantrip_new)]);
 
-    if (cls === 'warlock') invocationGroups(env, state, cs, level, choices, cantrips, always, current, add, replacement, removed);
+    if (cls === 'warlock') invocationGroups(env, state, cs, level, choices, cantrips, always, current, add, replacement, removed, max);
 
     // Cantrips.
-    if (CANTRIP_SWAP.includes(cls) && cs.cantrips.length) {
+    const freeCantrips = spellList(list, 0).filter(id => !cs.cantrips.includes(id) && !others.includes(id) && !always.includes(id) && !cs.tome.includes(id) && !(type === 'third' && cls === 'rogue' && id === 'mage-hand'));
+    if (CANTRIP_SWAP.includes(cls) && level === 4) add('cantrip_new', 'Новый заговор класса', freeCantrips.filter(id => id !== choices.cantrip_add && !arr(choices.tome_cantrips).includes(id)), 1, 'spells');
+    if ((CANTRIP_SWAP.includes(cls) || type === 'third') && cs.cantrips.length) {
       const bound = finalInvocations(cs, choices).filter(id => invocation(id)?.cantrip).map(tailOf);
       replacement('cantrip_remove', 'Замена заговора', cs.cantrips.filter(id => !bound.includes(id)), 'spells');
-      if (gone) add('cantrip_add', 'Новый заговор', spellList(list, 0).filter(id => !cs.cantrips.includes(id) && !others.includes(id) && !always.includes(id) && !cs.tome.includes(id)), 1, 'spells');
+      if (gone) add('cantrip_add', 'Заговор взамен', freeCantrips.filter(id => !arr(choices.cantrip_new).includes(id)), 1, 'spells');
     }
 
     if (cls === 'sorcerer') {
@@ -237,16 +261,17 @@
     }
 
     // Spells.
-    if (type === 'third') {
+    if (starting) {
       const free = cls === 'rogue' ? ['mage-hand'] : [];
       add('third_cantrips', 'Заговоры волшебника', spellList('wizard', 0).filter(id => !others.includes(id) && !free.includes(id)), 2, 'spells');
       add('prepared', 'Подготовленные заклинания 1-го круга', spellList('wizard', 1).filter(id => !always.includes(id)), target, 'spells');
     } else if (type && cls === 'wizard') {
-      const savant = level === 3 && own(SAVANT, sub);
-      if (savant) add('savant_spells', 'Два заклинания школы подкласса в книгу', upTo('wizard', max).filter(id => SPELLS[id].school === savant && !cs.book.includes(id) && !arr(choices.book_add).includes(id)), 2, 'spells');
+      // The school savant adds two spells with the subclass and one more with every new spell level.
+      const savant = (level === 3 || level === 5) && own(SAVANT, sub);
+      if (savant) add('savant_spells', level === 3 ? 'Два заклинания школы подкласса в книгу' : 'Заклинание школы подкласса в книгу', upTo('wizard', max).filter(id => SPELLS[id].school === savant && !cs.book.includes(id) && !arr(choices.book_add).includes(id)), level === 3 ? 2 : 1, 'spells');
       add('book_add', 'Новые заклинания в книге', upTo('wizard', max).filter(id => !cs.book.includes(id) && !arr(choices.savant_spells).includes(id)), 2, 'spells');
       add('prepared', 'Подготовленные заклинания', uniq([...cs.book, ...arr(choices.book_add), ...arr(choices.savant_spells)]).filter(id => !always.includes(id)), target, 'spells', 'Выбираются из книги заклинаний.', current);
-    } else if (type && !LEARNERS.includes(cls)) {
+    } else if (type && type !== 'third' && !LEARNERS.includes(cls)) {
       add('prepared', 'Подготовленные заклинания', upTo(list, max).filter(id => !always.includes(id)), target, 'spells', cls === 'paladin' || cls === 'ranger' ? 'За долгий отдых можно заменить одно заклинание.' : undefined, current);
     } else if (type) {
       const free = upTo(list, max).filter(id => !current.includes(id) && !always.includes(id));
@@ -270,13 +295,15 @@
 
   const finalInvocations = (cs, choices) => [...swap(cs.invocations, choices.invocation_remove, choices.invocation_add), ...arr(choices.invocations)];
   function invocationGroups(env, state, cs, level, choices, cantrips, always, prepared, add, replacement, removed) {
+    const taken = [...arr(choices.invocations), ...arr(choices.invocation_add)];
     const gone = removed('invocation_remove'), kept = cs.invocations.filter(id => id !== gone), tomeKept = kept.includes('pact-of-the-tome');
     const gained = [...arr(choices.invocations), ...(gone ? arr(choices.invocation_add) : [])];
     const known = uniq([...cantrips, ...(tomeKept ? cs.tome : gained.includes('pact-of-the-tome') ? arr(choices.tome_cantrips) : [])]);
     const feats = C.lessonFeats(heroOf(env.c, state));
     const options = [];
     for (const [id, item] of Object.entries(OPTIONS.INVOCATIONS)) {
-      if (item.level > level) continue;
+      // A pact-bound invocation needs its pact, kept or taken together with it.
+      if (item.level > level || (item.needs && !kept.includes(item.needs) && !taken.includes(item.needs))) continue;
       const entry = (value, title) => options.push({value, label: title, description: item.description});
       if (item.cantrip) for (const spell of known) {
         if (!own(SPELLS, spell) || (item.cantrip === 'attack' ? !ATTACK_CANTRIPS.includes(spell) : SPELLS[spell].kind !== 'damage' && spell !== 'true-strike')) continue;
@@ -286,10 +313,11 @@
       else entry(id, item.label);
     }
     const free = options.filter(o => !cs.invocations.includes(o.value));
-    if (level === 2) add('invocations', 'Новые таинственные воззвания', free.filter(o => o.value !== choices.invocation_add), 2);
+    if (level === 2 || level === 5) add('invocations', 'Новые таинственные воззвания', free.filter(o => o.value !== choices.invocation_add), 2);
     // The Book of Shadows cannot be given up while another invocation is bound to one of its cantrips.
     const needsTome = cs.invocations.some(id => invocation(id)?.cantrip && !cs.cantrips.includes(tailOf(id)) && cs.tome.includes(tailOf(id)));
-    replacement('invocation_remove', 'Замена воззвания', cs.invocations.filter(id => !(needsTome && id === 'pact-of-the-tome')).map(id => ({value: id, label: label(id), description: invocation(id)?.description})), 'class');
+    const needed = cs.invocations.map(id => invocation(id)?.needs).filter(Boolean);
+    replacement('invocation_remove', 'Замена воззвания', cs.invocations.filter(id => !(needsTome && id === 'pact-of-the-tome') && !needed.includes(id)).map(id => ({value: id, label: label(id), description: invocation(id)?.description})), 'class');
     if (gone) add('invocation_add', 'Новое воззвание взамен', free.filter(o => !arr(choices.invocations).includes(o.value)), 1);
     if (gained.includes('pact-of-the-blade')) add('pact_weapon', 'Оружие договора', Object.values(C.WEAPONS).filter(w => !w.properties.includes('ranged')).map(w => ({value: w.id, ...C.weaponChoices[w.id]})), 1);
     if (gained.includes('pact-of-the-tome')) {
@@ -304,12 +332,97 @@
     const answers = Object.fromEntries(Object.entries(choices).filter(([key]) => isFresh(key)));
     const hero = heroOf(env.c, state, {lessons: fresh, answers});
     for (const group of C.lessonChoices(hero, {taken: [...cantrips, ...knownCantrips(env, state)]})) if (isFresh(group.id)) add(group.id, group.label, group.options, group.count, group.section, group.description);
-    const prof = profOf(env, state), held = [...prof.skills, ...prof.tools], chosen = [];
+    const prof = profOf(env, state), held = [...prof.skills, ...prof.tools], chosen = arr(Object.entries(choices).filter(([key]) => key.startsWith('feat_prof_')).map(([, value]) => value)).flat();
     for (const slot of C.derive(hero, {abilities: env.abilities, omitClass: true}).proficiencySlots) {
       const id = `proficiency:${slot.id}`;
       if (!isFresh(id)) continue;
       add(id, slot.label, slot.options.filter(value => !held.includes(value) && !chosen.includes(value)), 1, 'proficiencies');
       chosen.push(...arr(choices[id]));
+    }
+  }
+
+  // --- Class level 4: Ability Score Improvement or a feat -------------------------------------------------------
+  const ritualSpells = (env, state) => { const held = preparedAlready(env, state); return Object.values(SPELLS).filter(s => s.level === 1 && s.ritual && !held.includes(s.id)).map(s => s.id); };
+  function hasStyleFeature(state, cls) { return cls === 'fighter' || !!state.classStates.fighter || cls === 'paladin' || cls === 'ranger' || Object.entries(state.classStates).some(([id, cs]) => (id === 'paladin' || id === 'ranger') && cs.level >= 2); }
+  const canCast = (state, cls) => Object.entries(state.classStates).some(([id, cs]) => casterType(id, cs.level + (id === cls ? 1 : 0), cs.subclass));
+  function featOptions(env, state, cls, choices) {
+    const prof = profOf(env, state), scores = env.abilities, option = (value, item) => ({value, label: item.label, description: item.description});
+    const general = Object.entries(OPTIONS.FEATS).filter(([, f]) => (!f.any || f.any.some(id => scores[id] >= 13)) && (!f.armor || prof.armor.includes(f.armor)) && (!f.casting || canCast(state, cls))
+      && (!f.save || Object.keys(ABILITY_NAMES).some(id => !prof.savingThrows.includes(id)))).map(([id, f]) => option(id, f));
+    // Invocations taken on this same level may bring a lesson feat; it cannot be taken twice.
+    const fresh = lessonsOf([...arr(choices.invocations), ...arr(choices.invocation_add)]).filter(id => id !== 'skilled');
+    const origin = C.lessonFeats(heroOf(env.c, state)).filter(id => !fresh.includes(id)).map(id => option(id, C.FEATS[id]));
+    const styles = hasStyleFeature(state, cls) ? Object.keys(C.STYLES).filter(id => !heldStyles(state).includes(id)).map(id => option(id, style(id))) : [];
+    return [...general, ...origin, ...styles];
+  }
+  function asiGroups(env, state, cls, cs, choices, add) {
+    add('asi_mode', 'Увеличение характеристик или черта', Object.entries(ASI_MODES).map(([value, [title, description]]) => ({value, label: title, description})), 1, 'class', undefined, 'plus2');
+    const mode = choices.asi_mode || 'plus2', scores = env.abilities;
+    const abilities = (amount, ids = Object.keys(ABILITY_NAMES), capped = false) => ids.filter(id => capped || scores[id] < 20).map(value => ({value, label: `${ABILITY_NAMES[value]} ${scores[value]} → ${Math.min(20, scores[value] + amount)}`}));
+    if (mode !== 'feat') { add('asi_ability', mode === 'plus2' ? 'Характеристика: +2' : 'Две характеристики: +1', abilities(mode === 'plus2' ? 2 : 1), mode === 'plus2' ? 1 : 2); return; }
+    add('feat', 'Черта', featOptions(env, state, cls, choices), 1);
+    const id = choices.feat, general = generalFeat(id), prof = profOf(env, state), title = general?.label || originFeat(id)?.label;
+    const single = values => values.length === 1 ? values[0].value : undefined;
+    if (general) {
+      // A feat may name a score that is already 20: the score stays, the rest of the feat applies.
+      const values = abilities(1, general.save ? general.abilities.filter(a => !prof.savingThrows.includes(a)) : general.abilities, true);
+      add('feat_ability', `${general.label}: +1 к характеристике`, values, 1, 'class', undefined, single(values));
+      if (general.skill) add('feat_skill', `${general.label}: навык или компетентность в нём`, general.skill.filter(skill => !prof.expertise.includes(skill)), 1, 'proficiencies');
+    }
+    if (id === 'skill-expert') {
+      add('feat_skill', 'Эксперт в навыке: новое владение', Object.keys(R.SKILLS).filter(skill => !prof.skills.includes(skill)), 1, 'proficiencies');
+      add('feat_expertise', 'Эксперт в навыке: компетентность', uniq([...prof.skills, ...arr(choices.feat_skill)]).filter(skill => !prof.expertise.includes(skill)), 1, 'proficiencies');
+    }
+    if (id === 'elemental-adept') add('feat_element', 'Стихийный адепт: тип урона', Object.keys(ELEMENTS), 1);
+    if (id === 'fey-touched' || id === 'shadow-touched') {
+      const schools = id === 'fey-touched' ? ['div', 'enc'] : ['ill', 'nec'], held = preparedAlready(env, state);
+      add('feat_spell', `${title}: заклинание 1-го круга`, Object.values(SPELLS).filter(s => s.level === 1 && schools.includes(s.school) && !held.includes(s.id)).map(s => s.id), 1, 'spells');
+    }
+    if (id === 'ritual-caster') add('feat_rituals', 'Ритуальный заклинатель: ритуалы 1-го круга', ritualSpells(env, state), R.proficiencyBonus(state.level + 1), 'spells');
+    if (id === 'weapon-master') add('feat_mastery', 'Мастер оружия: вид оружия', Object.values(C.WEAPONS).filter(w => (prof.weapons.includes(w.group) || prof.weapons.includes(w.id.replaceAll('-', '_'))) && !masteredBy(state).includes(w.id) && !arr(choices.mastery_add).includes(w.id)).map(w => ({value: w.id, ...C.weaponChoices[w.id]})), 1);
+    if (originFeat(id)) originFeatGroups(env, state, id, choices, add);
+  }
+  // The questions of an origin feat, renamed from the hero keys of creation-2024.js to feat_* ids.
+  function originKeys(id, choices) {
+    const owner = featOwner(id), answers = {};
+    for (const part of MAGIC_PARTS) if (choices[`feat_magic_${part}`] !== undefined) answers[`creation_${owner}_magic_${part}`] = clone(choices[`feat_magic_${part}`]);
+    for (let i = 0; i < 3; i++) if (choices[`feat_prof_${i}`] !== undefined) answers[`proficiency:creation:${owner}-${id}:${i}`] = arr(choices[`feat_prof_${i}`])[0];
+    return answers;
+  }
+  function originFeatGroups(env, state, id, choices, add) {
+    const owner = featOwner(id), hero = heroOf(env.c, state, {levelFeat: id, answers: originKeys(id, choices)});
+    const taken = [...knownCantrips(env, state), ...Object.values(state.classStates).flatMap(cs => [...cs.cantrips, ...cs.extraCantrips, ...cs.styleCantrips, ...cs.tome]), ...arr(choices.cantrip_new), ...arr(choices.cantrip_add)];
+    for (const group of C.lessonChoices(hero, {taken, prefix: `creation_${owner}_`})) {
+      const part = group.id.slice(`creation_${owner}_magic_`.length);
+      if (MAGIC_PARTS.includes(part)) add(`feat_magic_${part}`, group.label, group.options, group.count, group.section, group.description);
+    }
+    const prof = profOf(env, state), held = [...prof.skills, ...prof.tools], chosen = [];
+    C.derive(hero, {abilities: env.abilities, omitClass: true}).proficiencySlots.filter(slot => slot.id.startsWith(`creation:${owner}-`)).forEach((slot, i) => {
+      add(`feat_prof_${i}`, slot.label, slot.options.filter(value => !held.includes(value) && !chosen.includes(value)), 1, 'proficiencies');
+      chosen.push(...arr(choices[`feat_prof_${i}`]));
+    });
+  }
+  // Records the decision of class level 4 and raises the abilities, never above 20.
+  function applyFeat(env, next, ch, cls) {
+    const up = (id, amount) => { const now = env.abilities[id] + 0; if (own(ABILITY_NAMES, id)) next.bonuses[id] = (next.bonuses[id] || 0) + Math.max(0, Math.min(20, now + amount) - now); };
+    const mode = ch.asi_mode;
+    if (mode !== 'feat') { arr(ch.asi_ability).forEach(id => up(id, mode === 'plus2' ? 2 : 1)); next.levelFeat = {id: 'asi', classId: cls, raised: Object.fromEntries(arr(ch.asi_ability).map(id => [id, mode === 'plus2' ? 2 : 1]))}; return; }
+    const id = arr(ch.feat)[0];
+    if (!generalFeat(id) && !originFeat(id) && !styleFeat(id)) return;
+    const feat = next.levelFeat = {id, classId: cls};
+    const ability = generalFeat(id) && arr(ch.feat_ability)[0];
+    if (ability) { up(ability, 1); feat.ability = ability; }
+    const skill = arr(ch.feat_skill)[0];
+    // Keen Mind and Observant give Expertise when the skill is already known.
+    if (skill) feat[id !== 'skill-expert' && profOf(env, {...next, levelFeat: null}).skills.includes(skill) ? 'expert' : 'skill'] = skill;
+    if (ch.feat_expertise) feat.expert = arr(ch.feat_expertise)[0];
+    if (ch.feat_element) feat.element = arr(ch.feat_element)[0];
+    if (ch.feat_spell || ch.feat_rituals) feat.spells = spellsOnly([...arr(ch.feat_spell), ...arr(ch.feat_rituals)]);
+    if (ch.feat_mastery) feat.mastery = arr(ch.feat_mastery);
+    if (originFeat(id)) {
+      const owner = featOwner(id), answers = originKeys(id, ch);
+      Object.assign(next.lessons, answers);
+      if (id === 'magic-initiate') next.feats[owner] = {cantrips: spellsOnly(answers[`creation_${owner}_magic_cantrips`]), spell: spellsOnly(answers[`creation_${owner}_magic_spell`])[0] || null};
     }
   }
 
@@ -332,6 +445,7 @@
   // --- Applying an entry ---------------------------------------------------------------------------------------
   function applyEntry(env, state, p) {
     const next = clone(state), ch = record(p.choices) ? p.choices : {}, cls = p.classId;
+    env = at(env, state);
     let cs = next.classStates[cls];
     if (!cs) {
       cs = next.classStates[cls] = classState(entryCharacter(env.c, cls, ch));
@@ -345,9 +459,11 @@
       if (ch.style_change && ch.style_change !== 'none') cs.style = ch.style_change;
       if (ch.style_cantrips) cs.styleCantrips = arr(ch.style_cantrips);
       cs.styleCantrips = swap(cs.styleCantrips, ch.style_cantrip_remove, ch.style_cantrip_add);
+      if (cs.level === 4 && ch.asi_mode) applyFeat(env, next, ch, cls);
+      if (ch.mastery_add) cs.mastery = uniq([...cs.mastery, ...arr(ch.mastery_add)]);
       if (cls === 'warlock') applyInvocations(next, cs, ch);
       if (ch.third_cantrips) cs.cantrips = arr(ch.third_cantrips);
-      cs.cantrips = swap(cs.cantrips, ch.cantrip_remove, ch.cantrip_add);
+      cs.cantrips = uniq([...swap(cs.cantrips, ch.cantrip_remove, ch.cantrip_add), ...arr(ch.cantrip_new)]);
       cs.metamagic = [...swap(cs.metamagic, ch.metamagic_remove, ch.metamagic_add), ...arr(ch.metamagic)];
       cs.book = uniq([...cs.book, ...arr(ch.book_add), ...arr(ch.savant_spells)]);
       if (ch.prepared !== undefined) cs.prepared = arr(ch.prepared);
@@ -365,6 +481,7 @@
       feat.cantrips = swap(feat.cantrips, old, fresh);
       if (feat.spell === old) feat.spell = fresh;
     }
+    if (ch.feat_ritual_add && next.levelFeat) next.levelFeat.spells = spellsOnly([...(next.levelFeat.spells || []), ...arr(ch.feat_ritual_add)]);
     next.level = p.to;
     next.entries = [...state.entries, {version: p.version, classId: p.classId, from: p.from, to: p.to, foundation: p.foundation, hp: {mode: p.hp?.mode, value: p.hp?.value}, choices: clone(ch)}];
     return mirror(next, env.c.class);
@@ -393,15 +510,22 @@
   // --- Derived data --------------------------------------------------------------------------------------------
   // `full` adds spellcasting summaries and attack rows; proficiency and hit point queries do without them.
   function assemble(env, state, full = true) {
+    env = at(env, state);
     const {c, abilities} = env, total = state.level, pb = R.proficiencyBonus(total), m = id => mod(abilities[id]);
-    const hero = heroOf(c, state), e = C.derive(hero, {abilities, omitClass: true});
+    const hero = heroOf(c, state), e = C.derive(hero, {abilities, omitClass: true, level: total});
     const features = e.features.map(f => ({...f, source: 'PH24', level: 1})), resources = e.resources.slice(), spells = e.spells.slice();
     const slots = e.proficiencySlots.slice(), grants = [], choices = {}, expertise = [], acFormulas = [], unarmed = [], rows = [], weaponNotes = [], skillBonuses = e.skillBonuses.slice();
-    const bonus = {hpFlat: 0, speedBonus: 0, unarmoredSpeedBonus: 0, initiativeBonus: 0, darkvisionBonus: 0, climbSpeed: false, jackOfAllTrades: false, charismaCheckBonus: 0};
+    const bonus = {hpFlat: 0, speedBonus: 0, unarmoredSpeedBonus: 0, initiativeBonus: 0, darkvisionBonus: 0, climbSpeed: false, swimSpeed: false, jackOfAllTrades: false, charismaCheckBonus: 0};
+    let attacksPerAction = 1, martialDie = 6;
+    const saves = [], feat = state.levelFeat;
+    if (feat?.skill) grants.push({type: 'skill', id: feat.skill, source: 'Черта'});
+    if (feat?.expert) expertise.push(feat.expert);
+    for (const [type, ids] of Object.entries(own(FEAT_GRANTS, feat?.id) || {})) ids.forEach(id => grants.push({type, id, source: `Черта: ${generalFeat(feat.id).label}`}));
+    if (feat?.id === 'resilient' && feat.ability) saves.push(feat.ability);
     for (const [key, value] of Object.entries(state.lessons)) if (key.startsWith('proficiency:')) choices[key.slice(12)] = arr(value)[0];
     const parts = Object.entries(state.classStates).map(([cls, cs]) => {
       const primary = cls === c.class, source = NAMES[cls];
-      const x = C.classExtras(cls === 'fighter' && cs.style ? {...cs.character, creation_style: cs.style} : cs.character, {abilities});
+      const x = C.classExtras(cls === 'fighter' && cs.style ? {...cs.character, creation_style: cs.style} : cs.character, {abilities, level: total});
       const part = {cls, cs, source, features: x.features.filter(f => !f.name.startsWith('Воззвание: ')).map(f => ({...f, level: 1})), resources: x.resources.slice(), extraSpells: []};
       skillBonuses.push(...x.skillBonuses);
       grants.push(...x.fixedProficiencies);
@@ -419,6 +543,7 @@
     });
 
     const armor = e.armor || null, shield = !!e.shield;
+    e.savingThrowProficiencies = saves;
     const held = R.resolveProficiencies(c, {...e, fixedProficiencies: [...e.fixedProficiencies, ...grants], proficiencySlots: slots, progressionProficiencyChoices: choices, fixedExpertise: expertise});
     for (const part of parts) {
       const {cls, cs} = part, level = cs.level;
@@ -432,6 +557,7 @@
           spell: (id, info = {}) => part.extraSpells.push({id, ...info}), acFormula: (title, list, info = {}) => acFormulas.push({label: title, abilities: list, shield: info.shield !== false}),
           hp: n => { bonus.hpFlat += n; }, speed: n => { bonus.speedBonus += n; }, unarmoredSpeed: n => { bonus.unarmoredSpeedBonus += n; }, initiative: n => { bonus.initiativeBonus += n; }, darkvision: n => { bonus.darkvisionBonus += n; },
           climb: () => { bonus.climbSpeed = true; }, jack: () => { bonus.jackOfAllTrades = true; }, charismaCheck: n => { bonus.charismaCheckBonus += n; },
+          extraAttack: at5 => { attacksPerAction = 2; feature('Дополнительная атака', 'Действием «Атака» вы атакуете дважды.', at5); },
           unarmed: info => unarmed.push(info), attack: info => rows.push(info), weaponNote: (filter, text) => weaponNotes.push({filter, text}),
           // Option labels of the class's own choices are needed by k.label.
           label: id => optionLabel(env, cls, cs, total, held, id)});
@@ -439,9 +565,11 @@
         if (level >= 3 && cs.subclass) CLASSES[cls].subclasses[cs.subclass].apply?.(k);
       }
       if (cs.style && cls !== 'fighter') feature(`Боевой стиль: ${style(cs.style).label}`, style(cs.style).description, 2);
+      if (cls === 'monk' && level >= 5) martialDie = 8;
       for (const id of cs.invocations) {
         const item = invocation(id);
         if (!item) continue;
+        if (id === 'gift-of-the-depths') { bonus.swimSpeed = true; part.resources.push({name: 'Дар глубин: «Подводное дыхание» без ячейки', max: 1, rest: 'long-rest'}); }
         const note = tailOf(id) ? ` ${item.feat ? 'Черта' : 'Заговор'}: «${label(tailOf(id))}».` : '';
         part.features.push({name: `Воззвание: ${item.label}`, description: item.description + note, level: 1});
       }
@@ -452,6 +580,7 @@
 
     const species = C.speciesProgress(hero, {abilities}, total);
     features.push(...species.features.map(f => ({source: 'PH24', level: 3, ...f})));
+    if (feat) applyFeatEffects(feat, {c, e, abilities, total, pb, armor, bonus, features, resources, spells});
     resources.push(...species.resources);
     spells.push(...species.spells);
 
@@ -501,6 +630,8 @@
     e.skillBonuses = skillBonuses;
     Object.assign(e, bonus);
     const styles = heldStyles(state);
+    e.abilityBonuses = {...e.abilityBonuses, ...state.bonuses};
+    if (armor && feat?.id === 'medium-armor-master' && armor.type === 'medium' && abilities.dexterity >= 16) e.armor = {...armor, dexterityCap: 3};
     e.acBonus = (e.acBonus || 0) + (armor && styles.includes('defense') ? 1 : 0);
     e.acFormulas = acFormulas;
     e.unarmoredDefense = Object.keys(state.classStates);
@@ -513,14 +644,14 @@
     e.subclasses = parts.filter(part => part.cs.subclass).map(({cls, cs}) => { const s = CLASSES[cls].subclasses[cs.subclass]; return {id: cs.subclass, label: s.label, name: s.name, classId: cls, url: s.url}; });
     e.subclass = e.subclasses.find(s => s.classId === c.class) || null;
     e.levelChoices = clone(state.choices);
-    const mastered = uniq(Object.values(state.classStates).flatMap(cs => cs.mastery));
+    const mastered = masteredBy(state);
     // Every class adds its own kinds; the creation choice alone lists the first class only.
     e.weaponMastery = mastered.map(id => C.WEAPONS[id]?.label).filter(Boolean);
     if (!full) return e;
 
     const casters = byClass.filter(x => x.type !== 'pact'), pact = byClass.find(x => x.type === 'pact')?.pactSlots;
     let tiers = casters[0]?.slotTiers;
-    if (casters.length > 1) tiers = {...TIERS.full[Math.min(3, multiclassLevel(casters)) - 1]};
+    if (casters.length > 1) tiers = {...TIERS.full[Math.min(MAX_LEVEL, multiclassLevel(casters)) - 1]};
     e.spellcastingByClass = byClass.map(({type, ...entry}) => entry);
     e.spellcasting = byClass.length ? {...e.spellcastingByClass[0], ...(tiers ? {slotTiers: tiers} : {}), ...(pact ? {pactSlots: pact} : {}), slots: tiers ? tiers[1] : pact.count, slotLevel: tiers ? 1 : pact.level, slotRecovery: tiers ? 'long-rest' : 'short-rest'} : null;
 
@@ -528,14 +659,42 @@
     const bound = id => invocations.filter(value => headOf(value) === id && tailOf(value)).map(tailOf);
     const prof = R.resolveProficiencies(c, e);
     e.attacks = C.buildAttacks({abilities, proficiencyBonus: pb, equipment: e.equipment, armor, shield, weapons: prof.weapons, styles: uniq(styles), mastered,
-      martialArts: !!state.classStates.monk, feats: C.originFeats(hero).map(feat => feat.id), pactWeapon: invocations.includes('pact-of-the-blade') ? warlock.pact : null,
+      martialArts: !!state.classStates.monk, martialDie, level: total, feats: C.originFeats(hero).map(feat => feat.id), pactWeapon: invocations.includes('pact-of-the-blade') ? warlock.pact : null,
       spells: e.spells.filter(s => s.ability).map(({id, label: title, ability}) => ({id, label: title, ability})), unarmed, boundCantrips: {agonizing: bound('agonizing-blast'), repelling: bound('repelling-blast'), spear: bound('eldritch-spear')}, warlockLevel: warlock?.level, distinct: true});
     for (const info of rows) {
       const value = m(info.ability);
       e.attacks.push({group: 'natural', properties: [], notes: [], ...info, proficient: true, attackBonus: pb + value, damageBonus: value, damage: `${info.damage}${signed(value)}`});
     }
+    if (attacksPerAction > 1) weaponNotes.push({filter: row => row.group !== 'spell', text: 'Дополнительная атака: две атаки действием «Атака».'});
+    else if (invocations.includes('thirsting-blade')) weaponNotes.push({filter: row => String(row.id).startsWith('pact-'), text: 'Жаждущий клинок: две атаки этим оружием действием «Атака».'});
+    if (feat?.id === 'great-weapon-master') weaponNotes.push({filter: row => (row.properties || []).includes('heavy'), text: `Мастер тяжёлого оружия: в действии «Атака» ещё +${pb} урона.`});
     for (const {filter, text} of weaponNotes) for (const row of e.attacks) if (filter(row)) row.notes = uniq([...(row.notes || []), text]);
     return e;
+  }
+  const FEAT_GRANTS = {chef: {tool: ['cook']}, poisoner: {tool: ['poisoner_kit']}, 'heavily-armored': {armor: ['heavy']}, 'lightly-armored': {armor: ['light', 'shield']}, 'moderately-armored': {armor: ['medium']}, 'martial-weapon-training': {weapon: ['martial']}};
+  // Everything a level-4 decision shows on the sheet: its feature line, resources, spells and speeds.
+  function applyFeatEffects(feat, {c, abilities, total, pb, bonus, features, resources, spells}) {
+    const push = (name, description) => features.push({name, description, source: 'PH24', level: 4, classId: feat.classId});
+    if (feat.id === 'asi') { push('Увеличение характеристик', Object.entries(feat.raised).map(([id, n]) => `${ABILITY_NAMES[id]} +${n}`).join(', ') + ' (не выше 20).'); return; }
+    // Origin feats get their lines from creation-2024.js; a fighting style needs its own.
+    if (styleFeat(feat.id)) { push(`Боевой стиль: ${style(feat.id).label}`, style(feat.id).description); return; }
+    const item = generalFeat(feat.id);
+    if (!item) return;
+    const notes = [feat.ability ? `${ABILITY_NAMES[feat.ability]} +1.` : '', feat.element ? `Выбранный урон: ${ELEMENTS[feat.element].toLowerCase()}.` : '', feat.skill ? `Владение: ${label(feat.skill)}.` : '', feat.expert ? `Компетентность: ${label(feat.expert)}.` : '', feat.mastery ? `Приём: ${label(feat.mastery[0])}.` : ''].filter(Boolean).join(' ');
+    push(`Черта: ${item.label}`, `${item.description}${notes ? ` ${notes}` : ''}`);
+    const resource = (name, max, rest = 'long-rest') => resources.push({name, max, rest, classId: feat.classId});
+    if (feat.id === 'athlete') bonus.climbSpeed = true;
+    if (feat.id === 'speedy') bonus.speedBonus += 10;
+    if (feat.id === 'chef') resource('Угощения повара', pb);
+    if (feat.id === 'mage-slayer') resource('Защищённый разум', 1, 'short-rest');
+    if (feat.id === 'ritual-caster') resource('Быстрый ритуал', 1);
+    const fixed = own(FEAT_SPELLS, feat.id) || [], source = `Черта: ${item.label}`;
+    for (const id of [...fixed, ...(feat.spells || [])]) {
+      const spell = SPELLS[id], entry = {id, label: spell.label, level: spell.level, classId: feat.classId, ability: feat.ability, source, limitExempt: true};
+      if (!spell.level) spells.push({...entry, status: 'cantrip'});
+      else if (feat.id === 'ritual-caster') spells.push({...entry, status: 'feat', usage: ALWAYS});
+      else { spells.push({...entry, status: 'feat', usage: 'Всегда подготовлено; раз за долгий отдых без ячейки, а также за счёт ячеек'}); resource(`«${spell.label}» без ячейки (черта)`, 1); }
+    }
   }
   // PHB 2024: all full caster levels, half the Paladin and Ranger levels (rounded up), a third of the Fighter and Rogue ones (rounded down).
   function multiclassLevel(casters) {
@@ -556,7 +715,7 @@
   const unmetRequirements = (abilities, ids) => ids.flatMap(cls => REQUIREMENTS[cls].filter(any => !any.some(id => Number(abilities[id]) >= 13)).map(any => `${NAMES[cls]}: ${any.map(id => ABILITY_NAMES[id]).join(' или ')} ≥ 13`));
   function step(env, state, p, replay) {
     const fail = (id, message) => ({errors: [{id, field: id, message}], state});
-    if (!p || p.version !== 2 || p.from !== state.level || p.to !== state.level + 1 || p.to > 3 || p.to < 2) return fail('level', 'Разрешён только следующий уровень, максимум 3.');
+    if (!p || p.version !== 2 || p.from !== state.level || p.to !== state.level + 1 || p.to > MAX_LEVEL || p.to < 2) return fail('level', `Разрешён только следующий уровень, максимум ${MAX_LEVEL}.`);
     if (p.foundation !== foundation(env.c)) return fail('foundation', 'Основные выборы изменились. Сначала явно сбросьте зависимую прокачку.');
     const cls = p.classId;
     if (!isClass(cls) || !isClass(env.c.class)) return fail('classId', 'Выберите допустимый класс.');
@@ -564,7 +723,7 @@
     const hp = p.hp;
     if (!hp || !['average', 'roll'].includes(hp.mode) || !Number.isInteger(hp.value) || hp.value < 1 || hp.value > die(cls) || (hp.mode === 'average' && hp.value !== average(cls))) return fail('hp', `Укажите среднее класса либо целый результат броска от 1 до ${die(cls)}.`);
     if (!state.classStates[cls]) {
-      const unmet = unmetRequirements(env.abilities, [...Object.keys(state.classStates), cls]);
+      const unmet = unmetRequirements(at(env, state).abilities, [...Object.keys(state.classStates), cls]);
       if (unmet.length) return fail('classId', unmet.join('; '));
     }
     // A damaged save may hold a one-item list where a single value belongs.
@@ -625,19 +784,19 @@
     const env = envOf(c, context), {state, errors} = replayed(env);
     if (errors.length) throw new Error(errors[0].message);
     if (!isClass(c.class)) throw new Error('Выберите допустимый класс.');
-    if (state.level >= 3) throw new Error('Достигнут предел: 3-й уровень.');
+    if (state.level >= MAX_LEVEL) throw new Error(`Достигнут предел: ${MAX_LEVEL}-й уровень.`);
     return settle(env, state, {version: 2, classId: c.class, from: state.level, to: state.level + 1, foundation: foundation(c), hp: {mode: 'average', value: average(c.class)}, choices: {}});
   }
   function classOptions(c, context = {}) {
     const env = envOf(c, context), {state} = replayed(env);
     return Object.keys(REQUIREMENTS).map(id => {
-      const existing = state.classStates[id], unmet = existing ? [] : unmetRequirements(env.abilities, [...Object.keys(state.classStates), id]);
+      const existing = state.classStates[id], unmet = existing ? [] : unmetRequirements(at(env, state).abilities, [...Object.keys(state.classStates), id]);
       return {value: id, label: NAMES[id], level: existing?.level || 0, nextLevel: (existing?.level || 0) + 1, eligible: !unmet.length, requirements: REQUIREMENTS[id].map(any => `${any.map(a => ABILITY_NAMES[a]).join(' или ')} ≥ 13`).join('; '), unmet, url: CLASSES[id]?.url};
     });
   }
   function selectClass(c, p, classId, context = {}) {
     const env = envOf(c, context), {state} = replayed(env);
-    if (!isClass(classId) || (!state.classStates[classId] && unmetRequirements(env.abilities, [...Object.keys(state.classStates), classId]).length)) throw new Error('Не выполнены требования мультикласса.');
+    if (!isClass(classId) || (!state.classStates[classId] && unmetRequirements(at(env, state).abilities, [...Object.keys(state.classStates), classId]).length)) throw new Error('Не выполнены требования мультикласса.');
     return settle(env, state, {...p, version: 2, classId, hp: {mode: 'average', value: average(classId)}, choices: {}});
   }
   function commit(c, p, context = {}) {
@@ -657,7 +816,8 @@
     const env = envOf(c, context), {state} = replayed(env), cls = isClass(p?.classId) ? p.classId : c.class, raw = Number(p?.hp?.value) || 0;
     const next = applyEntry(env, state, {...p, classId: cls, from: state.level, to: state.level + 1, hp: {mode: p?.hp?.mode, value: raw}});
     const hp = s => R.derivedStats(c, s.entries.length ? assemble(env, s, false) : env.base()).hp;
-    const gain = hp(next) - hp(state), constitution = mod(R.finalAbilities(c, env.base()).constitution);
+    // With a raised Constitution the bonus also carries the hit points of the earlier levels.
+    const gain = hp(next) - hp(state), constitution = mod(at(env, next).abilities.constitution);
     return {die: die(cls), raw: p?.hp?.value, constitution, bonus: gain - Math.max(1, raw + constitution), gain};
   }
   function derive(c, context = {}, base = {}, providedState) {
@@ -668,5 +828,5 @@
   }
   function setSpellNames(names) { for (const [id, spell] of Object.entries(SPELLS)) names[id] = spell.label; }
 
-  return {foundation, upgradeLegacyFoundation, subclass, subclasses, spellList: (cls, max, c, state, exact) => exact ? spellList(cls, max).slice() : upTo(cls, max), automaticSpells, getChoices, inspect, transition, begin, selectClass, normalize, classOptions, hpGain, commit, reset, derive, label, setSpellNames};
+  return {maxLevel: MAX_LEVEL, foundation, upgradeLegacyFoundation, subclass, subclasses, spellList: (cls, max, c, state, exact) => exact ? spellList(cls, max).slice() : upTo(cls, max), automaticSpells, getChoices, inspect, transition, begin, selectClass, normalize, classOptions, hpGain, commit, reset, derive, label, setSpellNames};
 });

@@ -88,7 +88,7 @@ function finishLevel(app, {picks = {}, from = 0} = {}) {
     click(dom, 'Далее →');
   }
   clean(dom, `level ${to}, review`);
-  assert.equal(dom.root.querySelector('.validation-summary'), null, dom.root.querySelector('.validation-summary')?.textContent);
+  assert.ok(dom.root.querySelector('.validation-summary') === null, dom.root.querySelector('.validation-summary')?.textContent);
   click(dom, 'Применить повышение');
   assert.equal(evaluate(context, 'character.level'), to);
   assert.equal(evaluate(context, 'character.pendingAdvancement'), undefined);
@@ -119,18 +119,23 @@ const PATHS = [
   {hero: {class: 'warlock', race: 'elf', race_sub: 'drow', creation_invocation: 'pact-of-the-blade'}, subclass: 'fiend'},
   {hero: {class: 'wizard', race: 'gnome', background: 'sage'}, subclass: 'evoker'}
 ];
-for (const {hero, subclass} of PATHS) test(`2024 screens: ${hero.class} is created and reaches level 3 (${subclass}) by clicking`, async () => {
+for (const {hero, subclass} of PATHS) test(`2024 screens: ${hero.class} is created and reaches level 5 (${subclass}) by clicking`, async () => {
   const app = await boot(), {dom, context} = app;
   await createHero(app, hero);
   levelByClicking(app);
   assert.ok(button(dom, 'Повысить до 3-го уровня'));
   levelByClicking(app, {picks: {subclass}});
   assert.equal(json(context, 'getCreationExtras().subclass.id'), subclass);
-  assert.ok(!button(dom, 'Повысить до 4-го уровня'));
-  assert.ok(screenText(dom.root).includes('Поддерживается прокачка до 3-го уровня включительно.'));
   assert2024Export(context, 3);
+  levelByClicking(app);
+  levelByClicking(app);
+  assert.equal(evaluate(context, 'character.level'), 5);
+  assert.equal(json(context, 'getCreationExtras().subclass.id'), subclass);
+  assert.ok(!button(dom, 'Повысить до 6-го уровня'));
+  assert.ok(screenText(dom.root).includes('Поддерживается прокачка до 5-го уровня включительно.'));
+  assert2024Export(context, 5);
   const reloaded = await boot(dom, null);
-  assert.equal(evaluate(reloaded.context, 'activeEdition().id + character.level + getCreationExtras().subclass.id'), `20243${subclass}`);
+  assert.equal(evaluate(reloaded.context, 'activeEdition().id + character.level + getCreationExtras().subclass.id'), `20245${subclass}`);
 });
 
 test('2024 screens: a second class is taken from the class step and the third level returns to it or the first', async () => {
@@ -193,11 +198,11 @@ test('2024 screens: prefilled lists, «Не заменять», going back, relo
   const add = swap.id.replace('_remove', '_add');
   assert.equal(pending(context).choices[swap.id], 'none');
   assert.equal(dom.root.querySelector(`[data-focus-key="${swap.id}:none"]`).getAttribute('aria-pressed'), 'true');
-  assert.equal(dom.root.querySelector(`#field-${add}`), null);
+  assert.ok(dom.root.querySelector(`#field-${add}`) === null);
   clickKey(dom, `${swap.id}:${swap.options.find(option => option.value !== 'none').value}`);
   assert.ok(dom.root.querySelector(`#field-${add}`), 'the replacement is offered');
   clickKey(dom, `${swap.id}:none`);
-  assert.equal(dom.root.querySelector(`#field-${add}`), null);
+  assert.ok(dom.root.querySelector(`#field-${add}`) === null);
   assert.equal(pending(context).choices[add], undefined);
   fillStep(app);
 
@@ -224,7 +229,7 @@ test('2024 screens: a prefilled prepared list can be changed and put back', asyn
   const prepared = groupsNow(context).find(group => group.id === 'prepared'), before = list(pending(context).choices.prepared);
   assert.equal(before.length, list(prepared.default).length);
   assert.ok(screenText(dom.root).includes('Отмечено то, что у героя есть сейчас'));
-  assert.equal(button(dom, 'Вернуть прежний выбор'), null);
+  assert.ok(button(dom, 'Вернуть прежний выбор') === null);
   clickKey(dom, `clear:prepared:${before[0]}`);
   assert.equal(list(pending(context).choices.prepared).length, before.length - 1);
   click(dom, 'Вернуть прежний выбор');

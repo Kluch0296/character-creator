@@ -560,6 +560,8 @@ function getCurrentChoiceValues() {
     if (value) values[field] = value;
   }
   if (warlock && warlock.tome !== undefined) Object.assign(values, { creation_invocation: warlock.invocations, creation_pact_weapon: list(warlock.pact), creation_tome_cantrips: warlock.tome, creation_tome_rituals: warlock.rituals });
+  const technique = classes.find(item => item.id === 'fighter')?.state.choices?.superior_maneuver;
+  if (technique) values.creation_superior_maneuver = list(technique);
   for (const [owner, feat] of Object.entries(state.feats || {})) {
     values[`creation_${owner}_magic_cantrips`] = feat.cantrips;
     values[`creation_${owner}_magic_spell`] = list(feat.spell);
@@ -586,6 +588,8 @@ function renderChoiceSummary(list, extras) {
   // A style or invocations gained on a level-up have no creation group to replace.
   for (const id of ['creation_style', 'creation_invocation']) if (current[id] && !listed.has(id)) appendDefinition(list, ADVANCED_CHOICE_LABELS[id], current[id].map(value => nameOf(null, value)).join(', '));
   choices.forEach(choice => append(choice.id, choice));
+  const levelFeats = (extras.levelFeats || []).map(id => activeCreation().FEATS?.[id]?.label || activeLevelUp().label(id));
+  if (levelFeats.length) appendDefinition(list, 'Черты за уровни', levelFeats.join(', '));
 }
 
 function renderMechanicalSummary(container) {

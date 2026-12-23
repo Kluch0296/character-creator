@@ -200,6 +200,13 @@ function createDOM() {
   return { document, window, root: app };
 }
 
+// Each source is compiled once per test file and then run in every new context: the data scripts are large.
+const compiled = new Map();
+function run(context, name) {
+  if (!compiled.has(name)) compiled.set(name, new vm.Script(fs.readFileSync(path.join(projectRoot, name), 'utf8'), { filename: name }));
+  compiled.get(name).runInContext(context);
+}
+
 function loadScript(dom, configData) {
   const context = {
     console,
@@ -216,11 +223,7 @@ function loadScript(dom, configData) {
     clearTimeout
   };
   vm.createContext(context);
-  for (const name of ['rules.js', 'levelup-data.js', 'levelup-rules.js', 'creation-options.js', 'lss-export.js', 'lss-import.js', 'spell-info.js', 'rules-2024.js', 'spells-2024.js', 'creation-2024.js', 'classes-2024.js', 'advancement-2024.js', 'editions.js', 'wizard-steps.js', 'wizard-ui.js', 'levelup-ui.js']) {
-    vm.runInContext(fs.readFileSync(path.join(projectRoot, name), 'utf8'), context, { filename: name });
-  }
-  const script = fs.readFileSync(path.join(projectRoot, 'script.js'), 'utf8');
-  vm.runInContext(script, context, { filename: 'script.js' });
+  for (const name of ['themes.js', 'theme-glass.js', 'rules.js', 'levelup-data.js', 'levelup-rules.js', 'creation-options.js', 'lss-export.js', 'lss-import.js', 'spell-info.js', 'rules-2024.js', 'spells-2024.js', 'creation-2024.js', 'classes-2024.js', 'advancement-2024.js', 'editions.js', 'wizard-steps.js', 'wizard-ui.js', 'levelup-ui.js', 'script.js']) run(context, name);
   return context;
 }
 

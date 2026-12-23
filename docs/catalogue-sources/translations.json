@@ -8729,6 +8729,302 @@
     "zephyr-strike": {
       "label": "Удар Зефира",
       "url": "https://5e14.dnd.su/spells/466-zephyr-strike/"
+    },
+    "fast-friends": {
+      "label": "Быстрые друзья",
+      "url": "https://5e14.dnd.su/spells/1921-fast-friends/"
+    },
+    "incite-greed": {
+      "label": "Спровоцированная жадность",
+      "url": "https://5e14.dnd.su/spells/1923-incite-greed/"
+    },
+    "motivational-speech": {
+      "label": "Мотивирующая речь",
+      "url": "https://5e14.dnd.su/spells/2344-motivational-speech/"
+    },
+    "antagonize": {
+      "label": "Враждебность",
+      "url": "https://5e14.dnd.su/spells/4660-antagonize/"
+    },
+    "pulse-wave": {
+      "label": "Силовая волна",
+      "url": "https://5e14.dnd.su/spells/2448-pulse-wave/"
+    },
+    "ashardalons-stride": {
+      "label": "Ашардалонова поступь",
+      "url": "https://5e14.dnd.su/spells/3813-ashardalons-stride/"
+    },
+    "galders-tower": {
+      "label": "Гальдерова башня",
+      "url": "https://5e14.dnd.su/spells/3849-galders-tower/"
+    },
+    "animate-dead": {
+      "label": "Восставший труп",
+      "url": "https://5e14.dnd.su/spells/35-animate-dead/"
+    },
+    "aura-of-vitality": {
+      "label": "Аура живучести",
+      "url": "https://5e14.dnd.su/spells/3-aura-of-vitality/"
+    },
+    "beacon-of-hope": {
+      "label": "Маяк надежды",
+      "url": "https://5e14.dnd.su/spells/158-beacon-of-hope/"
+    },
+    "bestow-curse": {
+      "label": "Проклятие",
+      "url": "https://5e14.dnd.su/spells/285-bestow-curse/"
+    },
+    "blinding-smite": {
+      "label": "Ослепляющая кара",
+      "url": "https://5e14.dnd.su/spells/213-blinding-smite/"
+    },
+    "blink": {
+      "label": "Мерцание",
+      "url": "https://5e14.dnd.su/spells/161-blink/"
+    },
+    "call-lightning": {
+      "label": "Призыв молнии",
+      "url": "https://5e14.dnd.su/spells/272-call-lightning/"
+    },
+    "clairvoyance": {
+      "label": "Подсматривание",
+      "url": "https://5e14.dnd.su/spells/238-clairvoyance/"
+    },
+    "conjure-animals": {
+      "label": "Призыв животных",
+      "url": "https://5e14.dnd.su/spells/267-conjure-animals/"
+    },
+    "conjure-barrage": {
+      "label": "Призыв заграждения",
+      "url": "https://5e14.dnd.su/spells/268-conjure-barrage/"
+    },
+    "counterspell": {
+      "label": "Контрзаклинание",
+      "url": "https://5e14.dnd.su/spells/132-counterspell/"
+    },
+    "create-food-and-water": {
+      "label": "Сотворение пищи и воды",
+      "url": "https://5e14.dnd.su/spells/335-create-food-and-water/"
+    },
+    "crusaders-mantle": {
+      "label": "Мантия крестоносца",
+      "url": "https://5e14.dnd.su/spells/156-crusaders-mantle/"
+    },
+    "daylight": {
+      "label": "Дневной свет",
+      "url": "https://5e14.dnd.su/spells/58-daylight/"
+    },
+    "dispel-magic": {
+      "label": "Рассеивание магии",
+      "url": "https://5e14.dnd.su/spells/301-dispel-magic/"
+    },
+    "elemental-weapon": {
+      "label": "Стихийное оружие",
+      "url": "https://5e14.dnd.su/spells/339-elemental-weapon/"
+    },
+    "fear": {
+      "label": "Ужас",
+      "url": "https://5e14.dnd.su/spells/109-fear/"
+    },
+    "feign-death": {
+      "label": "Притворная смерть",
+      "url": "https://5e14.dnd.su/spells/280-feign-death/"
+    },
+    "fireball": {
+      "label": "Огненный шар",
+      "url": "https://5e14.dnd.su/spells/205-fireball/"
+    },
+    "fly": {
+      "label": "Полёт",
+      "url": "https://5e14.dnd.su/spells/249-fly/"
+    },
+    "gaseous-form": {
+      "label": "Газообразная форма",
+      "url": "https://5e14.dnd.su/spells/41-gaseous-form/"
+    },
+    "glyph-of-warding": {
+      "label": "Охранная руна",
+      "url": "https://5e14.dnd.su/spells/219-glyph-of-warding/"
+    },
+    "haste": {
+      "label": "Ускорение",
+      "url": "https://5e14.dnd.su/spells/100-haste/"
+    },
+    "hunger-of-hadar": {
+      "label": "Голод Хадара",
+      "url": "https://5e14.dnd.su/spells/47-hunger-of-hadar/"
+    },
+    "hypnotic-pattern": {
+      "label": "Гипнотический узор",
+      "url": "https://5e14.dnd.su/spells/44-hypnotic-pattern/"
+    },
+    "leomunds-tiny-hut": {
+      "label": "Леомундова хижина",
+      "url": "https://5e14.dnd.su/spells/143-leomunds-tiny-hut/"
+    },
+    "lightning-arrow": {
+      "label": "Молниевая стрела",
+      "url": "https://5e14.dnd.su/spells/174-lightning-arrow/"
+    },
+    "lightning-bolt": {
+      "label": "Молния",
+      "url": "https://5e14.dnd.su/spells/175-lightning-bolt/"
+    },
+    "magic-circle": {
+      "label": "Магический круг",
+      "url": "https://5e14.dnd.su/spells/152-magic-circle/"
+    },
+    "major-image": {
+      "label": "Образ",
+      "url": "https://5e14.dnd.su/spells/197-major-image/"
+    },
+    "mass-healing-word": {
+      "label": "Множественное лечащее слово",
+      "url": "https://5e14.dnd.su/spells/170-mass-healing-word/"
+    },
+    "meld-into-stone": {
+      "label": "Слияние с камнем",
+      "url": "https://5e14.dnd.su/spells/318-meld-into-stone/"
+    },
+    "nondetection": {
+      "label": "Необнаружимость",
+      "url": "https://5e14.dnd.su/spells/185-nondetection/"
+    },
+    "phantom-steed": {
+      "label": "Призрачный скакун",
+      "url": "https://5e14.dnd.su/spells/279-phantom-steed/"
+    },
+    "plant-growth": {
+      "label": "Рост растений",
+      "url": "https://5e14.dnd.su/spells/304-plant-growth/"
+    },
+    "protection-from-energy": {
+      "label": "Защита от энергии",
+      "url": "https://5e14.dnd.su/spells/106-protection-from-energy/"
+    },
+    "remove-curse": {
+      "label": "Снятие проклятия",
+      "url": "https://5e14.dnd.su/spells/326-remove-curse/"
+    },
+    "revivify": {
+      "label": "Возрождение",
+      "url": "https://5e14.dnd.su/spells/24-revivify/"
+    },
+    "sending": {
+      "label": "Послание",
+      "url": "https://5e14.dnd.su/spells/256-sending/"
+    },
+    "sleet-storm": {
+      "label": "Метель",
+      "url": "https://5e14.dnd.su/spells/162-sleet-storm/"
+    },
+    "slow": {
+      "label": "Замедление",
+      "url": "https://5e14.dnd.su/spells/83-slow/"
+    },
+    "speak-with-dead": {
+      "label": "Разговор с мёртвыми",
+      "url": "https://5e14.dnd.su/spells/293-speak-with-dead/"
+    },
+    "speak-with-plants": {
+      "label": "Разговор с растениями",
+      "url": "https://5e14.dnd.su/spells/294-speak-with-plants/"
+    },
+    "spirit-guardians": {
+      "label": "Духовные стражи",
+      "url": "https://5e14.dnd.su/spells/75-spirit-guardians/"
+    },
+    "stinking-cloud": {
+      "label": "Зловонное облако",
+      "url": "https://5e14.dnd.su/spells/113-stinking-cloud/"
+    },
+    "tongues": {
+      "label": "Языки",
+      "url": "https://5e14.dnd.su/spells/61-tongues/"
+    },
+    "vampiric-touch": {
+      "label": "Прикосновение вампира",
+      "url": "https://5e14.dnd.su/spells/277-vampiric-touch/"
+    },
+    "water-breathing": {
+      "label": "Подводное дыхание",
+      "url": "https://5e14.dnd.su/spells/235-water-breathing/"
+    },
+    "water-walk": {
+      "label": "Хождение по воде",
+      "url": "https://5e14.dnd.su/spells/88-water-walk/"
+    },
+    "wind-wall": {
+      "label": "Стена ветров",
+      "url": "https://5e14.dnd.su/spells/337-wind-wall/"
+    },
+    "intellect-fortress": {
+      "label": "Крепость интеллекта",
+      "url": "https://5e14.dnd.su/spells/3049-intellect-fortress/"
+    },
+    "spirit-shroud": {
+      "label": "Покров духа",
+      "url": "https://5e14.dnd.su/spells/3051-spirit-shroud/"
+    },
+    "summon-fey": {
+      "label": "Призыв духа феи",
+      "url": "https://5e14.dnd.su/spells/3070-summon-fey/"
+    },
+    "summon-shadowspawn": {
+      "label": "Призыв духа тени",
+      "url": "https://5e14.dnd.su/spells/3069-summon-shadowspawn/"
+    },
+    "summon-undead": {
+      "label": "Призыв духа нежити",
+      "url": "https://5e14.dnd.su/spells/3067-summon-undead/"
+    },
+    "catnap": {
+      "label": "Дрёма",
+      "url": "https://5e14.dnd.su/spells/472-catnap/"
+    },
+    "enemies-abound": {
+      "label": "Изобилие врагов",
+      "url": "https://5e14.dnd.su/spells/473-enemies-abound/"
+    },
+    "erupting-earth": {
+      "label": "Извержение земли",
+      "url": "https://5e14.dnd.su/spells/384-erupting-earth/"
+    },
+    "flame-arrows": {
+      "label": "Пылающие стрелы",
+      "url": "https://5e14.dnd.su/spells/405-flame-arrows/"
+    },
+    "life-transference": {
+      "label": "Передача жизни",
+      "url": "https://5e14.dnd.su/spells/475-life-transference/"
+    },
+    "melfs-minute-meteors": {
+      "label": "Мельфовы маленькие метеоры",
+      "url": "https://5e14.dnd.su/spells/390-melfs-minute-meteors/"
+    },
+    "summon-lesser-demons": {
+      "label": "Призыв низших демонов",
+      "url": "https://5e14.dnd.su/spells/2202-summon-lesser-demons/"
+    },
+    "thunder-step": {
+      "label": "Громовой шаг",
+      "url": "https://5e14.dnd.su/spells/471-thunder-step/"
+    },
+    "tidal-wave": {
+      "label": "Приливная волна",
+      "url": "https://5e14.dnd.su/spells/403-tidal-wave/"
+    },
+    "tiny-servant": {
+      "label": "Крошечный слуга",
+      "url": "https://5e14.dnd.su/spells/474-tiny-servant/"
+    },
+    "wall-of-sand": {
+      "label": "Песчаная стена",
+      "url": "https://5e14.dnd.su/spells/399-wall-of-sand/"
+    },
+    "wall-of-water": {
+      "label": "Водяная стена",
+      "url": "https://5e14.dnd.su/spells/376-wall-of-water/"
     }
   },
   "audit": {

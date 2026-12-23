@@ -61,17 +61,17 @@ test('array of one wrapper gives the same entry as the single object',()=>{
   assert.deepEqual(a.support,b.support);assert.equal(a.name,b.name);assert.equal(a.level,b.level);
 });
 
-test('array of several wrappers: level 3 is unsupported and disabled, others stay ok',()=>{
+test('array of several wrappers: a level above the limit is unsupported and disabled, others stay ok',()=>{
   const one=exportWrapper(),two=exportWrapper(),three=exportWrapper();
   const d2=sheetOf(two);d2.info.level.value=2;two.data=JSON.stringify(d2);
-  const d3=sheetOf(three);d3.info.level.value=3;d3.name.value='Третий';three.data=JSON.stringify(d3);
+  const d3=sheetOf(three);d3.info.level.value=6;d3.name.value='Третий';three.data=JSON.stringify(d3);
   const r=L.readLssFile(JSON.stringify([one,two,three]));
   assert.deepEqual(r.errors,[]);
   assert.deepEqual(r.entries.map(e=>e.index),[0,1,2]);
-  assert.deepEqual(r.entries.map(e=>e.level),[1,2,3]);
+  assert.deepEqual(r.entries.map(e=>e.level),[1,2,6]);
   assert.deepEqual(r.entries.map(e=>e.support.code),['ok','ok','level_unsupported']);
   assert.equal(r.entries[2].support.ok,false);
-  assert.equal(r.entries[2].support.message,'Лист 3-го уровня: пока поддерживаются только персонажи 1-го и 2-го уровня.');
+  assert.equal(r.entries[2].support.message,'Лист 6-го уровня: пока поддерживаются только персонажи 1–5-го уровня.');
   assert.equal(r.entries[2].name,'Третий');
 });
 

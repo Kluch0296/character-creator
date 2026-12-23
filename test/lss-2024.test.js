@@ -19,7 +19,9 @@ function exportOf(c) {
     background: page('background').options.find(o => o.value === c.background).label};
   return X.buildLssExport(c, labels, stats, {...extras, labels: R.LABELS, edition: '2024'});
 }
-const read = out => I.readLssFile(JSON.stringify(out), {edition: '2024'});
+// As a site that keeps only its own fields would hand the sheet back: without the creator's mark the import reads the text.
+const textOnly = wrapper => { const d = JSON.parse(wrapper.data); delete d.creatorSnapshot; return {...wrapper, data: JSON.stringify(d)}; };
+const read = out => I.readLssFile(JSON.stringify([out].flat().map(w => typeof w.data === 'string' && w.data.startsWith('{') ? textOnly(w) : w)), {edition: '2024'});
 // The sheet as a downloaded file has it: a wrapper with `data` as a string.
 const sheetOf = out => structuredClone(out[0]);
 const edit = (sheet, change) => { const d = JSON.parse(sheet.data); change(d, sheet); sheet.data = JSON.stringify(d); return sheet; };
@@ -64,11 +66,13 @@ test('2024 LSS export of levels 1-3: no 2014 card ids, every spell in the text, 
   }
 });
 
-test('2024 LSS: a level-3 sheet is refused, a level-2 one is accepted', () => {
+test('2024 LSS: sheets of levels up to the engine limit are accepted, a higher one is refused', () => {
   for (const [name, spec] of Object.entries(HEROES)) {
     const [, two, three] = levels(spec);
     assert.equal(read(exportOf(two)).entries[0].support.ok, true, name);
-    const support = read(exportOf(three)).entries[0].support;
+    assert.equal(read(exportOf(three)).entries[0].support.ok, true, name);
+    const higher = edit(sheetOf(exportOf(three)), d => { d.info.level.value = L.maxLevel + 1; delete d.info.charClass; });
+    const support = read(higher).entries[0].support;
     assert.equal(support.ok, false, name);
     assert.equal(support.code, 'level_unsupported', name);
   }
@@ -77,7 +81,7 @@ test('2024 LSS: a level-3 sheet is refused, a level-2 one is accepted', () => {
 /* The import as the interface runs it (startLssImport), then what the player completes in the wizard: unanswered level-1
    choices are taken from the hero the sheet was made from. */
 function importHero(sheet, source) {
-  const {entries, errors} = I.readLssFile(JSON.stringify(sheet), {edition: '2024'});
+  const {entries, errors} = read(sheet);
   assert.deepEqual(errors, []);
   assert.equal(entries[0].support.ok, true, entries[0].support.message);
   const {character, report} = I.recognize(entries[0], deps);
@@ -177,7 +181,7 @@ for (const [name, spec] of Object.entries(HEROES)) test(`2024 LSS cycle (${name}
   assertUserData(merged3, gen3, `${name} second cycle`);
   assert.equal(data(merged3).info.level.value, 3);
   assert.equal(data(merged3).vitality['hp-dice-current'].value, 3);
-  assert.equal(read(merged3).entries[0].support.code, 'level_unsupported');
+  assert.equal(read(merged3).entries[0].support.ok, true);
 });
 
 test('2024 LSS: a sheet the file marks as edition 2014 is read as 2024, with a warning only', () => {
@@ -362,7 +366,7 @@ test('SPELL_IDS_2024 covers exactly the SRD 2024 spells of circles 0-2 from the 
   assert.equal(Object.keys(ID).length, 141);
   const old = new Set(Object.values(X.SPELL_IDS));
   assert.ok(Object.values(ID).every(id => !old.has(id)), 'the two catalogues share no id');
-  assert.deepEqual(Object.keys(S.SPELLS).filter(id => !ID[id]).sort(), ('arcane-vigor armor-of-agathys arms-of-hadar beast-sense blade-ward cloud-of-daggers compelled-duel cordon-of-arrows crown-of-madness friends '
+  assert.deepEqual(Object.keys(S.SPELLS).filter(id => S.SPELLS[id].level <= 2 && !ID[id]).sort(), ('arcane-vigor armor-of-agathys arms-of-hadar beast-sense blade-ward cloud-of-daggers compelled-duel cordon-of-arrows crown-of-madness friends '
     + 'hail-of-thorns mind-sliver summon-beast thorn-whip thunderclap thunderous-smite toll-the-dead witch-bolt word-of-radiance wrathful-smite').split(' '));
   assert.equal(X.spellCardIds('2014'), X.SPELL_IDS);
   assert.equal(X.spellCardIds('2024'), ID);
