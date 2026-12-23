@@ -1,4 +1,4 @@
-/* Levelling to character level 9 with multiclassing, D&D 5e 2024 (PHB 2024). Same public interface as levelup-rules.js. Pure functions.
+/* Levelling to character level 10 with multiclassing, D&D 5e 2024 (PHB 2024). Same public interface as levelup-rules.js. Pure functions.
    A state is level-1 class projections plus the effect of every ledger entry; class texts and choices come from classes-2024.js. */
 (function (root, factory) {
   const node = typeof module === 'object' && module.exports;
@@ -25,7 +25,7 @@
   const ENTRY = {barbarian: {armor: ['shield'], weapon: ['martial']}, bard: {armor: ['light']}, cleric: {armor: ['light', 'medium', 'shield']}, druid: {armor: ['light', 'shield']}, fighter: {armor: ['light', 'medium', 'shield'], weapon: ['martial']}, monk: {}, paladin: {armor: ['light', 'medium', 'shield'], weapon: ['martial']}, ranger: {armor: ['light', 'medium', 'shield'], weapon: ['martial']}, rogue: {armor: ['light'], tool: ['thieves_tools']}, sorcerer: {}, warlock: {armor: ['light']}, wizard: {}};
   const CASTER = {bard: 'full', cleric: 'full', druid: 'full', sorcerer: 'full', wizard: 'full', paladin: 'half', ranger: 'half', warlock: 'pact'};
   const THIRD = ['eldritch-knight', 'arcane-trickster'];
-  const MAX_LEVEL = 9;
+  const MAX_LEVEL = 10;
   // Every table below is indexed by class level - 1 (PACT and TIERS too) and goes up to class level 10.
   const FULL_PREPARED = [4, 5, 6, 7, 9, 10, 11, 12, 14, 15], HALF_PREPARED = [2, 3, 4, 5, 6, 6, 7, 7, 9, 9];
   const PREPARED = {bard: FULL_PREPARED, cleric: FULL_PREPARED, druid: FULL_PREPARED, wizard: FULL_PREPARED, sorcerer: [2, 4, 6, 7, 9, 10, 11, 12, 14, 15], warlock: [2, 3, 4, 5, 6, 7, 8, 9, 10, 10], paladin: HALF_PREPARED, ranger: HALF_PREPARED, third: [0, 0, 3, 4, 4, 4, 5, 6, 6, 7]};
@@ -41,6 +41,10 @@
   const ASI_MODES = {plus2: ['+2 к одной характеристике', 'Увеличение характеристик: одна растёт на 2, но не выше 20.'], plus1x2: ['+1 к двум характеристикам', 'Увеличение характеристик: две разные растут на 1, но не выше 20.'], feat: ['Другая черта', 'Общая черта, черта происхождения или боевого стиля, требования которой вы выполняете.']};
   // Feat choices are asked under feat_* ids; the origin feat ones are stored under the hero keys creation-2024.js understands.
   const MAGIC_PARTS = ['list', 'ability', 'cantrips', 'spell'];
+  // Magical Secrets (Bard 10): prepared spells and their replacements also come from these lists.
+  const SECRETS = ['bard', 'cleric', 'druid', 'wizard'];
+  // Class levels with one more cantrip.
+  const CANTRIP_GAINS = [4, 10];
   const LEARNERS = ['bard', 'sorcerer', 'warlock'], CANTRIP_SWAP = ['bard', 'cleric', 'druid', 'sorcerer', 'warlock', 'wizard'];
   const SAVANT = {abjurer: 'abj', diviner: 'div', evoker: 'evo', illusionist: 'ill'};
   const ATTACK_CANTRIPS = ['chill-touch', 'eldritch-blast', 'fire-bolt', 'poison-spray', 'produce-flame', 'ray-of-frost', 'shocking-grasp', 'sorcerous-burst', 'starry-wisp', 'thorn-whip', 'true-strike'];
@@ -257,7 +261,7 @@
 
     // Cantrips.
     const freeCantrips = spellList(list, 0).filter(id => !cs.cantrips.includes(id) && !others.includes(id) && !always.includes(id) && !cs.tome.includes(id) && !(type === 'third' && cls === 'rogue' && id === 'mage-hand'));
-    if (CANTRIP_SWAP.includes(cls) && level === 4) add('cantrip_new', 'Новый заговор класса', freeCantrips.filter(id => id !== choices.cantrip_add && !arr(choices.tome_cantrips).includes(id)), 1, 'spells');
+    if ((CANTRIP_SWAP.includes(cls) && CANTRIP_GAINS.includes(level)) || (type === 'third' && level === 10)) add('cantrip_new', 'Новый заговор класса', freeCantrips.filter(id => id !== choices.cantrip_add && !arr(choices.tome_cantrips).includes(id)), 1, 'spells');
     if ((CANTRIP_SWAP.includes(cls) || type === 'third') && cs.cantrips.length) {
       const bound = finalInvocations(cs, choices).filter(id => invocation(id)?.cantrip).map(tailOf);
       replacement('cantrip_remove', 'Замена заговора', cs.cantrips.filter(id => !bound.includes(id)), 'spells');
@@ -270,7 +274,8 @@
       if (level === 2) add('metamagic', 'Метамагия: два варианта', free.map(meta), 2);
       else {
         replacement('metamagic_remove', 'Замена метамагии', cs.metamagic.map(meta), 'class');
-        if (removed('metamagic_remove')) add('metamagic_add', 'Новый вариант метамагии', free.map(meta), 1);
+        if (removed('metamagic_remove')) add('metamagic_add', 'Новый вариант метамагии', free.filter(id => !arr(choices.metamagic).includes(id)).map(meta), 1);
+        if (level === 10) add('metamagic', 'Метамагия: ещё два варианта', free.filter(id => id !== choices.metamagic_add).map(meta), 2);
       }
     }
 
@@ -288,8 +293,9 @@
     } else if (type && type !== 'third' && !LEARNERS.includes(cls)) {
       add('prepared', 'Подготовленные заклинания', upTo(list, max).filter(id => !always.includes(id)), target, 'spells', cls === 'paladin' || cls === 'ranger' ? 'За долгий отдых можно заменить одно заклинание.' : undefined, current);
     } else if (type) {
-      const free = upTo(list, max).filter(id => !current.includes(id) && !always.includes(id));
-      add('learn', 'Новые подготовленные заклинания', free.filter(id => id !== choices.spell_add), target - current.length, 'spells');
+      const secrets = cls === 'bard' && level >= 10;
+      const free = uniq((secrets ? SECRETS : [list]).flatMap(name => upTo(name, max))).filter(id => !current.includes(id) && !always.includes(id));
+      add('learn', 'Новые подготовленные заклинания', free.filter(id => id !== choices.spell_add), target - current.length, 'spells', secrets ? 'Тайны магии: из списков барда, жреца, друида и волшебника.' : undefined);
       replacement('spell_remove', 'Замена подготовленного заклинания', current, 'spells');
       if (removed('spell_remove')) add('spell_add', 'Новое заклинание взамен', free.filter(id => !arr(choices.learn).includes(id)), 1, 'spells');
     }
@@ -551,7 +557,9 @@
     for (const [key, value] of Object.entries(state.lessons)) if (key.startsWith('proficiency:')) choices[key.slice(12)] = arr(value)[0];
     const parts = Object.entries(state.classStates).map(([cls, cs]) => {
       const primary = cls === c.class, source = NAMES[cls];
-      const x = C.classExtras(cls === 'fighter' && cs.style ? {...cs.character, creation_style: cs.style} : cs.character, {abilities, level: total});
+      // The class line lists every kind of weapon mastery of the class, the ones of levels 4 and 10 included.
+      const built = {...cs.character, ...(cs.mastery.length ? {creation_weapon_mastery: cs.mastery} : {}), ...(cls === 'fighter' && cs.style ? {creation_style: cs.style} : {})};
+      const x = C.classExtras(built, {abilities, level: total});
       const part = {cls, cs, source, features: x.features.filter(f => !f.name.startsWith('Воззвание: ')).map(f => ({...f, level: 1})), resources: x.resources.slice(), extraSpells: []};
       skillBonuses.push(...x.skillBonuses);
       grants.push(...x.fixedProficiencies);
