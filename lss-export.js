@@ -112,8 +112,8 @@
     'globe-of-invulnerability':'65d3c16cf3d820fa1add4529', 'wall-of-thorns':'65d3c173f3d820fa1add48d3',
     'wind-walk':'65d3c171f3d820fa1add47bb'
   };
-  // The same for the 255 SRD 2024 spells of circles 0-5 (circles 0-2 verified 2026-12-22, circles 3 to 5 — 2026-12-23). Ids of the two catalogues never coincide, and a sheet gets only the
-  // ids of its own edition. 37 spells of the 2024 Player's Handbook have no official card: they stay in the sheet text.
+  // The same for the 286 SRD 2024 spells of circles 0-6 (circles 0-2 verified 2026-12-22, circles 3 to 6 — 2026-12-23). Ids of the two catalogues never coincide, and a sheet gets only the
+  // ids of its own edition. 50 spells of the 2024 Player's Handbook have no official card: they stay in the sheet text.
   const SPELL_IDS_2024 = {
     'poison-spray':'698197b2a5dc6923c7028a63','true-strike':'698197b3a5dc6923c7028a7f','acid-splash':'698197b6a5dc6923c7028ae8',
     druidcraft:'698197baa5dc6923c7028b82',elementalism:'698197bca5dc6923c7028bcf','starry-wisp':'698197bfa5dc6923c7028c23',
@@ -214,7 +214,18 @@
     'contact-other-plane':'698197e4a5dc6923c7029101', 'wall-of-force':'698197e5a5dc6923c702912b',
     cloudkill:'698197e8a5dc6923c702917f', dream:'698197e8a5dc6923c702918d',
     scrying:'698197eda5dc6923c7029227', creation:'698197eda5dc6923c7029235',
-    telekinesis:'698197eda5dc6923c702923c', 'telepathic-bond':'69919ad844cae2c3e5342dd9'
+    telekinesis:'698197eda5dc6923c702923c', 'telepathic-bond':'69919ad844cae2c3e5342dd9',
+    'irresistible-dance':'698197b0a5dc6923c7028a2b',eyebite:'698197b8a5dc6923c7028b35','move-earth':'698197b9a5dc6923c7028b4a',
+    disintegrate:'698197b9a5dc6923c7028b51',contingency:'698197bda5dc6923c7028bd6',forbiddance:'698197bda5dc6923c7028bf2',
+    heal:'698197c0a5dc6923c7028c4d','true-seeing':'698197c1a5dc6923c7028c77','magic-jar':'698197c4a5dc6923c7028cc4',
+    'circle-of-death':'698197c4a5dc6923c7028cd9','mass-suggestion':'698197c8a5dc6923c7028d65','instant-summons':'698197c9a5dc6923c7028d81',
+    'freezing-sphere':'698197cba5dc6923c7028db9','guards-and-wards':'698197d2a5dc6923c7028eae','transport-via-plants':'698197d3a5dc6923c7028edf',
+    'heroes-feast':'698197d4a5dc6923c7028eed','planar-ally':'698197d5a5dc6923c7028f09','flesh-to-stone':'698197d5a5dc6923c7028f10',
+    harm:'698197d5a5dc6923c7028f1e','find-the-path':'698197d7a5dc6923c7028f48','conjure-fey':'698197dda5dc6923c7029013',
+    'programmed-illusion':'698197dea5dc6923c7029036','wind-walk':'698197dfa5dc6923c702906e','word-of-recall':'698197e7a5dc6923c7029163',
+    'create-undead':'698197e9a5dc6923c70291a9',sunbeam:'698197eaa5dc6923c70291c5','blade-barrier':'698197eba5dc6923c70291f6',
+    'wall-of-ice':'698197eba5dc6923c70291fd','globe-of-invulnerability':'698197eca5dc6923c7029219','wall-of-thorns':'698197eea5dc6923c7029251',
+    'chain-lightning':'698197f3a5dc6923c70292eb'
   };
   const spellCardIds = edition => String(edition) === '2024' ? SPELL_IDS_2024 : SPELL_IDS;
   const field = (name, value = '') => ({name,value:value ?? ''});

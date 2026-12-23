@@ -1,4 +1,4 @@
-/* Levelling to character level 10 with multiclassing, D&D 5e 2024 (PHB 2024). Same public interface as levelup-rules.js. Pure functions.
+/* Levelling to character level 11 with multiclassing, D&D 5e 2024 (PHB 2024). Same public interface as levelup-rules.js. Pure functions.
    A state is level-1 class projections plus the effect of every ledger entry; class texts and choices come from classes-2024.js. */
 (function (root, factory) {
   const node = typeof module === 'object' && module.exports;
@@ -25,15 +25,18 @@
   const ENTRY = {barbarian: {armor: ['shield'], weapon: ['martial']}, bard: {armor: ['light']}, cleric: {armor: ['light', 'medium', 'shield']}, druid: {armor: ['light', 'shield']}, fighter: {armor: ['light', 'medium', 'shield'], weapon: ['martial']}, monk: {}, paladin: {armor: ['light', 'medium', 'shield'], weapon: ['martial']}, ranger: {armor: ['light', 'medium', 'shield'], weapon: ['martial']}, rogue: {armor: ['light'], tool: ['thieves_tools']}, sorcerer: {}, warlock: {armor: ['light']}, wizard: {}};
   const CASTER = {bard: 'full', cleric: 'full', druid: 'full', sorcerer: 'full', wizard: 'full', paladin: 'half', ranger: 'half', warlock: 'pact'};
   const THIRD = ['eldritch-knight', 'arcane-trickster'];
-  const MAX_LEVEL = 10;
-  // Every table below is indexed by class level - 1 (PACT and TIERS too) and goes up to class level 10.
-  const FULL_PREPARED = [4, 5, 6, 7, 9, 10, 11, 12, 14, 15], HALF_PREPARED = [2, 3, 4, 5, 6, 6, 7, 7, 9, 9];
-  const PREPARED = {bard: FULL_PREPARED, cleric: FULL_PREPARED, druid: FULL_PREPARED, wizard: FULL_PREPARED, sorcerer: [2, 4, 6, 7, 9, 10, 11, 12, 14, 15], warlock: [2, 3, 4, 5, 6, 7, 8, 9, 10, 10], paladin: HALF_PREPARED, ranger: HALF_PREPARED, third: [0, 0, 3, 4, 4, 4, 5, 6, 6, 7]};
-  const TIERS = {full: [{1: 2}, {1: 3}, {1: 4, 2: 2}, {1: 4, 2: 3}, {1: 4, 2: 3, 3: 2}, {1: 4, 2: 3, 3: 3}, {1: 4, 2: 3, 3: 3, 4: 1}, {1: 4, 2: 3, 3: 3, 4: 2}, {1: 4, 2: 3, 3: 3, 4: 3, 5: 1}, {1: 4, 2: 3, 3: 3, 4: 3, 5: 2}],
-    half: [{1: 2}, {1: 2}, {1: 3}, {1: 3}, {1: 4, 2: 2}, {1: 4, 2: 2}, {1: 4, 2: 3}, {1: 4, 2: 3}, {1: 4, 2: 3, 3: 2}, {1: 4, 2: 3, 3: 2}], third: [{}, {}, {1: 2}, {1: 3}, {1: 3}, {1: 3}, {1: 4, 2: 2}, {1: 4, 2: 2}, {1: 4, 2: 2}, {1: 4, 2: 3}]};
-  const PACT = [{level: 1, count: 1}, {level: 1, count: 2}, {level: 2, count: 2}, {level: 2, count: 2}, {level: 3, count: 2}, {level: 3, count: 2}, {level: 4, count: 2}, {level: 4, count: 2}, {level: 5, count: 2}, {level: 5, count: 2}];
+  const MAX_LEVEL = 11;
+  // Every table below is indexed by class level - 1 (PACT and TIERS too) and goes up to class level 20.
+  const FULL_PREPARED = [4, 5, 6, 7, 9, 10, 11, 12, 14, 15, 16, 16, 17, 17, 18, 18, 19, 20, 21, 22], HALF_PREPARED = [2, 3, 4, 5, 6, 6, 7, 7, 9, 9, 10, 10, 11, 11, 12, 12, 14, 14, 15, 15];
+  const PREPARED = {bard: FULL_PREPARED, cleric: FULL_PREPARED, druid: FULL_PREPARED, wizard: [4, 5, 6, 7, 9, 10, 11, 12, 14, 15, 16, 16, 17, 18, 19, 21, 22, 23, 24, 25], sorcerer: [2, 4, 6, 7, 9, 10, 11, 12, 14, 15, 16, 16, 17, 17, 18, 18, 19, 20, 21, 22],
+    warlock: [2, 3, 4, 5, 6, 7, 8, 9, 10, 10, 11, 11, 12, 12, 13, 13, 14, 14, 15, 15], paladin: HALF_PREPARED, ranger: HALF_PREPARED, third: [0, 0, 3, 4, 4, 4, 5, 6, 6, 7, 8, 8, 9, 10, 10, 11, 11, 11, 12, 13]};
+  // Slot rows as strings of counts by circle; a run repeats one row for several levels.
+  const rows = text => text.split(' ').flatMap(item => { const [counts, times = 1] = item.split('*'); return Array(Number(times)).fill(counts); }).map(counts => Object.fromEntries([...counts].map((count, index) => [index + 1, Number(count)])));
+  const TIERS = {full: rows('2 3 42 43 432 433 4331 4332 43331 43332 433321*2 4333211*2 43332111*2 433321111 433331111 433332111 433332211'),
+    half: rows('2*2 3*2 42*2 43*2 432*2 433*2 4331*2 4332*2 43331*2 43332*2'), third: [{}, {}, ...rows('2 3*3 42*3 43*3 432*3 433*3 4331*2')]};
+  const PACT = Array.from({length: 20}, (_, i) => ({level: Math.min(5, Math.ceil((i + 1) / 2)), count: i >= 16 ? 4 : i >= 10 ? 3 : i ? 2 : 1}));
   // Class levels that bring an Ability Score Improvement, one more kind of weapon mastery, new invocations or a school savant spell.
-  const ASI_LEVELS = {default: [4, 8], fighter: [4, 6, 8], rogue: [4, 8, 10]}, MASTERY_LEVELS = {barbarian: [4, 10], fighter: [4, 10]}, INVOCATION_GAINS = {2: 2, 5: 2, 7: 1, 9: 1}, SAVANT_LEVELS = [3, 5, 7, 9];
+  const ASI_LEVELS = {default: [4, 8], fighter: [4, 6, 8], rogue: [4, 8, 10]}, MASTERY_LEVELS = {barbarian: [4, 10], fighter: [4, 10, 16]}, INVOCATION_GAINS = {2: 2, 5: 2, 7: 1, 9: 1, 12: 1, 15: 1, 18: 1}, SAVANT_LEVELS = [3, 5, 7, 9, 11, 13, 15, 17];
   const asiAt = (cls, level) => (ASI_LEVELS[cls] || ASI_LEVELS.default).includes(level);
   // A repeatable general feat may be taken again; its other feats cannot.
   const REPEATABLE_FEATS = ['elemental-adept'];
@@ -148,7 +151,7 @@
     const pb = R.proficiencyBonus(total), m = id => mod(env.abilities[id]);
     return {level, total, sub, pb, mod: m, dc: id => 8 + pb + m(id), signed, min1: n => Math.max(1, n), plural: (n, forms) => R.ruPlural(n, forms), ONE_SHORT,
       equipment: {armor: null, shield: false}, skills: held.skills || [], expertise: held.expertise || [], tools: held.tools || [], languages: held.languages || [],
-      pick: id => uniq([...arr(own(picks, id))]), label, choose() {}, replace() {}, had: () => [], chosen: () => [], removed: () => null, styleOptions: () => [], saves: held.savingThrows || [],
+      pick: id => uniq([...arr(own(picks, id))]), label, choose() {}, replace() {}, had: () => [], chosen: () => [], removed: () => null, styleOptions: () => [], circle: id => own(SPELLS, id)?.level, saves: held.savingThrows || [],
       maneuverOptions: () => Object.entries(OPTIONS.MANEUVERS).map(([value, item]) => ({value, label: item.label, description: item.description})), maneuver: id => own(OPTIONS.MANEUVERS, id), spellOptions: () => [],
       list: kind => ({skill: () => Object.keys(R.SKILLS), tool: () => Object.keys(R.TOOLS), language: () => [...R.STANDARD_LANGUAGES, ...R.RARE_LANGUAGES].filter(id => id !== 'druidic' && id !== 'thieves_cant'), artisan: () => [...R.ARTISAN_TOOLS], instrument: () => [...R.INSTRUMENTS], standardLanguage: () => [...R.STANDARD_LANGUAGES], classSkill: () => [...R.CLASSES[cls].choices[0].options]})[kind]?.() || [],
       ...extra};
@@ -170,10 +173,10 @@
     return granted(envOf(c, {abilities: c.abilities || {}}), c.class, cs?.level || 1, cs?.subclass, cs?.picks || {}, state?.level || 1);
   }
   const casterType = (cls, level, sub) => own(CASTER, cls) || (level >= 3 && THIRD.includes(sub) ? 'third' : null);
-  // The spell data ends at circle 5.
-  const maxSpellLevel = (type, level) => type === 'full' || type === 'pact' ? Math.min(5, Math.ceil(level / 2)) : type === 'half' && level >= 9 ? 3 : (type === 'half' && level >= 5) || (type === 'third' && level >= 7) ? 2 : 1;
+  // The spell data ends at circle 6. Pact slots end at circle 5: higher Warlock spells come from Mystic Arcanum.
+  const maxSpellLevel = (type, level) => type === 'full' ? Math.min(6, Math.ceil(level / 2)) : type === 'pact' ? Math.min(5, Math.ceil(level / 2)) : type === 'half' ? (level >= 17 ? 5 : level >= 13 ? 4 : level >= 9 ? 3 : level >= 5 ? 2 : 1) : level >= 19 ? 4 : level >= 13 ? 3 : level >= 7 ? 2 : 1;
   // A replacement of an earlier pick of a class feature (Magical Discoveries, manoeuvres) rewrites the list of picks.
-  const REPLACED_PICKS = {lore_discoveries: ['lore_remove', 'lore_add'], maneuvers: ['maneuver_remove', 'maneuver_add']};
+  const REPLACED_PICKS = {lore_discoveries: ['lore_remove', 'lore_add'], maneuvers: ['maneuver_remove', 'maneuver_add'], arcanum: ['arcanum_remove', 'arcanum_add']};
   const replacePicks = (picks, ch) => { for (const [key, [remove, add]] of Object.entries(REPLACED_PICKS)) if (ch[remove] && ch[remove] !== 'none' && picks[key]) picks[key] = uniq(swap(picks[key], arr(ch[remove])[0], ch[add])); return picks; };
 
   // --- Choices -------------------------------------------------------------------------------------------------
@@ -275,7 +278,7 @@
       else {
         replacement('metamagic_remove', 'Замена метамагии', cs.metamagic.map(meta), 'class');
         if (removed('metamagic_remove')) add('metamagic_add', 'Новый вариант метамагии', free.filter(id => !arr(choices.metamagic).includes(id)).map(meta), 1);
-        if (level === 10) add('metamagic', 'Метамагия: ещё два варианта', free.filter(id => id !== choices.metamagic_add).map(meta), 2);
+        if (level === 10 || level === 17) add('metamagic', 'Метамагия: ещё два варианта', free.filter(id => id !== choices.metamagic_add).map(meta), 2);
       }
     }
 
@@ -309,7 +312,7 @@
     // Choices of the class and subclass themselves.
     const k = helpers(env, cls, level, total, sub, picks, prof, {equipment: equipmentOf(env),
       // Spells of several lists, cantrips up to circle `max`, that the hero does not have yet.
-      spellOptions: (lists, max) => { const taken = preparedAlready(env, state); return uniq(lists.flatMap(list => Array.from({length: max + 1}, (_, i) => spellList(list, i)).flat())).filter(id => !taken.includes(id)); }, choose: (id, title, options, count = 1, extra = {}) => add(id, title, options, count, extra.section || 'class', extra.description),
+      spellOptions: (lists, max, min = 0) => { const taken = preparedAlready(env, state); return uniq(lists.flatMap(list => Array.from({length: max + 1 - min}, (_, i) => spellList(list, min + i)).flat())).filter(id => !taken.includes(id)); }, choose: (id, title, options, count = 1, extra = {}) => add(id, title, options, count, extra.section || 'class', extra.description),
       replace: (id, title, options, section) => replacement(id, title, options, section), removed, had: id => arr(own(cs.picks, id)), chosen: id => arr(choices[id]).filter(value => value !== 'none'),
       styleOptions: () => Object.keys(C.STYLES).filter(id => !styles.includes(id)).map(styleOption)});
     classData.choices?.(k);
@@ -546,7 +549,7 @@
     const features = e.features.map(f => ({...f, source: 'PH24', level: 1})), resources = e.resources.slice(), spells = e.spells.slice();
     const slots = e.proficiencySlots.slice(), grants = [], choices = {}, expertise = [], acFormulas = [], unarmed = [], rows = [], weaponNotes = [], skillBonuses = e.skillBonuses.slice();
     const bonus = {hpFlat: 0, speedBonus: 0, unarmoredSpeedBonus: 0, initiativeBonus: 0, darkvisionBonus: 0, climbSpeed: false, swimSpeed: false, jackOfAllTrades: false, charismaCheckBonus: 0, saveBonus: 0};
-    let attacksPerAction = 1, martialDie = 6;
+    let attacksPerAction = 1, monkDie = 6;
     const cantripBonuses = [], saves = [], feats = state.levelFeats, hasFeat = id => feats.some(f => f.id === id);
     for (const feat of feats) {
       if (feat.skill) grants.push({type: 'skill', id: feat.skill, source: 'Черта'});
@@ -591,7 +594,7 @@
           spell: (id, info = {}) => part.extraSpells.push({id, ...info}), acFormula: (title, list, info = {}) => acFormulas.push({label: title, abilities: list, shield: info.shield !== false}),
           hp: n => { bonus.hpFlat += n; }, speed: n => { bonus.speedBonus += n; }, unarmoredSpeed: n => { bonus.unarmoredSpeedBonus += n; }, initiative: n => { bonus.initiativeBonus += n; }, darkvision: n => { bonus.darkvisionBonus += n; },
           climb: () => { bonus.climbSpeed = true; }, swim: () => { bonus.swimSpeed = true; }, saveBonus: n => { bonus.saveBonus += n; }, jack: () => { bonus.jackOfAllTrades = true; }, charismaCheck: n => { bonus.charismaCheckBonus += n; },
-          extraAttack: at5 => { attacksPerAction = 2; feature('Дополнительная атака', 'Действием «Атака» вы атакуете дважды.', at5); },
+          extraAttack: (at, count = 2) => { attacksPerAction = Math.max(attacksPerAction, count); feature('Дополнительная атака', `Действием «Атака» вы атакуете ${count === 3 ? 'трижды' : 'дважды'}.`, at); },
           save: id => saves.push(id), cantripBonus: value => cantripBonuses.push({cls, value}),
           unarmed: info => unarmed.push(info), attack: info => rows.push(info), weaponNote: (filter, text) => weaponNotes.push({filter, text}),
           // Option labels of the class's own choices are needed by k.label.
@@ -601,7 +604,7 @@
       }
       if (cs.style && cls !== 'fighter') feature(`Боевой стиль: ${style(cs.style).label}`, style(cs.style).description, 2);
       if (cs.extraStyle) feature(`Боевой стиль: ${style(cs.extraStyle).label}`, style(cs.extraStyle).description, 7);
-      if (cls === 'monk' && level >= 5) martialDie = 8;
+      if (cls === 'monk') monkDie = data.martialDie(level);
       for (const id of cs.invocations) {
         const item = invocation(id);
         if (!item) continue;
@@ -695,7 +698,7 @@
     const bound = id => invocations.filter(value => headOf(value) === id && tailOf(value)).map(tailOf);
     const prof = R.resolveProficiencies(c, e);
     e.attacks = C.buildAttacks({abilities, proficiencyBonus: pb, equipment: e.equipment, armor, shield, weapons: prof.weapons, styles: uniq(styles), mastered,
-      martialArts: !!state.classStates.monk, martialDie, level: total, feats: C.originFeats(hero).map(feat => feat.id), pactWeapon: invocations.includes('pact-of-the-blade') ? warlock.pact : null,
+      martialArts: !!state.classStates.monk, martialDie: monkDie, level: total, feats: C.originFeats(hero).map(feat => feat.id), pactWeapon: invocations.includes('pact-of-the-blade') ? warlock.pact : null,
       spells: e.spells.filter(s => s.ability).map(({id, label: title, ability}) => ({id, label: title, ability})), unarmed, boundCantrips: {agonizing: bound('agonizing-blast'), repelling: bound('repelling-blast'), spear: bound('eldritch-spear')}, warlockLevel: warlock?.level, distinct: true});
     // Potent Spellcasting: the Wisdom modifier joins the damage of the cantrips the class itself gives.
     for (const {cls, value} of cantripBonuses) {
@@ -706,7 +709,7 @@
       const value = m(info.ability);
       e.attacks.push({group: 'natural', properties: [], notes: [], ...info, proficient: true, attackBonus: pb + value, damageBonus: value, damage: `${info.damage}${signed(value)}`});
     }
-    if (attacksPerAction > 1) weaponNotes.push({filter: row => row.group !== 'spell', text: 'Дополнительная атака: две атаки действием «Атака».'});
+    if (attacksPerAction > 1) weaponNotes.push({filter: row => row.group !== 'spell', text: `Дополнительная атака: ${attacksPerAction === 3 ? 'три' : 'две'} атаки действием «Атака».`});
     else if (invocations.includes('thirsting-blade')) weaponNotes.push({filter: row => String(row.id).startsWith('pact-'), text: 'Жаждущий клинок: две атаки этим оружием действием «Атака».'});
     if (hasFeat('great-weapon-master')) weaponNotes.push({filter: row => (row.properties || []).includes('heavy'), text: `Мастер тяжёлого оружия: в действии «Атака» ещё +${pb} урона.`});
     for (const {filter, text} of weaponNotes) for (const row of e.attacks) if (filter(row)) row.notes = uniq([...(row.notes || []), text]);

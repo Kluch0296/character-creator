@@ -86,13 +86,6 @@ const ALWAYS10 = {abjurer: 'counterspell dispel-magic', 'great-old-one': 'hex'};
 const NEXT = {barbarian: 'strength', bard: 'charisma', cleric: 'wisdom', druid: 'wisdom', fighter: 'strength', monk: 'dexterity', paladin: 'charisma', ranger: 'wisdom', rogue: 'dexterity', sorcerer: 'charisma', warlock: 'charisma', wizard: 'intelligence'};
 const at9 = (cls, sub) => solo(cls, 9, {sub, picks: {[`${cls} 4`]: asi('constitution'), 'fighter 6': asi('dexterity'), [`${cls} 8`]: asi(NEXT[cls])}});
 
-test('2024 level 10 is the limit', () => {
-  assert.equal(L.maxLevel, 10);
-  const c = levelUp(solo('wizard', 9, {sub: 'evoker'}));
-  assert.equal(c.level, 10);
-  assert.throws(() => L.begin(c, context(c)));
-});
-
 for (const [cls, list] of Object.entries(SUBCLASSES)) test(`2024 ${cls}: every subclass at level 10`, () => {
   assert.equal(list.length, Object.keys(CLASSES[cls].subclasses).length);
   for (const [sub] of list) {

@@ -10,7 +10,7 @@ test('monk, fighter, cleric, paladin, artificer, psionic dice and dragonborn bre
  assert.match(extras(monk).attacks.find(a=>a.id==='unarmed').damage,/^1d8/);assert.equal(resources(monk).ki,11);
  assert.match(extras(at('monk','sun-soul',11)).attacks.find(a=>a.id==='radiant-sun-bolt').damage,/^1d8/);
  const paladin=at('paladin','devotion',11);
- assert.ok(extras(paladin).attacks.filter(a=>a.group==='simple'||a.group==='martial').filter(a=>!a.properties?.includes('ranged')&&!a.id.endsWith('-thrown')).every(a=>a.notes.some(n=>n.startsWith('Улучшенная божественная кара'))));
+ assert.ok(extras(paladin).attacks.filter(a=>a.group==='simple'||a.group==='martial').filter(a=>!a.properties?.includes('ranged')).every(a=>a.notes.some(n=>n.startsWith('Улучшенная божественная кара'))));
  assert.ok(!extras(at('paladin','devotion',10)).attacks.some(a=>a.notes?.some(n=>n.startsWith('Улучшенная'))));
  assert.equal(resources(at('artificer','alchemist',11))['spell-storing-item'],Math.max(2,2*stats(at('artificer','alchemist',11)).modifiers.intelligence));
  assert.ok(extras(at('rogue','soulknife',11)).resources.some(r=>r.name==='Псионические кости (к10)'));
@@ -34,4 +34,18 @@ test('the acid spit of a simic hybrid grows with the total level',()=>{
  const simic=to=>at('fighter','champion',to,{5:{simic_enhancement:'acid'}},{race:'simic-hybrid',race_sub:undefined});
  const text=c=>extras(c).features.find(f=>f.name==='Животное улучшение 5-го уровня').description;
  assert.match(text(simic(10)),/2к10/);assert.match(text(simic(11)),/3к10/);
+});
+
+test('a fey wanderer who already knew Summon Fey gets that known-spell place back',()=>{
+ const known=c=>state(c).known;
+ const learned=advance(at('ranger','fey-wanderer',8),'fey-wanderer',{learn:['summon-fey']}),ten=advance(learned,'fey-wanderer');
+ assert.ok(known(ten).includes('summon-fey'));assert.equal(group(ten,'learn').count,2);
+ assert.ok(!group(ten,'spell_remove').options.some(o=>o.value==='summon-fey'));
+ const eleven=advance(ten,'fey-wanderer');clean(eleven);
+ assert.equal(known(eleven).length,7);assert.ok(!known(eleven).includes('summon-fey'));
+ assert.equal(extras(eleven).spells.filter(s=>s.id==='summon-fey').length,1);
+});
+
+test('slot recovery never offers a slot of circle 6',()=>{
+ for(const [cls,sub,name] of [['wizard','evocation','Магическое восстановление'],['druid','land','Естественное восстановление']])assert.match(feature(at(cls,sub,11),name).description,/не выше 5-го круга/);
 });
