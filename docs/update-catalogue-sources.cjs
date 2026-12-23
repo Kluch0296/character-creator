@@ -70,13 +70,13 @@ async function collect(revision,fetcher){
   function include(x){if(!x||selected.has(x))return;selected.add(x);if(x._copy)include(subclasses.find(y=>y.name===x._copy.name&&y.source===x._copy.source));}
   for(const x of subclasses)if(sources.includes(x.source)&&x.edition!=='one')include(x);
   upstream[name]={subclass:subclasses.filter(x=>selected.has(x)).map(projectSubclass),
-   classFeature:(data.classFeature||[]).filter(x=>x.level<=3&&sources.includes(x.source)&&x.classSource===(cls==='artificer'?'TCE':'PHB')&&!x.isClassFeatureVariant).map(x=>pick(x,['name','source','level','classSource','subclassShortName'])),
-   subclassFeature:(data.subclassFeature||[]).filter(x=>x.level<=3&&sources.includes(x.source)&&x.classSource===(cls==='artificer'?'TCE':'PHB')&&!x.isClassFeatureVariant).map(x=>pick(x,['name','source','level','classSource','subclassShortName']))};
+   classFeature:(data.classFeature||[]).filter(x=>x.level<=5&&sources.includes(x.source)&&x.classSource===(cls==='artificer'?'TCE':'PHB')&&!x.isClassFeatureVariant).map(x=>pick(x,['name','source','level','classSource','subclassShortName'])),
+   subclassFeature:(data.subclassFeature||[]).filter(x=>x.level<=5&&sources.includes(x.source)&&x.classSource===(cls==='artificer'?'TCE':'PHB')&&!x.isClassFeatureVariant).map(x=>pick(x,['name','source','level','classSource','subclassShortName']))};
  }
  const lookup=await get('generated/gendata-spell-source-lookup.json'),spellIndex=await get('spells/index.json'),projectedLookup={};
  upstream['spells/index.json']=Object.fromEntries(Object.entries(spellIndex).filter(([source])=>sources.includes(source)));
  for(const file of Object.values(upstream['spells/index.json'])){
-  const name='spells/'+file,data=await get(name),spells=(data.spell||[]).filter(x=>x.level<=2);
+  const name='spells/'+file,data=await get(name),spells=(data.spell||[]).filter(x=>x.level<=3);
   upstream[name]={spell:spells.map(projectSpell)};
   for(const spell of spells){const source=spell.source.toLowerCase(),name=spell.name.toLowerCase();projectedLookup[source]??={};projectedLookup[source][name]=projectLookup(lookup[source]?.[name]||{});}
  }
