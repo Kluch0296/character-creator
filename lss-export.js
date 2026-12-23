@@ -182,15 +182,21 @@
   // A 2014 feat may raise a fixed ability: it has no feat_ability answer.
   function increaseLines(character, edition, abilities) {
     let start = null;
+    const taken = {}, written = {};
     return list(character.advancement?.entries).flatMap(({choices}) => {
       const feat = choices?.asi_mode === 'feat';
       const fixed = feat && edition === '2014' ? lazy('CreationOptions','./creation-options.js').FEATS[list([choices.feat].flat())[0]]?.fixed : null;
       const nominal = choices?.asi_mode === 'plus2' ? 2 : 1;
       const raised = list([fixed || choices?.[feat ? 'feat_ability' : 'asi_ability']].flat()).filter(id => ABILITY_NAMES[id]).map(id => {
-        const amount = abilities[id] < 20 ? nominal : Math.min(nominal, 20 - (start ||= creationScores(character, edition))[id]);
+        // Below 20 nothing was cut off; at 20 the increases are counted from the creation score in the order they were taken.
+        const amount = abilities[id] < 20 ? nominal : Math.min(nominal, 20 - (start ||= creationScores(character, edition))[id] - (taken[id] || 0));
+        if (amount > 0) taken[id] = (taken[id] || 0) + amount;
         return amount > 0 ? `${ABILITY_NAMES[id]} +${amount}` : null;
       }).filter(Boolean);
-      return raised.length ? [`${feat ? 'Прибавка черты за уровень' : 'Увеличение характеристик'}: ${raised.join(', ')}.`] : [];
+      if (!raised.length) return [];
+      // Equal lines would be merged into one in the text of the sheet.
+      const line = `${feat ? 'Прибавка черты за уровень' : 'Увеличение характеристик'}: ${raised.join(', ')}.`, n = written[line] = (written[line] || 0) + 1;
+      return [n > 1 ? `${line} Получено повторно (${n}).` : line];
     });
   }
   /** Native LSS v2 export. Inputs are deliberately separate to prevent base scores replacing final scores. */
