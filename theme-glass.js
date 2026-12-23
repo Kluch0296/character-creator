@@ -31,9 +31,9 @@
     }
     const full = picture('hero-window__full', FRAME);
     stage.appendChild(full);
-    const figure = picture('hero-window__figure', 'img/glass-unknown.png');
-    figure.width = 360;
-    figure.height = 480;
+    const figure = picture('hero-window__figure', 'img/glass-tall-unknown.png');
+    figure.width = 330;
+    figure.height = 1290;
     stage.appendChild(figure);
     const labels = new Map();
     for (const [step, name] of Object.entries(MEDALLIONS)) {
@@ -73,13 +73,9 @@
     const whole = complete && lit.has('class');
     toggleClass(view.full, 'is-lit', whole);
     toggleClass(view.full, 'is-new', whole && !litBefore.has('whole'));
-    const source = state.classImage ? Themes.image('class', state.classId, state.classImage) : 'img/glass-unknown.png';
-    if (view.figure.getAttribute('src') !== source) {
-      view.figure.setAttribute('src', source);
-      // The arch is far narrower than the picture: the whole picture is shown across it, and the rest of the light is
-      // glazed with its backdrop (the top left corner, which holds no figure), separated by lead lines.
-      view.figure.style.backgroundImage = `var(--figure-leads), linear-gradient(var(--figure-shade), var(--figure-shade)), url("${source}")`;
-    }
+    // The arch is far narrower than a card, so every class has a separate tall picture (330×1290) made for it.
+    const source = state.classImage ? state.classImage.replace(/^img\/(glass-)?/, 'img/glass-tall-') : 'img/glass-tall-unknown.png';
+    if (view.figure.getAttribute('src') !== source) view.figure.setAttribute('src', source);
     toggleClass(view.figure, 'is-lit', lit.has('class'));
     toggleClass(view.figure, 'is-new', lit.has('class') && !litBefore.has('class'));
     view.caption.textContent = state.caption || 'Класс ещё не выбран';

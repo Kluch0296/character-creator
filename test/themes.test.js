@@ -72,3 +72,13 @@ test('themes: the shared stylesheet keeps its colours in variables', () => {
   const rules = read('style.css').replace(/\r/g, '').replace(/:root \{[^}]*\}/, '').replace(/@media print \{[\s\S]*?\n\}/g, '');
   assert.deepEqual(rules.match(/#[0-9a-fA-F]{3,8}\b|rgba?\(/g), null);
 });
+
+test('every class has a tall picture for the hero window', () => {
+  for (const file of ['config.json', 'config-2024.json']) {
+    const page = JSON.parse(fs.readFileSync(path.join(root, file), 'utf8')).pages.find(item => item.id === 'class');
+    const images = [...new Set(JSON.stringify(page).match(/img\/[a-z-]+\.png/g))];
+    assert.ok(images.length >= 12);
+    for (const image of images) assert.ok(fs.existsSync(path.join(root, image.replace('img/', 'img/glass-tall-'))), image);
+  }
+  assert.ok(fs.existsSync(path.join(root, 'img/glass-tall-unknown.png')));
+});
