@@ -1849,6 +1849,24 @@
     const taken = state.levelFeats || [];
     const proficiencies = context.proficiencies || {};
     const set = new Set();
+    /* Feat lines of the levels, each with its own details. Taken feats use theirs up (the closest one of the same name), then
+       the line that names the class level being restored comes first, then lines without a level. */
+    const classLevel = (state.classStates[p.classId]?.level || 0) + 1;
+    const featRows = unique(lines.filter(line => /^Черта: [^:]{1,60}:/.test(line) && !/\((?:Предыстория|Человек|уроки древних)\)/i.test(line)))
+      .map(line => ({line, name: /^Черта: ([^:]{1,60}):/.exec(line)[1], level: Number(/\((\d{1,2})-й уровень\)/.exec(line)?.[1]) || 0}))
+      .filter(row => values(restore.levelFeats).includes(row.name));
+    const detail = (line, pattern) => [...line.matchAll(pattern)].pop()?.[1];
+    const ABILITY_LINE = /(Сила|Ловкость|Телосложение|Интеллект|Мудрость|Харизма) \+1\./g;
+    const abilityOf = line => Object.keys(ABILITY_NAMES_2024).find(id => ABILITY_NAMES_2024[id] === detail(line, ABILITY_LINE));
+    for (const feat of taken) {
+      const fit = row => (row.level === feat.level ? 2 : 0) + (abilityOf(row.line) === feat.ability ? 4 : 0) + (!feat.element || row.line.includes('урон: ' + L.label(feat.element).toLowerCase()) ? 1 : 0);
+      const same = featRows.filter(row => row.name === L.label(feat.id));
+      if (same.length) featRows.splice(featRows.indexOf(same.reduce((best, row) => fit(row) > fit(best) ? row : best)), 1);
+    }
+    featRows.sort((a, b) => (a.level === classLevel ? 0 : a.level ? 2 : 1) - (b.level === classLevel ? 0 : b.level ? 2 : 1));
+    const chosenRow = () => featRows.find(row => row.name === L.label(values(p.choices.feat)[0]))?.line || '';
+    // A fighting style taken instead of an Ability Score Improvement has a style line, not a feat line.
+    const styleLines = options => namedOptions(lines, ['Боевой стиль'], options);
     const spellCandidates = (name, options) => {
       const lineIds = test => unique(sheetSpells.filter(s => options.has(s.id) && test(s)).map(s => s.id));
       const fromClass = s => (s.cat === 'class' && (!multiclass || s.source === classLabel)) || (s.cat === null && !species.has(s.id));
@@ -1856,6 +1874,12 @@
         const marked = lineIds(s => fromClass(s) && s.status === 'подготовлено');
         return marked.length ? marked : lineIds(s => fromClass(s) && s.status !== 'книга заклинаний');
       }
+      if (name === 'feat_spell' || name === 'feat_rituals') {
+        const feat = normalizeLabel('Черта: ' + L.label(values(p.choices.feat)[0]));
+        return lineIds(s => normalizeLabel(s.source) === feat);
+      }
+      // Magic Initiate taken at a level: the sheet lists the spells of each such feat together, in the order they were taken.
+      if (name === 'feat_magic_cantrips' || name === 'feat_magic_spell') return lineIds(s => s.cat === 'feat' && !featHeld.has(s.id)).slice(0, name.endsWith('spell') ? 1 : 2);
       if (name === 'style_cantrips') return lineIds(s => s.cat === 'style' || s.cat === null);
       if (name === 'tome_cantrips' || name === 'tome_rituals') return lineIds(s => s.cat === 'tome' || s.cat === null);
       // Magic Initiate taken as a lesson: the feat lines the origin feats do not hold.
@@ -1872,14 +1896,21 @@
       if (name === 'subclass') { const hit = matchSubclass(restore.subclassText, g.options); return hit.option ? [hit.option.value] : []; }
       // The sheet does not say which level took what: ability increases come first, then feats not taken yet.
       const asis = restore.asiList || (restore.asi ? [restore.asi] : []), asi = asis[taken.filter(f => f.id === 'asi').length];
-      if (name === 'asi_mode') return asi ? [asi.mode] : restore.levelFeats?.length ? ['feat'] : [];
+      const styles = () => styleLines(L.getChoices(character, {...p, choices: {...p.choices, asi_mode: 'feat'}}, context).find(x => x.id === 'feat')?.options || []);
+      if (name === 'asi_mode') return featRows[0]?.level === classLevel ? ['feat'] : asi ? [asi.mode] : featRows.length || styles().length ? ['feat'] : [];
       if (name === 'asi_ability') return asi?.ids || [];
+      // The next feat line of the sheet; a line no option answers to is passed over.
       if (name === 'feat') {
-        // The next feat line of the sheet; a line no option answers to is passed over.
-        const queue = (restore.levelFeats || []).slice(taken.filter(f => f.id !== 'asi').length);
-        return queue.map(label => g.options.find(o => o.label === label)?.value).filter(Boolean).slice(0, 1);
+        const rows = list => list.map(row => g.options.find(o => o.label === row.name)?.value).filter(Boolean), later = row => row.level && row.level !== classLevel;
+        return [...rows(featRows.filter(row => !later(row))), ...styleLines(g.options), ...rows(featRows.filter(later))].slice(0, 1);
       }
-      if (name === 'feat_ability') { const own = restore.featAbilities?.[taken.filter(f => f.ability).length] || restore.featAbility; return options.has(own) ? [own] : []; }
+      if (name === 'feat_ability') { const own = abilityOf(chosenRow()) || restore.featAbilities?.[taken.filter(f => f.ability).length] || restore.featAbility; return options.has(own) ? [own] : []; }
+      if (/^feat_(?:element|skill|expertise|mastery)$/.test(name)) {
+        const line = chosenRow();
+        const word = name === 'feat_element' ? detail(line, /Выбранный урон: ([а-яё]+)\./gi) : name === 'feat_mastery' ? detail(line, /Приём: ([^.]{1,60})\./g)
+          : name === 'feat_expertise' ? detail(line, /Компетентность: ([^.]{1,60})\./g) : detail(line, /Владение: ([^.]{1,60})\./g) || detail(line, /Компетентность: ([^.]{1,60})\./g);
+        return word ? g.options.filter(o => normalizeLabel(o.label) === normalizeLabel(word)).map(o => o.value) : [];
+      }
       // Magical Discoveries of the College of Lore: our export names them on their spell lines.
       if (name === 'lore_discoveries') return unique(sheetSpells.filter(s => options.has(s.id) && s.source === 'магические открытия').map(s => s.id));
       if (name === 'invocation' || name === 'invocations') return namedOptions(lines, ['Воззвание', 'Таинственное воззвание'], g.options).filter(id => !values(state.invocations).includes(id));
@@ -1894,8 +1925,10 @@
       if (name === 'weapon_mastery') return masteryNames(lines, g.options);
       if (/_magic_(?:list|ability)$/.test(name)) {
         const found = sheetSpells.filter(s => s.cat === 'feat' && !featHeld.has(s.id));
-        if (name.endsWith('_ability')) return unique(found.map(s => s.ability).filter(Boolean));
-        const fit = found.length ? [...options].filter(list => found.every(s => [...D.creation.spellList(list, 0), ...D.creation.spellList(list, 1)].includes(s.id))) : [];
+        const fits = spells => spells.length ? [...options].filter(list => spells.every(s => [...D.creation.spellList(list, 0), ...D.creation.spellList(list, 1)].includes(s.id))) : [];
+        if (name.endsWith('_ability')) { const all = unique(found.map(s => s.ability).filter(Boolean)); return all.length > 1 && name === 'feat_magic_ability' ? all.slice(0, 1) : all; }
+        // Several such feats on one sheet: the next three spells belong to the one being restored.
+        const fit = fits(name === 'feat_magic_list' ? found.slice(0, 3) : found);
         return fit.length === 1 ? fit : [];
       }
       const expert = /expert|компетент|scholar/i.test(`${name} ${g.label}`);
@@ -1921,7 +1954,16 @@
         // The slots of one feat are interchangeable: they take the sheet's extra proficiencies in turn.
         const family = /^(proficiency:.*):\d+$/.exec(g.id)?.[1];
         const siblings = family ? groups.filter(h => h.id.startsWith(family + ':') && !set.has(h.id)).length : 0;
-        if (family && cands.length <= siblings) cands = cands.slice(0, g.count);
+        if ((family && cands.length <= siblings) || g.id === 'feat_rituals') cands = cands.slice(0, g.count);
+        /* Skilled taken at a level asks slot by slot. They are filled only when every proficiency the hero still lacks fits the
+           slots of such feats: a skill another feat line names is that feat's, and a surplus may belong to a later level. */
+        if (/^feat_prof_\d$/.test(g.id)) {
+          const named = new Set(featRows.flatMap(row => [...row.line.matchAll(/(?:Владение|Компетентность): ([^.]{1,60})\./g)].map(m => normalizeLabel(m[1]))));
+          const free = cands.filter(id => !named.has(normalizeLabel(g.options.find(o => o.value === id).label)));
+          const feats = featRows.filter(row => row.name === L.label(values(p.choices.feat)[0])).length;
+          const room = feats * groups.filter(h => /^feat_prof_\d$/.test(h.id)).length - [...set].filter(id => /^feat_prof_\d$/.test(id)).length;
+          cands = free.length <= room ? free.slice(0, 1) : [];
+        }
         if (!cands.length || cands.length > g.count) continue;
         const current = values(p.choices[g.id]);
         // A partly listed prefilled list keeps the current spells in its free places.
