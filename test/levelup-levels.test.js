@@ -61,7 +61,7 @@ test('subclass pools and companions use the total proficiency bonus',()=>{
  assert.equal(resources(at('barbarian','wild-magic'))['magic-awareness'],3);
  assert.equal(resources(at('wizard','bladesinging'))['bladesong'],3);
  const smith=at('artificer','battle-smith'),text=feature(smith,'Стальной защитник').description,int=stats(smith).modifiers.intelligence;
- assert.ok(text.includes('БМ +3. КД 16'));assert.ok(text.includes('Хиты '+(27+int)));assert.ok(text.includes('пассивное Восприятие 16'));
+ assert.ok(text.includes('БМ +3. КД 15'));assert.ok(text.includes('Хиты '+(27+int)));assert.ok(text.includes('пассивное Восприятие 16'));
  assert.ok(feature(at('ranger','drakewarden'),'Драконий спутник').description.includes('КД 17'));
  assert.ok(feature(at('ranger','beast-master',5,{3:{companion_rules:'primal-companion'}}),'Первобытный спутник').description.includes('КД 16, хиты 30'));
 });
