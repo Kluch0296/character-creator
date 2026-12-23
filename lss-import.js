@@ -391,6 +391,18 @@
   const BONUS_CANTRIP_GROUP = /(^|:)(?:bonus_cantrip|illusion_cantrip|archer_cantrip|giant_cantrip|guidance_bonus|tome_cantrips)$/;
   const PREPARED_GROUP = /(^|:)prepared$/;
   const INVOCATION_GROUP = /(^|:)invocations$/;
+  // Later picks our export names one by one on a line of their own: «<line>: <name>: <rule>; <name>: <rule>».
+  const LINE_PICKS = {invocation_new: 'Воззвания', maneuvers_new: 'Боевые приёмы', arcane_shot_new: 'Мистические выстрелы', rune_new: 'Руны', discipline_new: 'Стихийная дисциплина',
+    totem_aspect: 'Аспект зверя', defensive_tactics: 'Оборонительная тактика', enemy_new: 'Ещё один избранный враг', terrain_new: 'Ещё одна избранная местность',
+    humanoids_new: 'Ещё один избранный враг: Гуманоиды', expertise: 'Компетентность', kensei_weapon: 'Дополнительное оружие кэнсэя', magical_secrets: 'Дополнительные секреты магии'};
+  function namedOnLine(lines, head, key, options) {
+    // These lines carry every rule text of the list, so they are far longer than MAX_LINE; splitting them stays linear.
+    const rest = lines.map(t => t.slice(0, 20 * MAX_LINE)).filter(t => t.startsWith(head + ': ')).map(t => t.slice(head.length + 2));
+    // Spell names and creature kinds are a comma list that ends at the first full stop; other picks are separated by semicolons.
+    const listed = key === 'magical_secrets' || key === 'humanoids_new';
+    const parts = rest.flatMap(t => listed ? t.split('.')[0].split(', ') : t.split('; '));
+    return options.filter(o => { const label = o.label.toLowerCase(); return parts.some(part => { const p = part.toLowerCase(); return p === label || p.startsWith(label + ':') || p.startsWith(label + '.'); }); }).map(o => o.value);
+  }
   const STYLE_GROUP = /(^|:)style$/;
   const ENTRY_SKILL_GROUP = /(^|:)entry_skill$/;
   // A spell line whose parenthesis names a grant (racial, feat, ritual, invocation, no slot) is not a class pick.
@@ -830,7 +842,7 @@
   const INCREASE_LINE = /^(Увеличение характеристик|Прибавка черты за уровень)\s*:\s*(.{1,120})/;
   function levelIncreases(lines) {
     // `asiList` and `featAbilities` keep every level that raised something; `asi` and `featAbility` are the last one.
-    const out = {bonuses: {}, asi: null, featAbility: null, asiList: [], featAbilities: []};
+    const out = {bonuses: {}, asi: null, featAbility: null, asiList: [], featAbilities: [], order: []};
     const seen = new Set();
     const ids = new Map(Object.entries(ABILITY_NAMES_2024).map(([id, label]) => [label, id]));
     for (const line of lines) {
@@ -843,13 +855,14 @@
       for (const [id, n] of found) out.bonuses[id] = (out.bonuses[id] || 0) + n;
       if (hit[1] === 'Увеличение характеристик') out.asiList.push(out.asi = {mode: found.length === 2 ? 'plus1x2' : 'plus2', ids: found.map(([id]) => id)});
       else out.featAbilities.push(out.featAbility = found[0][0]);
+      out.order.push(hit[1] === 'Увеличение характеристик' ? {asi: out.asi} : {ability: found[0][0]});
     }
     return out;
   }
   // Feat lines that creation does not explain belong to a level.
   function levelFeatNames(lines, character, D) {
     const creation = new Set((D.creation.derive(character, creationContext(character, D)).features || []).map(f => String(f.name)));
-    return unique(lines.map(line => /^Черта: ([^:]{1,60}):/.exec(line.slice(0, MAX_LINE))?.[1]).filter(name => name && !creation.has('Черта: ' + name)));
+    return unique(lines.map(line => line.slice(0, MAX_LINE))).map(line => /^Черта: ([^:]{1,60}):/.exec(line)?.[1]).filter(name => name && !creation.has('Черта: ' + name));
   }
   // 2024: every level feat line in sheet order. A feat taken again has its own line with its level, so lines are not merged by name.
   function levelFeatList2024(lines, character, D) {
@@ -1088,7 +1101,7 @@
       const lines = [...textLines(text.traits), ...textLines(text.features)];
       const hpMax = num(fieldValue(sheet.vitality?.['hp-max']));
       restore = {
-        ...plan, asi: increases.asi, asiList: increases.asiList, featAbility: increases.featAbility, featAbilities: increases.featAbilities, levelFeats: feats,
+        ...plan, asi: increases.asi, asiList: increases.asiList, featAbility: increases.featAbility, featAbilities: increases.featAbilities, increaseOrder: increases.order, levelFeats: feats,
         subclassText: plan.classId ? plan.subclassTexts[plan.classId] : '',
         hpMax: finite(hpMax) ? hpMax : null,
         spellIds: spells.all,
@@ -1180,8 +1193,8 @@
     const automatic = new Set(automaticIds(character, D));
     const learnExcluded = new Set([...granted, ...automatic, ...values(state.known), ...values(state.book), ...values(state.cantrips)]);
     const prepareExcluded = new Set([...granted, ...automatic]);
-    const order = restore.spellIds || [];
-    const preparedOrder = restore.prepared && restore.prepared.length ? restore.prepared : order;
+    const spellOrder = restore.spellIds || [];
+    const preparedOrder = restore.prepared && restore.prepared.length ? restore.prepared : spellOrder;
     const texts = (restore.invocationTexts || []).map(t => normalizeLabel(t));
     const inText = label => {
       const n = normalizeLabel(label);
@@ -1193,7 +1206,17 @@
     const heads = new Set((restore.invocationTexts || []).map(t => normalizeLabel(t.split(':')[0])));
     // Increases already taken at earlier levels are used up. A draft saved before 3.9 holds only `asi`.
     const used = (character.advancement?.entries || []).filter(x => x.choices?.asi_mode && x.choices.asi_mode !== 'feat').length;
-    const increase = (restore.asiList || (restore.asi ? [restore.asi] : []))[used];
+    let increase = (restore.asiList || (restore.asi ? [restore.asi] : []))[used];
+    // A feat that raised a score and stands before the next increase line belongs to this level: the lines keep the level order.
+    const order = [...(restore.increaseOrder || [])], queue = [...(restore.levelFeats || [])];
+    for (const {choices} of character.advancement?.entries || []) if (choices?.asi_mode) {
+      const feat = choices.asi_mode === 'feat', taken = D.creation.FEATS[values(choices.feat)[0]];
+      const ability = values(taken?.fixed)[0] || values(choices.feat_ability)[0];
+      const at = order.findIndex(x => feat ? ability !== undefined && x.ability === ability : x.asi);
+      if (at >= 0) order.splice(at, 1);
+      if (feat && queue.includes(taken?.label)) queue.splice(queue.indexOf(taken.label), 1);
+    }
+    if (order[0]?.ability && queue.length) increase = null;
     // The same for feats: each one uses up the first line with its ability, fixed or chosen.
     const featAbilities = [...(restore.featAbilities || (restore.featAbility ? [restore.featAbility] : []))];
     if (restore.featAbilities) for (const {choices} of character.advancement?.entries || []) if (choices?.asi_mode === 'feat') {
@@ -1215,12 +1238,12 @@
         const opts = new Set(g.options.map(o => o.value));
         let cands = [];
         if (/(^|:)asi_mode$/.test(g.id)) {
-          cands = increase ? [increase.mode] : restore.levelFeats?.length ? ['feat'] : [];
+          cands = increase ? [increase.mode] : queue.length ? ['feat'] : [];
         } else if (/(^|:)asi_ability$/.test(g.id)) {
           cands = (increase?.ids || []).filter(id => opts.has(id));
         } else if (/(^|:)feat$/.test(g.id)) {
           // Feats of earlier levels are no longer offered; the first of the rest in sheet order belongs to this level.
-          cands = (restore.levelFeats || []).map(label => g.options.find(o => o.label === label)?.value).filter(Boolean).slice(0, 1);
+          cands = queue.map(label => g.options.find(o => o.label === label)?.value).filter(Boolean).slice(0, 1);
         } else if (/(^|:)feat_ability$/.test(g.id)) {
           cands = featAbilities.filter(id => opts.has(id)).slice(0, 1);
         } else if (SUBCLASS_GROUP.test(g.id)) {
@@ -1232,6 +1255,9 @@
         } else if (INVOCATION_GROUP.test(g.id)) {
           // An invocation is a trait line whose name (before the colon) is the invocation label.
           cands = g.options.filter(o => heads.has(normalizeLabel(o.label))).map(o => o.value);
+        } else if (LINE_PICKS[g.id.split(':').pop()]) {
+          const key = g.id.split(':').pop();
+          cands = namedOnLine(restore.invocationTexts || [], LINE_PICKS[key], key, g.options);
         } else if (STYLE_GROUP.test(g.id)) {
           cands = g.options.filter(o => inText(o.label)).map(o => o.value);
         } else if (ENTRY_SKILL_GROUP.test(g.id)) {
@@ -1244,7 +1270,7 @@
         } else if (isSpell) {
           const prepared = PREPARED_GROUP.test(g.id);
           const excluded = prepared ? prepareExcluded : learnExcluded;
-          const src = prepared ? preparedOrder : order;
+          const src = prepared ? preparedOrder : spellOrder;
           // Class candidates first; racial spells only when the class candidates cannot fill the group.
           cands = [...src.filter(id => opts.has(id) && !excluded.has(id) && !racial.has(id)), ...src.filter(id => opts.has(id) && !excluded.has(id) && racial.has(id))];
         }

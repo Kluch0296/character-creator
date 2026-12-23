@@ -1,4 +1,4 @@
-// One hero per subclass of the catalogue, taken to the two newest levels. Split over two files to keep each one short.
+// One hero per subclass of the catalogue, taken through the levels from 6 to the limit. Split over two files to keep each one short.
 const test=require('node:test');
 const assert=require('node:assert/strict');
 const {context,create,advance,extras,stats}=require('./characters');
@@ -32,7 +32,10 @@ const SEVENTH={
  fighter:id=>({'echo-knight':'Аватар эха','battle-master':'Познай своего врага',champion:'Выдающийся атлет','eldritch-knight':'Боевая магия',banneret:'Королевский посланник','psi-warrior':'Адепт телекинеза','rune-knight':'Рунический щит','arcane-archer':'Странствующая стрела',cavalier:'Защитный манёвр',samurai:'Элегантный придворный'})[id]
 };
 
-module.exports=classes=>test('every subclass of '+classes.join(', ')+' reaches levels 6 and 7 with their features and a clean journal',()=>{
+// What level 8 brings: cleric domains their strike or spellcasting bonus; everyone an ability score improvement.
+const STRIKE=['death','life','nature','tempest','trickery','war','order','twilight','forge'];
+
+module.exports=classes=>test('every subclass of '+classes.join(', ')+' reaches levels 6, 7 and 8 with their features and a clean journal',()=>{
  for(const sub of D.subclasses.filter(x=>classes.includes(x.class))){
   const five=at(sub.class,sub.id,5),name=FEATURE[sub.class][sub.id];
   const c=advance(five,sub.id);clean(c);
@@ -41,6 +44,11 @@ module.exports=classes=>test('every subclass of '+classes.join(', ')+' reaches l
   if(SEVENTH[sub.class]){const gained=SEVENTH[sub.class](sub.id);assert.ok(gained,'no level-7 expectation for '+label);assert.ok(feature(seven,gained),label+': '+gained);assert.ok(!feature(c,gained),label+': '+gained+' appeared before level 7');}
   else if(sub.class==='warlock')assert.equal(L.inspect(seven,context(seven)).state.invocations.length,4,label);
   else assert.equal(extras(seven).spellcasting.slotTiers[4],1,label);
+  const eight=advance(seven,sub.id);clean(eight);assert.equal(eight.level,8,label);assert.equal(stats(eight).proficiencyBonus,3,label);
+  assert.ok(eight.advancement.entries.at(-1).choices.asi_mode,label+': ability score improvement');
+  if(sub.class==='cleric'){const gained=STRIKE.includes(sub.id)?'Божественный удар':'Мощное колдовство';assert.ok(feature(eight,gained),label+': '+gained);assert.ok(!feature(seven,gained),label+': '+gained+' appeared before level 8');}
+  if(sub.class==='ranger')assert.ok(feature(eight,'Тропами земли')&&!feature(seven,'Тропами земли'),label);
+  if(sub.class==='druid')assert.ok(feature(eight,'Дикий облик').description.includes('плавание и полёт доступны'),label);
   if(sub.class==='fighter'){assert.ok(c.advancement.entries.at(-1).choices.asi_mode,sub.id);continue;}
   assert.ok(name,'no expectation for '+sub.class+':'+sub.id);
   assert.ok(feature(c,name),sub.class+':'+sub.id+': '+name);
