@@ -780,6 +780,10 @@
  }
  // The state a level-up draft is evaluated against: the replayed state at the new level with the draft's own answers applied.
  function pendingState(old,p){const s={...clone(old),level:p.to,choices:{...old.choices,...p.choices},subclass:p.choices?.subclass||old.subclass};s.cantrips=uniq([...s.cantrips,...arr(p.choices.tome_cantrips),...arr(p.choices.new_cantrip)]);return s;}
+ // Invocations of the hero once this level is applied; Beguiling Influence among the new ones brings two skills.
+ const nextInvocations=(old,p)=>p.to===2?arr(p.choices.invocations):old.invocations.filter(x=>x!==p.choices.invocation_remove).concat(arr(p.choices.invocation_add),arr(p.choices.invocation_new));
+ const newSkillInvocation=p=>['invocations','invocation_add','invocation_new'].some(key=>arr(p.choices?.[key]).includes('beguiling-influence'));
+ const replacementLabel=(slot,p)=>newSkillInvocation(p)?slot.label+': замена, этот навык уже даёт «Обманчивое влияние»':slot.label;
  function getChoicesSingle(c,p,context={},previous){
   const old=previous||inspectSingle(c,context).state, s=pendingState(old,p);
   const sc=subclass(c,s),result=[],a=pendingAbilities(context.abilities||R.finalAbilities(c),p);
@@ -904,6 +908,7 @@
   }
   const candidate=clone(s);
   for(const key of Object.keys(candidate.choices))if(key.startsWith('proficiency:')&&Object.hasOwn(p.choices,key)&&!Object.hasOwn(old.choices,key))delete candidate.choices[key];
+  if(c.class==='warlock'&&newSkillInvocation(p))candidate.invocations=nextInvocations(old,p);
   const extras=deriveSingle(c,context,context.baseExtras||{},candidate);
   extras.progressionProficiencyChoices={...context.baseExtras?.progressionProficiencyChoices,...extras.progressionProficiencyChoices};
   const profs=R.resolveProficiencies(c,extras);
@@ -914,7 +919,7 @@
    if(!Object.hasOwn(c.proficiencyChoices||{},slot.id)&&old.level===1&&!slot.id.startsWith('replacement:'))continue;
    const type=slot.type;
    const taken=type==='skill'?profs.skills:type==='tool'?profs.tools:type==='language'?profs.languages:[];
-   add('proficiency:'+slot.id,slot.label,slot.options.filter(id=>slot.expertise||!taken.includes(id)),1,'proficiencies');
+   add('proficiency:'+slot.id,replacementLabel(slot,p),slot.options.filter(id=>slot.expertise||!taken.includes(id)),1,'proficiencies');
    if(slot.expertise)EXPERTISE_GROUPS.add(result[result.length-1]);
   }
   for(const extra of context.conflicts?.(p)||[])if(!result.some(g=>g.id===extra.id))result.push(extra);
@@ -926,14 +931,16 @@
   if(Object.keys(s.classStates).length<2)return undefined;
   return p=>{
    // Only a new subclass or a feat brings proficiencies; skipping the other levels keeps replay cheap.
-   if(subclasses(cls)[0]?.level!==p.to&&p.choices?.asi_mode!=='feat')return [];
+   const invocations=cls==='warlock'&&newSkillInvocation(p);
+   if(subclasses(cls)[0]?.level!==p.to&&p.choices?.asi_mode!=='feat'&&!invocations)return [];
    const old=s.classStates[cls].state,candidate=clone(s),state=pendingState(old,p),base=context.baseExtras||{};
    for(const key of Object.keys(state.choices))if(key.startsWith('proficiency:')&&Object.hasOwn(p.choices,key)&&!Object.hasOwn(old.choices,key))delete state.choices[key];
+   if(invocations)state.invocations=nextInvocations(old,p);
    candidate.classStates[cls].state=state;
    const before=R.resolveProficiencies(c,derive(c,context,base,s)).errors,after=R.resolveProficiencies(c,derive(c,context,base,candidate));
    return after.slots.filter(slot=>after.errors.some(err=>err.id===slot.id)&&!before.some(err=>err.id===slot.id)).map(slot=>{
     const taken=slot.type==='skill'?after.skills:slot.type==='tool'?after.tools:slot.type==='language'?after.languages:[];
-    const result=group('proficiency:'+slot.id,slot.label,slot.options.filter(id=>slot.expertise||!taken.includes(id)),1,'proficiencies');
+    const result=group('proficiency:'+slot.id,replacementLabel(slot,p),slot.options.filter(id=>slot.expertise||!taken.includes(id)),1,'proficiencies');
     if(slot.expertise)EXPERTISE_GROUPS.add(result);
     return result;
    });
@@ -1188,6 +1195,8 @@
   if(p.choices.invocations)s.invocations=arr(p.choices.invocations);
   if(p.choices.invocation_remove&&p.choices.invocation_remove!=='none')s.invocations=swapEntry(old.invocations,p.choices.invocation_remove,p.choices.invocation_add);
   if(p.choices.invocation_new)s.invocations=uniq([...s.invocations,...arr(p.choices.invocation_new)]);
+  // The warlock's only replaced proficiencies come from Beguiling Influence: giving it up returns the original choice.
+  if(c.class==='warlock'&&old.invocations.includes('beguiling-influence')&&!s.invocations.includes('beguiling-influence'))for(const key of Object.keys(s.choices))if(key.startsWith('proficiency:'))delete s.choices[key];
   if(p.choices.infusions)s.infusions=arr(p.choices.infusions);
   if(p.choices.infusion_remove&&p.choices.infusion_remove!=='none')s.infusions=swapEntry(old.infusions,p.choices.infusion_remove,p.choices.infusion_add);
   if(p.choices.bonus_remove&&p.choices.bonus_remove!=='none'){const original=Object.keys(s.bonusReplacements).find(id=>s.bonusReplacements[id]===p.choices.bonus_remove)||p.choices.bonus_remove;s.bonusReplacements[original]=p.choices.bonus_add;}
