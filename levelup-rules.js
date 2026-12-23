@@ -1004,8 +1004,8 @@
    add('rune_remove','Заменить одну известную руну',[option('none','Оставить прежние'),...known.map(id=>option(id))]);
    if(p.choices.rune_remove&&p.choices.rune_remove!=='none')add('rune_add','Руна взамен',available.filter(o=>!arr(p.choices.rune_new).includes(o.value)),1);
   }
-  if(c.class==='fighter'&&sc.id==='banneret'){const skills=facts().skills;if(skills.includes('persuasion'))add('envoy_skill','Королевский посланник: другой навык',['animal_handling','insight','intimidation','performance'].filter(id=>!skills.includes(id)),1,'proficiencies','SCAG');}
-  if(SAVE_FEATURES[sc.id]){const saves=facts().savingThrows;if(saves.includes('wisdom'))add(SAVE_FEATURES[sc.id],'Владение спасброском взамен Мудрости',['intelligence','charisma'].filter(id=>!saves.includes(id)).map(id=>({value:id,label:ABILITY_NAMES[id],source:sc.source})),1,'proficiencies');}
+  if(c.class==='fighter'&&sc.id==='banneret'){const skills=facts().skills;const free=['animal_handling','insight','intimidation','performance'].filter(id=>!skills.includes(id));if(skills.includes('persuasion')&&free.length)add('envoy_skill','Королевский посланник: другой навык',free,1,'proficiencies','SCAG');}
+  if(SAVE_FEATURES[sc.id]){const saves=facts().savingThrows;const free=['intelligence','charisma'].filter(id=>!saves.includes(id));if(saves.includes('wisdom')&&free.length)add(SAVE_FEATURES[sc.id],'Владение спасброском взамен Мудрости',free.map(id=>({value:id,label:ABILITY_NAMES[id],source:sc.source})),1,'proficiencies');}
   if(c.class==='ranger'&&sc.id==='hunter')add('defensive_tactics','Защитная тактика',['escape-the-horde','multiattack-defense','steel-will']);
  }
  function getChoicesSingle(c,p,context={},previous){

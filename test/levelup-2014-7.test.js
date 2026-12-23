@@ -106,6 +106,9 @@ test('banneret gains Persuasion with doubled proficiency, or another skill when 
  const talker=at('fighter','banneret',6,{},{background:'noble'});assert.ok(profs(talker).skills.includes('persuasion'));
  const q=draft(talker),other=group(talker,q,'envoy_skill');assert.ok(other);assert.ok(!values(other).includes('persuasion'));
  const taken=apply(talker,q);assert.ok(profs(taken).skills.includes(picked(q,'envoy_skill')[0]));assert.ok(profs(taken).expertise.includes('persuasion'));
+ // A hero who knows all four other skills has nothing to choose and still advances.
+ const full=at('fighter','banneret',6,{},{race:'half-elf',background:'noble',proficiencyChoices:{'race:half-elf:0:0':'intimidation','race:half-elf:0:1':'performance','class:fighter:0:0':'animal_handling','class:fighter:0:1':'insight'}}),r=draft(full);
+ assert.ok(!group(full,r,'envoy_skill'));assert.ok(profs(apply(full,r)).expertise.includes('persuasion'));
 });
 
 test('samurai and gloom stalker gain the Wisdom save, or another one when they hold it',()=>{
