@@ -327,6 +327,8 @@
 
   // --- Attack rows ------------------------------------------------------------------------------------------
   const ABILITY_KEYS = {strength: 'str', dexterity: 'dex', constitution: 'con', intelligence: 'int', wisdom: 'wis', charisma: 'cha'};
+  // Cantrips and the Dragonborn breath gain a die at character levels 5, 11 and 17.
+  const diceAt = level => level >= 17 ? 4 : level >= 11 ? 3 : level >= 5 ? 2 : 1;
   const dieAverage = die => { const [count, sides] = String(die).split('d').map(Number); return sides ? count * (sides + 1) / 2 : count || 0; };
   /* Rows for carried weapons, the pact weapon, the unarmed strike and damaging cantrips. Also used for levelled characters, so it takes plain values. */
   function buildAttacks(input = {}) {
@@ -334,7 +336,7 @@
     const styles = input.styles || [], mastered = input.mastered || [], feats = input.feats || [], grants = input.weapons || [], bound = input.boundCantrips || {};
     const unarmored = !input.armor && !input.shield, martialArts = !!input.martialArts && unarmored;
     // Martial Arts die of the Monk level and the cantrip dice of the character level.
-    const martial = `1d${input.martialDie || 6}`, cantripDice = (input.level || 1) >= 5 ? 2 : 1;
+    const martial = `1d${input.martialDie || 6}`, cantripDice = diceAt(input.level || 1);
     const dice = (damage, bonus) => `${damage}${bonus ? signed(bonus) : '+0'}`;
     const row = (weapon, {id = weapon.id, label = weapon.label, ability, proficient, thrown = false, notes: extraNotes = []}) => {
       const ranged = has(weapon, 'ranged'), twoHanded = has(weapon, 'two-handed'), notes = [...extraNotes], bonus = m(ability);
@@ -429,7 +431,7 @@
       if (c.race === 'aasimar') resource(`Исцеляющие руки (${pb}к4)`, 1);
       const dragon = own(DRAGONS, c.creation_dragonborn_ancestry);
       if (c.race === 'dragonborn') {
-        if (dragon) { feature('Наследие драконов', `${dragon[0]}; сопротивление урону ${DAMAGE_TEXT[dragon[1]]}.`); feature('Оружие дыхания: урон', `${total >= 5 ? 2 : 1}к10 урона ${DAMAGE_TEXT[dragon[1]]}; спасбросок Ловкости, Сл ${8 + pb + m('constitution')}, при успехе половина.`); }
+        if (dragon) { feature('Наследие драконов', `${dragon[0]}; сопротивление урону ${DAMAGE_TEXT[dragon[1]]}.`); feature('Оружие дыхания: урон', `${diceAt(total)}к10 урона ${DAMAGE_TEXT[dragon[1]]}; спасбросок Ловкости, Сл ${8 + pb + m('constitution')}, при успехе половина.`); }
         resource('Оружие дыхания', pb);
       }
       if (c.race === 'dwarf') resource('Знание камня', pb);

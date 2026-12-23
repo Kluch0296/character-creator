@@ -1927,6 +1927,8 @@
       if (name === 'tome_cantrips' || name === 'tome_rituals') return lineIds(s => s.cat === 'tome' || s.cat === null);
       // Magic Initiate taken as a lesson: the feat lines the origin feats do not hold.
       if (/^lesson_.*_magic_(?:cantrips|spell)$/.test(name)) return lineIds(s => s.cat === 'feat' && !featHeld.has(s.id));
+      // Mystic Arcanum: our export names it on the spell line, like Magical Discoveries.
+      if (name === 'arcanum') return lineIds(s => s.source === 'таинственный арканум');
       // A swap is never guessed.
       if (/_(?:add|remove)$/.test(name) && name !== 'book_add') return [];
       return lineIds(s => fromClass(s) && !held.has(s.id));

@@ -409,12 +409,12 @@ test('2024 reset returns the level-1 hero and inputs are never mutated', () => {
 });
 
 test('2024 there is no level past the limit', () => {
-  assert.equal(L.maxLevel, 10);
-  const top = levelUp(levelUp(levelUp(levelUp(levelUp(levelUp(levelUp(to3('fighter', 'champion'))))))));
-  assert.equal(top.level, 10);
+  assert.equal(L.maxLevel, 11);
+  const top = levelUp(levelUp(levelUp(levelUp(levelUp(levelUp(levelUp(levelUp(to3('fighter', 'champion')))))))));
+  assert.equal(top.level, 11);
   const ctx = context(top);
   assert.throws(() => L.begin(top, ctx));
-  const p = {version: 2, classId: 'fighter', from: 10, to: 11, foundation: L.foundation(top), hp: {mode: 'average', value: 6}, choices: {}};
+  const p = {version: 2, classId: 'fighter', from: 11, to: 12, foundation: L.foundation(top), hp: {mode: 'average', value: 6}, choices: {}};
   assert.ok(L.transition(top, p, ctx).errors.length);
   assert.throws(() => L.commit(top, p, ctx));
   const longer = clone(top);
