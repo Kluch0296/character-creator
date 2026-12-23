@@ -300,10 +300,11 @@ function restoreDraft() {
   character = base;
   currentPageIndex = 0;
   draftDamaged = false;
+  let raw = null;
 
   try {
     if (typeof window === 'undefined' || !window.localStorage) return;
-    const raw = window.localStorage.getItem(activeEdition().storageKey);
+    raw = window.localStorage.getItem(activeEdition().storageKey);
     if (!raw) return;
     const draft = JSON.parse(raw);
     if (!draft || !draft.character || draft.edition !== config.meta.edition) return;
@@ -358,7 +359,8 @@ function restoreDraft() {
   } catch (error) {
     character = base;
     currentPageIndex = 0;
-    draftDamaged = true;
+    // Blocked storage is not a damaged draft: only a draft that was actually read can be damaged.
+    draftDamaged = !!raw;
   }
 }
 

@@ -93,6 +93,15 @@ test('a damaged draft is reported once instead of silently starting over', async
   assert.equal(dom.root.querySelector('.draft-damaged'), null);
 });
 
+test('blocked browser storage is not reported as a damaged draft', async () => {
+  const dom = createDOM();
+  dom.window.localStorage.getItem = () => { throw new Error('SecurityError'); };
+  loadScript(dom, editionConfigs);
+  await flush();
+  assert.equal(dom.root.querySelector('.draft-damaged'), null);
+  assert.ok(dom.root.textContent.includes('Выберите класс'));
+});
+
 test('arrow keys move between ability methods, and point buy keeps focus at a limit', async () => {
   const {dom, run} = await boot();
   run("character = {level: 1, class: 'fighter'}; currentPageIndex = config.pages.findIndex(page => page.id === 'abilities'); renderPage()");

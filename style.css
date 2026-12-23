@@ -2085,7 +2085,7 @@ fieldset.form-field {
   margin-bottom: 12px;
 }
 
-.picker-filters:empty {
+.picker-filters:has(> .picker-empty[hidden]:only-child) {
   display: none;
 }
 
