@@ -103,3 +103,15 @@ test('arrow keys move between ability methods, and point buy keeps focus at a li
   for (let value = 8; value < 15; value++) dom.root.querySelector('[data-focus-key="plus-strength"]').click();
   assert.equal(dom.document.activeElement.getAttribute('data-focus-key'), 'minus-strength');
 });
+
+test('on a phone a later step opens at its heading instead of the sheet above it', async () => {
+  const {dom, run} = await boot();
+  run("character = {level: 1, class: 'fighter'}; currentPageIndex = 0; renderPage()");
+  const scrolls = [];
+  dom.window.matchMedia = query => ({matches: query === '(max-width: 640px)'});
+  dom.window.scrollTo = options => scrolls.push(options.top);
+  const create = dom.document.createElement.bind(dom.document);
+  dom.document.createElement = tag => Object.assign(create(tag), {getBoundingClientRect: () => ({top: 500})});
+  dom.root.querySelector('.wizard-next').click();
+  assert.deepEqual(scrolls, [488]);
+});

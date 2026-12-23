@@ -100,3 +100,17 @@ test('2014 result: a fighting style gained at the second level is listed', async
   const app = await result('2014', one.advance(one.create('paladin'), null, {style: 'defense'}));
   assert.ok(row(app, 'Боевой стиль'));
 });
+
+// Metamagic and the side sheet already read the engine; these keep them that way.
+test('a replaced metamagic option and cantrip leave the features and the level-up preview', async () => {
+  let hero = two.levelUp(two.create({class: 'sorcerer'}), 'sorcerer');
+  let app = await result('2024', hero);
+  const [oldMeta] = classState(app, 'sorcerer').metamagic, [oldCantrip] = hero.creation_cantrips;
+  const plan = two.draft(hero, 'sorcerer', {picks: {metamagic_remove: oldMeta, cantrip_remove: oldCantrip}});
+  app = await result('2024', two.levelUp(hero, 'sorcerer', {picks: {metamagic_remove: oldMeta, cantrip_remove: oldCantrip}}));
+  assert.ok(!app.dom.root.textContent.includes(`Метамагия: ${app.name(oldMeta)}`));
+  app.context.saved = JSON.stringify({...hero, pendingAdvancement: {...plan, step: 3}});
+  vm.runInContext('character = JSON.parse(saved); renderPage()', app.context);
+  const sheet = app.dom.root.querySelector('.advancement-sheet').textContent;
+  assert.ok(sheet.includes('Предпросмотр повышения') && !sheet.includes(app.name(oldCantrip)), sheet);
+});

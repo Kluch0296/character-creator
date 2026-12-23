@@ -2208,10 +2208,19 @@ function focusPageTitle(title) {
   title.focus({ preventScroll: true });
 }
 
+// On a phone the sheet stands above the step: a later step opens at its own heading, not at the sheet.
+function stepScrollTop() {
+  if (!window.matchMedia || !window.matchMedia('(max-width: 640px)').matches) return 0;
+  const later = character.pendingAdvancement ? true : currentPageIndex > 0 && currentPageIndex < (config?.pages.length || 0);
+  const heading = later && getApp()?.querySelector(character.pendingAdvancement ? '.advancement-head' : '.page-heading');
+  if (!heading || typeof heading.getBoundingClientRect !== 'function') return 0;
+  return Math.max(0, Math.round(heading.getBoundingClientRect().top + (window.scrollY || 0) - 12));
+}
+
 function scrollToPageTop() {
   if (typeof window !== 'undefined' && typeof window.scrollTo === 'function') {
     const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    window.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' });
+    window.scrollTo({ top: stepScrollTop(), behavior: reduced ? 'auto' : 'smooth' });
   }
 }
 
