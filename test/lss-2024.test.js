@@ -350,11 +350,11 @@ const cardsOf = out => ({...Object.fromEntries(['prepared', 'book', 'slotless'].
 const sorted = list => [...list].sort();
 const recognized = sheet => I.recognize(read([sheet].flat()).entries[0], deps);
 
-test('SPELL_IDS_2024 covers exactly the SRD 2024 spells of circles 0-2 from the official LSS catalogue', () => {
-  // Fixture: [lssSlug, lssId, level, englishName] read from the catalogue the LSS app itself requests (2026-12-22).
-  const catalogue = require('./fixtures/lss-catalog-2024-0-2.json');
-  const ALIASES = {'hideous-laughter': 'tashas-hideous-laughter', 'floating-disk': 'tensers-floating-disk', 'acid-arrow': 'melfs-acid-arrow', 'arcanists-magic-aura': 'nystuls-magic-aura'};
-  assert.deepEqual([0, 1, 2].map(level => catalogue.filter(row => row[2] === level).length), [27, 57, 57]);
+test('SPELL_IDS_2024 covers exactly the SRD 2024 spells of circles 0-3 from the official LSS catalogue', () => {
+  // Fixture: [lssSlug, lssId, level, englishName] read from the catalogue the LSS app itself requests (2026-12-22; circle 3 — 2026-12-23).
+  const catalogue = require('./fixtures/lss-catalog-2024-0-3.json');
+  const ALIASES = {'hideous-laughter': 'tashas-hideous-laughter', 'floating-disk': 'tensers-floating-disk', 'acid-arrow': 'melfs-acid-arrow', 'arcanists-magic-aura': 'nystuls-magic-aura', 'tiny-hut': 'leomunds-tiny-hut'};
+  assert.deepEqual([0, 1, 2, 3].map(level => catalogue.filter(row => row[2] === level).length), [27, 57, 57, 42]);
   for (const [slug, id, level, name] of catalogue) {
     const own = ALIASES[slug] || slug;
     assert.equal(ID[own], id, slug);
@@ -362,12 +362,13 @@ test('SPELL_IDS_2024 covers exactly the SRD 2024 spells of circles 0-2 from the 
     assert.equal(name.toLowerCase().replace(/['’]/g, '').replace(/[^a-z]+/g, '-'), slug);
     assert.match(id, /^[0-9a-f]{24}$/);
   }
-  assert.equal(OURS.size, 141);
-  assert.equal(Object.keys(ID).length, 141);
+  assert.equal(OURS.size, 183);
+  assert.equal(Object.keys(ID).length, 183);
   const old = new Set(Object.values(X.SPELL_IDS));
   assert.ok(Object.values(ID).every(id => !old.has(id)), 'the two catalogues share no id');
-  assert.deepEqual(Object.keys(S.SPELLS).filter(id => S.SPELLS[id].level <= 2 && !ID[id]).sort(), ('arcane-vigor armor-of-agathys arms-of-hadar beast-sense blade-ward cloud-of-daggers compelled-duel cordon-of-arrows crown-of-madness friends '
-    + 'hail-of-thorns mind-sliver summon-beast thorn-whip thunderclap thunderous-smite toll-the-dead witch-bolt word-of-radiance wrathful-smite').split(' '));
+  assert.deepEqual(Object.keys(S.SPELLS).filter(id => S.SPELLS[id].level <= 3 && !ID[id]).sort(), ('arcane-vigor armor-of-agathys arms-of-hadar beast-sense blade-ward cloud-of-daggers compelled-duel cordon-of-arrows crown-of-madness friends '
+    + 'hail-of-thorns mind-sliver summon-beast thorn-whip thunderclap thunderous-smite toll-the-dead witch-bolt word-of-radiance wrathful-smite '
+    + 'aura-of-vitality blinding-smite conjure-barrage crusaders-mantle elemental-weapon feign-death hunger-of-hadar lightning-arrow summon-fey summon-undead').split(' ').sort());
   assert.equal(X.spellCardIds('2014'), X.SPELL_IDS);
   assert.equal(X.spellCardIds('2024'), ID);
 });

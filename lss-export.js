@@ -9,7 +9,7 @@
   const SKILLS = {athletics:'str',acrobatics:'dex','sleight of hand':'dex',stealth:'dex',arcana:'int',history:'int',investigation:'int',nature:'int',religion:'int','animal handling':'wis',insight:'wis',medicine:'wis',perception:'wis',survival:'wis',deception:'cha',intimidation:'cha',performance:'cha',persuasion:'cha'};
   const DAMAGE = {bludgeoning:'дробящий',piercing:'колющий',slashing:'рубящий'};
   const SPELL_DAMAGE = {force:'силовое поле',radiant:'излучение',fire:'огонь',cold:'холод',necrotic:'некротическая энергия',lightning:'электричество',thunder:'звук',acid:'кислота',poison:'яд',psychic:'психическая энергия',chosen:'на выбор'};
-  // IDs of all 127 SRD 2014 spells of circles 0-2 from the official LSS catalogue
+  // IDs of all 168 SRD 2014 spells of circles 0-3 from the official LSS catalogue
   // (verified 2026-10-15; cards with playerId, i.e. user homebrew, are never used).
   // Non-SRD spells absent from it remain in the sheet text with source and usage.
   const SPELL_IDS = {
@@ -55,10 +55,25 @@
     silence:'65d3c16ff3d820fa1add46a3','rope-trick':'65d3c16df3d820fa1add4584','misty-step':'65d3c16bf3d820fa1add4434',
     darkness:'65d3c173f3d820fa1add4904',darkvision:'65d3c16af3d820fa1add430e','enlarge-reduce':'65d3c168f3d820fa1add41be',
     'hold-person':'65d3c16cf3d820fa1add44f1','enhance-ability':'65d3c16ef3d820fa1add465d','calm-emotions':'65d3c16cf3d820fa1add4537',
-    'spike-growth':'65d3c16af3d820fa1add433f'
+    'spike-growth':'65d3c16af3d820fa1add433f',
+    // Circle 3 (read 2026-12-23).
+    revivify:'65d3c16ef3d820fa1add466b', 'animate-dead':'65d3c170f3d820fa1add4736', 'conjure-animals':'65d3c16cf3d820fa1add449d',
+    'gaseous-form':'65d3c172f3d820fa1add4847', 'hypnotic-pattern':'65d3c16df3d820fa1add4561', daylight:'65d3c175f3d820fa1add49c1',
+    'spirit-guardians':'65d3c16bf3d820fa1add4450', slow:'65d3c16ef3d820fa1add4664', 'protection-from-energy':'65d3c16cf3d820fa1add4506',
+    'stinking-cloud':'65d3c176f3d820fa1add4a2a', counterspell:'65d3c168f3d820fa1add41fd', 'magic-circle':'65d3c16af3d820fa1add4300',
+    'beacon-of-hope':'65d3c16cf3d820fa1add44ce', blink:'65d3c16df3d820fa1add45ca', 'sleet-storm':'65d3c174f3d820fa1add493c',
+    'mass-healing-word':'65d3c16df3d820fa1add45bc', 'lightning-bolt':'65d3c172f3d820fa1add48b0', nondetection:'65d3c170f3d820fa1add4791',
+    'major-image':'65d3c16df3d820fa1add45d8', fireball:'65d3c16df3d820fa1add458b', 'glyph-of-warding':'65d3c16af3d820fa1add43bd',
+    'water-breathing':'65d3c16df3d820fa1add4576', clairvoyance:'65d3c16df3d820fa1add456f', fly:'65d3c168f3d820fa1add4258',
+    sending:'65d3c16ef3d820fa1add4602', 'phantom-steed':'65d3c171f3d820fa1add47e5', 'call-lightning':'65d3c16ff3d820fa1add46c6',
+    'vampiric-touch':'65d3c16ef3d820fa1add4633', 'bestow-curse':'65d3c16cf3d820fa1add453e', 'speak-with-dead':'65d3c16ef3d820fa1add469c',
+    'speak-with-plants':'65d3c168f3d820fa1add41cc', 'dispel-magic':'65d3c176f3d820fa1add4a1c', 'meld-into-stone':'65d3c16af3d820fa1add43af',
+    'remove-curse':'65d3c175f3d820fa1add49d6', 'create-food-and-water':'65d3c168f3d820fa1add41b7', 'wind-wall':'65d3c16cf3d820fa1add44f8',
+    fear:'65d3c171f3d820fa1add47ec', haste:'65d3c16af3d820fa1add43a1', 'leomunds-tiny-hut':'65d3c16bf3d820fa1add447a',
+    'water-walk':'65d3c169f3d820fa1add42b3', tongues:'65d3c176f3d820fa1add4a15'
   };
-  // The same for the 141 SRD 2024 spells of circles 0-2 (verified 2026-12-22). Ids of the two catalogues never coincide, and a sheet gets only the
-  // ids of its own edition. 20 spells of the 2024 Player's Handbook have no official card: they stay in the sheet text.
+  // The same for the 183 SRD 2024 spells of circles 0-3 (circles 0-2 verified 2026-12-22, circle 3 — 2026-12-23). Ids of the two catalogues never coincide, and a sheet gets only the
+  // ids of its own edition. 30 spells of the 2024 Player's Handbook have no official card: they stay in the sheet text.
   const SPELL_IDS_2024 = {
     'poison-spray':'698197b2a5dc6923c7028a63','true-strike':'698197b3a5dc6923c7028a7f','acid-splash':'698197b6a5dc6923c7028ae8',
     druidcraft:'698197baa5dc6923c7028b82',elementalism:'698197bca5dc6923c7028bcf','starry-wisp':'698197bfa5dc6923c7028c23',
@@ -106,7 +121,22 @@
     'shining-smite':'698197e6a5dc6923c7029147','blindness-deafness':'698197e6a5dc6923c7029155','calm-emotions':'698197eba5dc6923c70291e8',
     knock:'698197eca5dc6923c7029212',silence:'698197eea5dc6923c702925f','misty-step':'698197efa5dc6923c7029266',
     darkness:'698197efa5dc6923c702926d','enlarge-reduce':'698197f0a5dc6923c7029282','mind-spike':'698197f0a5dc6923c702929e',
-    'enhance-ability':'698197f1a5dc6923c70292b3','rope-trick':'698197f2a5dc6923c70292cf','spike-growth':'698197f4a5dc6923c702930e'
+    'enhance-ability':'698197f1a5dc6923c70292b3','rope-trick':'698197f2a5dc6923c70292cf','spike-growth':'698197f4a5dc6923c702930e',
+    // Circle 3 (read 2026-12-23).
+    revivify:'698197b4a5dc6923c7028aa2', 'call-lightning':'698197b6a5dc6923c7028aef', 'gaseous-form':'698197b7a5dc6923c7028b12',
+    daylight:'698197b9a5dc6923c7028b66', 'water-breathing':'698197bba5dc6923c7028b97', 'hypnotic-pattern':'698197bca5dc6923c7028bc8',
+    slow:'698197bda5dc6923c7028be4', 'protection-from-energy':'698197bea5dc6923c7028c0e', 'vampiric-touch':'698197c3a5dc6923c7028caf',
+    counterspell:'698197c4a5dc6923c7028ccb', 'magic-circle':'698197c7a5dc6923c7028d49', 'mass-healing-word':'698197c9a5dc6923c7028d7a',
+    blink:'698197c9a5dc6923c7028d8f', nondetection:'698197cca5dc6923c7028dea', fireball:'698197cfa5dc6923c7028e5a',
+    'animate-dead':'698197d0a5dc6923c7028e68', tongues:'698197d7a5dc6923c7028f5d', 'major-image':'698197d8a5dc6923c7028f6b',
+    fly:'698197d8a5dc6923c7028f72', sending:'698197d9a5dc6923c7028f95', 'spirit-guardians':'698197dba5dc6923c7028fdb',
+    'conjure-animals':'698197dba5dc6923c7028fe9', 'bestow-curse':'698197dea5dc6923c7029044', 'sleet-storm':'698197dfa5dc6923c7029067',
+    'speak-with-dead':'698197e1a5dc6923c702909f', 'speak-with-plants':'698197e1a5dc6923c70290a6', 'dispel-magic':'698197e2a5dc6923c70290c2',
+    'plant-growth':'698197e3a5dc6923c70290de', 'beacon-of-hope':'698197e3a5dc6923c70290f3', 'meld-into-stone':'698197e7a5dc6923c702915c',
+    'stinking-cloud':'698197e8a5dc6923c7029186', 'remove-curse':'698197e8a5dc6923c7029194', 'create-food-and-water':'698197e8a5dc6923c702919b',
+    'wind-wall':'698197eba5dc6923c70291ef', 'glyph-of-warding':'698197eca5dc6923c7029204', 'lightning-bolt':'698197f0a5dc6923c7029290',
+    fear:'698197f0a5dc6923c7029297', haste:'698197f1a5dc6923c70292ba', 'phantom-steed':'698197f2a5dc6923c70292c1',
+    'leomunds-tiny-hut':'699196855cdd824d27d668b0', 'water-walk':'698197f2a5dc6923c70292d6', clairvoyance:'698197f5a5dc6923c7029331'
   };
   const spellCardIds = edition => String(edition) === '2024' ? SPELL_IDS_2024 : SPELL_IDS;
   const field = (name, value = '') => ({name,value:value ?? ''});
