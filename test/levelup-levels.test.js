@@ -189,3 +189,20 @@ test('Simic Hybrid chooses the second enhancement at character level 5',()=>{
 test('every subclass reaches level 5',{skip:!process.env.LEVELUP_FULL},()=>{
  for(const cls of Object.keys(R.CLASSES))for(const sub of L.subclasses(cls)){const c=at(cls,sub.id);clean(c);assert.equal(stats(c).proficiencyBonus,3,cls+':'+sub.id);}
 });
+
+test('a class taken later can reach level 4 without being asked for starting skills, and collisions stay solvable',()=>{
+ const later=(cls,sub,pins={})=>{
+  let c=hero('wizard','evocation');c=enter(c,cls,BOUND[cls]?{[cls+':'+BOUND[cls]]:sub}:pins);
+  while(c.level<5){const p=L.selectClass(c,L.begin(c,context(c)),cls,context(c));fill(c,p,groups(c,p).some(g=>g.id==='subclass')?{subclass:sub}:{});assert.ok(!groups(c,p).some(g=>g.id.startsWith('proficiency:class:'+cls)),cls+' starting skills');assert.deepEqual(L.transition(c,p,context(c)).errors,[],cls+':'+sub);c=L.commit(c,p,context(c));}
+  clean(c);return c;
+ };
+ later('rogue','thief');later('cleric','knowledge');later('monk','mercy');
+ const fighter=later('fighter','champion',{'fighter:creation_style':'archery'});assert.ok(feature(fighter,'Боевой стиль'));
+});
+
+test('a later fighter who swaps the fighting style no longer shows the old one',()=>{
+ let c=hero('wizard','evocation');c=enter(c,'fighter',{'fighter:creation_style':'archery'});
+ while(c.level<5){const p=L.selectClass(c,L.begin(c,context(c)),'fighter',context(c));fill(c,p,c.level===4?{versatility:'style',versatility_style:'defense'}:{});c=L.commit(c,p,context(c));}
+ clean(c);const styles=extras(c).features.filter(f=>f.name==='Боевой стиль').map(f=>f.description);
+ assert.equal(styles.length,1);assert.match(styles[0],/^Оборона/);
+});

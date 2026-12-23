@@ -900,15 +900,39 @@
   const candidate=clone(s);
   for(const key of Object.keys(candidate.choices))if(key.startsWith('proficiency:')&&Object.hasOwn(p.choices,key)&&!Object.hasOwn(old.choices,key))delete candidate.choices[key];
   const extras=deriveSingle(c,context,context.baseExtras||{},candidate);
+  extras.progressionProficiencyChoices={...context.baseExtras?.progressionProficiencyChoices,...extras.progressionProficiencyChoices};
   const profs=R.resolveProficiencies(c,extras);
+  // A class taken later (no race or background of its own) never grants its starting skills or expertise.
+  const later=c.race===undefined&&c.background===undefined;
   for(const slot of profs.slots.filter(slot=>profs.errors.some(err=>err.id===slot.id))) {
+   if(later&&slot.id.startsWith('class:'))continue;
    if(!Object.hasOwn(c.proficiencyChoices||{},slot.id)&&old.level===1&&!slot.id.startsWith('replacement:'))continue;
    const type=slot.type;
    const taken=type==='skill'?profs.skills:type==='tool'?profs.tools:type==='language'?profs.languages:[];
    add('proficiency:'+slot.id,slot.label,slot.options.filter(id=>slot.expertise||!taken.includes(id)),1,'proficiencies');
    if(slot.expertise)EXPERTISE_GROUPS.add(result[result.length-1]);
   }
+  for(const extra of context.conflicts?.(p)||[])if(!result.some(g=>g.id===extra.id))result.push(extra);
   return result;
+ }
+ // A feature gained in one class can collide with a proficiency another class (or the creation) already gave the hero.
+ // Those slots are invisible to the class's own view, so they are asked from the whole hero's point of view.
+ function heroConflicts(c,context,s,cls){
+  if(Object.keys(s.classStates).length<2)return undefined;
+  return p=>{
+   // Only a new subclass or a feat brings proficiencies; skipping the other levels keeps replay cheap.
+   if(subclasses(cls)[0]?.level!==p.to&&p.choices?.asi_mode!=='feat')return [];
+   const old=s.classStates[cls].state,candidate=clone(s),state=pendingState(old,p),base=context.baseExtras||{};
+   for(const key of Object.keys(state.choices))if(key.startsWith('proficiency:')&&Object.hasOwn(p.choices,key)&&!Object.hasOwn(old.choices,key))delete state.choices[key];
+   candidate.classStates[cls].state=state;
+   const before=R.resolveProficiencies(c,derive(c,context,base,s)).errors,after=R.resolveProficiencies(c,derive(c,context,base,candidate));
+   return after.slots.filter(slot=>after.errors.some(err=>err.id===slot.id)&&!before.some(err=>err.id===slot.id)).map(slot=>{
+    const taken=slot.type==='skill'?after.skills:slot.type==='tool'?after.tools:slot.type==='language'?after.languages:[];
+    const result=group('proficiency:'+slot.id,slot.label,slot.options.filter(id=>slot.expertise||!taken.includes(id)),1,'proficiencies');
+    if(slot.expertise)EXPERTISE_GROUPS.add(result);
+    return result;
+   });
+  };
  }
  // Replay tolerance. A saved ledger was valid under the rules of its day; later catalogue fixes may narrow an option list
  // (or add/rename groups) and must not corrupt such a hero. While replaying (inspect) a historical selection that is no longer
@@ -1555,11 +1579,11 @@
  }
  function classChoicesAt(c,p,context={},previous){
   if(!p||p.version===1)return getChoicesSingle(c,p,context,previous?.classStates?.[c.class]?.state||previous);
-  const s=previous||inspect(c,context).state,cls=p.classId;if(!Object.hasOwn(R.CLASSES,cls))return [];context=progressContext(c,context,s);
+  const s=previous||inspect(c,context).state,cls=p.classId;if(!Object.hasOwn(R.CLASSES,cls))return [];const whole=context;context=progressContext(c,context,s);
   const owned=s.classStates[cls];if(!owned)return entryChoices(c,p,context,s);
   const local={...p,version:1,from:owned.state.level,to:owned.state.level+1,foundation:foundation(owned.character)};
   const base=cls===c.class?context.baseExtras:entryExtras(c,{classId:cls,choices:owned.onboarding},context);
-  const result=getChoicesSingle(owned.character,local,{...context,baseExtras:base},owned.state),styles=heldStyles(s,cls);for(const g of result)if(['style','swords_style','versatility_style'].includes(g.id))g.options=g.options.filter(o=>!styles.has(canonicalStyle(o.value)));return result;
+  const result=getChoicesSingle(owned.character,local,{...context,baseExtras:base,conflicts:heroConflicts(c,whole,s,cls)},owned.state),styles=heldStyles(s,cls);for(const g of result)if(['style','swords_style','versatility_style'].includes(g.id))g.options=g.options.filter(o=>!styles.has(canonicalStyle(o.value)));return result;
  }
  function transition(c,p,context={},previous,replay=false,warnings){
   const racial=p&&simicGroup(c,p.to);
@@ -1599,7 +1623,7 @@
   }else{
    const local={...p,version:1,from:owned.state.level,to:owned.state.level+1,foundation:foundation(owned.character)};
    const base=cls===c.class?context.baseExtras:entryExtras(c,{classId:cls,choices:owned.onboarding},context);
-   const result=transitionSingle(owned.character,local,{...progressContext(c,context,s),baseExtras:base},owned.state,replay,warnings,where());if(result.errors.length)return {errors:result.errors,state:s};next.classStates[cls].state=result.state;
+   const result=transitionSingle(owned.character,local,{...progressContext(c,context,s),baseExtras:base,conflicts:heroConflicts(c,context,s,cls)},owned.state,replay,warnings,where());if(result.errors.length)return {errors:result.errors,state:s};next.classStates[cls].state=result.state;
   }
   next.level=p.to;next.entries=[...s.entries,clone(p)];
   for(const key of ['subclass','choices','known','book','prepared','cantrips','invocations','infusions','bonusReplacements'])next[key]=clone(next.classStates[c.class].state[key]);
@@ -1662,8 +1686,9 @@
   e.subclasses=e.subclass?[{...e.subclass,classId:c.class}]:[];
   e.spellcastingByClass=e.spellcasting?[{classId:c.class,label:NAMES[c.class],level:primary.state.level,...e.spellcasting}]:[];
   for(const [cls,x] of Object.entries(s.classStates))if(cls!==c.class&&R.CLASSES[cls]){
-   const seed=entryExtras(c,{classId:cls,choices:x.onboarding},context);seed.armor=e.armor;seed.shield=e.shield;seed.attacks=clone(e.attacks||[]);
-   const member=restyled(x.character,x.state);
+   // A swapped fighting style or manoeuvre replaces the entry's answer in everything derived from it.
+   const member=restyled(x.character,x.state),answers=member===x.character?x.onboarding:{...x.onboarding,'fighter:creation_style':member.creation_style,...(member.creation_superior_maneuver?{'fighter:creation_superior_maneuver':member.creation_superior_maneuver}:{})};
+   const seed=entryExtras(c,{classId:cls,choices:answers},context);seed.armor=e.armor;seed.shield=e.shield;seed.attacks=clone(e.attacks||[]);
    if(cls==='fighter'){
     const style=canonicalStyle(member.creation_style);if(style==='defense'&&seed.armor)seed.acBonus=(seed.acBonus||0)+1;
     for(const attack of seed.attacks){const props=attack.properties||[];if(style==='archery'&&props.includes('ranged'))attack.attackBonus+=2;
