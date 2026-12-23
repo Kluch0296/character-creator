@@ -11,12 +11,18 @@ jobs:
   test:
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    # Файлы тестов делятся на три части, которые идут одновременно на разных машинах.
+    strategy:
+      matrix:
+        shard: [1, 2, 3]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 20
-      - run: npm run check
+      - if: matrix.shard == 1
+        run: npm run check:static
+      - run: node --test --test-shard=${{ matrix.shard }}/3
 
   # После слияния в main готовит черновик релиза. На сайт он попадёт, только когда его опубликуют на GitHub.
   release-draft:

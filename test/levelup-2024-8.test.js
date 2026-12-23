@@ -39,8 +39,7 @@ function sound(c, where) {
   assert.deepEqual(state(c).proficiencies.errors, [], where);
 }
 
-test('2024 level 8 is the limit: an Ability Score Improvement for every class and nothing else to choose', () => {
-  assert.equal(L.maxLevel, 8);
+test('2024 level 8: an Ability Score Improvement for every class and nothing else to choose', () => {
   for (const cls of Object.keys(CLASSES)) {
     const c = solo(cls, 7, {sub: Object.keys(CLASSES[cls].subclasses)[0]});
     const ids = groups(c, draft(c)).map(g => g.id);

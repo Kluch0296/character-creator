@@ -389,10 +389,14 @@
     proficiencies.expertise=[...new Set([...proficiencies.expertise,...(extra.fixedExpertise||[]).filter(id=>proficiencies.skills.includes(id)||proficiencies.tools.includes(id))])];
     // Champion's Remarkable Athlete: half the proficiency bonus, rounded up, on Strength, Dexterity and Constitution checks without it.
     const athlete=ability=>extra.remarkableAthlete&&['strength','dexterity','constitution'].includes(ability)?Math.ceil(proficiencyBonus/2):0;
+    // Jack of All Trades: half the proficiency bonus, rounded down, on any check without it; it does not stack with Remarkable Athlete.
+    const untrained=ability=>Math.max(extra.jackOfAllTrades?Math.floor(proficiencyBonus/2):0,athlete(ability));
     const skillBonus=id=>(extra.skillBonuses||[]).filter(item=>item.skill===id).reduce((sum,item)=>sum+item.value,0);
-    const skills=Object.fromEntries(Object.keys(SKILLS).map(id=>[id,modifiers[SKILL_ABILITIES[id]]+(proficiencies.skills.includes(id)?proficiencyBonus*(proficiencies.expertise.includes(id)?2:1):Math.max(extra.jackOfAllTrades?1:0,athlete(SKILL_ABILITIES[id])))+(SKILL_ABILITIES[id]==='charisma'?(extra.charismaCheckBonus||0):0)+skillBonus(id)]));
+    const skills=Object.fromEntries(Object.keys(SKILLS).map(id=>[id,modifiers[SKILL_ABILITIES[id]]+(proficiencies.skills.includes(id)?proficiencyBonus*(proficiencies.expertise.includes(id)?2:1):untrained(SKILL_ABILITIES[id]))+(SKILL_ABILITIES[id]==='charisma'?(extra.charismaCheckBonus||0):0)+skillBonus(id)]));
     const speed=Math.max(0,(raceData.speed||30)+(extra.speedBonus||0)-(worn&&worn.type==='heavy'&&worn.strength&&abilities.strength<worn.strength&&character.race!=='dwarf'?10:0));
     let fly=raceData.fly||0,climb=raceData.climb||0,swim=raceData.swim||0;
+    // Scout's Superior Mobility (level 9): the walking increase also applies to climbing and swimming speeds the hero has.
+    if(extra.superiorMobility){if(climb)climb+=10;if(swim)swim+=10;}
     if(['fairy','owlin'].includes(character.race))fly=speed;
     if(character.race==='hadozee')climb=speed;
     if(character.race==='giff')swim=speed;
@@ -405,7 +409,7 @@
     if(extra.armorClass!==undefined&&Number.isFinite(extra.armorClass))ac=extra.armorClass;
     const size=extra.sizeOverride||(['harengon','owlin','hadozee','plasmoid','thri-kreen'].includes(character.race)&&['small','medium'].includes(character.creation_size)?character.creation_size:raceData.size||'medium');
     const spellAbility=extra.spellcasting?.ability||c.spellAbility;
-    return {abilities,modifiers,proficiencies,proficiencyBonus,level:extra.effectiveLevel||1,hitDice:extra.effectiveLevel||1,hitDicePools:extra.hitDicePools||[{die:c.hitDie,count:extra.effectiveLevel||1}],hitDie:c.hitDie||null,hp,maxHp:hp,ac,armorClass:ac,acOptions,speed,swim,climb,fly,darkvision:extra.darkvisionOverride||raceData.darkvision||0,initiative:modifiers.dexterity+(r.initiativeProficiency?proficiencyBonus:athlete('dexterity'))+(extra.initiativeBonus||0),saves,savingThrows:saves,skills,passivePerception:10+skills.perception+(extra.passivePerceptionBonus||0)+(extra.passiveBonus||0),passiveInvestigation:10+skills.investigation+(extra.passiveBonus||0),spellAbility:spellAbility||null,spellSaveDc:spellAbility?8+proficiencyBonus+modifiers[spellAbility]:null,spellAttack:spellAbility?proficiencyBonus+modifiers[spellAbility]:null,carryingCapacity:abilities.strength===null?null:abilities.strength*15*(r.powerfulBuild?2:1),size,notes:[...(r.notes||[]),...(sub.notes||[]),...(extra.notes||[])]};
+    return {abilities,modifiers,proficiencies,proficiencyBonus,level:extra.effectiveLevel||1,hitDice:extra.effectiveLevel||1,hitDicePools:extra.hitDicePools||[{die:c.hitDie,count:extra.effectiveLevel||1}],hitDie:c.hitDie||null,hp,maxHp:hp,ac,armorClass:ac,acOptions,speed,swim,climb,fly,darkvision:extra.darkvisionOverride||raceData.darkvision||0,initiative:modifiers.dexterity+(r.initiativeProficiency?proficiencyBonus:untrained('dexterity'))+(extra.initiativeBonus||0),saves,savingThrows:saves,skills,passivePerception:10+skills.perception+(extra.passivePerceptionBonus||0)+(extra.passiveBonus||0),passiveInvestigation:10+skills.investigation+(extra.passiveBonus||0),spellAbility:spellAbility||null,spellSaveDc:spellAbility?8+proficiencyBonus+modifiers[spellAbility]:null,spellAttack:spellAbility?proficiencyBonus+modifiers[spellAbility]:null,carryingCapacity:abilities.strength===null?null:abilities.strength*15*(r.powerfulBuild?2:1),size,notes:[...(r.notes||[]),...(sub.notes||[]),...(extra.notes||[])]};
   }
   // Russian noun form for a count: forms = [1, 2-4, 5+] e.g. ['хит','хита','хитов'].
   const ruPlural=(n,forms)=>{const m=Math.abs(Math.trunc(Number(n)))%100,d=m%10;return m>10&&m<20?forms[2]:d===1?forms[0]:d>1&&d<5?forms[1]:forms[2];};

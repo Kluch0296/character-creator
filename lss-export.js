@@ -9,8 +9,8 @@
   const SKILLS = {athletics:'str',acrobatics:'dex','sleight of hand':'dex',stealth:'dex',arcana:'int',history:'int',investigation:'int',nature:'int',religion:'int','animal handling':'wis',insight:'wis',medicine:'wis',perception:'wis',survival:'wis',deception:'cha',intimidation:'cha',performance:'cha',persuasion:'cha'};
   const DAMAGE = {bludgeoning:'дробящий',piercing:'колющий',slashing:'рубящий'};
   const SPELL_DAMAGE = {force:'силовое поле',radiant:'излучение',fire:'огонь',cold:'холод',necrotic:'некротическая энергия',lightning:'электричество',thunder:'звук',acid:'кислота',poison:'яд',psychic:'психическая энергия',chosen:'на выбор'};
-  // IDs of all 199 SRD 2014 spells of circles 0-4 from the official LSS catalogue
-  // (circles 0-3 verified 2026-10-15, circle 4 — 2026-12-23; cards with playerId, i.e. user homebrew, are never used).
+  // IDs of all 236 SRD 2014 spells of circles 0-5 from the official LSS catalogue
+  // (circles 0-3 verified 2026-10-15, circles 4 and 5 — 2026-12-23; cards with playerId, i.e. user homebrew, are never used).
   // Non-SRD spells absent from it remain in the sheet text with source and usage.
   const SPELL_IDS = {
     'acid-splash':'65d3c170f3d820fa1add476e','mage-hand':'65d3c16af3d820fa1add43a8',shillelagh:'65d3c16bf3d820fa1add4442',
@@ -81,9 +81,22 @@
     'leomunds-secret-chest':'65d3c16af3d820fa1add4354', polymorph:'65d3c169f3d820fa1add42f2', divination:'65d3c16df3d820fa1add4599',
     compulsion:'65d3c16af3d820fa1add4385', 'freedom-of-movement':'65d3c170f3d820fa1add479f', confusion:'65d3c16af3d820fa1add43cb',
     'guardian-of-faith':'65d3c16ff3d820fa1add471a', 'otilukes-resilient-sphere':'65d3c169f3d820fa1add42a5', blight:'65d3c16cf3d820fa1add4496',
-    'evards-black-tentacles':'65d3c168f3d820fa1add41c5'
+    'evards-black-tentacles':'65d3c168f3d820fa1add41c5',
+    dream:'65d3c16df3d820fa1add45df', 'conjure-elemental':'65d3c173f3d820fa1add48e8', 'greater-restoration':'65d3c16ef3d820fa1add463a',
+    'tree-stride':'65d3c171f3d820fa1add47d0', contagion:'65d3c168f3d820fa1add4235', 'legend-lore':'65d3c169f3d820fa1add42ba',
+    'modify-memory':'65d3c173f3d820fa1add48e1', 'wall-of-stone':'65d3c172f3d820fa1add484e', 'cone-of-cold':'65d3c171f3d820fa1add47f3',
+    'teleportation-circle':'65d3c16cf3d820fa1add44d5', 'rarys-telepathic-bond':'65d3c16df3d820fa1add45a7', 'mass-cure-wounds':'65d3c177f3d820fa1add4a38',
+    scrying:'65d3c16af3d820fa1add4362', 'insect-plague':'65d3c168f3d820fa1add424a', 'flame-strike':'65d3c170f3d820fa1add47a6',
+    geas:'65d3c16bf3d820fa1add43fc', cloudkill:'65d3c16df3d820fa1add455a', commune:'65d3c16ef3d820fa1add4680',
+    'commune-with-nature':'65d3c170f3d820fa1add47ad', 'raise-dead':'65d3c172f3d820fa1add489b', 'animate-objects':'65d3c16bf3d820fa1add4449',
+    'planar-binding':'65d3c170f3d820fa1add4744', 'dominate-person':'65d3c173f3d820fa1add48ef', 'antilife-shell':'65d3c16bf3d820fa1add43f5',
+    seeming:'65d3c176f3d820fa1add4a07', awaken:'65d3c16ff3d820fa1add472f', 'dispel-evil-and-good':'65d3c171f3d820fa1add4816',
+    reincarnate:'65d3c16ff3d820fa1add46bf', 'contact-other-plane':'65d3c170f3d820fa1add47b4', hallow:'65d3c16af3d820fa1add4331',
+    'wall-of-force':'65d3c168f3d820fa1add4220', passwall:'65d3c173f3d820fa1add4920', creation:'65d3c168f3d820fa1add41da',
+    telekinesis:'65d3c16ef3d820fa1add4679', 'hold-monster':'65d3c174f3d820fa1add4935', mislead:'65d3c174f3d820fa1add494a',
+    'bigbys-hand':'65d3c16cf3d820fa1add44ff'
   };
-  // The same for the 217 SRD 2024 spells of circles 0-4 (circles 0-2 verified 2026-12-22, circles 3 and 4 — 2026-12-23). Ids of the two catalogues never coincide, and a sheet gets only the
+  // The same for the 255 SRD 2024 spells of circles 0-5 (circles 0-2 verified 2026-12-22, circles 3 to 5 — 2026-12-23). Ids of the two catalogues never coincide, and a sheet gets only the
   // ids of its own edition. 37 spells of the 2024 Player's Handbook have no official card: they stay in the sheet text.
   const SPELL_IDS_2024 = {
     'poison-spray':'698197b2a5dc6923c7028a63','true-strike':'698197b3a5dc6923c7028a7f','acid-splash':'698197b6a5dc6923c7028ae8',
@@ -165,7 +178,27 @@
     'mordenkainens-private-sanctum':'698197c6a5dc6923c7028d18', 'otilukes-resilient-sphere':'698197e5a5dc6923c7029132',
     'phantasmal-killer':'698197efa5dc6923c702927b', polymorph:'698197d7a5dc6923c7028f64',
     'stone-shape':'698197daa5dc6923c7028fbf', stoneskin:'698197c3a5dc6923c7028ca1',
-    'vitriolic-sphere':'699198325cdd824d27d668d9', 'wall-of-fire':'698197cea5dc6923c7028e3e'
+    'vitriolic-sphere':'699198325cdd824d27d668d9', 'wall-of-fire':'698197cea5dc6923c7028e3e',
+    // Circle 5 (read 2026-12-23).
+    'antilife-shell':'698197b0a5dc6923c7028a24', commune:'698197b1a5dc6923c7028a47',
+    contagion:'698197b2a5dc6923c7028a5c', 'raise-dead':'698197b4a5dc6923c7028a9b',
+    'greater-restoration':'698197b6a5dc6923c7028afd', geas:'698197b7a5dc6923c7028b19',
+    'tree-stride':'698197baa5dc6923c7028b74', 'commune-with-nature':'698197bba5dc6923c7028b9e',
+    'legend-lore':'698197c0a5dc6923c7028c38', 'wall-of-stone':'698197c3a5dc6923c7028ca8',
+    'cone-of-cold':'698197c4a5dc6923c7028cd2', 'teleportation-circle':'698197c4a5dc6923c7028ce0',
+    seeming:'698197c6a5dc6923c7028d11', 'modify-memory':'698197c8a5dc6923c7028d57',
+    'mass-cure-wounds':'698197c9a5dc6923c7028d73', mislead:'698197cda5dc6923c7028e06',
+    'flame-strike':'698197cfa5dc6923c7028e53', 'animate-objects':'698197d0a5dc6923c7028e6f',
+    hallow:'698197d1a5dc6923c7028e92', 'hold-monster':'698197d2a5dc6923c7028ec3',
+    'planar-binding':'698197d4a5dc6923c7028f02', 'dominate-person':'698197d6a5dc6923c7028f25',
+    'summon-dragon':'698197dba5dc6923c7028fe2', 'conjure-elemental':'698197dda5dc6923c702901a',
+    awaken:'698197dda5dc6923c702902f', passwall:'698197dfa5dc6923c7029059',
+    'dispel-evil-and-good':'698197e2a5dc6923c70290bb', reincarnate:'698197e2a5dc6923c70290d0',
+    'insect-plague':'698197e2a5dc6923c70290d7', 'arcane-hand':'698197e3a5dc6923c70290e5',
+    'contact-other-plane':'698197e4a5dc6923c7029101', 'wall-of-force':'698197e5a5dc6923c702912b',
+    cloudkill:'698197e8a5dc6923c702917f', dream:'698197e8a5dc6923c702918d',
+    scrying:'698197eda5dc6923c7029227', creation:'698197eda5dc6923c7029235',
+    telekinesis:'698197eda5dc6923c702923c', 'telepathic-bond':'69919ad844cae2c3e5342dd9'
   };
   const spellCardIds = edition => String(edition) === '2024' ? SPELL_IDS_2024 : SPELL_IDS;
   const field = (name, value = '') => ({name,value:value ?? ''});
@@ -268,9 +301,9 @@
     // Published LSS skill totals consume user bonuses by the exact native key,
     // including spaces. Jack applies only when the proficiency multiplier is zero.
     if(options.jackOfAllTrades) for(const [name,skill] of Object.entries(data.skills)) {
-      if(skill.isProf===0) data.bonuses.push({id:`bonus-creator-jack-${name.replaceAll(' ','-')}`,label:'Мастер на все руки',target:`skill.${name}`,expr:String(Math.floor(data.proficiency/2)),source:{kind:'user'}});
+      if(skill.isProf===0&&!(options.remarkableAthlete&&['str','dex','con'].includes(skill.baseStat))) data.bonuses.push({id:`bonus-creator-jack-${name.replaceAll(' ','-')}`,label:'Мастер на все руки',target:`skill.${name}`,expr:String(Math.floor(data.proficiency/2)),source:{kind:'user'}});
     }
-    // Remarkable Athlete: half proficiency, rounded up, on untrained Strength, Dexterity and Constitution skills.
+    // Remarkable Athlete: half proficiency, rounded up, on untrained Strength, Dexterity and Constitution skills (it replaces Jack there).
     if(options.remarkableAthlete) for(const [name,skill] of Object.entries(data.skills)) {
       if(skill.isProf===0&&['str','dex','con'].includes(skill.baseStat)) data.bonuses.push({id:`bonus-creator-athlete-${name.replaceAll(' ','-')}`,label:'Выдающийся атлет',target:`skill.${name}`,expr:String(Math.ceil(data.proficiency/2)),source:{kind:'user'}});
     }
@@ -433,7 +466,10 @@
     /^[^:]{1,200}: атака [+-]\d+, урон /,
     /^[^:]{1,200}: [^;]{1,200}; (?:восстановление|восстанавливается)/,
     // Second paragraphs of two multi-line 2014 features: their numbers follow the level.
-    /^Длительность [^;]{1,60} \(половина уровня друида/, /^КД \d+ \(базовая \d+ \+ БМ \d+\); хиты \d+ \(/
+    /^Длительность [^;]{1,60} \(половина уровня друида/, /^КД \d+ \(базовая \d+ \+ БМ \d+\); хиты \d+ \(/,
+    /^Кость к\d+\. Ваш бонус атаки заклинанием [+-]\d+; ХАР /,
+    // First paragraph of the homunculus profile: it opens with the proficiency bonus, so its key changes at level 9.
+    /^Крошечный конструкт, БМ \+\d+, КД \d+ \(природный доспех\)\. Хиты \d+ \(/
   ];
   // Extra shapes of a 2024 export, applied only when the generated sheet is a 2024 one. A level-up may drop or swap these lines,
   // so they must be recognised even when the new export has no line with the same key.
