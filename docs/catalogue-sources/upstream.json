@@ -294,6 +294,12 @@
         "source": "PHB",
         "level": 7,
         "classSource": "PHB"
+      },
+      {
+        "name": "Ability Score Improvement",
+        "source": "PHB",
+        "level": 8,
+        "classSource": "PHB"
       }
     ],
     "subclassFeature": [
@@ -897,6 +903,12 @@
         "name": "Countercharm",
         "source": "PHB",
         "level": 6,
+        "classSource": "PHB"
+      },
+      {
+        "name": "Ability Score Improvement",
+        "source": "PHB",
+        "level": 8,
         "classSource": "PHB"
       }
     ],
@@ -2049,6 +2061,24 @@
         "source": "PHB",
         "level": 6,
         "classSource": "PHB"
+      },
+      {
+        "name": "Ability Score Improvement",
+        "source": "PHB",
+        "level": 8,
+        "classSource": "PHB"
+      },
+      {
+        "name": "Destroy Undead (CR 1)",
+        "source": "PHB",
+        "level": 8,
+        "classSource": "PHB"
+      },
+      {
+        "name": "Divine Domain feature",
+        "source": "PHB",
+        "level": 8,
+        "classSource": "PHB"
       }
     ],
     "subclassFeature": [
@@ -2088,6 +2118,13 @@
         "subclassShortName": "Death"
       },
       {
+        "name": "Divine Strike",
+        "source": "DMG",
+        "level": 8,
+        "classSource": "PHB",
+        "subclassShortName": "Death"
+      },
+      {
         "name": "Knowledge Domain",
         "source": "PHB",
         "level": 1,
@@ -2112,6 +2149,13 @@
         "name": "Channel Divinity: Read Thoughts",
         "source": "PHB",
         "level": 6,
+        "classSource": "PHB",
+        "subclassShortName": "Knowledge"
+      },
+      {
+        "name": "Potent Spellcasting",
+        "source": "PHB",
+        "level": 8,
         "classSource": "PHB",
         "subclassShortName": "Knowledge"
       },
@@ -2151,6 +2195,13 @@
         "subclassShortName": "Life"
       },
       {
+        "name": "Divine Strike",
+        "source": "PHB",
+        "level": 8,
+        "classSource": "PHB",
+        "subclassShortName": "Life"
+      },
+      {
         "name": "Light Domain",
         "source": "PHB",
         "level": 1,
@@ -2182,6 +2233,13 @@
         "name": "Improved Flare",
         "source": "PHB",
         "level": 6,
+        "classSource": "PHB",
+        "subclassShortName": "Light"
+      },
+      {
+        "name": "Potent Spellcasting",
+        "source": "PHB",
+        "level": 8,
         "classSource": "PHB",
         "subclassShortName": "Light"
       },
@@ -2221,6 +2279,13 @@
         "subclassShortName": "Nature"
       },
       {
+        "name": "Divine Strike",
+        "source": "PHB",
+        "level": 8,
+        "classSource": "PHB",
+        "subclassShortName": "Nature"
+      },
+      {
         "name": "Tempest Domain",
         "source": "PHB",
         "level": 1,
@@ -2256,6 +2321,13 @@
         "subclassShortName": "Tempest"
       },
       {
+        "name": "Divine Strike",
+        "source": "PHB",
+        "level": 8,
+        "classSource": "PHB",
+        "subclassShortName": "Tempest"
+      },
+      {
         "name": "Trickery Domain",
         "source": "PHB",
         "level": 1,
@@ -2280,6 +2352,13 @@
         "name": "Channel Divinity: Cloak of Shadows",
         "source": "PHB",
         "level": 6,
+        "classSource": "PHB",
+        "subclassShortName": "Trickery"
+      },
+      {
+        "name": "Divine Strike",
+        "source": "PHB",
+        "level": 8,
         "classSource": "PHB",
         "subclassShortName": "Trickery"
       },
@@ -2319,6 +2398,13 @@
         "subclassShortName": "War"
       },
       {
+        "name": "Divine Strike",
+        "source": "PHB",
+        "level": 8,
+        "classSource": "PHB",
+        "subclassShortName": "War"
+      },
+      {
         "name": "Arcana Domain",
         "source": "SCAG",
         "level": 1,
@@ -2343,6 +2429,13 @@
         "name": "Spell Breaker",
         "source": "SCAG",
         "level": 6,
+        "classSource": "PHB",
+        "subclassShortName": "Arcana"
+      },
+      {
+        "name": "Potent Spellcasting",
+        "source": "SCAG",
+        "level": 8,
         "classSource": "PHB",
         "subclassShortName": "Arcana"
       },
@@ -2382,6 +2475,13 @@
         "subclassShortName": "Order"
       },
       {
+        "name": "Divine Strike",
+        "source": "TCE",
+        "level": 8,
+        "classSource": "PHB",
+        "subclassShortName": "Order"
+      },
+      {
         "name": "Peace Domain",
         "source": "TCE",
         "level": 1,
@@ -2413,6 +2513,13 @@
         "name": "Protective Bond",
         "source": "TCE",
         "level": 6,
+        "classSource": "PHB",
+        "subclassShortName": "Peace"
+      },
+      {
+        "name": "Potent Spellcasting",
+        "source": "TCE",
+        "level": 8,
         "classSource": "PHB",
         "subclassShortName": "Peace"
       },
@@ -2459,6 +2566,13 @@
         "subclassShortName": "Twilight"
       },
       {
+        "name": "Divine Strike",
+        "source": "TCE",
+        "level": 8,
+        "classSource": "PHB",
+        "subclassShortName": "Twilight"
+      },
+      {
         "name": "Forge Domain",
         "source": "XGE",
         "level": 1,
@@ -2494,6 +2608,13 @@
         "subclassShortName": "Forge"
       },
       {
+        "name": "Divine Strike",
+        "source": "XGE",
+        "level": 8,
+        "classSource": "PHB",
+        "subclassShortName": "Forge"
+      },
+      {
         "name": "Grave Domain",
         "source": "XGE",
         "level": 1,
@@ -2525,6 +2646,13 @@
         "name": "Sentinel at Death's Door",
         "source": "XGE",
         "level": 6,
+        "classSource": "PHB",
+        "subclassShortName": "Grave"
+      },
+      {
+        "name": "Potent Spellcasting",
+        "source": "XGE",
+        "level": 8,
         "classSource": "PHB",
         "subclassShortName": "Grave"
       }
@@ -3081,6 +3209,18 @@
         "name": "Druid Circle feature",
         "source": "PHB",
         "level": 6,
+        "classSource": "PHB"
+      },
+      {
+        "name": "Ability Score Improvement",
+        "source": "PHB",
+        "level": 8,
+        "classSource": "PHB"
+      },
+      {
+        "name": "Wild Shape Improvement",
+        "source": "PHB",
+        "level": 8,
         "classSource": "PHB"
       }
     ],
@@ -3650,6 +3790,12 @@
         "name": "Martial Archetype feature",
         "source": "PHB",
         "level": 7,
+        "classSource": "PHB"
+      },
+      {
+        "name": "Ability Score Improvement",
+        "source": "PHB",
+        "level": 8,
         "classSource": "PHB"
       }
     ],
@@ -4386,6 +4532,12 @@
         "name": "Stillness of Mind",
         "source": "PHB",
         "level": 7,
+        "classSource": "PHB"
+      },
+      {
+        "name": "Ability Score Improvement",
+        "source": "PHB",
+        "level": 8,
         "classSource": "PHB"
       }
     ],
@@ -5169,6 +5321,12 @@
         "name": "Sacred Oath feature",
         "source": "PHB",
         "level": 7,
+        "classSource": "PHB"
+      },
+      {
+        "name": "Ability Score Improvement",
+        "source": "PHB",
+        "level": 8,
         "classSource": "PHB"
       }
     ],
@@ -5955,6 +6113,18 @@
         "source": "PHB",
         "level": 7,
         "classSource": "PHB"
+      },
+      {
+        "name": "Ability Score Improvement",
+        "source": "PHB",
+        "level": 8,
+        "classSource": "PHB"
+      },
+      {
+        "name": "Land's Stride",
+        "source": "PHB",
+        "level": 8,
+        "classSource": "PHB"
       }
     ],
     "subclassFeature": [
@@ -6519,6 +6689,12 @@
         "name": "Evasion",
         "source": "PHB",
         "level": 7,
+        "classSource": "PHB"
+      },
+      {
+        "name": "Ability Score Improvement",
+        "source": "PHB",
+        "level": 8,
         "classSource": "PHB"
       }
     ],
@@ -7393,6 +7569,12 @@
         "name": "Sorcerous Origin feature",
         "source": "PHB",
         "level": 6,
+        "classSource": "PHB"
+      },
+      {
+        "name": "Ability Score Improvement",
+        "source": "PHB",
+        "level": 8,
         "classSource": "PHB"
       }
     ],
@@ -8270,6 +8452,12 @@
         "source": "PHB",
         "level": 6,
         "classSource": "PHB"
+      },
+      {
+        "name": "Ability Score Improvement",
+        "source": "PHB",
+        "level": 8,
+        "classSource": "PHB"
       }
     ],
     "subclassFeature": [
@@ -8921,6 +9109,12 @@
         "source": "PHB",
         "level": 6,
         "classSource": "PHB"
+      },
+      {
+        "name": "Ability Score Improvement",
+        "source": "PHB",
+        "level": 8,
+        "classSource": "PHB"
       }
     ],
     "subclassFeature": [
@@ -9546,6 +9740,12 @@
         "name": "Flash of Genius",
         "source": "TCE",
         "level": 7,
+        "classSource": "TCE"
+      },
+      {
+        "name": "Ability Score Improvement",
+        "source": "TCE",
+        "level": 8,
         "classSource": "TCE"
       }
     ],

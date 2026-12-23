@@ -368,6 +368,9 @@
   'fast-movement':['Быстрое передвижение','+10 футов скорости, пока не надет тяжёлый доспех.'],
   'bardic-inspiration-d8':['Вдохновение барда: к8','Кость Бардовского вдохновения становится к8.'],
   'font-of-inspiration':['Источник вдохновения','Потраченные применения Бардовского вдохновения восстанавливаются после короткого или долгого отдыха.'],
+  'destroy-undead-cr-1':['Уничтожение нежити','Нежить с показателем опасности 1 и ниже, провалившая спасбросок против вашего Изгнания нежити, немедленно уничтожается.'],
+  'divine-strike':['Божественный удар','Один раз в каждый свой ход при попадании атакой оружием добавьте 1к8 урона; вид урона задаёт домен.'],
+  'potent-spellcasting':['Мощное колдовство','Добавляйте модификатор Мудрости к урону заговоров жреца.'],
   'destroy-undead-cr-1-2':['Уничтожение нежити','Нежить с показателем опасности 1/2 и ниже, провалившая спасбросок против вашего Изгнания нежити, немедленно уничтожается.'],
   'wild-shape-improvement':['Улучшенный дикий облик','С 4-го уровня друида доступны формы с ПО до 1/2 и со скоростью плавания; полёт всё ещё недоступен.'],
   'slow-fall':['Медленное падение','Реакцией уменьшите урон от падения на значение, равное пятикратному уровню монаха.'],
@@ -640,7 +643,7 @@
    e.attacks.push({...withDamage({...weapon,damage:weapon.damage.replace(/^\d+d\d+/,'1d8')},weapon.damageBonus+shift),id,label:weapon.label+' (заговор «Дубинка»'+(shillelagh.length>1?', '+AB_RU[sp.ability][1]:'')+')',ability,attackBonus:weapon.attackBonus+shift,shillelagh:true,notes:[...(weapon.notes||[]).filter(n=>!n.startsWith('Двумя руками')),'Заговор «Дубинка»: оружие магическое, кость урона к8; для атаки и урона можно использовать базовую характеристику заклинаний вместо '+AB_GEN[weapon.ability]+(ability===sp.ability?(shift?' — так выгоднее ('+AB_RU[ability][1]+')':' — не хуже ('+AB_RU[ability][1]+')'):' — здесь '+AB_RU[weapon.ability][1]+' не хуже, поэтому она сохранена')+'; действует 1 минуту.']});
   }
   for(const sp of rows){
-   const [kind,dice,type,extra,note,plus,rider]=CANTRIP_ATTACKS[sp.id],m=mod(a[sp.ability]),many=rows.filter(x=>x.id===sp.id).length>1,id='cantrip-'+sp.id+(many?'-'+sp.ability:'');
+   const [kind,dice,type,extra,note,plus,rider]=CANTRIP_ATTACKS[sp.id],m=mod(a[sp.ability]),ps=e.potentSpellcasting?.cantrips.includes(sp.id)&&sp.ability==='wisdom'?e.potentSpellcasting.bonus:0,psText=ps?signed(ps):'',many=rows.filter(x=>x.id===sp.id).length>1,id='cantrip-'+sp.id+(many?'-'+sp.ability:'');
    if(e.attacks.some(x=>x.id===id))continue;
    const base={id,label:(sp.label||label(sp.id))+(many?` (${AB_RU[sp.ability][1]})`:''),type,damageTypeText:DAMAGE_TEXT[type],group:'spell',ability:sp.ability,proficient:true,cantrip:true,cantripId:sp.id},notes=[];
    // At character level 5 cantrip damage gains a die; Eldritch Blast gains a second beam instead.
@@ -650,13 +653,14 @@
    notes.push((high&&CANTRIP_HIGH_NOTES[sp.id]||note).replace('{R}',range?range+' футов'+(sp.id==='eldritch-blast'&&spear?' (Мистическое копьё)':''):''));
    if(sniper&&kind==='a'&&(range||extra==='ranged')){const cover=extra==='ranged'?'игнорирует укрытие наполовину и на три четверти':'';notes.push('Меткие заклинания: '+(range?'дальность удвоена — '+range+' футов':'')+(range&&cover?'; ':'')+cover+(!range&&cover&&SELF_TOUCH_RANGE[sp.id]?' (дальность заклинания «'+SELF_TOUCH_RANGE[sp.id]+'» не удваивается)':'')+'.');}
    if(reaper&&D.spells[sp.id]?.school==='N'&&kind!=='r')notes.push('Жнец (домен Смерти): заговор некромантии с одной целью можно применить к двум существам в пределах дистанции и в 5 футах друг от друга.');
+   if(ps&&kind==='r')notes.push('Мощное колдовство: добавьте '+psText+' к одному броску урона самого заговора.');
    if(potent&&kind==='s')notes.push('Мощный заговор: при успешном спасброске цель получает половину урона, но без других эффектов.');
    if(celestialSoul&&sp.id==='sacred-flame')notes.push('Душа излучения: добавьте модификатор Харизмы к одному броску урона излучением.');
    if(moonFire&&sp.id==='sacred-flame')notes.push('Лунный огонь: одна цель или два существа в пределах дистанции и в 5 футах друг от друга; каждое делает спасбросок.');
-   if(kind==='s')e.attacks.push({...base,properties:[],save:{ability:extra,short:AB_RU[extra][0],dc:10+m},damageBonus:0,damage:rolled,notes});
+   if(kind==='s')e.attacks.push({...base,properties:[],save:{ability:extra,short:AB_RU[extra][0],dc:10+m},damageBonus:ps,damage:rolled+psText,notes});
    else if(kind==='r')e.attacks.push({...base,properties:['melee'],weaponRider:true,riderText:rider,damageBonus:0,damage:dice==='=mod'?(high?'1d8'+(m>0?'+'+m:''):String(Math.max(0,m))):high?dice.replace(/^1d/,'2d'):dice,notes});
    else{
-    const used=sp.id==='eldritch-blast'?invocations.filter(x=>CANTRIP_INVOCATIONS[x]):[],bonus=(plus?m:0)+(used.includes('agonizing-blast')?mod(a.charisma):0);
+    const used=sp.id==='eldritch-blast'?invocations.filter(x=>CANTRIP_INVOCATIONS[x]):[],bonus=(plus?m:0)+(used.includes('agonizing-blast')?mod(a.charisma):0)+ps;
     e.attacks.push({...base,properties:extra==='ranged'?['ranged']:[],attackBonus:2+m,damageBonus:bonus,damage:rolled+(bonus?(bonus>0?'+':'')+bonus:''),notes:[...notes,...used.map(x=>CANTRIP_INVOCATIONS[x])]});
    }
   }
@@ -703,7 +707,7 @@
   return result;
  }
  // Total character level limit. Class levels share it, so any multiclass up to this sum is supported.
- const MAX_LEVEL=7;
+ const MAX_LEVEL=8;
  // Progression tables by CLASS level. Later levels extend the rows instead of adding conditions.
  const DEFAULT_ASI=[4,8,12,16,19],ASI_LEVELS={fighter:[4,6,8,12,14,16,19],rogue:[4,8,10,12,16,19]};
  const asiAt=(cls,level)=>(ASI_LEVELS[cls]||DEFAULT_ASI).includes(level);
@@ -1098,6 +1102,7 @@
   if(p.to===3&&c.class==='wizard')add('variant_cantrip-formulas','Вариант TCE: Формулы заговоров',['no','yes'],1,'class','TCE');
   levelSixGroups(c,p,context,old,s,sc,add);
   levelSevenGroups(c,p,context,old,s,sc,add);
+  if(c.class==='cleric'&&p.to===8)add('variant_blessed-strikes','Вариант TCE: Благословенные удары (вместо Божественного удара или Мощного колдовства)',['no','yes'],1,'class','TCE');
   // Combat-time forms (wild shape, starry form, cannon, armor, drake essence) remain mutable.
   const m=magic(c,s,a);
   if(m){
@@ -1119,10 +1124,10 @@
     const bonus=divine?additional(c,old,'known').filter(id=>D.spells[id]?.level>0).map(id=>old.bonusReplacements[id]||id):[];
     const delta=m.knownQuota-old.known.length;
     // Eldritch knights and arcane tricksters learn only their two schools after level 3.
-    const learnable=m.third?allowed.filter(id=>EK_SCHOOLS[sc.id].includes(D.spells[id].school)):allowed;
-    if(delta>0)add('learn','Новые известные заклинания',learnable.filter(id=>!old.known.includes(id)),delta,'spells');
+    const learnable=m.third?allowed.filter(id=>EK_SCHOOLS[sc.id].includes(D.spells[id].school)):allowed,freed=[old.freeSpell,old.freeSpell8].filter(Boolean);
+    if(delta>0)add('learn',m.third&&p.to===8?'Новое заклинание любой школы':'Новые известные заклинания',(m.third&&p.to===8?allowed:learnable).filter(id=>!old.known.includes(id)),delta,'spells');
     if(old.known.length){add('spell_remove','Заменить одно известное заклинание',[option('none','Оставить прежние'),...uniq([...old.known,...bonus]).map(id=>option(id))],1,'spells');
-     if(p.choices.spell_remove&&p.choices.spell_remove!=='none'){const pool=bonus.includes(p.choices.spell_remove)?spellList('cleric',m.max,c,s):p.choices.spell_remove===old.freeSpell?allowed:learnable;
+     if(p.choices.spell_remove&&p.choices.spell_remove!=='none'){const pool=bonus.includes(p.choices.spell_remove)?spellList('cleric',m.max,c,s):freed.includes(p.choices.spell_remove)?allowed:learnable;
       add('spell_add',bonus.includes(p.choices.spell_remove)?'Замена божественного заклинания: только список жреца':'Новое заклинание взамен',pool.filter(id=>!old.known.includes(id)&&!bonus.includes(id)&&!arr(p.choices.learn).includes(id)),1,'spells');}
     }
    }
@@ -1444,7 +1449,9 @@
   if(p.choices.style_cantrip_remove&&p.choices.style_cantrip_remove!=='none')s.choices.style_cantrips=swapEntry(arr(old.choices.style_cantrips),p.choices.style_cantrip_remove,p.choices.style_cantrip_add);
   if(p.choices.cantrip_remove&&p.choices.cantrip_remove!=='none')s.cantrips=swapEntry(old.cantrips,p.choices.cantrip_remove,p.choices.cantrip_add);
   if(p.choices.third_cantrips){s.cantrips=arr(p.choices.third_cantrips);s.known=arr(p.choices.third_restricted).concat(arr(p.choices.third_free));s.freeSpell=arr(p.choices.third_free)[0];}
+  if(p.to===8&&THIRD_CASTERS.includes(s.subclass))s.freeSpell8=arr(p.choices.learn)[0];
   if(p.choices.spell_remove&&p.choices.spell_remove===old.freeSpell)s.freeSpell=arr(p.choices.spell_add)[0];
+  if(p.choices.spell_remove&&p.choices.spell_remove===old.freeSpell8)s.freeSpell8=arr(p.choices.spell_add)[0];
   if(p.choices.new_cantrip)s.cantrips=uniq([...s.cantrips,...arr(p.choices.new_cantrip)]);
   if(asiAt(c.class,p.to)&&p.choices.asi_mode)s.advances=[...arr(old.advances),advanceRecord(c,p)];
   applyVersatility(c,p,old,s);
@@ -1573,6 +1580,37 @@
   if(is('drakewarden')){reword('Драконий спутник','Маленький дракон','Средний дракон (с 7-го уровня)');reword('Драконий спутник','скорость 40 футов','скорость 40 футов, полёт 40 футов (не под всадником)');note('Драконий спутник','Единство клыков и чешуи: укус +1к6 урона типа сущности.');}
   if(is('battle-master'))note('Боевые приёмы','Костей превосходства: пять.');
  }
+ // Level-8 cleric strikes: the domain fixes the damage type; TCE Blessed Strikes replaces either domain feature.
+ const DIVINE_STRIKES={death:'некротического урона',life:'урона излучением',nature:'урона холодом, огнём или электричеством (на выбор при попадании)',tempest:'урона звуком',trickery:'урона ядом',war:'урона того же вида, что у оружия',order:'психического урона',twilight:'урона излучением',forge:'урона огнём'};
+ const POTENT_DOMAINS=['knowledge','light','arcana','grave','peace'];
+ function levelEightFeatures(c,e,s,sc,a,{feature}){
+  const reword=(name,from,to)=>{e.features=e.features.map(f=>f.name===name?{...f,description:f.description.replace(from,to)}:f);};
+  if(c.class==='druid')reword('Улучшенный дикий облик',/.*/,'С 8-го уровня друида доступны формы с ПО до 1, в том числе со скоростями плавания и полёта; круг Луны считает свой предел ПО отдельно.');
+  if(c.class!=='cleric')return;
+  reword('Уничтожение нежити','1/2','1');
+  if(!sc)return;
+  const drop=name=>{e.features=e.features.filter(f=>f.name!==name);};
+  if(s.choices['variant_blessed-strikes']==='yes'){
+   drop('Божественный удар');drop('Мощное колдовство');
+   feature('Благословенные удары','Когда ваш заговор или атака оружием наносит урон существу, можете добавить 1к8 урона излучением; повторно — только с начала вашего следующего хода.','TCE',8);
+   e.blessedStrikes=true;
+  }else if(DIVINE_STRIKES[sc.id]){
+   e.divineStrike=DIVINE_STRIKES[sc.id];
+   feature('Божественный удар','Один раз в каждый свой ход при попадании атакой оружием добавьте 1к8 '+e.divineStrike+'.',sc.source,8);
+  }else if(POTENT_DOMAINS.includes(sc.id)){
+   const bonus=mod(a.wisdom);
+   e.potentSpellcasting={bonus,cantrips:uniq([...s.cantrips,...arr(c.creation_domain_cantrips),...arr(c.creation_nature_cantrip)])};
+   feature('Мощное колдовство','Добавляйте модификатор Мудрости ('+signed(bonus)+') к урону заговоров жреца. В строках заговоров он уже учтён.',sc.source,8);
+  }
+ }
+ // Per-turn extra damage is noted on the rows it can apply to; the dice are not added to their damage.
+ function strikeNotes(e){
+  if(!e.divineStrike&&!e.blessedStrikes)return;
+  for(const attack of e.attacks||[]){
+   if(e.blessedStrikes&&(attack.group!=='spell'||attack.cantrip))attack.notes=[...(attack.notes||[]),'Благословенные удары: раз за ход +1к8 излучением.'];
+   else if(e.divineStrike&&attack.group!=='spell')attack.notes=[...(attack.notes||[]),'Божественный удар: раз за свой ход +1к8 '+e.divineStrike+'.'];
+  }
+ }
  function deriveSingle(c,context={},base={},providedState,onlyCreation=false){
   const inspected=providedState?{state:providedState,errors:[]}:inspectSingle(c,context),s=inspected.state,sc=subclass(c,s),a=context.abilities||R.finalAbilities(c,base),e=clone(base);
   // Proficiency bonus and racial unlocks follow the TOTAL level; dice and pools follow this class's level.
@@ -1664,7 +1702,7 @@
    if(c.class==='druid'){
     resource('wild-shape','Дикий облик',2,'short-rest');
     feature('Дикий облик',[
-     'Форма зверя, которого вы видели: до ПО '+(sc?.id==='moon'?Math.max(1,Math.floor(s.level/3)):s.level>=4?'1/2':'1/4')+(s.level>=4?', без полёта; ':', без плавания и полёта; ')+(sc?.id==='moon'?'бонусное действие':'действие')+'.',
+     'Форма зверя, которого вы видели: до ПО '+(sc?.id==='moon'?Math.max(1,Math.floor(s.level/3)):s.level>=8?'1':s.level>=4?'1/2':'1/4')+(s.level>=8?', плавание и полёт доступны; ':s.level>=4?', без полёта; ':', без плавания и полёта; ')+(sc?.id==='moon'?'бонусное действие':'действие')+'.',
      'Длительность '+Math.floor(s.level/2)+' час (половина уровня друида, округляя вниз); затем вернитесь в обычный облик или потратьте ещё одно использование. Можно бонусным действием вернуться раньше; бессознательное состояние, 0 хитов или смерть немедленно прекращают превращение.',
      'Используются характеристики зверя, кроме ваших мировоззрения, личности, Интеллекта, Мудрости и Харизмы. Сохраняются ваши владения навыками и спасбросками, добавляются владения зверя; при общем владении используйте больший бонус, если он у зверя. Его легендарные действия и действия в логове недоступны.',
      'Принимаете хиты и кости хитов зверя. После возвращения ваши хиты равны значению до превращения; при 0 хитов зверя избыточный урон переходит в обычный облик. Если он не снижает ваши хиты до 0, вы не падаете без сознания.',
@@ -1805,6 +1843,7 @@
    for(const id of [...s.invocations,...arr(s.choices.discipline)]){const o=D.options.find(o=>o.id===id);if(id==='beguiling-influence'){gain('skill','deception');gain('skill','persuasion');}if(o)for(const x of o.additionalSpells||[])for(const values of Object.values(x.innate||{})){const scan=v=>{if(typeof v==='string')spell(slug(v),s.invocations.includes(id)?'invocation':'feature',label(id),s.invocations.includes(id)?'charisma':'wisdom',true,SLOT_INVOCATIONS.includes(id)?'1 раз / долгий отдых; расходует ячейку колдуна.':s.invocations.includes(id)?'Без ячейки, по условиям воззвания':'За ци, по условиям дисциплины',!SLOT_INVOCATIONS.includes(id));else if(Array.isArray(v))v.forEach(scan);else if(v&&typeof v==='object')Object.values(v).forEach(scan);};scan(values);}}
    if(s.level>=6)levelSixFeatures(c,e,s,sc,a,{feature,resource,spell,pb});
    if(s.level>=7)levelSevenFeatures(c,e,s,sc,a,{feature,resource,gain,pb});
+   if(s.level>=8)levelEightFeatures(c,e,s,sc,a,{feature});
    const style=s.choices.style||s.choices.swords_style;
    if(style==='defense'&&e.armor)e.acBonus=(e.acBonus||0)+1;
    if(style)feature('Боевой стиль',label(style));
@@ -2075,7 +2114,7 @@
    e.features.push(...part.features.filter(f=>!(['barbarian','monk'].includes(cls)&&e.unarmoredDefense!==cls&&f.description.startsWith('Защита без доспехов'))).map(f=>({...f,classId:cls,sourceClass:NAMES[cls]})));e.spells.push(...part.spells.map(sp=>({...sp,classId:cls})));e.fixedProficiencies.push(...part.fixedProficiencies);e.resources.push(...part.resources.map(r=>({...r,id:cls+':'+r.id,classId:cls})));e.proficiencySlots.push(...part.proficiencySlots);e.notes.push(...part.notes);e.fixedExpertise=uniq([...(e.fixedExpertise||[]),...(part.fixedExpertise||[])]);Object.assign(e.progressionProficiencyChoices,part.progressionProficiencyChoices);
    if(cls==='bard'&&x.state.level>=2&&R.RACES[c.race]?.initiativeProficiency)part.initiativeBonus=0;
    for(const key of ['speedBonus','initiativeBonus','acBonus','saveBonus'])e[key]=(e[key]||0)+(part[key]||0);
-   e.remarkableAthlete=!!(e.remarkableAthlete||part.remarkableAthlete);e.skillBonuses=[...(e.skillBonuses||[]),...(part.skillBonuses||[])];
+   e.remarkableAthlete=!!(e.remarkableAthlete||part.remarkableAthlete);for(const key of ['divineStrike','blessedStrikes','potentSpellcasting'])if(part[key])e[key]=part[key];e.skillBonuses=[...(e.skillBonuses||[]),...(part.skillBonuses||[])];
    for(const key of ['darkvisionOverride','swimOverride'])e[key]=Math.max(e[key]||0,part[key]||0);
    e.roving=!!(e.roving||part.roving);e.jackOfAllTrades=!!(e.jackOfAllTrades||part.jackOfAllTrades);e.acOptions.push(...part.acOptions);
    if(part.subclass)e.subclasses.push({...part.subclass,classId:cls});
@@ -2142,7 +2181,7 @@
   const level=cls=>s.classStates?s.classStates[cls]?.state.level||0:c.class===cls?s.level:0;
   e.features=(e.features||[]).map(f=>{
    if(level('monk')>=5&&f.description.includes('Боевые искусства: к4'))return {...f,description:f.description.replace('Боевые искусства: к4','Боевые искусства: к6')};
-   if(level('druid')>=4&&f.name==='Формы круга')return {...f,description:'Дикий облик доступен до ПО '+Math.max(1,Math.floor(level('druid')/3))+'; с 4-го уровня друида доступны формы со скоростью плавания, полёт пока недоступен.'};
+   if(level('druid')>=4&&f.name==='Формы круга')return {...f,description:'Дикий облик доступен до ПО '+Math.max(1,Math.floor(level('druid')/3))+(level('druid')>=8?'; с 8-го уровня друида доступны формы со скоростями плавания и полёта.':'; с 4-го уровня друида доступны формы со скоростью плавания, полёт пока недоступен.')};
    return f;
   });
  }
@@ -2156,6 +2195,7 @@
   const breath=stepped([[6,3]],s.level);
   if(c.race==='dragonborn'&&breath){const grow=text=>String(text).replace('2к6 урона на 1-м уровне',breath+'к6 урона (с 6-го уровня персонажа)');e.features=(e.features||[]).map(f=>({...f,description:f.name==='Оружие дыхания'?f.description.replace('2к6 урона',breath+'к6 урона'):grow(f.description)}));e.notes=(e.notes||[]).map(grow);}
   classLevelTexts(c,e,s);
+  strikeNotes(e);
   if(!extra)return e;
   for(const attack of e.attacks||[]){
    if(attack.proficient&&attack.attackBonus!==undefined)attack.attackBonus+=extra;
