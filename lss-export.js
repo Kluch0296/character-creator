@@ -83,7 +83,7 @@
     'guardian-of-faith':'65d3c16ff3d820fa1add471a', 'otilukes-resilient-sphere':'65d3c169f3d820fa1add42a5', blight:'65d3c16cf3d820fa1add4496',
     'evards-black-tentacles':'65d3c168f3d820fa1add41c5'
   };
-  // The same for the 217 SRD 2024 spells of circles 0-4 (circles 0-2 verified 2026-12-22, circles 3 and 4 — 2026-12-23). Ids of the two catalogues never coincide, and a sheet gets only the
+  // The same for the 255 SRD 2024 spells of circles 0-5 (circles 0-2 verified 2026-12-22, circles 3 to 5 — 2026-12-23). Ids of the two catalogues never coincide, and a sheet gets only the
   // ids of its own edition. 37 spells of the 2024 Player's Handbook have no official card: they stay in the sheet text.
   const SPELL_IDS_2024 = {
     'poison-spray':'698197b2a5dc6923c7028a63','true-strike':'698197b3a5dc6923c7028a7f','acid-splash':'698197b6a5dc6923c7028ae8',
@@ -165,7 +165,27 @@
     'mordenkainens-private-sanctum':'698197c6a5dc6923c7028d18', 'otilukes-resilient-sphere':'698197e5a5dc6923c7029132',
     'phantasmal-killer':'698197efa5dc6923c702927b', polymorph:'698197d7a5dc6923c7028f64',
     'stone-shape':'698197daa5dc6923c7028fbf', stoneskin:'698197c3a5dc6923c7028ca1',
-    'vitriolic-sphere':'699198325cdd824d27d668d9', 'wall-of-fire':'698197cea5dc6923c7028e3e'
+    'vitriolic-sphere':'699198325cdd824d27d668d9', 'wall-of-fire':'698197cea5dc6923c7028e3e',
+    // Circle 5 (read 2026-12-23).
+    'antilife-shell':'698197b0a5dc6923c7028a24', commune:'698197b1a5dc6923c7028a47',
+    contagion:'698197b2a5dc6923c7028a5c', 'raise-dead':'698197b4a5dc6923c7028a9b',
+    'greater-restoration':'698197b6a5dc6923c7028afd', geas:'698197b7a5dc6923c7028b19',
+    'tree-stride':'698197baa5dc6923c7028b74', 'commune-with-nature':'698197bba5dc6923c7028b9e',
+    'legend-lore':'698197c0a5dc6923c7028c38', 'wall-of-stone':'698197c3a5dc6923c7028ca8',
+    'cone-of-cold':'698197c4a5dc6923c7028cd2', 'teleportation-circle':'698197c4a5dc6923c7028ce0',
+    seeming:'698197c6a5dc6923c7028d11', 'modify-memory':'698197c8a5dc6923c7028d57',
+    'mass-cure-wounds':'698197c9a5dc6923c7028d73', mislead:'698197cda5dc6923c7028e06',
+    'flame-strike':'698197cfa5dc6923c7028e53', 'animate-objects':'698197d0a5dc6923c7028e6f',
+    hallow:'698197d1a5dc6923c7028e92', 'hold-monster':'698197d2a5dc6923c7028ec3',
+    'planar-binding':'698197d4a5dc6923c7028f02', 'dominate-person':'698197d6a5dc6923c7028f25',
+    'summon-dragon':'698197dba5dc6923c7028fe2', 'conjure-elemental':'698197dda5dc6923c702901a',
+    awaken:'698197dda5dc6923c702902f', passwall:'698197dfa5dc6923c7029059',
+    'dispel-evil-and-good':'698197e2a5dc6923c70290bb', reincarnate:'698197e2a5dc6923c70290d0',
+    'insect-plague':'698197e2a5dc6923c70290d7', 'arcane-hand':'698197e3a5dc6923c70290e5',
+    'contact-other-plane':'698197e4a5dc6923c7029101', 'wall-of-force':'698197e5a5dc6923c702912b',
+    cloudkill:'698197e8a5dc6923c702917f', dream:'698197e8a5dc6923c702918d',
+    scrying:'698197eda5dc6923c7029227', creation:'698197eda5dc6923c7029235',
+    telekinesis:'698197eda5dc6923c702923c', 'telepathic-bond':'69919ad844cae2c3e5342dd9'
   };
   const spellCardIds = edition => String(edition) === '2024' ? SPELL_IDS_2024 : SPELL_IDS;
   const field = (name, value = '') => ({name,value:value ?? ''});

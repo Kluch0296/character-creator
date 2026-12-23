@@ -1854,6 +1854,11 @@
     return result;
   }
 
+  const EXPERTISE_LINES = {
+    bard_expertise: /^Экспертность: Удвоенный бонус мастерства в (?:двух|четырёх) навыках: ([^.]{1,200})\./,
+    explorer_expertise: /^Искусный исследователь: [^(]{1,120}\(компетентность: ([^;)]{1,60})/,
+    ranger_expertise: /^Экспертность: [^:]{1,60} следопыта: ([^.]{1,120})\./
+  };
   /* 2024 restore plan. The engine seeds defaults (the current prepared list, «Не заменять»); the sheet's evidence is laid over them,
      normalize running after every change. A group takes its candidates only when they all fit; a swap is never guessed. */
   function restorePlan2024(character, context, D, restore) {
@@ -1960,6 +1965,10 @@
         const fit = fits(name === 'feat_magic_list' ? found.slice(0, 3) : found);
         return fit.length === 1 ? fit : [];
       }
+      /* A class that gains Expertise twice lists both gains on its own line, in the order taken: the level being restored takes the
+         first names not held yet. */
+      const expertLine = Object.hasOwn(EXPERTISE_LINES, name) && EXPERTISE_LINES[name], listed = expertLine && lines.map(line => expertLine.exec(line)?.[1]).find(Boolean);
+      if (listed) return listed.split(', ').map(word => g.options.find(o => normalizeLabel(o.label) === normalizeLabel(word))?.value).filter(Boolean).slice(0, g.count);
       const expert = /expert|компетент|scholar/i.test(`${name} ${g.label}`);
       if (all(D.rules.SKILLS)) {
         const have = new Set(expert ? proficiencies.expertise || [] : proficiencies.skills || []);
