@@ -148,11 +148,12 @@
     const speed = Math.max(0, (raceData.speed || 30) + (extra.speedBonus || 0) + (!worn && !shield ? extra.unarmoredSpeedBonus || 0 : 0) - (worn && worn.type === 'heavy' && worn.strength && abilities.strength < worn.strength ? 10 : 0));
     const size = race.sizeChoice && ['small', 'medium'].includes(character.creation_size) ? character.creation_size : race.size || 'medium';
     const spellAbility = extra.spellcasting?.ability || klassData.spellAbility || null;
-    // From character level 3 the species notes stop announcing what that level brings; what waits for level 5 stays.
-    const speciesNotes = [...(race.notes || []), ...(sub.notes || [])], notes = level < 3 ? speciesNotes
-      : speciesNotes.filter(note => !/станет доступно на 3-м уровне/.test(note)).map(note => note.replace(/На 3-м уровне персонажа — «[^»]+», на 5-м/, 'На 5-м уровне персонажа'));
+    // From character levels 3 and 5 the species notes stop announcing what that level brings.
+    let notes = [...(race.notes || []), ...(sub.notes || [])];
+    if (level >= 3) notes = notes.filter(note => !/станет доступно на 3-м уровне/.test(note)).map(note => note.replace(/На 3-м уровне персонажа — «[^»]+», на 5-м/, 'На 5-м уровне персонажа'));
+    if (level >= 5) notes = notes.filter(note => !/станет доступ\S+ на 5-м уровне/.test(note)).map(note => note.replace(/ На 5-м уровне персонажа — «[^»]+»\./, ''));
     return {abilities, modifiers, proficiencies, proficiencyBonus: bonus, level, hitDice: level, hitDicePools: extra.hitDicePools || [{die: klassData.hitDie, count: level}], hitDie: klassData.hitDie || null, hp, maxHp: hp, ac, armorClass: ac, acOptions,
-      speed, swim: 0, climb: extra.climbSpeed ? speed : 0, fly: 0, darkvision: (raceData.darkvision || 0) + (extra.darkvisionBonus || 0), initiative: modifiers.dexterity + (extra.initiativeProficiency ? bonus : 0) + (extra.initiativeBonus || 0), saves, savingThrows: saves, skills,
+      speed, swim: extra.swimSpeed ? speed : 0, climb: extra.climbSpeed ? speed : 0, fly: 0, darkvision: (raceData.darkvision || 0) + (extra.darkvisionBonus || 0), initiative: modifiers.dexterity + (extra.initiativeProficiency ? bonus : 0) + (extra.initiativeBonus || 0), saves, savingThrows: saves, skills,
       passivePerception: 10 + skills.perception, passiveInvestigation: 10 + skills.investigation, spellAbility, spellSaveDc: spellAbility ? 8 + bonus + modifiers[spellAbility] : null, spellAttack: spellAbility ? bonus + modifiers[spellAbility] : null,
       carryingCapacity: abilities.strength === null ? null : abilities.strength * 15 * (race.powerfulBuild ? 2 : 1), size, notes: [...notes, ...(extra.notes || [])]};
   }
