@@ -951,6 +951,9 @@ function getRacialAbilityBonuses() { return activeRules().abilityBonuses(charact
 function getFinalAbilityValue(abilityId) {
   const base = character.abilities && character.abilities[abilityId];
   if (base === undefined || base === null || base === '') return undefined;
+  // Ability increases taken on level-ups are known to the rules engine only.
+  const advanced = character.advancement?.entries?.length ? getDerivedCharacter().abilities?.[abilityId] : undefined;
+  if (Number.isFinite(advanced)) return advanced;
   const extra = typeof CreationOptions !== 'undefined' ? getCreationExtras().abilityBonuses?.[abilityId] || 0 : 0;
   return Math.min(20, Number(base) + (getRacialAbilityBonuses()[abilityId] || 0) + extra);
 }
@@ -1408,8 +1411,8 @@ function showResult(container) {
     const card = createElement('div', 'result-ability');
     card.appendChild(createElement('span', '', ability.short));
     const baseValue = character.abilities && character.abilities[ability.id];
-    const bonus = (racialBonuses[ability.id] || 0) + (getCreationExtras().abilityBonuses?.[ability.id] || 0);
     const finalValue = getFinalAbilityValue(ability.id);
+    const bonus = character.advancement?.entries?.length ? finalValue - baseValue : (racialBonuses[ability.id] || 0) + (getCreationExtras().abilityBonuses?.[ability.id] || 0);
     card.appendChild(createElement('strong', '', finalValue === undefined ? '—' : String(finalValue)));
     const details = baseValue === undefined
       ? '—'
