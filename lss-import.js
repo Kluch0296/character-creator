@@ -850,6 +850,12 @@
     const creation = new Set((D.creation.derive(character, creationContext(character, D)).features || []).map(f => String(f.name)));
     return unique(lines.map(line => /^Черта: ([^:]{1,60}):/.exec(line.slice(0, MAX_LINE))?.[1]).filter(name => name && !creation.has('Черта: ' + name)));
   }
+  // 2024: every level feat line in sheet order. A feat taken again has its own line with its level, so lines are not merged by name.
+  function levelFeatList2024(lines, character, D) {
+    const creation = new Set((D.creation.derive(character, creationContext(character, D)).features || []).map(f => String(f.name)));
+    return unique(lines.map(line => line.slice(0, MAX_LINE)).filter(line => /^Черта: [^:]{1,60}:/.test(line))).map(line => ({line, name: /^Черта: ([^:]{1,60}):/.exec(line)[1]}))
+      .filter(({line, name}) => !creation.has('Черта: ' + name) || /\(\d{1,2}-й уровень\)|Получено повторно/.test(line)).map(feat => feat.name);
+  }
   // The class of every level above the first: the starting class first. Empty when the sheet does not say how the levels are split.
   function classSequence(cls, level) {
     const start = cls.start?.id;
@@ -1788,7 +1794,7 @@
     let restore = null;
     if (sourceLevel >= 2) {
       const plan = levelPlan(entry, cls), restoreLabel = plan.classId ? plan.labels[plan.classId] : '';
-      const feats = character.class ? levelFeatNames(lines, character, D) : [];
+      const feats = character.class ? levelFeatList2024(lines, character, D) : [];
       const hpMax = num(fieldValue(sheet.vitality?.['hp-max']));
       restore = {
         ...plan, asi: increases.asi, featAbility: increases.featAbility, asiList: increases.asiList, featAbilities: increases.featAbilities, levelFeats: feats,
@@ -1857,10 +1863,14 @@
       const asis = restore.asiList || (restore.asi ? [restore.asi] : []), asi = asis[taken.filter(f => f.id === 'asi').length];
       if (name === 'asi_mode') return asi ? [asi.mode] : restore.levelFeats?.length ? ['feat'] : [];
       if (name === 'asi_ability') return asi?.ids || [];
-      if (name === 'feat') return g.options.filter(o => (restore.levelFeats || []).includes(o.label) && !taken.some(f => f.id === o.value)).map(o => o.value).slice(0, 1);
+      if (name === 'feat') {
+        // The next feat line of the sheet; a line no option answers to is passed over.
+        const queue = (restore.levelFeats || []).slice(taken.filter(f => f.id !== 'asi').length);
+        return queue.map(label => g.options.find(o => o.label === label)?.value).filter(Boolean).slice(0, 1);
+      }
       if (name === 'feat_ability') { const own = restore.featAbilities?.[taken.filter(f => f.ability).length] || restore.featAbility; return options.has(own) ? [own] : []; }
       // Magical Discoveries of the College of Lore: our export names them on their spell lines.
-      if (name === 'lore_discoveries') return unique(sheetSpells.filter(s => options.has(s.id) && s.source === 'тайны магии').map(s => s.id));
+      if (name === 'lore_discoveries') return unique(sheetSpells.filter(s => options.has(s.id) && s.source === 'магические открытия').map(s => s.id));
       if (name === 'invocation' || name === 'invocations') return namedOptions(lines, ['Воззвание', 'Таинственное воззвание'], g.options).filter(id => !values(state.invocations).includes(id));
       if (name === 'metamagic') return namedOptions(lines, ['Метамагия'], g.options);
       if (name === 'maneuvers') return namedOptions(lines, ['Приём'], g.options);

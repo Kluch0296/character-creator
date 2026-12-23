@@ -60,7 +60,7 @@ const SUBCLASSES = {
   warlock: [['archfey', 'Туманное исчезновение'], ['celestial', 'Сияющая душа', '', {'Лечащий свет (к6)': 7}], ['fiend', 'Удача темнейшего', '', {'Удача темнейшего': 2}],
     ['great-old-one', 'Провидящий боец', '', {'Провидящий боец': 1}]],
   wizard: [['abjurer', 'Проецированный щит', '', {'Волшебный щит (хиты)': 14}], ['diviner', 'Эксперт прорицания'], ['evoker', 'Построение заклинаний'],
-    ['illusionist', 'Призрачные существа', 'summon-beast summon-fey', {'Призрачные существа без ячейки': 1}]]
+    ['illusionist', 'Призрачные существа', 'summon-beast summon-fey', {'Вызов зверя без ячейки': 1, 'Вызов феи без ячейки': 1}]]
 };
 
 for (const [cls, list] of Object.entries(SUBCLASSES)) test(`2024 ${cls}: every subclass at level 6`, () => {
@@ -130,7 +130,7 @@ test('2024 lore 6: discoveries are always prepared, come from three lists and le
   sound(c, 'lore');
   assert.ok(x.alwaysPrepared.includes('fireball') && x.cantrips.includes('guidance'));
   assert.equal(x.prepared.length - x.alwaysPrepared.length, 10);
-  for (const id of ['guidance', 'fireball']) assert.equal(s.extras.spells.find(y => y.id === id).source, 'Тайны магии', id);
+  for (const id of ['guidance', 'fireball']) assert.equal(s.extras.spells.find(y => y.id === id).source, 'Магические открытия', id);
   const p = draft(before), options = groups(before, p).find(g => g.id === 'lore_discoveries').options.map(o => o.value);
   assert.ok(options.includes('cure-wounds') || casting(state(before), 'bard').prepared.includes('cure-wounds'));
   assert.ok(options.every(id => S.SPELLS[id].level <= 3 && ['cleric', 'druid', 'wizard'].some(list => S.LISTS[list][S.SPELLS[id].level]?.includes(id))));
@@ -297,6 +297,23 @@ test('2024 LSS: a sheet of level 6 without the mark is read by its text, choices
       assert.equal(read.lssImport.restore.asiList.length, 2);
       // Both increases are taken off before the creation scores are solved.
       assert.equal(R.finalAbilities(read).constitution, R.finalAbilities(c).constitution);
+    }
+  }
+});
+
+// The sheet text does not say which level took which feat: the feat lines, in their order, are the levels.
+test('2024 LSS text only: two feats keep their order and abilities, and a feat taken twice is offered twice', () => {
+  const feat = (id, ability) => ({asi_mode: 'feat', feat: id, ...(ability ? {feat_ability: ability} : {})});
+  const fighter = (four, six) => levelUp(five('fighter', 'champion', {four}), 'fighter', {picks: six});
+  for (const [four, six] of [[feat('resilient', 'wisdom'), feat('athlete', 'strength')], [feat('athlete', 'strength'), feat('resilient', 'wisdom')],
+    [feat('skilled'), feat('skilled')], [feat('magic-initiate'), feat('magic-initiate')]]) {
+    const name = four.feat + ' then ' + six.feat, c = fighter(four, six), character = imported(textOnly(exportOf(c)[0]));
+    // The plan of level 4 and of level 6, each asked on a copy of the hero who has the levels before it.
+    for (const [level, want] of [[4, four], [6, six]]) {
+      const before = {...c, level: level - 1, advancement: {...c.advancement, entries: c.advancement.entries.slice(0, level - 2)}, lssImport: character.lssImport};
+      const got = I.buildRestorePlan(before, context(before), deps).choices;
+      assert.equal(got.feat, want.feat, `${name}: level ${level}`);
+      if (want.feat_ability) assert.equal(String(got.feat_ability), want.feat_ability, `${name}: level ${level} ability`);
     }
   }
 });
