@@ -567,8 +567,11 @@ test('advancement UI restores a legacy draft, resumes/cancels and commits each l
   click('Повысить до 10-го уровня');click('Далее →');click('Далее →');pick('style_10:dueling');click('Далее →');click('Далее →');click('Применить повышение');
   const tenth=JSON.parse(vm.runInContext('JSON.stringify({character,native:getExportData()})',context));
   assert.equal(tenth.character.level,10);assert.equal(tenth.character.advancement.entries.length,9);assert.equal(JSON.parse(tenth.native[0].data).info.level.value,10);
-  assert.ok(!dom.root.textContent.includes('Повысить до 11-го уровня'));
-  click('← Вернуться к редактированию');assert.ok(dom.document.getElementById('progression-reset-dialog'));click('Оставить героя');assert.equal(vm.runInContext('character.level',context),10);
+  click('Повысить до 11-го уровня');click('Далее →');click('Далее →');click('Далее →');click('Далее →');click('Применить повышение');
+  const eleventh=JSON.parse(vm.runInContext('JSON.stringify({character,native:getExportData()})',context));
+  assert.equal(eleventh.character.level,11);assert.equal(eleventh.character.advancement.entries.length,10);assert.equal(JSON.parse(eleventh.native[0].data).info.level.value,11);
+  assert.ok(!dom.root.textContent.includes('Повысить до 12-го уровня'));
+  click('← Вернуться к редактированию');assert.ok(dom.document.getElementById('progression-reset-dialog'));click('Оставить героя');assert.equal(vm.runInContext('character.level',context),11);
   click('← Вернуться к редактированию');click('Сбросить прокачку и продолжить');assert.equal(vm.runInContext('character.level',context),1);assert.equal(vm.runInContext('character.name',context),original.name);
 });
 
@@ -1330,7 +1333,7 @@ test('LSS import: header opens a level-1 sheet, review confirms it and the wizar
   assert.ok(dom.root.querySelector('.lss-import-card') === null);
 });
 
-test('LSS import: a file with several characters lists them and disables the level-11 sheet with its reason', async () => {
+test('LSS import: a file with several characters lists them and disables the level-12 sheet with its reason', async () => {
   const dom = createDOM(), context = loadScript(dom, readConfig());
   await flush();
   const base = JSON.parse(lssFixture('lss-native-barbarian-1.json'));
@@ -1341,7 +1344,7 @@ test('LSS import: a file with several characters lists them and disables the lev
     wrapper.data = JSON.stringify(sheet);
     return wrapper;
   };
-  await chooseLssFile(dom, lssFile('several.json', JSON.stringify([withLevel(1), withLevel(2), withLevel(11)])));
+  await chooseLssFile(dom, lssFile('several.json', JSON.stringify([withLevel(1), withLevel(2), withLevel(12)])));
   const options = dom.root.querySelectorAll('.lss-import-option');
   assert.equal(options.length, 3);
   assert.equal(options[0].getAttribute('aria-disabled'), null);

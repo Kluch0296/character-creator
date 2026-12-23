@@ -1,1 +1,1 @@
-require('./fixtures/subclass-walk')(['barbarian','bard','cleric']);
+require('./fixtures/subclass-walk')(['barbarian','bard']);

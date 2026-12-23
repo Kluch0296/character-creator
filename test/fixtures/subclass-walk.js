@@ -1,4 +1,4 @@
-// One hero per subclass of the catalogue, taken through the levels from 6 to the limit. Split over four files to keep each one short.
+// One hero per subclass of the catalogue, taken through the levels from 6 to the limit. Split over several files to keep each one short.
 const test=require('node:test');
 const assert=require('node:assert/strict');
 const {context,create,advance,extras,stats}=require('./characters');
@@ -50,9 +50,15 @@ const TENTH={
  warlock:id=>({archfey:'Чарующая защита',fiend:'Устойчивость исчадия','great-old-one':'Ментальный щит',undying:'Бессмертная природа',celestial:'Небесное сопротивление',hexblade:'Проклятый доспех',fathomless:'Опутывающие щупальца',genie:'Спасительный сосуд',undead:'Омертвевшая оболочка'})[id],
  wizard:id=>({abjuration:'Улучшенное ограждение',conjuration:'Фокусированный вызов',divination:'Третий глаз',enchantment:'Усиленное очарование',evocation:'Усиленное воплощение',illusion:'Собственная иллюзорность',necromancy:'Единение с не-жизнью',transmutation:'Перевёртыш',war:'Стойкая магия',chronurgy:'Сжатие магии',graviturgy:'Агрессивное притяжение',bladesinging:'Песнь защиты',scribes:'Мастер скриптория'})[id]
 };
+// What level 11 brings: a named feature where the class or subclass has one.
+const ELEVENTH={
+ barbarian:()=>'Неослабевающая ярость',paladin:()=>'Улучшенная божественная кара',rogue:()=>'Надёжный талант',artificer:()=>'Хранилище заклинаний',warlock:()=>'Таинственный арканум (6-й круг)',
+ monk:id=>({'ascendant-dragon':'Облик змея','four-elements':null,'open-hand':'Безмятежность',shadow:'Покров теней','long-death':'Власть над смертью','astral-self':'Тело астрального Я',mercy:'Шквал лечения и вреда','drunken-master':'Пьяная удача',kensei:'Заточка клинка','sun-soul':'Палящая солнечная вспышка'})[id],
+ ranger:id=>({drakewarden:'Дыхание дрейка','beast-master':'Звериная ярость',hunter:'Мультиатака охотника','fey-wanderer':'Феи на подмогу',swarmkeeper:'Могучий рой','gloom-stalker':'Шквал преследователя','horizon-walker':'Дальний удар','monster-slayer':'Немезида магов'})[id]
+};
 // The levelling walk ends at the limit of the engine; a higher limit needs its own expectations here.
 module.exports=classes=>test('every subclass of '+classes.join(', ')+' reaches levels 6 to '+L.maxLevel+' with their features and a clean journal',()=>{
- assert.equal(L.maxLevel,10);
+ assert.equal(L.maxLevel,11);
  for(const sub of D.subclasses.filter(x=>classes.includes(x.class))){
   const five=at(sub.class,sub.id,5),name=FEATURE[sub.class][sub.id];
   const c=advance(five,sub.id);clean(c);
@@ -83,7 +89,15 @@ module.exports=classes=>test('every subclass of '+classes.join(', ')+' reaches l
   else if(sub.class==='sorcerer')assert.equal(L.inspect(ten,context(ten)).state.choices.metamagic.length,3,label);
   if(['bard','cleric','druid','sorcerer','warlock','wizard','artificer'].includes(sub.class)||['eldritch-knight','arcane-trickster'].includes(sub.id))assert.equal(ten.advancement.entries.at(-1).choices.new_cantrip!==undefined,true,label+': cantrip');
   if(['bard','cleric','druid','sorcerer','wizard'].includes(sub.class))assert.equal(top.spellcasting.slotTiers[5],2,label);
-  assert.throws(()=>L.begin(ten,context(ten)),/10-й уровень/,label);
+  const eleven=advance(ten,sub.id);clean(eleven);assert.equal(eleven.level,11,label);assert.equal(stats(eleven).proficiencyBonus,4,label);
+  const last=extras(eleven);
+  if(sub.id==='four-elements')assert.equal(L.inspect(eleven,context(eleven)).state.choices.discipline.length,3,label);
+  else if(ELEVENTH[sub.class]){const gained=ELEVENTH[sub.class](sub.id);assert.ok(gained,'no level-11 expectation for '+label);assert.ok(feature(eleven,gained),label+': '+gained);assert.ok(!feature(ten,gained),label+': '+gained+' appeared before level 11');}
+  else if(sub.class==='fighter'){assert.match(feature(eleven,'Дополнительная атака').description,/три атаки/,label);assert.doesNotMatch(feature(ten,'Дополнительная атака').description,/три атаки/,label);}
+  else if(sub.class==='cleric'){assert.match(feature(eleven,'Уничтожение нежити').description,/опасности 2 и ниже/,label);assert.match(feature(ten,'Уничтожение нежити').description,/опасности 1 и ниже/,label);}
+  if(['bard','cleric','druid','sorcerer','wizard'].includes(sub.class))assert.equal(last.spellcasting.slotTiers[6],1,label);
+  if(sub.class==='warlock'){assert.deepEqual(last.spellcasting.pactSlots,{level:5,count:3},label);assert.equal(last.spells.filter(x=>x.level===6).length,1,label);}
+  assert.throws(()=>L.begin(eleven,context(eleven)),/11-й уровень/,label);
   if(sub.class==='fighter'){assert.ok(c.advancement.entries.at(-1).choices.asi_mode,sub.id);continue;}
   assert.ok(name,'no expectation for '+sub.class+':'+sub.id);
   assert.ok(feature(c,name),sub.class+':'+sub.id+': '+name);
