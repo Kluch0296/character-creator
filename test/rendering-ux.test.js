@@ -119,7 +119,7 @@ test('a damaged draft is reported once instead of silently starting over', async
   await flush();
   assert.match(dom.root.querySelector('.draft-damaged').textContent, /черновик повреждён/);
   vm.runInContext('renderPage()', context);
-  assert.equal(dom.root.querySelector('.draft-damaged'), null);
+  assert.ok(dom.root.querySelector('.draft-damaged') === null);
 });
 
 test('blocked browser storage is not reported as a damaged draft', async () => {
@@ -127,7 +127,7 @@ test('blocked browser storage is not reported as a damaged draft', async () => {
   dom.window.localStorage.getItem = () => { throw new Error('SecurityError'); };
   loadScript(dom, editionConfigs);
   await flush();
-  assert.equal(dom.root.querySelector('.draft-damaged'), null);
+  assert.ok(dom.root.querySelector('.draft-damaged') === null);
   assert.ok(dom.root.textContent.includes('Выберите класс'));
 });
 

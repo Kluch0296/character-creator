@@ -303,7 +303,7 @@ test('popup renders every nested field and rejects duplicate choices', async () 
   secondSkills[1].checked = true;
   secondSkills[1].dispatchEvent({ type: 'change' });
   dialog.querySelector('.primary-button').click();
-  assert.equal(dom.document.body.querySelector('.modal-dialog'), null, 'dialog closes after valid choices');
+  assert.ok(dom.document.body.querySelector('.modal-dialog') === null, 'dialog closes after valid choices');
 });
 
 test('changing subrace and race clears stale conditional data', async () => {
@@ -709,8 +709,8 @@ test('PR26 round thirteen: optional TCE cards reveal choices and commit their ru
  for(const [cls,id,name] of [['barbarian','variant_primal-knowledge','Первобытное знание'],['rogue','variant_steady-aim','Точное прицеливание']]){
   const c=H.advance(H.create(cls,null,{abilities:{strength:15,dexterity:14,constitution:13,intelligence:12,wisdom:10,charisma:8}})),dom=createDOM(),context=loadScript(dom,readConfig());await flush();
   vm.runInContext(`character=${JSON.stringify(c)};character.pendingAdvancement=LevelUpRules.begin(character,getAdvancementContext());const p=character.pendingAdvancement;p.choices.subclass='${cls==='rogue'?'thief':'berserker'}';for(let pass=0;pass<10;pass++)for(const g of LevelUpRules.getChoices(character,p,getAdvancementContext()))if(g.id!=='${id}'&&!p.choices[g.id])p.choices[g.id]=g.count===1?g.options[0].value:g.options.slice(0,g.count).map(x=>x.value);p.step=2;currentPageIndex=config.pages.length;renderPage();`,context);
-  const choose=value=>{const button=dom.root.querySelector(`[data-focus-key="${id}:${value}"]`);assert.ok(button);button.click();};assert.equal(dom.document.getElementById('field-primal_skill'),null);choose('yes');
-  if(cls==='barbarian'){assert.ok(dom.document.getElementById('field-primal_skill'));const group=JSON.parse(vm.runInContext("JSON.stringify(LevelUpRules.getChoices(character,character.pendingAdvancement,getAdvancementContext()).find(g=>g.id==='primal_skill'))",context));const select=()=>dom.root.querySelector(`[data-focus-key="primal_skill:${group.options[0].value}"]`).click();select();choose('no');assert.equal(dom.document.getElementById('field-primal_skill'),null);assert.equal(vm.runInContext('character.pendingAdvancement.choices.primal_skill',context),undefined);choose('yes');select();}
+  const choose=value=>{const button=dom.root.querySelector(`[data-focus-key="${id}:${value}"]`);assert.ok(button);button.click();};assert.ok(dom.document.getElementById('field-primal_skill') === null);choose('yes');
+  if(cls==='barbarian'){assert.ok(dom.document.getElementById('field-primal_skill'));const group=JSON.parse(vm.runInContext("JSON.stringify(LevelUpRules.getChoices(character,character.pendingAdvancement,getAdvancementContext()).find(g=>g.id==='primal_skill'))",context));const select=()=>dom.root.querySelector(`[data-focus-key="primal_skill:${group.options[0].value}"]`).click();select();choose('no');assert.ok(dom.document.getElementById('field-primal_skill') === null);assert.equal(vm.runInContext('character.pendingAdvancement.choices.primal_skill',context),undefined);choose('yes');select();}
   assert.deepEqual(JSON.parse(vm.runInContext('JSON.stringify(LevelUpRules.transition(character,character.pendingAdvancement,getAdvancementContext()).errors)',context)),[],cls+': pending errors');
   vm.runInContext('character.pendingAdvancement.step=4;renderPage();',context);assert.equal(vm.runInContext('character.level',context),2);assert.ok(dom.root.textContent.includes(name));const commit=dom.root.querySelectorAll('button').find(b=>b.textContent==='Применить повышение');assert.equal(commit.disabled,false);commit.click();assert.equal(vm.runInContext('character.level',context),3);assert.ok(dom.root.textContent.includes(name));assert.ok(vm.runInContext(`JSON.parse(getExportData()[0].data).text.traits.value.data.content.some(p=>p.content?.some(t=>t.text?.includes('${name}')))`,context));
  }
@@ -1290,7 +1290,7 @@ test('LSS import: header opens a level-1 sheet, review confirms it and the wizar
   assert.ok(dom.root.textContent.includes('Загрузка листа персонажа'));
   assert.ok(dom.root.querySelector('.lss-import-report'));
   assert.ok(dom.root.querySelector('.is-check'), 'a checked item is marked by a chip');
-  assert.equal(dom.root.querySelector('.is-recognized'), null, 'recognised items have no chips in the review');
+  assert.ok(dom.root.querySelector('.is-recognized') === null, 'recognised items have no chips in the review');
   assert.ok(dom.root.querySelector('.summary-grid'), 'recognised items are listed in the summary');
   assert.ok(dom.root.textContent.includes('Распознано'));
   assert.ok(dom.root.textContent.includes('Проверьте и выберите'));
@@ -1307,10 +1307,10 @@ test('LSS import: header opens a level-1 sheet, review confirms it and the wizar
   assert.notEqual(state.invalid, null);
   assert.equal(state.index, state.invalid);
   assert.ok(dom.root.querySelector('.lss-import-note'), 'import banner is shown on the wizard page');
-  assert.equal(dom.root.querySelector('.lss-import-card'), null);
+  assert.ok(dom.root.querySelector('.lss-import-card') === null);
 });
 
-test('LSS import: a file with several characters lists them and disables the level-3 sheet with its reason', async () => {
+test('LSS import: a file with several characters lists them and disables the level-6 sheet with its reason', async () => {
   const dom = createDOM(), context = loadScript(dom, readConfig());
   await flush();
   const base = JSON.parse(lssFixture('lss-native-barbarian-1.json'));
@@ -1321,7 +1321,7 @@ test('LSS import: a file with several characters lists them and disables the lev
     wrapper.data = JSON.stringify(sheet);
     return wrapper;
   };
-  await chooseLssFile(dom, lssFile('several.json', JSON.stringify([withLevel(1), withLevel(2), withLevel(3)])));
+  await chooseLssFile(dom, lssFile('several.json', JSON.stringify([withLevel(1), withLevel(2), withLevel(6)])));
   const options = dom.root.querySelectorAll('.lss-import-option');
   assert.equal(options.length, 3);
   assert.equal(options[0].getAttribute('aria-disabled'), null);
@@ -1743,7 +1743,7 @@ test('LSS attach: a lost sheet copy is re-attached to the level-3 hero without t
   assert.equal(vm.runInContext('lssOriginalMatches()', context), true);
   assert.equal(vm.runInContext('LevelUpRules.inspect(character, getAdvancementContext()).state.level', context), 3);
   assert.equal(vm.runInContext('JSON.stringify({advancement: character.advancement, cls: character.class, abilities: character.abilities, source: character.lssImport.sourceLevel})', context), before);
-  assert.equal(dom.root.querySelector('.lss-import-card'), null, 'back on the result page');
+  assert.ok(dom.root.querySelector('.lss-import-card') === null, 'back on the result page');
   assert.equal(dom.root.textContent.includes('Исходный лист прикреплён — выгрузка снова объединяет данные.'), true);
   const exported = JSON.parse(vm.runInContext('JSON.stringify(getExportData())', context));
   const data = JSON.parse(exported[0].data);
@@ -1775,7 +1775,7 @@ test('LSS attach: a different sheet shows the warning, cancel changes nothing an
   await flush();
   assert.equal(vm.runInContext('lssOriginalMatches()', context), false, 'cancel stores nothing');
   assert.equal(storage.getItem(LSS_ORIGINAL_KEY_NAME), null);
-  assert.equal(dom.root.querySelector('.lss-import-card'), null);
+  assert.ok(dom.root.querySelector('.lss-import-card') === null);
 
   buttonNamed(dom.root, 'Прикрепить исходный лист').click();
   await flush();

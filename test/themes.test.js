@@ -34,7 +34,7 @@ test('themes: a second theme can be registered and the screens follow it', async
   assert.equal(run("Themes.use('plain')"), true);
   run('renderPage()');
   assert.ok(dom.root.querySelectorAll('.choice-card__image').every(image => image.src.startsWith('img/plain-')));
-  assert.equal(dom.root.querySelector('.hero-window'), null, 'a theme without a signature element draws none');
+  assert.ok(dom.root.querySelector('.hero-window') === null, 'a theme without a signature element draws none');
   assert.equal(run("Themes.image('race', 'elf', 'img/elf.png')"), 'img/elf.png', 'the config picture is the fallback');
   assert.throws(() => run('Themes.register(second)'), /already registered/);
   assert.throws(() => run("Themes.register({id: 'broken', title: 'x', stylesheet: 'x.css', themeColor: '#000'})"), /image/);

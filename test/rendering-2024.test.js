@@ -88,7 +88,7 @@ function finishLevel(app, {picks = {}, from = 0} = {}) {
     click(dom, 'Далее →');
   }
   clean(dom, `level ${to}, review`);
-  assert.equal(dom.root.querySelector('.validation-summary'), null, dom.root.querySelector('.validation-summary')?.textContent);
+  assert.ok(dom.root.querySelector('.validation-summary') === null, dom.root.querySelector('.validation-summary')?.textContent);
   click(dom, 'Применить повышение');
   assert.equal(evaluate(context, 'character.level'), to);
   assert.equal(evaluate(context, 'character.pendingAdvancement'), undefined);
@@ -198,11 +198,11 @@ test('2024 screens: prefilled lists, «Не заменять», going back, relo
   const add = swap.id.replace('_remove', '_add');
   assert.equal(pending(context).choices[swap.id], 'none');
   assert.equal(dom.root.querySelector(`[data-focus-key="${swap.id}:none"]`).getAttribute('aria-pressed'), 'true');
-  assert.equal(dom.root.querySelector(`#field-${add}`), null);
+  assert.ok(dom.root.querySelector(`#field-${add}`) === null);
   clickKey(dom, `${swap.id}:${swap.options.find(option => option.value !== 'none').value}`);
   assert.ok(dom.root.querySelector(`#field-${add}`), 'the replacement is offered');
   clickKey(dom, `${swap.id}:none`);
-  assert.equal(dom.root.querySelector(`#field-${add}`), null);
+  assert.ok(dom.root.querySelector(`#field-${add}`) === null);
   assert.equal(pending(context).choices[add], undefined);
   fillStep(app);
 
@@ -229,7 +229,7 @@ test('2024 screens: a prefilled prepared list can be changed and put back', asyn
   const prepared = groupsNow(context).find(group => group.id === 'prepared'), before = list(pending(context).choices.prepared);
   assert.equal(before.length, list(prepared.default).length);
   assert.ok(screenText(dom.root).includes('Отмечено то, что у героя есть сейчас'));
-  assert.equal(button(dom, 'Вернуть прежний выбор'), null);
+  assert.ok(button(dom, 'Вернуть прежний выбор') === null);
   clickKey(dom, `clear:prepared:${before[0]}`);
   assert.equal(list(pending(context).choices.prepared).length, before.length - 1);
   click(dom, 'Вернуть прежний выбор');
