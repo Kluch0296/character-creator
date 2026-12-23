@@ -170,6 +170,12 @@ summary:focus-visible {
   outline-offset: 2px;
 }
 
+/* Step headings take focus from code only, for screen readers: the Tab key never lands on them. */
+h1[tabindex="-1"]:focus,
+h2[tabindex="-1"]:focus {
+  outline: none;
+}
+
 [hidden] {
   display: none !important;
 }
