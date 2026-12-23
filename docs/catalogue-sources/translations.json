@@ -9237,6 +9237,254 @@
     "watery-sphere": {
       "label": "Водяная сфера",
       "url": "https://5e14.dnd.su/spells/377-watery-sphere/"
+    },
+    "temporal-shunt": {
+      "label": "Временной сдвиг",
+      "url": "https://5e14.dnd.su/spells/2450-temporal-shunt/"
+    },
+    "summon-draconic-spirit": {
+      "label": "Призыв духа дракона",
+      "url": "https://5e14.dnd.su/spells/3819-summon-draconic-spirit/"
+    },
+    "animate-objects": {
+      "label": "Оживление вещей",
+      "url": "https://5e14.dnd.su/spells/364-animate-objects/"
+    },
+    "antilife-shell": {
+      "label": "Преграда жизни",
+      "url": "https://5e14.dnd.su/spells/262-antilife-shell/"
+    },
+    "awaken": {
+      "label": "Пробуждение разума",
+      "url": "https://5e14.dnd.su/spells/282-awaken/"
+    },
+    "banishing-smite": {
+      "label": "Изгоняющая кара",
+      "url": "https://5e14.dnd.su/spells/117-banishing-smite/"
+    },
+    "bigbys-hand": {
+      "label": "Длань Бигби",
+      "url": "https://5e14.dnd.su/spells/57-bigbys-hand/"
+    },
+    "circle-of-power": {
+      "label": "Круг силы",
+      "url": "https://5e14.dnd.su/spells/135-circle-of-power/"
+    },
+    "cloudkill": {
+      "label": "Облако смерти",
+      "url": "https://5e14.dnd.su/spells/191-cloudkill/"
+    },
+    "commune": {
+      "label": "Общение",
+      "url": "https://5e14.dnd.su/spells/198-commune/"
+    },
+    "commune-with-nature": {
+      "label": "Общение с природой",
+      "url": "https://5e14.dnd.su/spells/199-commune-with-nature/"
+    },
+    "cone-of-cold": {
+      "label": "Конус холода",
+      "url": "https://5e14.dnd.su/spells/133-cone-of-cold/"
+    },
+    "conjure-elemental": {
+      "label": "Призыв элементаля",
+      "url": "https://5e14.dnd.su/spells/275-conjure-elemental/"
+    },
+    "conjure-volley": {
+      "label": "Призыв залпа",
+      "url": "https://5e14.dnd.su/spells/269-conjure-volley/"
+    },
+    "contact-other-plane": {
+      "label": "Связь с иным миром",
+      "url": "https://5e14.dnd.su/spells/309-contact-other-plane/"
+    },
+    "contagion": {
+      "label": "Заражение",
+      "url": "https://5e14.dnd.su/spells/92-contagion/"
+    },
+    "creation": {
+      "label": "Сотворение",
+      "url": "https://5e14.dnd.su/spells/366-creation/"
+    },
+    "destructive-wave": {
+      "label": "Разрушительная волна",
+      "url": "https://5e14.dnd.su/spells/296-destructive-wave/"
+    },
+    "dispel-evil-and-good": {
+      "label": "Рассеивание зла и добра",
+      "url": "https://5e14.dnd.su/spells/300-dispel-evil-and-good/"
+    },
+    "dominate-person": {
+      "label": "Подчинение личности",
+      "url": "https://5e14.dnd.su/spells/240-dominate-person/"
+    },
+    "dream": {
+      "label": "Вещий сон",
+      "url": "https://5e14.dnd.su/spells/19-dream/"
+    },
+    "flame-strike": {
+      "label": "Небесный огонь",
+      "url": "https://5e14.dnd.su/spells/181-flame-strike/"
+    },
+    "geas": {
+      "label": "Обет",
+      "url": "https://5e14.dnd.su/spells/189-geas/"
+    },
+    "greater-restoration": {
+      "label": "Высшее восстановление",
+      "url": "https://5e14.dnd.su/spells/39-greater-restoration/"
+    },
+    "hallow": {
+      "label": "Святилище",
+      "url": "https://5e14.dnd.su/spells/310-hallow/"
+    },
+    "hold-monster": {
+      "label": "Удержание чудовища",
+      "url": "https://5e14.dnd.su/spells/110-hold-monster/"
+    },
+    "insect-plague": {
+      "label": "Нашествие насекомых",
+      "url": "https://5e14.dnd.su/spells/180-insect-plague/"
+    },
+    "legend-lore": {
+      "label": "Знание легенд",
+      "url": "https://5e14.dnd.su/spells/115-legend-lore/"
+    },
+    "mass-cure-wounds": {
+      "label": "Множественное лечение ран",
+      "url": "https://5e14.dnd.su/spells/171-mass-cure-wounds/"
+    },
+    "mislead": {
+      "label": "Фальшивый двойник",
+      "url": "https://5e14.dnd.su/spells/93-mislead/"
+    },
+    "modify-memory": {
+      "label": "Изменение памяти",
+      "url": "https://5e14.dnd.su/spells/119-modify-memory/"
+    },
+    "passwall": {
+      "label": "Создание прохода",
+      "url": "https://5e14.dnd.su/spells/327-passwall/"
+    },
+    "planar-binding": {
+      "label": "Планарные узы",
+      "url": "https://5e14.dnd.su/spells/231-planar-binding/"
+    },
+    "raise-dead": {
+      "label": "Оживление",
+      "url": "https://5e14.dnd.su/spells/208-raise-dead/"
+    },
+    "rarys-telepathic-bond": {
+      "label": "Ментальная связь Рэри",
+      "url": "https://5e14.dnd.su/spells/160-rarys-telepathic-bond/"
+    },
+    "reincarnate": {
+      "label": "Реинкарнация",
+      "url": "https://5e14.dnd.su/spells/365-reincarnate/"
+    },
+    "scrying": {
+      "label": "Наблюдение",
+      "url": "https://5e14.dnd.su/spells/176-scrying/"
+    },
+    "seeming": {
+      "label": "Притворство",
+      "url": "https://5e14.dnd.su/spells/281-seeming/"
+    },
+    "swift-quiver": {
+      "label": "Быстрый колчан",
+      "url": "https://5e14.dnd.su/spells/14-swift-quiver/"
+    },
+    "telekinesis": {
+      "label": "Телекинез",
+      "url": "https://5e14.dnd.su/spells/344-telekinesis/"
+    },
+    "teleportation-circle": {
+      "label": "Круг телепортации",
+      "url": "https://5e14.dnd.su/spells/137-teleportation-circle/"
+    },
+    "tree-stride": {
+      "label": "Древесный путь",
+      "url": "https://5e14.dnd.su/spells/65-tree-stride/"
+    },
+    "wall-of-force": {
+      "label": "Силовая стена",
+      "url": "https://5e14.dnd.su/spells/314-wall-of-force/"
+    },
+    "wall-of-stone": {
+      "label": "Каменная стена",
+      "url": "https://5e14.dnd.su/spells/130-wall-of-stone/"
+    },
+    "summon-celestial": {
+      "label": "Призыв духа небожителя",
+      "url": "https://5e14.dnd.su/spells/3066-summon-celestial/"
+    },
+    "control-winds": {
+      "label": "Власть над ветрами",
+      "url": "https://5e14.dnd.su/spells/373-control-winds/"
+    },
+    "danse-macabre": {
+      "label": "Пляска смерти",
+      "url": "https://5e14.dnd.su/spells/487-danse-macabre/"
+    },
+    "dawn": {
+      "label": "Рассвет",
+      "url": "https://5e14.dnd.su/spells/489-dawn/"
+    },
+    "enervation": {
+      "label": "Обессиливание",
+      "url": "https://5e14.dnd.su/spells/486-enervation/"
+    },
+    "far-step": {
+      "label": "Далёкий шаг",
+      "url": "https://5e14.dnd.su/spells/484-far-step/"
+    },
+    "holy-weapon": {
+      "label": "Священное оружие",
+      "url": "https://5e14.dnd.su/spells/490-holy-weapon/"
+    },
+    "immolation": {
+      "label": "Испепеление",
+      "url": "https://5e14.dnd.su/spells/385-immolation/"
+    },
+    "infernal-calling": {
+      "label": "Инфернальный зов",
+      "url": "https://5e14.dnd.su/spells/485-infernal-calling/"
+    },
+    "maelstrom": {
+      "label": "Водоворот",
+      "url": "https://5e14.dnd.su/spells/375-maelstrom/"
+    },
+    "negative-energy-flood": {
+      "label": "Поток негативной энергии",
+      "url": "https://5e14.dnd.su/spells/488-negative-energy-flood/"
+    },
+    "skill-empowerment": {
+      "label": "Усиление навыка",
+      "url": "https://5e14.dnd.su/spells/494-skill-empowerment/"
+    },
+    "steel-wind-strike": {
+      "label": "Удар стального ветра",
+      "url": "https://5e14.dnd.su/spells/493-steel-wind-strike/"
+    },
+    "synaptic-static": {
+      "label": "Синаптический разряд",
+      "url": "https://5e14.dnd.su/spells/491-synaptic-static/"
+    },
+    "transmute-rock": {
+      "label": "Преобразование камня",
+      "url": "https://5e14.dnd.su/spells/402-transmute-rock/"
+    },
+    "wall-of-light": {
+      "label": "Стена света",
+      "url": "https://5e14.dnd.su/spells/492-wall-of-light/"
+    },
+    "wrath-of-nature": {
+      "label": "Гнев природы",
+      "url": "https://5e14.dnd.su/spells/483-wrath-of-nature/"
+    },
+    "create-spelljamming-helm": {
+      "label": "Сотворение магического руля",
+      "url": "https://5e14.dnd.su/spells/4761-creating-spelljamming-helm/"
     }
   },
   "audit": {

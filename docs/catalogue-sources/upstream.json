@@ -300,6 +300,12 @@
         "source": "PHB",
         "level": 8,
         "classSource": "PHB"
+      },
+      {
+        "name": "Brutal Critical (1 die)",
+        "source": "PHB",
+        "level": 9,
+        "classSource": "PHB"
       }
     ],
     "subclassFeature": [
@@ -909,6 +915,12 @@
         "name": "Ability Score Improvement",
         "source": "PHB",
         "level": 8,
+        "classSource": "PHB"
+      },
+      {
+        "name": "Song of Rest (d8)",
+        "source": "PHB",
+        "level": 9,
         "classSource": "PHB"
       }
     ],
@@ -3797,6 +3809,12 @@
         "source": "PHB",
         "level": 8,
         "classSource": "PHB"
+      },
+      {
+        "name": "Indomitable",
+        "source": "PHB",
+        "level": 9,
+        "classSource": "PHB"
       }
     ],
     "subclassFeature": [
@@ -4538,6 +4556,12 @@
         "name": "Ability Score Improvement",
         "source": "PHB",
         "level": 8,
+        "classSource": "PHB"
+      },
+      {
+        "name": "Unarmored Movement improvement",
+        "source": "PHB",
+        "level": 9,
         "classSource": "PHB"
       }
     ],
@@ -6696,6 +6720,12 @@
         "source": "PHB",
         "level": 8,
         "classSource": "PHB"
+      },
+      {
+        "name": "Roguish Archetype feature",
+        "source": "PHB",
+        "level": 9,
+        "classSource": "PHB"
       }
     ],
     "subclassFeature": [
@@ -6721,6 +6751,13 @@
         "subclassShortName": "Arcane Trickster"
       },
       {
+        "name": "Magical Ambush",
+        "source": "PHB",
+        "level": 9,
+        "classSource": "PHB",
+        "subclassShortName": "Arcane Trickster"
+      },
+      {
         "name": "Assassin",
         "source": "PHB",
         "level": 3,
@@ -6738,6 +6775,13 @@
         "name": "Bonus Proficiencies",
         "source": "PHB",
         "level": 3,
+        "classSource": "PHB",
+        "subclassShortName": "Assassin"
+      },
+      {
+        "name": "Infiltration Expertise",
+        "source": "PHB",
+        "level": 9,
         "classSource": "PHB",
         "subclassShortName": "Assassin"
       },
@@ -6763,6 +6807,13 @@
         "subclassShortName": "Thief"
       },
       {
+        "name": "Supreme Sneak",
+        "source": "PHB",
+        "level": 9,
+        "classSource": "PHB",
+        "subclassShortName": "Thief"
+      },
+      {
         "name": "Phantom",
         "source": "TCE",
         "level": 3,
@@ -6780,6 +6831,13 @@
         "name": "Whispers of the Dead",
         "source": "TCE",
         "level": 3,
+        "classSource": "PHB",
+        "subclassShortName": "Phantom"
+      },
+      {
+        "name": "Tokens of the Departed",
+        "source": "TCE",
+        "level": 9,
         "classSource": "PHB",
         "subclassShortName": "Phantom"
       },
@@ -6819,6 +6877,27 @@
         "subclassShortName": "Soulknife"
       },
       {
+        "name": "Homing Strikes",
+        "source": "TCE",
+        "level": 9,
+        "classSource": "PHB",
+        "subclassShortName": "Soulknife"
+      },
+      {
+        "name": "Psychic Teleportation",
+        "source": "TCE",
+        "level": 9,
+        "classSource": "PHB",
+        "subclassShortName": "Soulknife"
+      },
+      {
+        "name": "Soul Blades",
+        "source": "TCE",
+        "level": 9,
+        "classSource": "PHB",
+        "subclassShortName": "Soulknife"
+      },
+      {
         "name": "Inquisitive",
         "source": "XGE",
         "level": 3,
@@ -6847,6 +6926,13 @@
         "subclassShortName": "Inquisitive"
       },
       {
+        "name": "Steady Eye",
+        "source": "XGE",
+        "level": 9,
+        "classSource": "PHB",
+        "subclassShortName": "Inquisitive"
+      },
+      {
         "name": "Mastermind",
         "source": "XGE",
         "level": 3,
@@ -6864,6 +6950,13 @@
         "name": "Master of Tactics",
         "source": "XGE",
         "level": 3,
+        "classSource": "PHB",
+        "subclassShortName": "Mastermind"
+      },
+      {
+        "name": "Insightful Manipulator",
+        "source": "XGE",
+        "level": 9,
         "classSource": "PHB",
         "subclassShortName": "Mastermind"
       },
@@ -6889,6 +6982,13 @@
         "subclassShortName": "Scout"
       },
       {
+        "name": "Superior Mobility",
+        "source": "XGE",
+        "level": 9,
+        "classSource": "PHB",
+        "subclassShortName": "Scout"
+      },
+      {
         "name": "Swashbuckler",
         "source": "XGE",
         "level": 3,
@@ -6906,6 +7006,13 @@
         "name": "Rakish Audacity",
         "source": "XGE",
         "level": 3,
+        "classSource": "PHB",
+        "subclassShortName": "Swashbuckler"
+      },
+      {
+        "name": "Panache",
+        "source": "XGE",
+        "level": 9,
         "classSource": "PHB",
         "subclassShortName": "Swashbuckler"
       }
@@ -9747,6 +9854,12 @@
         "source": "TCE",
         "level": 8,
         "classSource": "TCE"
+      },
+      {
+        "name": "Artificer Specialist Feature",
+        "source": "TCE",
+        "level": 9,
+        "classSource": "TCE"
       }
     ],
     "subclassFeature": [
@@ -9782,6 +9895,13 @@
         "name": "Alchemical Savant",
         "source": "TCE",
         "level": 5,
+        "classSource": "TCE",
+        "subclassShortName": "Alchemist"
+      },
+      {
+        "name": "Restorative Reagents",
+        "source": "TCE",
+        "level": 9,
         "classSource": "TCE",
         "subclassShortName": "Alchemist"
       },
@@ -9863,6 +9983,13 @@
         "subclassShortName": "Armorer"
       },
       {
+        "name": "Armor Modifications",
+        "source": "TCE",
+        "level": 9,
+        "classSource": "TCE",
+        "subclassShortName": "Armorer"
+      },
+      {
         "name": "Artillerist",
         "source": "TCE",
         "level": 3,
@@ -9894,6 +10021,13 @@
         "name": "Arcane Firearm",
         "source": "TCE",
         "level": 5,
+        "classSource": "TCE",
+        "subclassShortName": "Artillerist"
+      },
+      {
+        "name": "Explosive Cannon",
+        "source": "TCE",
+        "level": 9,
         "classSource": "TCE",
         "subclassShortName": "Artillerist"
       },
@@ -9938,6 +10072,13 @@
         "level": 5,
         "classSource": "TCE",
         "subclassShortName": "Battle Smith"
+      },
+      {
+        "name": "Arcane Jolt",
+        "source": "TCE",
+        "level": 9,
+        "classSource": "TCE",
+        "subclassShortName": "Battle Smith"
       }
     ]
   },
@@ -9978,6 +10119,33 @@
           "distance": {
             "type": "feet",
             "amount": 60
+          }
+        }
+      },
+      {
+        "name": "Create Spelljamming Helm",
+        "source": "AAG",
+        "level": 5,
+        "school": "T",
+        "components": {
+          "v": true,
+          "s": true,
+          "m": {
+            "text": "a crystal rod worth at least 5,000 gp, which the spell consumes",
+            "cost": 500000,
+            "consume": true
+          }
+        },
+        "duration": [],
+        "time": [
+          {
+            "number": 1,
+            "unit": "action"
+          }
+        ],
+        "range": {
+          "distance": {
+            "type": "touch"
           }
         }
       }
@@ -10446,6 +10614,30 @@
         }
       },
       {
+        "name": "Temporal Shunt",
+        "source": "EGW",
+        "level": 5,
+        "school": "T",
+        "components": {
+          "v": true,
+          "s": true
+        },
+        "duration": [],
+        "time": [
+          {
+            "number": 1,
+            "unit": "reaction",
+            "condition": "taken when a creature you can see makes an attack roll or starts to cast a spell"
+          }
+        ],
+        "range": {
+          "distance": {
+            "type": "feet",
+            "amount": 120
+          }
+        }
+      },
+      {
         "name": "Wristpocket",
         "source": "EGW",
         "level": 2,
@@ -10572,6 +10764,37 @@
           "distance": {
             "type": "feet",
             "amount": 30
+          }
+        }
+      },
+      {
+        "name": "Summon Draconic Spirit",
+        "source": "FTD",
+        "level": 5,
+        "school": "C",
+        "components": {
+          "v": true,
+          "s": true,
+          "m": {
+            "text": "an object with the image of a dragon engraved on it, worth at least 500 gp",
+            "cost": 50000
+          }
+        },
+        "duration": [
+          {
+            "concentration": true
+          }
+        ],
+        "time": [
+          {
+            "number": 1,
+            "unit": "action"
+          }
+        ],
+        "range": {
+          "distance": {
+            "type": "feet",
+            "amount": 60
           }
         }
       }
@@ -10889,6 +11112,60 @@
         }
       },
       {
+        "name": "Animate Objects",
+        "source": "PHB",
+        "level": 5,
+        "school": "T",
+        "components": {
+          "v": true,
+          "s": true
+        },
+        "duration": [
+          {
+            "concentration": true
+          }
+        ],
+        "time": [
+          {
+            "number": 1,
+            "unit": "action"
+          }
+        ],
+        "range": {
+          "distance": {
+            "type": "feet",
+            "amount": 120
+          }
+        }
+      },
+      {
+        "name": "Antilife Shell",
+        "source": "PHB",
+        "level": 5,
+        "school": "A",
+        "components": {
+          "v": true,
+          "s": true
+        },
+        "duration": [
+          {
+            "concentration": true
+          }
+        ],
+        "time": [
+          {
+            "number": 1,
+            "unit": "action"
+          }
+        ],
+        "range": {
+          "distance": {
+            "type": "feet",
+            "amount": 10
+          }
+        }
+      },
+      {
         "name": "Arcane Eye",
         "source": "PHB",
         "level": 4,
@@ -11097,6 +11374,33 @@
         }
       },
       {
+        "name": "Awaken",
+        "source": "PHB",
+        "level": 5,
+        "school": "T",
+        "components": {
+          "v": true,
+          "s": true,
+          "m": {
+            "text": "an agate worth at least 1,000 gp, which the spell consumes",
+            "cost": 100000,
+            "consume": true
+          }
+        },
+        "duration": [],
+        "time": [
+          {
+            "number": 8,
+            "unit": "hour"
+          }
+        ],
+        "range": {
+          "distance": {
+            "type": "touch"
+          }
+        }
+      },
+      {
         "name": "Bane",
         "source": "PHB",
         "level": 1,
@@ -11121,6 +11425,31 @@
           "distance": {
             "type": "feet",
             "amount": 30
+          }
+        }
+      },
+      {
+        "name": "Banishing Smite",
+        "source": "PHB",
+        "level": 5,
+        "school": "A",
+        "components": {
+          "v": true
+        },
+        "duration": [
+          {
+            "concentration": true
+          }
+        ],
+        "time": [
+          {
+            "number": 1,
+            "unit": "bonus"
+          }
+        ],
+        "range": {
+          "distance": {
+            "type": "self"
           }
         }
       },
@@ -11257,6 +11586,34 @@
         "range": {
           "distance": {
             "type": "touch"
+          }
+        }
+      },
+      {
+        "name": "Bigby's Hand",
+        "source": "PHB",
+        "level": 5,
+        "school": "V",
+        "components": {
+          "v": true,
+          "s": true,
+          "m": "an eggshell and a snakeskin glove"
+        },
+        "duration": [
+          {
+            "concentration": true
+          }
+        ],
+        "time": [
+          {
+            "number": 1,
+            "unit": "action"
+          }
+        ],
+        "range": {
+          "distance": {
+            "type": "feet",
+            "amount": 120
           }
         }
       },
@@ -11603,6 +11960,32 @@
         }
       },
       {
+        "name": "Circle of Power",
+        "source": "PHB",
+        "level": 5,
+        "school": "A",
+        "components": {
+          "v": true
+        },
+        "duration": [
+          {
+            "concentration": true
+          }
+        ],
+        "time": [
+          {
+            "number": 1,
+            "unit": "action"
+          }
+        ],
+        "range": {
+          "distance": {
+            "type": "feet",
+            "amount": 30
+          }
+        }
+      },
+      {
         "name": "Clairvoyance",
         "source": "PHB",
         "level": 3,
@@ -11662,6 +12045,33 @@
         }
       },
       {
+        "name": "Cloudkill",
+        "source": "PHB",
+        "level": 5,
+        "school": "C",
+        "components": {
+          "v": true,
+          "s": true
+        },
+        "duration": [
+          {
+            "concentration": true
+          }
+        ],
+        "time": [
+          {
+            "number": 1,
+            "unit": "action"
+          }
+        ],
+        "range": {
+          "distance": {
+            "type": "feet",
+            "amount": 120
+          }
+        }
+      },
+      {
         "name": "Color Spray",
         "source": "PHB",
         "level": 1,
@@ -11704,6 +12114,57 @@
           "distance": {
             "type": "feet",
             "amount": 60
+          }
+        }
+      },
+      {
+        "name": "Commune",
+        "source": "PHB",
+        "level": 5,
+        "school": "D",
+        "components": {
+          "v": true,
+          "s": true,
+          "m": "incense and a vial of holy or unholy water"
+        },
+        "meta": {
+          "ritual": true
+        },
+        "duration": [],
+        "time": [
+          {
+            "number": 1,
+            "unit": "minute"
+          }
+        ],
+        "range": {
+          "distance": {
+            "type": "self"
+          }
+        }
+      },
+      {
+        "name": "Commune with Nature",
+        "source": "PHB",
+        "level": 5,
+        "school": "D",
+        "components": {
+          "v": true,
+          "s": true
+        },
+        "meta": {
+          "ritual": true
+        },
+        "duration": [],
+        "time": [
+          {
+            "number": 1,
+            "unit": "minute"
+          }
+        ],
+        "range": {
+          "distance": {
+            "type": "self"
           }
         }
       },
@@ -11787,6 +12248,30 @@
         }
       },
       {
+        "name": "Cone of Cold",
+        "source": "PHB",
+        "level": 5,
+        "school": "V",
+        "components": {
+          "v": true,
+          "s": true,
+          "m": "a small crystal or glass cone"
+        },
+        "duration": [],
+        "time": [
+          {
+            "number": 1,
+            "unit": "action"
+          }
+        ],
+        "range": {
+          "distance": {
+            "type": "feet",
+            "amount": 60
+          }
+        }
+      },
+      {
         "name": "Confusion",
         "source": "PHB",
         "level": 4,
@@ -11866,6 +12351,34 @@
         }
       },
       {
+        "name": "Conjure Elemental",
+        "source": "PHB",
+        "level": 5,
+        "school": "C",
+        "components": {
+          "v": true,
+          "s": true,
+          "m": "burning incense for air, soft clay for earth, sulfur and phosphorus for fire, or water and sand for water"
+        },
+        "duration": [
+          {
+            "concentration": true
+          }
+        ],
+        "time": [
+          {
+            "number": 1,
+            "unit": "minute"
+          }
+        ],
+        "range": {
+          "distance": {
+            "type": "feet",
+            "amount": 90
+          }
+        }
+      },
+      {
         "name": "Conjure Minor Elementals",
         "source": "PHB",
         "level": 4,
@@ -11889,6 +12402,30 @@
           "distance": {
             "type": "feet",
             "amount": 90
+          }
+        }
+      },
+      {
+        "name": "Conjure Volley",
+        "source": "PHB",
+        "level": 5,
+        "school": "C",
+        "components": {
+          "v": true,
+          "s": true,
+          "m": "one piece of ammunition or one thrown weapon"
+        },
+        "duration": [],
+        "time": [
+          {
+            "number": 1,
+            "unit": "action"
+          }
+        ],
+        "range": {
+          "distance": {
+            "type": "feet",
+            "amount": 150
           }
         }
       },
@@ -11917,6 +12454,52 @@
           "distance": {
             "type": "feet",
             "amount": 60
+          }
+        }
+      },
+      {
+        "name": "Contact Other Plane",
+        "source": "PHB",
+        "level": 5,
+        "school": "D",
+        "components": {
+          "v": true
+        },
+        "meta": {
+          "ritual": true
+        },
+        "duration": [],
+        "time": [
+          {
+            "number": 1,
+            "unit": "minute"
+          }
+        ],
+        "range": {
+          "distance": {
+            "type": "self"
+          }
+        }
+      },
+      {
+        "name": "Contagion",
+        "source": "PHB",
+        "level": 5,
+        "school": "N",
+        "components": {
+          "v": true,
+          "s": true
+        },
+        "duration": [],
+        "time": [
+          {
+            "number": 1,
+            "unit": "action"
+          }
+        ],
+        "range": {
+          "distance": {
+            "type": "touch"
           }
         }
       },
@@ -12060,6 +12643,30 @@
           {
             "number": 1,
             "unit": "action"
+          }
+        ],
+        "range": {
+          "distance": {
+            "type": "feet",
+            "amount": 30
+          }
+        }
+      },
+      {
+        "name": "Creation",
+        "source": "PHB",
+        "level": 5,
+        "school": "I",
+        "components": {
+          "v": true,
+          "s": true,
+          "m": "a tiny piece of matter of the same type of the item you plan to create"
+        },
+        "duration": [],
+        "time": [
+          {
+            "number": 1,
+            "unit": "minute"
           }
         ],
         "range": {
@@ -12268,6 +12875,28 @@
         }
       },
       {
+        "name": "Destructive Wave",
+        "source": "PHB",
+        "level": 5,
+        "school": "V",
+        "components": {
+          "v": true
+        },
+        "duration": [],
+        "time": [
+          {
+            "number": 1,
+            "unit": "action"
+          }
+        ],
+        "range": {
+          "distance": {
+            "type": "feet",
+            "amount": 30
+          }
+        }
+      },
+      {
         "name": "Detect Evil and Good",
         "source": "PHB",
         "level": 1,
@@ -12424,6 +13053,33 @@
         }
       },
       {
+        "name": "Dispel Evil and Good",
+        "source": "PHB",
+        "level": 5,
+        "school": "A",
+        "components": {
+          "v": true,
+          "s": true,
+          "m": "holy water or powdered silver and iron"
+        },
+        "duration": [
+          {
+            "concentration": true
+          }
+        ],
+        "time": [
+          {
+            "number": 1,
+            "unit": "action"
+          }
+        ],
+        "range": {
+          "distance": {
+            "type": "self"
+          }
+        }
+      },
+      {
         "name": "Dispel Magic",
         "source": "PHB",
         "level": 3,
@@ -12550,6 +13206,52 @@
             "amount": 60
           }
         }
+      },
+      {
+        "name": "Dominate Person",
+        "source": "PHB",
+        "level": 5,
+        "school": "E",
+        "components": {
+          "v": true,
+          "s": true
+        },
+        "duration": [
+          {
+            "concentration": true
+          }
+        ],
+        "time": [
+          {
+            "number": 1,
+            "unit": "action"
+          }
+        ],
+        "range": {
+          "distance": {
+            "type": "feet",
+            "amount": 60
+          }
+        }
+      },
+      {
+        "name": "Dream",
+        "source": "PHB",
+        "level": 5,
+        "school": "I",
+        "components": {
+          "v": true,
+          "s": true,
+          "m": "a handful of sand, a dab of ink, and a writing quill plucked from a sleeping bird"
+        },
+        "duration": [],
+        "time": [
+          {
+            "number": 1,
+            "unit": "minute"
+          }
+        ],
+        "range": {}
       },
       {
         "name": "Druidcraft",
@@ -13132,6 +13834,30 @@
         }
       },
       {
+        "name": "Flame Strike",
+        "source": "PHB",
+        "level": 5,
+        "school": "V",
+        "components": {
+          "v": true,
+          "s": true,
+          "m": "pinch of sulfur"
+        },
+        "duration": [],
+        "time": [
+          {
+            "number": 1,
+            "unit": "action"
+          }
+        ],
+        "range": {
+          "distance": {
+            "type": "feet",
+            "amount": 60
+          }
+        }
+      },
+      {
         "name": "Flaming Sphere",
         "source": "PHB",
         "level": 2,
@@ -13286,6 +14012,28 @@
         "range": {
           "distance": {
             "type": "touch"
+          }
+        }
+      },
+      {
+        "name": "Geas",
+        "source": "PHB",
+        "level": 5,
+        "school": "E",
+        "components": {
+          "v": true
+        },
+        "duration": [],
+        "time": [
+          {
+            "number": 1,
+            "unit": "minute"
+          }
+        ],
+        "range": {
+          "distance": {
+            "type": "feet",
+            "amount": 60
           }
         }
       },
@@ -13470,6 +14218,33 @@
         }
       },
       {
+        "name": "Greater Restoration",
+        "source": "PHB",
+        "level": 5,
+        "school": "A",
+        "components": {
+          "v": true,
+          "s": true,
+          "m": {
+            "text": "diamond dust worth at least 100 gp, which the spell consumes",
+            "cost": 10000,
+            "consume": true
+          }
+        },
+        "duration": [],
+        "time": [
+          {
+            "number": 1,
+            "unit": "action"
+          }
+        ],
+        "range": {
+          "distance": {
+            "type": "touch"
+          }
+        }
+      },
+      {
         "name": "Guardian of Faith",
         "source": "PHB",
         "level": 4,
@@ -13590,6 +14365,33 @@
         "range": {
           "distance": {
             "type": "self"
+          }
+        }
+      },
+      {
+        "name": "Hallow",
+        "source": "PHB",
+        "level": 5,
+        "school": "V",
+        "components": {
+          "v": true,
+          "s": true,
+          "m": {
+            "text": "herbs, oils, and incense worth at least 1,000 gp, which the spell consumes",
+            "cost": 100000,
+            "consume": true
+          }
+        },
+        "duration": [],
+        "time": [
+          {
+            "number": 24,
+            "unit": "hour"
+          }
+        ],
+        "range": {
+          "distance": {
+            "type": "touch"
           }
         }
       },
@@ -13764,6 +14566,34 @@
           {
             "number": 1,
             "unit": "bonus"
+          }
+        ],
+        "range": {
+          "distance": {
+            "type": "feet",
+            "amount": 90
+          }
+        }
+      },
+      {
+        "name": "Hold Monster",
+        "source": "PHB",
+        "level": 5,
+        "school": "E",
+        "components": {
+          "v": true,
+          "s": true,
+          "m": "a small, straight piece of iron"
+        },
+        "duration": [
+          {
+            "concentration": true
+          }
+        ],
+        "time": [
+          {
+            "number": 1,
+            "unit": "action"
           }
         ],
         "range": {
@@ -13987,6 +14817,34 @@
         }
       },
       {
+        "name": "Insect Plague",
+        "source": "PHB",
+        "level": 5,
+        "school": "C",
+        "components": {
+          "v": true,
+          "s": true,
+          "m": "a few grains of sugar, some kernels of grain, and a smear of fat"
+        },
+        "duration": [
+          {
+            "concentration": true
+          }
+        ],
+        "time": [
+          {
+            "number": 1,
+            "unit": "action"
+          }
+        ],
+        "range": {
+          "distance": {
+            "type": "feet",
+            "amount": 300
+          }
+        }
+      },
+      {
         "name": "Invisibility",
         "source": "PHB",
         "level": 2,
@@ -14055,6 +14913,33 @@
           "distance": {
             "type": "feet",
             "amount": 60
+          }
+        }
+      },
+      {
+        "name": "Legend Lore",
+        "source": "PHB",
+        "level": 5,
+        "school": "D",
+        "components": {
+          "v": true,
+          "s": true,
+          "m": {
+            "text": "incense worth at least 250 gp, which the spell consumes, and four ivory strips worth at least 50 gp each",
+            "cost": 25000,
+            "consume": true
+          }
+        },
+        "duration": [],
+        "time": [
+          {
+            "number": 10,
+            "unit": "minute"
+          }
+        ],
+        "range": {
+          "distance": {
+            "type": "self"
           }
         }
       },
@@ -14519,6 +15404,29 @@
         }
       },
       {
+        "name": "Mass Cure Wounds",
+        "source": "PHB",
+        "level": 5,
+        "school": "V",
+        "components": {
+          "v": true,
+          "s": true
+        },
+        "duration": [],
+        "time": [
+          {
+            "number": 1,
+            "unit": "action"
+          }
+        ],
+        "range": {
+          "distance": {
+            "type": "feet",
+            "amount": 60
+          }
+        }
+      },
+      {
         "name": "Mass Healing Word",
         "source": "PHB",
         "level": 3,
@@ -14682,6 +15590,31 @@
         }
       },
       {
+        "name": "Mislead",
+        "source": "PHB",
+        "level": 5,
+        "school": "I",
+        "components": {
+          "s": true
+        },
+        "duration": [
+          {
+            "concentration": true
+          }
+        ],
+        "time": [
+          {
+            "number": 1,
+            "unit": "action"
+          }
+        ],
+        "range": {
+          "distance": {
+            "type": "self"
+          }
+        }
+      },
+      {
         "name": "Misty Step",
         "source": "PHB",
         "level": 2,
@@ -14699,6 +15632,33 @@
         "range": {
           "distance": {
             "type": "self"
+          }
+        }
+      },
+      {
+        "name": "Modify Memory",
+        "source": "PHB",
+        "level": 5,
+        "school": "E",
+        "components": {
+          "v": true,
+          "s": true
+        },
+        "duration": [
+          {
+            "concentration": true
+          }
+        ],
+        "time": [
+          {
+            "number": 1,
+            "unit": "action"
+          }
+        ],
+        "range": {
+          "distance": {
+            "type": "feet",
+            "amount": 30
           }
         }
       },
@@ -14884,6 +15844,30 @@
         }
       },
       {
+        "name": "Passwall",
+        "source": "PHB",
+        "level": 5,
+        "school": "T",
+        "components": {
+          "v": true,
+          "s": true,
+          "m": "a pinch of sesame seeds"
+        },
+        "duration": [],
+        "time": [
+          {
+            "number": 1,
+            "unit": "action"
+          }
+        ],
+        "range": {
+          "distance": {
+            "type": "feet",
+            "amount": 30
+          }
+        }
+      },
+      {
         "name": "Phantasmal Force",
         "source": "PHB",
         "level": 2,
@@ -14961,6 +15945,34 @@
           "distance": {
             "type": "feet",
             "amount": 30
+          }
+        }
+      },
+      {
+        "name": "Planar Binding",
+        "source": "PHB",
+        "level": 5,
+        "school": "A",
+        "components": {
+          "v": true,
+          "s": true,
+          "m": {
+            "text": "a jewel worth at least 1,000 gp, which the spell consumes",
+            "cost": 100000,
+            "consume": true
+          }
+        },
+        "duration": [],
+        "time": [
+          {
+            "number": 1,
+            "unit": "hour"
+          }
+        ],
+        "range": {
+          "distance": {
+            "type": "feet",
+            "amount": 60
           }
         }
       },
@@ -15210,6 +16222,60 @@
         }
       },
       {
+        "name": "Raise Dead",
+        "source": "PHB",
+        "level": 5,
+        "school": "N",
+        "components": {
+          "v": true,
+          "s": true,
+          "m": {
+            "text": "a diamond worth at least 500 gp, which the spell consumes",
+            "cost": 50000,
+            "consume": true
+          }
+        },
+        "duration": [],
+        "time": [
+          {
+            "number": 1,
+            "unit": "hour"
+          }
+        ],
+        "range": {
+          "distance": {
+            "type": "touch"
+          }
+        }
+      },
+      {
+        "name": "Rary's Telepathic Bond",
+        "source": "PHB",
+        "level": 5,
+        "school": "D",
+        "components": {
+          "v": true,
+          "s": true,
+          "m": "pieces of eggshell from two different kinds of creatures"
+        },
+        "meta": {
+          "ritual": true
+        },
+        "duration": [],
+        "time": [
+          {
+            "number": 1,
+            "unit": "action"
+          }
+        ],
+        "range": {
+          "distance": {
+            "type": "feet",
+            "amount": 30
+          }
+        }
+      },
+      {
         "name": "Ray of Enfeeblement",
         "source": "PHB",
         "level": 2,
@@ -15279,6 +16345,33 @@
           "distance": {
             "type": "feet",
             "amount": 60
+          }
+        }
+      },
+      {
+        "name": "Reincarnate",
+        "source": "PHB",
+        "level": 5,
+        "school": "T",
+        "components": {
+          "v": true,
+          "s": true,
+          "m": {
+            "text": "rare oils and unguents worth at least 1,000 gp, which the spell consumes",
+            "cost": 100000,
+            "consume": true
+          }
+        },
+        "duration": [],
+        "time": [
+          {
+            "number": 1,
+            "unit": "hour"
+          }
+        ],
+        "range": {
+          "distance": {
+            "type": "touch"
           }
         }
       },
@@ -15452,6 +16545,36 @@
         }
       },
       {
+        "name": "Scrying",
+        "source": "PHB",
+        "level": 5,
+        "school": "D",
+        "components": {
+          "v": true,
+          "s": true,
+          "m": {
+            "text": "a focus worth at least 1,000 gp, such as a crystal ball, a silver mirror, or a font filled with holy water",
+            "cost": 100000
+          }
+        },
+        "duration": [
+          {
+            "concentration": true
+          }
+        ],
+        "time": [
+          {
+            "number": 10,
+            "unit": "minute"
+          }
+        ],
+        "range": {
+          "distance": {
+            "type": "self"
+          }
+        }
+      },
+      {
         "name": "Searing Smite",
         "source": "PHB",
         "level": 1,
@@ -15496,6 +16619,29 @@
         "range": {
           "distance": {
             "type": "self"
+          }
+        }
+      },
+      {
+        "name": "Seeming",
+        "source": "PHB",
+        "level": 5,
+        "school": "I",
+        "components": {
+          "v": true,
+          "s": true
+        },
+        "duration": [],
+        "time": [
+          {
+            "number": 1,
+            "unit": "action"
+          }
+        ],
+        "range": {
+          "distance": {
+            "type": "feet",
+            "amount": 30
           }
         }
       },
@@ -16115,6 +17261,33 @@
         }
       },
       {
+        "name": "Swift Quiver",
+        "source": "PHB",
+        "level": 5,
+        "school": "T",
+        "components": {
+          "v": true,
+          "s": true,
+          "m": "a quiver containing at least one piece of ammunition"
+        },
+        "duration": [
+          {
+            "concentration": true
+          }
+        ],
+        "time": [
+          {
+            "number": 1,
+            "unit": "bonus"
+          }
+        ],
+        "range": {
+          "distance": {
+            "type": "touch"
+          }
+        }
+      },
+      {
         "name": "Tasha's Hideous Laughter",
         "source": "PHB",
         "level": 1,
@@ -16139,6 +17312,60 @@
           "distance": {
             "type": "feet",
             "amount": 30
+          }
+        }
+      },
+      {
+        "name": "Telekinesis",
+        "source": "PHB",
+        "level": 5,
+        "school": "T",
+        "components": {
+          "v": true,
+          "s": true
+        },
+        "duration": [
+          {
+            "concentration": true
+          }
+        ],
+        "time": [
+          {
+            "number": 1,
+            "unit": "action"
+          }
+        ],
+        "range": {
+          "distance": {
+            "type": "feet",
+            "amount": 60
+          }
+        }
+      },
+      {
+        "name": "Teleportation Circle",
+        "source": "PHB",
+        "level": 5,
+        "school": "C",
+        "components": {
+          "v": true,
+          "m": {
+            "text": "rare chalks and inks infused with precious gems worth 50 gp, which the spell consumes",
+            "cost": 5000,
+            "consume": true
+          }
+        },
+        "duration": [],
+        "time": [
+          {
+            "number": 1,
+            "unit": "minute"
+          }
+        ],
+        "range": {
+          "distance": {
+            "type": "feet",
+            "amount": 10
           }
         }
       },
@@ -16286,6 +17513,32 @@
         }
       },
       {
+        "name": "Tree Stride",
+        "source": "PHB",
+        "level": 5,
+        "school": "C",
+        "components": {
+          "v": true,
+          "s": true
+        },
+        "duration": [
+          {
+            "concentration": true
+          }
+        ],
+        "time": [
+          {
+            "number": 1,
+            "unit": "action"
+          }
+        ],
+        "range": {
+          "distance": {
+            "type": "self"
+          }
+        }
+      },
+      {
         "name": "True Strike",
         "source": "PHB",
         "level": 0,
@@ -16395,6 +17648,62 @@
           "v": true,
           "s": true,
           "m": "a small piece of phosphorus"
+        },
+        "duration": [
+          {
+            "concentration": true
+          }
+        ],
+        "time": [
+          {
+            "number": 1,
+            "unit": "action"
+          }
+        ],
+        "range": {
+          "distance": {
+            "type": "feet",
+            "amount": 120
+          }
+        }
+      },
+      {
+        "name": "Wall of Force",
+        "source": "PHB",
+        "level": 5,
+        "school": "V",
+        "components": {
+          "v": true,
+          "s": true,
+          "m": "a pinch of powder made by crushing a clear gemstone"
+        },
+        "duration": [
+          {
+            "concentration": true
+          }
+        ],
+        "time": [
+          {
+            "number": 1,
+            "unit": "action"
+          }
+        ],
+        "range": {
+          "distance": {
+            "type": "feet",
+            "amount": 120
+          }
+        }
+      },
+      {
+        "name": "Wall of Stone",
+        "source": "PHB",
+        "level": 5,
+        "school": "V",
+        "components": {
+          "v": true,
+          "s": true,
+          "m": "a small block of granite"
         },
         "duration": [
           {
@@ -17024,6 +18333,37 @@
         }
       },
       {
+        "name": "Summon Celestial",
+        "source": "TCE",
+        "level": 5,
+        "school": "C",
+        "components": {
+          "v": true,
+          "s": true,
+          "m": {
+            "text": "a golden reliquary worth at least 500 gp",
+            "cost": 50000
+          }
+        },
+        "duration": [
+          {
+            "concentration": true
+          }
+        ],
+        "time": [
+          {
+            "number": 1,
+            "unit": "action"
+          }
+        ],
+        "range": {
+          "distance": {
+            "type": "feet",
+            "amount": 90
+          }
+        }
+      },
+      {
         "name": "Summon Construct",
         "source": "TCE",
         "level": 4,
@@ -17497,6 +18837,33 @@
         }
       },
       {
+        "name": "Control Winds",
+        "source": "XGE",
+        "level": 5,
+        "school": "T",
+        "components": {
+          "v": true,
+          "s": true
+        },
+        "duration": [
+          {
+            "concentration": true
+          }
+        ],
+        "time": [
+          {
+            "number": 1,
+            "unit": "action"
+          }
+        ],
+        "range": {
+          "distance": {
+            "type": "feet",
+            "amount": 300
+          }
+        }
+      },
+      {
         "name": "Create Bonfire",
         "source": "XGE",
         "level": 0,
@@ -17504,6 +18871,64 @@
         "components": {
           "v": true,
           "s": true
+        },
+        "duration": [
+          {
+            "concentration": true
+          }
+        ],
+        "time": [
+          {
+            "number": 1,
+            "unit": "action"
+          }
+        ],
+        "range": {
+          "distance": {
+            "type": "feet",
+            "amount": 60
+          }
+        }
+      },
+      {
+        "name": "Danse Macabre",
+        "source": "XGE",
+        "level": 5,
+        "school": "N",
+        "components": {
+          "v": true,
+          "s": true
+        },
+        "duration": [
+          {
+            "concentration": true
+          }
+        ],
+        "time": [
+          {
+            "number": 1,
+            "unit": "action"
+          }
+        ],
+        "range": {
+          "distance": {
+            "type": "feet",
+            "amount": 60
+          }
+        }
+      },
+      {
+        "name": "Dawn",
+        "source": "XGE",
+        "level": 5,
+        "school": "V",
+        "components": {
+          "v": true,
+          "s": true,
+          "m": {
+            "text": "a sunburst pendant worth at least 100 gp",
+            "cost": 10000
+          }
         },
         "duration": [
           {
@@ -17682,6 +19107,33 @@
         }
       },
       {
+        "name": "Enervation",
+        "source": "XGE",
+        "level": 5,
+        "school": "N",
+        "components": {
+          "v": true,
+          "s": true
+        },
+        "duration": [
+          {
+            "concentration": true
+          }
+        ],
+        "time": [
+          {
+            "number": 1,
+            "unit": "action"
+          }
+        ],
+        "range": {
+          "distance": {
+            "type": "feet",
+            "amount": 60
+          }
+        }
+      },
+      {
         "name": "Erupting Earth",
         "source": "XGE",
         "level": 3,
@@ -17702,6 +19154,31 @@
           "distance": {
             "type": "feet",
             "amount": 120
+          }
+        }
+      },
+      {
+        "name": "Far Step",
+        "source": "XGE",
+        "level": 5,
+        "school": "C",
+        "components": {
+          "v": true
+        },
+        "duration": [
+          {
+            "concentration": true
+          }
+        ],
+        "time": [
+          {
+            "number": 1,
+            "unit": "bonus"
+          }
+        ],
+        "range": {
+          "distance": {
+            "type": "self"
           }
         }
       },
@@ -17853,6 +19330,32 @@
         }
       },
       {
+        "name": "Holy Weapon",
+        "source": "XGE",
+        "level": 5,
+        "school": "V",
+        "components": {
+          "v": true,
+          "s": true
+        },
+        "duration": [
+          {
+            "concentration": true
+          }
+        ],
+        "time": [
+          {
+            "number": 1,
+            "unit": "bonus"
+          }
+        ],
+        "range": {
+          "distance": {
+            "type": "touch"
+          }
+        }
+      },
+      {
         "name": "Ice Knife",
         "source": "XGE",
         "level": 1,
@@ -17872,6 +19375,63 @@
           "distance": {
             "type": "feet",
             "amount": 60
+          }
+        }
+      },
+      {
+        "name": "Immolation",
+        "source": "XGE",
+        "level": 5,
+        "school": "V",
+        "components": {
+          "v": true
+        },
+        "duration": [
+          {
+            "concentration": true
+          }
+        ],
+        "time": [
+          {
+            "number": 1,
+            "unit": "action"
+          }
+        ],
+        "range": {
+          "distance": {
+            "type": "feet",
+            "amount": 90
+          }
+        }
+      },
+      {
+        "name": "Infernal Calling",
+        "source": "XGE",
+        "level": 5,
+        "school": "C",
+        "components": {
+          "v": true,
+          "s": true,
+          "m": {
+            "text": "a ruby worth at least 999 gp",
+            "cost": 99900
+          }
+        },
+        "duration": [
+          {
+            "concentration": true
+          }
+        ],
+        "time": [
+          {
+            "number": 1,
+            "unit": "minute"
+          }
+        ],
+        "range": {
+          "distance": {
+            "type": "feet",
+            "amount": 90
           }
         }
       },
@@ -17919,6 +19479,34 @@
           "distance": {
             "type": "feet",
             "amount": 30
+          }
+        }
+      },
+      {
+        "name": "Maelstrom",
+        "source": "XGE",
+        "level": 5,
+        "school": "V",
+        "components": {
+          "v": true,
+          "s": true,
+          "m": "paper or leaf in the shape of a funnel"
+        },
+        "duration": [
+          {
+            "concentration": true
+          }
+        ],
+        "time": [
+          {
+            "number": 1,
+            "unit": "action"
+          }
+        ],
+        "range": {
+          "distance": {
+            "type": "feet",
+            "amount": 120
           }
         }
       },
@@ -18044,6 +19632,29 @@
           "distance": {
             "type": "feet",
             "amount": 30
+          }
+        }
+      },
+      {
+        "name": "Negative Energy Flood",
+        "source": "XGE",
+        "level": 5,
+        "school": "N",
+        "components": {
+          "v": true,
+          "m": "a broken bone and a square of black silk"
+        },
+        "duration": [],
+        "time": [
+          {
+            "number": 1,
+            "unit": "action"
+          }
+        ],
+        "range": {
+          "distance": {
+            "type": "feet",
+            "amount": 60
           }
         }
       },
@@ -18197,6 +19808,32 @@
         }
       },
       {
+        "name": "Skill Empowerment",
+        "source": "XGE",
+        "level": 5,
+        "school": "T",
+        "components": {
+          "v": true,
+          "s": true
+        },
+        "duration": [
+          {
+            "concentration": true
+          }
+        ],
+        "time": [
+          {
+            "number": 1,
+            "unit": "action"
+          }
+        ],
+        "range": {
+          "distance": {
+            "type": "touch"
+          }
+        }
+      },
+      {
         "name": "Skywrite",
         "source": "XGE",
         "level": 2,
@@ -18271,6 +19908,32 @@
           "distance": {
             "type": "feet",
             "amount": 90
+          }
+        }
+      },
+      {
+        "name": "Steel Wind Strike",
+        "source": "XGE",
+        "level": 5,
+        "school": "C",
+        "components": {
+          "s": true,
+          "m": {
+            "text": "a melee weapon worth at least 1 sp",
+            "cost": 10
+          }
+        },
+        "duration": [],
+        "time": [
+          {
+            "number": 1,
+            "unit": "action"
+          }
+        ],
+        "range": {
+          "distance": {
+            "type": "feet",
+            "amount": 30
           }
         }
       },
@@ -18360,6 +20023,29 @@
           "distance": {
             "type": "feet",
             "amount": 60
+          }
+        }
+      },
+      {
+        "name": "Synaptic Static",
+        "source": "XGE",
+        "level": 5,
+        "school": "E",
+        "components": {
+          "v": true,
+          "s": true
+        },
+        "duration": [],
+        "time": [
+          {
+            "number": 1,
+            "unit": "action"
+          }
+        ],
+        "range": {
+          "distance": {
+            "type": "feet",
+            "amount": 120
           }
         }
       },
@@ -18477,6 +20163,30 @@
         }
       },
       {
+        "name": "Transmute Rock",
+        "source": "XGE",
+        "level": 5,
+        "school": "T",
+        "components": {
+          "v": true,
+          "s": true,
+          "m": "clay and water"
+        },
+        "duration": [],
+        "time": [
+          {
+            "number": 1,
+            "unit": "action"
+          }
+        ],
+        "range": {
+          "distance": {
+            "type": "feet",
+            "amount": 120
+          }
+        }
+      },
+      {
         "name": "Vitriolic Sphere",
         "source": "XGE",
         "level": 4,
@@ -18497,6 +20207,34 @@
           "distance": {
             "type": "feet",
             "amount": 150
+          }
+        }
+      },
+      {
+        "name": "Wall of Light",
+        "source": "XGE",
+        "level": 5,
+        "school": "V",
+        "components": {
+          "v": true,
+          "s": true,
+          "m": "a hand mirror"
+        },
+        "duration": [
+          {
+            "concentration": true
+          }
+        ],
+        "time": [
+          {
+            "number": 1,
+            "unit": "action"
+          }
+        ],
+        "range": {
+          "distance": {
+            "type": "feet",
+            "amount": 120
           }
         }
       },
@@ -18633,6 +20371,33 @@
         }
       },
       {
+        "name": "Wrath of Nature",
+        "source": "XGE",
+        "level": 5,
+        "school": "V",
+        "components": {
+          "v": true,
+          "s": true
+        },
+        "duration": [
+          {
+            "concentration": true
+          }
+        ],
+        "time": [
+          {
+            "number": 1,
+            "unit": "action"
+          }
+        ],
+        "range": {
+          "distance": {
+            "type": "feet",
+            "amount": 120
+          }
+        }
+      },
+      {
         "name": "Zephyr Strike",
         "source": "XGE",
         "level": 1,
@@ -18667,6 +20432,16 @@
             "Druid": {},
             "Ranger": {},
             "Sorcerer": {},
+            "Wizard": {}
+          },
+          "TCE": {
+            "Artificer": {}
+          }
+        }
+      },
+      "create spelljamming helm": {
+        "class": {
+          "PHB": {
             "Wizard": {}
           },
           "TCE": {
@@ -18833,6 +20608,7 @@
       "magnify gravity": {},
       "pulse wave": {},
       "sapping sting": {},
+      "temporal shunt": {},
       "wristpocket": {}
     },
     "ftd": {
@@ -18914,6 +20690,27 @@
       "rime's binding ice": {
         "classVariant": {
           "PHB": {
+            "Sorcerer": {
+              "definedInSources": [
+                "FTD"
+              ]
+            },
+            "Wizard": {
+              "definedInSources": [
+                "FTD"
+              ]
+            }
+          }
+        }
+      },
+      "summon draconic spirit": {
+        "classVariant": {
+          "PHB": {
+            "Druid": {
+              "definedInSources": [
+                "FTD"
+              ]
+            },
             "Sorcerer": {
               "definedInSources": [
                 "FTD"
@@ -19050,6 +20847,25 @@
           }
         }
       },
+      "animate objects": {
+        "class": {
+          "PHB": {
+            "Bard": {},
+            "Sorcerer": {},
+            "Wizard": {}
+          },
+          "TCE": {
+            "Artificer": {}
+          }
+        }
+      },
+      "antilife shell": {
+        "class": {
+          "PHB": {
+            "Druid": {}
+          }
+        }
+      },
       "arcane eye": {
         "class": {
           "PHB": {
@@ -19158,11 +20974,26 @@
           }
         }
       },
+      "awaken": {
+        "class": {
+          "PHB": {
+            "Bard": {},
+            "Druid": {}
+          }
+        }
+      },
       "bane": {
         "class": {
           "PHB": {
             "Bard": {},
             "Cleric": {}
+          }
+        }
+      },
+      "banishing smite": {
+        "class": {
+          "PHB": {
+            "Paladin": {}
           }
         }
       },
@@ -19206,6 +21037,25 @@
             "Bard": {},
             "Cleric": {},
             "Wizard": {}
+          }
+        }
+      },
+      "bigby's hand": {
+        "class": {
+          "PHB": {
+            "Wizard": {}
+          },
+          "TCE": {
+            "Artificer": {}
+          }
+        },
+        "classVariant": {
+          "PHB": {
+            "Sorcerer": {
+              "definedInSources": [
+                "TCE"
+              ]
+            }
           }
         }
       },
@@ -19334,6 +21184,13 @@
           }
         }
       },
+      "circle of power": {
+        "class": {
+          "PHB": {
+            "Paladin": {}
+          }
+        }
+      },
       "clairvoyance": {
         "class": {
           "PHB": {
@@ -19350,6 +21207,14 @@
             "Bard": {},
             "Sorcerer": {},
             "Warlock": {},
+            "Wizard": {}
+          }
+        }
+      },
+      "cloudkill": {
+        "class": {
+          "PHB": {
+            "Sorcerer": {},
             "Wizard": {}
           }
         }
@@ -19388,6 +21253,21 @@
           }
         }
       },
+      "commune": {
+        "class": {
+          "PHB": {
+            "Cleric": {}
+          }
+        }
+      },
+      "commune with nature": {
+        "class": {
+          "PHB": {
+            "Druid": {},
+            "Ranger": {}
+          }
+        }
+      },
       "compelled duel": {
         "class": {
           "PHB": {
@@ -19409,6 +21289,23 @@
         "class": {
           "PHB": {
             "Bard": {}
+          }
+        }
+      },
+      "cone of cold": {
+        "class": {
+          "PHB": {
+            "Sorcerer": {},
+            "Wizard": {}
+          }
+        },
+        "classVariant": {
+          "PHB": {
+            "Druid": {
+              "definedInSources": [
+                "TCE"
+              ]
+            }
           }
         }
       },
@@ -19437,6 +21334,14 @@
           }
         }
       },
+      "conjure elemental": {
+        "class": {
+          "PHB": {
+            "Druid": {},
+            "Wizard": {}
+          }
+        }
+      },
       "conjure minor elementals": {
         "class": {
           "PHB": {
@@ -19445,11 +21350,34 @@
           }
         }
       },
+      "conjure volley": {
+        "class": {
+          "PHB": {
+            "Ranger": {}
+          }
+        }
+      },
       "conjure woodland beings": {
         "class": {
           "PHB": {
             "Druid": {},
             "Ranger": {}
+          }
+        }
+      },
+      "contact other plane": {
+        "class": {
+          "PHB": {
+            "Warlock": {},
+            "Wizard": {}
+          }
+        }
+      },
+      "contagion": {
+        "class": {
+          "PHB": {
+            "Cleric": {},
+            "Druid": {}
           }
         }
       },
@@ -19514,6 +21442,17 @@
           "PHB": {
             "Cleric": {},
             "Druid": {}
+          }
+        }
+      },
+      "creation": {
+        "class": {
+          "PHB": {
+            "Sorcerer": {},
+            "Wizard": {}
+          },
+          "TCE": {
+            "Artificer": {}
           }
         }
       },
@@ -19601,6 +21540,13 @@
           }
         }
       },
+      "destructive wave": {
+        "class": {
+          "PHB": {
+            "Paladin": {}
+          }
+        }
+      },
       "detect evil and good": {
         "class": {
           "PHB": {
@@ -19663,6 +21609,14 @@
           },
           "TCE": {
             "Artificer": {}
+          }
+        }
+      },
+      "dispel evil and good": {
+        "class": {
+          "PHB": {
+            "Cleric": {},
+            "Paladin": {}
           }
         }
       },
@@ -19731,6 +21685,24 @@
                 "TCE"
               ]
             }
+          }
+        }
+      },
+      "dominate person": {
+        "class": {
+          "PHB": {
+            "Bard": {},
+            "Sorcerer": {},
+            "Wizard": {}
+          }
+        }
+      },
+      "dream": {
+        "class": {
+          "PHB": {
+            "Bard": {},
+            "Warlock": {},
+            "Wizard": {}
           }
         }
       },
@@ -20017,6 +21989,13 @@
           }
         }
       },
+      "flame strike": {
+        "class": {
+          "PHB": {
+            "Cleric": {}
+          }
+        }
+      },
       "flaming sphere": {
         "class": {
           "PHB": {
@@ -20084,6 +22063,17 @@
           "PHB": {
             "Sorcerer": {},
             "Warlock": {},
+            "Wizard": {}
+          }
+        }
+      },
+      "geas": {
+        "class": {
+          "PHB": {
+            "Bard": {},
+            "Cleric": {},
+            "Druid": {},
+            "Paladin": {},
             "Wizard": {}
           }
         }
@@ -20168,6 +22158,27 @@
           }
         }
       },
+      "greater restoration": {
+        "class": {
+          "PHB": {
+            "Bard": {},
+            "Cleric": {},
+            "Druid": {}
+          },
+          "TCE": {
+            "Artificer": {}
+          }
+        },
+        "classVariant": {
+          "PHB": {
+            "Ranger": {
+              "definedInSources": [
+                "TCE"
+              ]
+            }
+          }
+        }
+      },
       "guardian of faith": {
         "class": {
           "PHB": {
@@ -20215,6 +22226,13 @@
         "class": {
           "PHB": {
             "Ranger": {}
+          }
+        }
+      },
+      "hallow": {
+        "class": {
+          "PHB": {
+            "Cleric": {}
           }
         }
       },
@@ -20278,6 +22296,16 @@
         "class": {
           "PHB": {
             "Warlock": {}
+          }
+        }
+      },
+      "hold monster": {
+        "class": {
+          "PHB": {
+            "Bard": {},
+            "Sorcerer": {},
+            "Warlock": {},
+            "Wizard": {}
           }
         }
       },
@@ -20353,6 +22381,15 @@
           }
         }
       },
+      "insect plague": {
+        "class": {
+          "PHB": {
+            "Cleric": {},
+            "Druid": {},
+            "Sorcerer": {}
+          }
+        }
+      },
       "invisibility": {
         "class": {
           "PHB": {
@@ -20384,6 +22421,15 @@
           "PHB": {
             "Bard": {},
             "Sorcerer": {},
+            "Wizard": {}
+          }
+        }
+      },
+      "legend lore": {
+        "class": {
+          "PHB": {
+            "Bard": {},
+            "Cleric": {},
             "Wizard": {}
           }
         }
@@ -20590,6 +22636,15 @@
           }
         }
       },
+      "mass cure wounds": {
+        "class": {
+          "PHB": {
+            "Bard": {},
+            "Cleric": {},
+            "Druid": {}
+          }
+        }
+      },
       "mass healing word": {
         "class": {
           "PHB": {
@@ -20684,11 +22739,36 @@
           }
         }
       },
+      "mislead": {
+        "class": {
+          "PHB": {
+            "Bard": {},
+            "Wizard": {}
+          }
+        },
+        "classVariant": {
+          "PHB": {
+            "Warlock": {
+              "definedInSources": [
+                "TCE"
+              ]
+            }
+          }
+        }
+      },
       "misty step": {
         "class": {
           "PHB": {
             "Sorcerer": {},
             "Warlock": {},
+            "Wizard": {}
+          }
+        }
+      },
+      "modify memory": {
+        "class": {
+          "PHB": {
+            "Bard": {},
             "Wizard": {}
           }
         }
@@ -20754,6 +22834,13 @@
           }
         }
       },
+      "passwall": {
+        "class": {
+          "PHB": {
+            "Wizard": {}
+          }
+        }
+      },
       "phantasmal force": {
         "class": {
           "PHB": {
@@ -20783,6 +22870,25 @@
         "class": {
           "PHB": {
             "Wizard": {}
+          }
+        }
+      },
+      "planar binding": {
+        "class": {
+          "PHB": {
+            "Bard": {},
+            "Cleric": {},
+            "Druid": {},
+            "Wizard": {}
+          }
+        },
+        "classVariant": {
+          "PHB": {
+            "Warlock": {
+              "definedInSources": [
+                "TCE"
+              ]
+            }
           }
         }
       },
@@ -20912,6 +23018,31 @@
           }
         }
       },
+      "raise dead": {
+        "class": {
+          "PHB": {
+            "Bard": {},
+            "Cleric": {},
+            "Paladin": {}
+          }
+        }
+      },
+      "rary's telepathic bond": {
+        "class": {
+          "PHB": {
+            "Wizard": {}
+          }
+        },
+        "classVariant": {
+          "PHB": {
+            "Bard": {
+              "definedInSources": [
+                "TCE"
+              ]
+            }
+          }
+        }
+      },
       "ray of enfeeblement": {
         "class": {
           "PHB": {
@@ -20936,6 +23067,13 @@
           "PHB": {
             "Sorcerer": {},
             "Wizard": {}
+          }
+        }
+      },
+      "reincarnate": {
+        "class": {
+          "PHB": {
+            "Druid": {}
           }
         }
       },
@@ -21020,6 +23158,17 @@
           }
         }
       },
+      "scrying": {
+        "class": {
+          "PHB": {
+            "Bard": {},
+            "Cleric": {},
+            "Druid": {},
+            "Warlock": {},
+            "Wizard": {}
+          }
+        }
+      },
       "searing smite": {
         "class": {
           "PHB": {
@@ -21045,6 +23194,15 @@
           },
           "TCE": {
             "Artificer": {}
+          }
+        }
+      },
+      "seeming": {
+        "class": {
+          "PHB": {
+            "Bard": {},
+            "Sorcerer": {},
+            "Wizard": {}
           }
         }
       },
@@ -21284,11 +23442,44 @@
           }
         }
       },
+      "swift quiver": {
+        "class": {
+          "PHB": {
+            "Ranger": {}
+          }
+        }
+      },
       "tasha's hideous laughter": {
         "class": {
           "PHB": {
             "Bard": {},
             "Wizard": {}
+          }
+        }
+      },
+      "telekinesis": {
+        "class": {
+          "PHB": {
+            "Sorcerer": {},
+            "Wizard": {}
+          }
+        }
+      },
+      "teleportation circle": {
+        "class": {
+          "PHB": {
+            "Bard": {},
+            "Sorcerer": {},
+            "Wizard": {}
+          }
+        },
+        "classVariant": {
+          "PHB": {
+            "Warlock": {
+              "definedInSources": [
+                "TCE"
+              ]
+            }
           }
         }
       },
@@ -21344,6 +23535,14 @@
           }
         }
       },
+      "tree stride": {
+        "class": {
+          "PHB": {
+            "Druid": {},
+            "Ranger": {}
+          }
+        }
+      },
       "true strike": {
         "class": {
           "PHB": {
@@ -21393,6 +23592,25 @@
             "Druid": {},
             "Sorcerer": {},
             "Wizard": {}
+          }
+        }
+      },
+      "wall of force": {
+        "class": {
+          "PHB": {
+            "Wizard": {}
+          }
+        }
+      },
+      "wall of stone": {
+        "class": {
+          "PHB": {
+            "Druid": {},
+            "Sorcerer": {},
+            "Wizard": {}
+          },
+          "TCE": {
+            "Artificer": {}
           }
         }
       },
@@ -21753,6 +23971,22 @@
               ]
             },
             "Ranger": {
+              "definedInSources": [
+                "TCE"
+              ]
+            }
+          }
+        }
+      },
+      "summon celestial": {
+        "classVariant": {
+          "PHB": {
+            "Cleric": {
+              "definedInSources": [
+                "TCE"
+              ]
+            },
+            "Paladin": {
               "definedInSources": [
                 "TCE"
               ]
@@ -22136,6 +24370,27 @@
           }
         }
       },
+      "control winds": {
+        "classVariant": {
+          "PHB": {
+            "Druid": {
+              "definedInSources": [
+                "XGE"
+              ]
+            },
+            "Sorcerer": {
+              "definedInSources": [
+                "XGE"
+              ]
+            },
+            "Wizard": {
+              "definedInSources": [
+                "XGE"
+              ]
+            }
+          }
+        }
+      },
       "create bonfire": {
         "classVariant": {
           "PHB": {
@@ -22162,6 +24417,38 @@
           },
           "TCE": {
             "Artificer": {
+              "definedInSources": [
+                "XGE"
+              ]
+            }
+          }
+        }
+      },
+      "danse macabre": {
+        "classVariant": {
+          "PHB": {
+            "Warlock": {
+              "definedInSources": [
+                "XGE"
+              ]
+            },
+            "Wizard": {
+              "definedInSources": [
+                "XGE"
+              ]
+            }
+          }
+        }
+      },
+      "dawn": {
+        "classVariant": {
+          "PHB": {
+            "Cleric": {
+              "definedInSources": [
+                "XGE"
+              ]
+            },
+            "Wizard": {
               "definedInSources": [
                 "XGE"
               ]
@@ -22312,6 +24599,27 @@
           }
         }
       },
+      "enervation": {
+        "classVariant": {
+          "PHB": {
+            "Sorcerer": {
+              "definedInSources": [
+                "XGE"
+              ]
+            },
+            "Warlock": {
+              "definedInSources": [
+                "XGE"
+              ]
+            },
+            "Wizard": {
+              "definedInSources": [
+                "XGE"
+              ]
+            }
+          }
+        }
+      },
       "erupting earth": {
         "classVariant": {
           "PHB": {
@@ -22321,6 +24629,27 @@
               ]
             },
             "Sorcerer": {
+              "definedInSources": [
+                "XGE"
+              ]
+            },
+            "Wizard": {
+              "definedInSources": [
+                "XGE"
+              ]
+            }
+          }
+        }
+      },
+      "far step": {
+        "classVariant": {
+          "PHB": {
+            "Sorcerer": {
+              "definedInSources": [
+                "XGE"
+              ]
+            },
+            "Warlock": {
               "definedInSources": [
                 "XGE"
               ]
@@ -22463,6 +24792,22 @@
           }
         }
       },
+      "holy weapon": {
+        "classVariant": {
+          "PHB": {
+            "Cleric": {
+              "definedInSources": [
+                "XGE"
+              ]
+            },
+            "Paladin": {
+              "definedInSources": [
+                "XGE"
+              ]
+            }
+          }
+        }
+      },
       "ice knife": {
         "classVariant": {
           "PHB": {
@@ -22472,6 +24817,38 @@
               ]
             },
             "Sorcerer": {
+              "definedInSources": [
+                "XGE"
+              ]
+            },
+            "Wizard": {
+              "definedInSources": [
+                "XGE"
+              ]
+            }
+          }
+        }
+      },
+      "immolation": {
+        "classVariant": {
+          "PHB": {
+            "Sorcerer": {
+              "definedInSources": [
+                "XGE"
+              ]
+            },
+            "Wizard": {
+              "definedInSources": [
+                "XGE"
+              ]
+            }
+          }
+        }
+      },
+      "infernal calling": {
+        "classVariant": {
+          "PHB": {
+            "Warlock": {
               "definedInSources": [
                 "XGE"
               ]
@@ -22519,6 +24896,17 @@
               ]
             },
             "Wizard": {
+              "definedInSources": [
+                "XGE"
+              ]
+            }
+          }
+        }
+      },
+      "maelstrom": {
+        "classVariant": {
+          "PHB": {
+            "Druid": {
               "definedInSources": [
                 "XGE"
               ]
@@ -22611,6 +24999,22 @@
               ]
             },
             "Sorcerer": {
+              "definedInSources": [
+                "XGE"
+              ]
+            },
+            "Wizard": {
+              "definedInSources": [
+                "XGE"
+              ]
+            }
+          }
+        }
+      },
+      "negative energy flood": {
+        "classVariant": {
+          "PHB": {
+            "Warlock": {
               "definedInSources": [
                 "XGE"
               ]
@@ -22736,6 +25140,34 @@
           }
         }
       },
+      "skill empowerment": {
+        "classVariant": {
+          "PHB": {
+            "Bard": {
+              "definedInSources": [
+                "XGE"
+              ]
+            },
+            "Sorcerer": {
+              "definedInSources": [
+                "XGE"
+              ]
+            },
+            "Wizard": {
+              "definedInSources": [
+                "XGE"
+              ]
+            }
+          },
+          "TCE": {
+            "Artificer": {
+              "definedInSources": [
+                "XGE"
+              ]
+            }
+          }
+        }
+      },
       "skywrite": {
         "classVariant": {
           "PHB": {
@@ -22808,6 +25240,22 @@
           }
         }
       },
+      "steel wind strike": {
+        "classVariant": {
+          "PHB": {
+            "Ranger": {
+              "definedInSources": [
+                "XGE"
+              ]
+            },
+            "Wizard": {
+              "definedInSources": [
+                "XGE"
+              ]
+            }
+          }
+        }
+      },
       "storm sphere": {
         "classVariant": {
           "PHB": {
@@ -22843,6 +25291,32 @@
       "summon lesser demons": {
         "classVariant": {
           "PHB": {
+            "Warlock": {
+              "definedInSources": [
+                "XGE"
+              ]
+            },
+            "Wizard": {
+              "definedInSources": [
+                "XGE"
+              ]
+            }
+          }
+        }
+      },
+      "synaptic static": {
+        "classVariant": {
+          "PHB": {
+            "Bard": {
+              "definedInSources": [
+                "XGE"
+              ]
+            },
+            "Sorcerer": {
+              "definedInSources": [
+                "XGE"
+              ]
+            },
             "Warlock": {
               "definedInSources": [
                 "XGE"
@@ -22975,10 +25449,54 @@
           }
         }
       },
+      "transmute rock": {
+        "classVariant": {
+          "PHB": {
+            "Druid": {
+              "definedInSources": [
+                "XGE"
+              ]
+            },
+            "Wizard": {
+              "definedInSources": [
+                "XGE"
+              ]
+            }
+          },
+          "TCE": {
+            "Artificer": {
+              "definedInSources": [
+                "XGE"
+              ]
+            }
+          }
+        }
+      },
       "vitriolic sphere": {
         "classVariant": {
           "PHB": {
             "Sorcerer": {
+              "definedInSources": [
+                "XGE"
+              ]
+            },
+            "Wizard": {
+              "definedInSources": [
+                "XGE"
+              ]
+            }
+          }
+        }
+      },
+      "wall of light": {
+        "classVariant": {
+          "PHB": {
+            "Sorcerer": {
+              "definedInSources": [
+                "XGE"
+              ]
+            },
+            "Warlock": {
               "definedInSources": [
                 "XGE"
               ]
@@ -23074,6 +25592,22 @@
         "classVariant": {
           "PHB": {
             "Cleric": {
+              "definedInSources": [
+                "XGE"
+              ]
+            }
+          }
+        }
+      },
+      "wrath of nature": {
+        "classVariant": {
+          "PHB": {
+            "Druid": {
+              "definedInSources": [
+                "XGE"
+              ]
+            },
+            "Ranger": {
               "definedInSources": [
                 "XGE"
               ]
