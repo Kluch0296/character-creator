@@ -140,11 +140,29 @@
     ...(character.advancement?.entries?.length ? {advancement:currentLedger(character.advancement, edition, character.class)} : {})}));
   // An ability increase of a level is part of the final scores: without a line a later import cannot tell it from the creation scores.
   // 2024 already names a plain increase among the features.
-  const increaseLines = character => list(character.advancement?.entries).flatMap(({choices}) => {
-    const feat = choices?.asi_mode === 'feat', ids = list([choices?.[feat ? 'feat_ability' : 'asi_ability']].flat()).filter(id => ABILITY_NAMES[id]);
-    const amount = choices?.asi_mode === 'plus2' ? 2 : 1;
-    return ids.length ? [`${feat ? 'Прибавка черты за уровень' : 'Увеличение характеристик'}: ${ids.map(id => `${ABILITY_NAMES[id]} +${amount}`).join(', ')}.`] : [];
-  });
+  const lazy = (name, path) => typeof module === 'object' && module.exports ? require(path) : globalThis[name];
+  // Scores of the hero before any level: needed only where the limit of 20 may have cut an increase short.
+  function creationScores(character, edition) {
+    const is2024 = edition === '2024', R = is2024 ? lazy('CharacterRules2024','./rules-2024.js') : rules;
+    const O = is2024 ? lazy('CreationOptions2024','./creation-2024.js') : lazy('CreationOptions','./creation-options.js');
+    const {advancement, pendingAdvancement, ...first} = character;
+    first.level = 1;
+    return R.finalAbilities(first, O.derive(first, {abilities:R.finalAbilities(first, O.derive(first))}));
+  }
+  // A 2014 feat may raise a fixed ability: it has no feat_ability answer.
+  function increaseLines(character, edition, abilities) {
+    let start = null;
+    return list(character.advancement?.entries).flatMap(({choices}) => {
+      const feat = choices?.asi_mode === 'feat';
+      const fixed = feat && edition === '2014' ? lazy('CreationOptions','./creation-options.js').FEATS[list([choices.feat].flat())[0]]?.fixed : null;
+      const nominal = choices?.asi_mode === 'plus2' ? 2 : 1;
+      const raised = list([fixed || choices?.[feat ? 'feat_ability' : 'asi_ability']].flat()).filter(id => ABILITY_NAMES[id]).map(id => {
+        const amount = abilities[id] < 20 ? nominal : Math.min(nominal, 20 - (start ||= creationScores(character, edition))[id]);
+        return amount > 0 ? `${ABILITY_NAMES[id]} +${amount}` : null;
+      }).filter(Boolean);
+      return raised.length ? [`${feat ? 'Прибавка черты за уровень' : 'Увеличение характеристик'}: ${raised.join(', ')}.`] : [];
+    });
+  }
   /** Native LSS v2 export. Inputs are deliberately separate to prevent base scores replacing final scores. */
   function buildLssExport(character, labels = {}, derived = {}, options = {}) {
     if(options.progressionErrors?.length)throw new Error(options.progressionErrors[0].message);
@@ -215,7 +233,7 @@
       ...list(options.features).map(f=>typeof f==='string'?f:`${f.name || f.label}: ${f.description || ''}`),
       ...list(options.resources).map(r=>`${r.name}: ${r.max}; ${r.recovery||`восстановление после ${r.rest==='short-rest'?'короткого или долгого':'долгого'} отдыха`}.`),
       ...list(derived.notes),
-      ...increaseLines(character).filter(line=>edition==='2014'||line.startsWith('Прибавка черты')),
+      ...increaseLines(character,edition,abilities).filter(line=>edition==='2014'||line.startsWith('Прибавка черты')),
       multiclass?`Классы: ${classText}.`:null,
       pools.length>1?`Кости хитов: ${diceText}.`:null,
       derived.darkvision ? `Тёмное зрение: ${derived.darkvision} футов.` : '',

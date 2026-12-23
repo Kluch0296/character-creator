@@ -213,8 +213,27 @@
     for (const entry of entries) { const id = entry.classId || c.class; counts[id] = (counts[id] || 0) + 1; }
     return counts;
   }
+  // The merge keeps the race and the background the sheet names, so a changed one has to win over the mark. Unknown names say nothing.
+  function sameOrigin(entry, character, D) {
+    const written = String(entry.raceText || '').slice(0, MAX_LABEL);
+    const race = resolveRace(D.edition === '2024' ? written.replace(/(^|[\s(—–-])(?:наследие|род)(?=$|[\s):])/gi, '$1').trim() : written, D.config);
+    if (race.race && (race.race.value !== character.race || (race.sub && race.sub.value !== character.race_sub))) return false;
+    const background = matchWithRemainder(entry.backgroundText || '', optionsOf(D.config, 'background'), 4).option;
+    return !background || background.value === character.background;
+  }
+  function subclassesShown(sheet, extras) {
+    const written = normalizeLabel(plainText(fieldValue(sheet.info?.charSubclass)));
+    const own = values(extras.subclasses?.length ? extras.subclasses : extras.subclass);
+    return own.every(s => !(s?.label || s?.name) || written.includes(normalizeLabel(s.label || s.name)));
+  }
+  // A spell without a card lives only in the text: a line that no longer names it was changed by the player.
+  function cardlessShown(sheet, extras, D) {
+    const lines = Object.entries(isObject(sheet.text) ? sheet.text : {}).filter(([key]) => key === 'attacks' || /^spells-level-\d$/.test(key)).flatMap(([, doc]) => textLines(doc)).map(normalizeLabel);
+    return (extras.spells || []).every(s => Object.hasOwn(D.spellIds, s.id) || !s.label || lines.some(line => line.includes(normalizeLabel(s.label))));
+  }
   /* The hero the mark describes, or null. The file is untrusted input: the class and the journal go through the engine, creation values must
-     still be offered, and the whole hero must agree with the mechanics of the sheet (level, classes, abilities, hit points, skills, spell cards).
+     still be offered, and the whole hero must agree with what the player may change on the site (level, classes, subclasses, race, background,
+     abilities, hit points, skills and expertise, languages, tools, spells).
      A sheet edited in LSS no longer agrees and is read by its text. */
   function readSnapshot(entry, D) {
     try {
@@ -239,14 +258,18 @@
       if (parts.length !== Object.keys(counts).length || parts.some(p => !p.id || (p.level ?? (parts.length === 1 ? entry.level : 1)) !== counts[p.id])) return null;
       for (const [code, id] of Object.entries(ABILITY_CODES)) if (num(fieldValue(sheet.stats?.[code]?.score ?? sheet.stats?.[code])) !== stats.abilities[id]) return null;
       if (num(fieldValue(sheet.vitality?.['hp-max'])) !== stats.hp) return null;
-      const skills = [...sheetProficiencies(sheet, D).skills], held = D.rules.resolveProficiencies(hero, extras).skills;
-      if (skills.length !== new Set(held).size || !skills.every(id => held.includes(id))) return null;
+      const shown = sheetProficiencies(sheet, D), held = D.rules.resolveProficiencies(hero, extras);
+      const same = (found, own) => found.size === new Set(own).size && own.every(id => found.has(id));
+      if (!same(shown.skills, held.skills) || !same(shown.expertise, held.expertise || [])) return null;
+      if (!same(shown.languages, held.languages.filter(id => Object.hasOwn(D.rules.LANGUAGES, id))) || !same(shown.tools, held.tools.filter(id => Object.hasOwn(D.rules.TOOLS, id)))) return null;
+      if (!sameOrigin(entry, character, D) || !subclassesShown(sheet, extras)) return null;
       // A card of the hero that the sheet lost means the spells were changed. A card added on the site is the user's and stays with the merge.
       const reverse = new Map(Object.entries(D.spellIds).map(([ours, lss]) => [lss, ours]));
       const wrapper = isObject(entry.wrapper) ? entry.wrapper : {};
       const onSheet = new Set([...['prepared', 'book', 'slotless'].flatMap(key => values(wrapper.spells?.[key])), ...values(wrapper.spells?.granted).map(g => (isObject(g) ? g.id : g)), ...values(sheet.spellsInfo?.available?.spells)].map(id => reverse.get(id)).filter(Boolean));
       const own = new Set((extras.spells || []).map(s => s.id).filter(id => Object.hasOwn(D.spellIds, id)));
       if (![...own].every(id => onSheet.has(id))) return null;
+      if (!cardlessShown(sheet, extras, D)) return null;
       // The 2014 merge does not carry official cards added by hand, so such a sheet is read by its text.
       if (D.edition !== '2024' && onSheet.size !== own.size) return null;
       return {character, entries, cards: [...own].map(id => D.spellIds[id])};
