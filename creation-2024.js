@@ -163,6 +163,8 @@
   }
   // Level 3 of the character: one more spell of an elf lineage or a tiefling legacy, and the aasimar revelation.
   const SPECIES_SPELLS = {elf: {drow: 'faerie-fire', high_elf: 'detect-magic', wood_elf: 'longstrider'}, tiefling: {abyssal: 'ray-of-sickness', chthonic: 'false-life', infernal: 'hellish-rebuke'}};
+  // Level 5: the second spell of the same lineages, the dragonborn wings and the goliath Large Form.
+  const SPECIES_SPELLS_5 = {elf: {drow: 'darkness', high_elf: 'misty-step', wood_elf: 'pass-without-trace'}, tiefling: {abyssal: 'hold-person', chthonic: 'ray-of-enfeeblement', infernal: 'darkness'}};
   function speciesProgress(c = {}, context = {}, level = 1) {
     const result = {features: [], resources: [], spells: []};
     if (!(level >= 3)) return result;
@@ -171,8 +173,15 @@
       result.features.push({name: 'Небесное откровение', description: `Бонусным действием преобразитесь на 1 минуту, выбирая вариант при каждом применении; раз в каждый ваш ход одна цель вашей атаки или заклинания получает ещё ${pb} урона. Небесные крылья: скорость полёта равна вашей скорости, урон излучением. Сияющая душа: яркий свет на 10 футов и тусклый ещё на 10, в конце вашего хода существа в пределах 10 футов получают ${pb} урона излучением; добавочный урон — излучением. Саван смерти: при преобразовании существа в пределах 10 футов, кроме союзников, совершают спасбросок Харизмы (Сл ${dc}) или испуганы до конца вашего следующего хода; добавочный урон — некротический.`});
       result.resources.push({name: 'Небесное откровение', max: 1, rest: 'long-rest'});
     }
-    const id = own(own(SPECIES_SPELLS, c.race) || {}, c.race_sub);
-    if (id) {
+    if (level >= 5 && c.race === 'dragonborn') {
+      result.features.push({name: 'Драконий полёт', description: 'Бонусным действием вырастите призрачные крылья на 10 минут (или пока не уберёте их и не станете недееспособны): скорость полёта равна вашей скорости. 1 / долгий отдых.'});
+      result.resources.push({name: 'Драконий полёт', max: 1, rest: 'long-rest'});
+    }
+    if (level >= 5 && c.race === 'goliath') {
+      result.features.push({name: 'Большая форма', description: 'Бонусным действием, если хватает места, станьте Большим на 10 минут: преимущество на проверки Силы и скорость +10 футов. 1 / долгий отдых.'});
+      result.resources.push({name: 'Большая форма', max: 1, rest: 'long-rest'});
+    }
+    for (const id of [SPECIES_SPELLS, level >= 5 ? SPECIES_SPELLS_5 : {}].map(table => own(own(table, c.race) || {}, c.race_sub)).filter(Boolean)) {
       const label = SPELL_NAMES[id], usage = 'Всегда подготовлено; раз за долгий отдых без ячейки, а также за счёт ваших ячеек';
       result.features.push({name: `${c.race === 'elf' ? 'Эльфийское наследие' : 'Наследие исчадий'}: «${label}»`, description: `Заклинание «${label}» всегда подготовлено: раз за долгий отдых его можно сотворить без ячейки, а также за счёт подходящих ячеек.`});
       result.resources.push({name: `«${label}» без ячейки`, max: 1, rest: 'long-rest'});
@@ -185,16 +194,21 @@
     const background = own(rules.BACKGROUNDS, c.background), result = [];
     if (background) result.push({owner: 'background', id: background.feat, list: background.featList || null, source: 'Предыстория'});
     if (c.race === 'human') { const id = one(c, 'human_feat', humanFeats(c)); if (id) result.push({owner: 'human', id, list: null, source: 'Человек'}); }
+    for (const id of levelFeatIds(c)) result.push({owner: `level_${id.replaceAll('-', '_')}`, id, list: null, source: '4-й уровень'});
     for (const id of lessonIds(c)) result.push({owner: `lesson_${id.replaceAll('-', '_')}`, id, list: null, source: 'Уроки древних'});
     return result.map(feat => feat.id === 'magic-initiate' && !feat.list ? {...feat, list: one(c, `${feat.owner}_magic_list`, magicLists(c, feat.owner))} : feat);
   }
   const lessonIds = c => picked(c, 'lesson_feats', Object.keys(FEATS));
+  const levelFeatIds = c => picked(c, 'level_feats', Object.keys(FEATS));
   const isLesson = owner => !!owner?.startsWith('lesson_');
-  const ownerSuffix = owner => isLesson(owner) ? 'уроки древних' : owner === 'human' ? 'черта человека' : 'черта предыстории';
+  const isLevel = owner => !!owner?.startsWith('level_');
+  const ownerSuffix = owner => isLesson(owner) ? 'уроки древних' : isLevel(owner) ? 'черта 4-го уровня' : owner === 'human' ? 'черта человека' : 'черта предыстории';
   const humanFeats = c => Object.keys(FEATS).filter(id => id !== own(rules.BACKGROUNDS, c.background)?.feat || ['skilled', 'magic-initiate'].includes(id));
   // A repeated Magic Initiate needs another list: a lesson also has to avoid the list the human feat took.
   const magicLists = (c, owner) => ['cleric', 'druid', 'wizard'].filter(id => id !== own(rules.BACKGROUNDS, c.background)?.featList
-    && !(isLesson(owner) && c.race === 'human' && one(c, 'human_feat', humanFeats(c)) === 'magic-initiate' && id === c.creation_human_magic_list));
+    && !((isLesson(owner) || isLevel(owner)) && c.race === 'human' && one(c, 'human_feat', humanFeats(c)) === 'magic-initiate' && id === c.creation_human_magic_list)
+    && !(isLesson(owner) && levelFeatIds(c).includes('magic-initiate') && id === c.creation_level_magic_initiate_magic_list)
+    && !(isLevel(owner) && lessonIds(c).includes('magic-initiate') && id === c.creation_lesson_magic_initiate_magic_list));
   // Skilled is repeatable and so is Magic Initiate with another list; everything else can be held once.
   function lessonFeats(c = {}) {
     const lessons = lessonIds(c), held = originFeats(c).map(feat => feat.id);
@@ -312,12 +326,14 @@
     const a = input.abilities || {}, m = id => mod(a[id]), pb = input.proficiencyBonus || 2, result = [];
     const styles = input.styles || [], mastered = input.mastered || [], feats = input.feats || [], grants = input.weapons || [], bound = input.boundCantrips || {};
     const unarmored = !input.armor && !input.shield, martialArts = !!input.martialArts && unarmored;
+    // Martial Arts die of the Monk level and the cantrip dice of the character level.
+    const martial = `1d${input.martialDie || 6}`, cantripDice = (input.level || 1) >= 5 ? 2 : 1;
     const dice = (damage, bonus) => `${damage}${bonus ? signed(bonus) : '+0'}`;
     const row = (weapon, {id = weapon.id, label = weapon.label, ability, proficient, thrown = false, notes: extraNotes = []}) => {
       const ranged = has(weapon, 'ranged'), twoHanded = has(weapon, 'two-handed'), notes = [...extraNotes], bonus = m(ability);
       const attackBonus = bonus + (proficient ? pb : 0) + (styles.includes('archery') && ranged ? 2 : 0);
       let damageBonus = bonus;
-      const flat = weapon.damage === '1' ? '1' : weapon.damage, monkWeapon = isMonkWeapon(weapon), damage = monkWeapon && flat === '1d4' ? '1d6' : flat;
+      const flat = weapon.damage === '1' ? '1' : weapon.damage, monkWeapon = isMonkWeapon(weapon), damage = monkWeapon && dieAverage(flat) < dieAverage(martial) ? martial : flat;
       if (styles.includes('dueling') && !ranged && !thrown && !twoHanded) { damageBonus += 2; notes.push('Учтён стиль «Дуэлянт»: +2 к урону, пока в другой руке нет оружия (щит допустим).'); }
       if (styles.includes('thrown_weapon') && has(weapon, 'thrown') && (ranged || thrown)) { damageBonus += 2; notes.push('Учтён стиль «Сражение метательным оружием»: +2 к урону при метании.'); }
       if (styles.includes('great_weapon') && !ranged && (twoHanded || weapon.versatile)) notes.push('Двумя руками выпавшие на костях урона 1 и 2 считаются за 3.');
@@ -341,7 +357,7 @@
     // The pact lets Charisma replace Strength or Dexterity; the weapon's own options stay available.
     const pactAbility = pactWeapon && ['charisma', 'strength', ...(has(WEAPONS[pactWeapon], 'finesse') ? ['dexterity'] : [])].reduce((best, id) => m(id) > m(best) ? id : best);
     if (pactWeapon) row(WEAPONS[pactWeapon], {id: `pact-${pactWeapon}`, label: `Оружие договора: ${WEAPONS[pactWeapon].label.toLocaleLowerCase('ru')}`, ability: pactAbility, proficient: true, notes: ['Урон обычного типа, некротический, психический или излучением — на выбор.']});
-    let unarmedAbility = martialArts && m('dexterity') > m('strength') ? 'dexterity' : 'strength', unarmedDie = martialArts || styles.includes('unarmed') ? '1d6' : feats.includes('tavern-brawler') ? '1d4' : '1';
+    let unarmedAbility = martialArts && m('dexterity') > m('strength') ? 'dexterity' : 'strength', unarmedDie = martialArts ? martial : styles.includes('unarmed') ? '1d6' : feats.includes('tavern-brawler') ? '1d4' : '1';
     // Class features (another die with its own ability) replace the strike as a whole. Only Martial Arts lets Dexterity set the grapple DC.
     const gripAbility = unarmedAbility;
     for (const extra of input.unarmed || []) {
@@ -353,9 +369,12 @@
     let rows = (input.spells || []).filter(spell => own(CANTRIP_ATTACKS, spell.id) && spell.ability);
     if (input.distinct) rows = rows.filter((spell, index) => rows.findIndex(other => other.id === spell.id && other.ability === spell.ability) === index);
     for (const spell of rows) {
-      const [kind, damage, type, note] = CANTRIP_ATTACKS[spell.id], modifier = m(spell.ability);
+      const [kind, one, type, note] = CANTRIP_ATTACKS[spell.id], modifier = m(spell.ability);
+      // Eldritch Blast gains beams instead of dice.
+      const beams = spell.id === 'eldritch-blast' && cantripDice > 1, damage = spell.id === 'eldritch-blast' ? one : one.replace(/^1d/, `${cantripDice}d`);
       const split = input.distinct && rows.some(other => other.id === spell.id && other.ability !== spell.ability);
-      const base = {id: `cantrip-${spell.id}${split ? `-${ABILITY_KEYS[spell.ability]}` : ''}`, label: split ? `${spell.label} (${ABILITIES[spell.ability]})` : spell.label, type, damageTypeText: DAMAGE_TEXT[type], group: 'spell', ability: spell.ability, proficient: true, cantrip: true, cantripId: spell.id, damageBonus: 0, damage, notes: [note]};
+      const base = {id: `cantrip-${spell.id}${split ? `-${ABILITY_KEYS[spell.ability]}` : ''}`, label: split ? `${spell.label} (${ABILITIES[spell.ability]})` : spell.label, type, damageTypeText: DAMAGE_TEXT[type], group: 'spell', ability: spell.ability, proficient: true, cantrip: true, cantripId: spell.id, damageBonus: 0, damage, notes: [spell.id === 'toll-the-dead' && cantripDice > 1 ? note.replace('1к12', `${cantripDice}к12`) : note]};
+      if (beams) base.notes.push(`${cantripDice} луча: у каждого свой бросок атаки и свой урон.`);
       // Invocations bound to a cantrip change the Warlock's (Charisma) casting of it only.
       if (spell.ability === 'charisma') {
         if (bound.agonizing?.includes(spell.id) && modifier) Object.assign(base, {damage: `${damage}${signed(modifier)}`, damageBonus: modifier});
@@ -370,7 +389,8 @@
 
   // --- Derived data ------------------------------------------------------------------------------------------
   function derive(c = {}, context = {}) {
-    const omitClass = !!context.omitClass, a = context.abilities || c.abilities || {}, m = id => mod(a[id]), pb = rules.proficiencyBonus(1), money = {cp: 0, sp: 0, ep: 0, gp: selectedKits(c).reduce((sum, item) => sum + item.gold, 0), pp: 0};
+    // context.level = the total character level: species and feat numbers that grow with it.
+    const omitClass = !!context.omitClass, a = context.abilities || c.abilities || {}, m = id => mod(a[id]), total = context.level || 1, pb = rules.proficiencyBonus(total), money = {cp: 0, sp: 0, ep: 0, gp: selectedKits(c).reduce((sum, item) => sum + item.gold, 0), pp: 0};
     const result = {edition: '2024', abilityBonuses: {}, fixedProficiencies: [], proficiencySlots: [], savingThrowProficiencies: [], hpBonus: 0, acBonus: 0, initiativeProficiency: false, skillBonuses: [], features: [], notes: [], equipment: getEquipment(c), money, attacks: [], spellcasting: null, spells: [], resources: []};
     const grant = (type, id, source) => result.fixedProficiencies.push({type, id, source});
     const slot = (id, type, options, label, count = 1, extra = {}) => { for (let index = 0; index < count; index++) result.proficiencySlots.push({id: `creation:${id}:${index}`, type, options, label: count > 1 ? `${label} ${index + 1}` : label, ...extra}); };
@@ -399,10 +419,10 @@
     return result;
 
     function speciesExtras() {
-      if (c.race === 'aasimar') resource('Исцеляющие руки (2к4)', 1);
+      if (c.race === 'aasimar') resource(`Исцеляющие руки (${pb}к4)`, 1);
       const dragon = own(DRAGONS, c.creation_dragonborn_ancestry);
       if (c.race === 'dragonborn') {
-        if (dragon) { feature('Наследие драконов', `${dragon[0]}; сопротивление урону ${DAMAGE_TEXT[dragon[1]]}.`); feature('Оружие дыхания: урон', `1к10 урона ${DAMAGE_TEXT[dragon[1]]}; спасбросок Ловкости, Сл ${8 + pb + m('constitution')}, при успехе половина.`); }
+        if (dragon) { feature('Наследие драконов', `${dragon[0]}; сопротивление урону ${DAMAGE_TEXT[dragon[1]]}.`); feature('Оружие дыхания: урон', `${total >= 5 ? 2 : 1}к10 урона ${DAMAGE_TEXT[dragon[1]]}; спасбросок Ловкости, Сл ${8 + pb + m('constitution')}, при успехе половина.`); }
         resource('Оружие дыхания', pb);
       }
       if (c.race === 'dwarf') resource('Знание камня', pb);
@@ -418,7 +438,7 @@
         if (feat.id === 'tough') result.hpBonus += 2;
         if (feat.id === 'lucky') resource('Очки удачи', pb);
         if (feat.id === 'tavern-brawler') grant('weapon', 'improvised', `Черта: ${label}`);
-        const source = {source: `Черта: ${label}`}, tag = isLesson(feat.owner) ? ' (уроки древних)' : '';
+        const source = {source: `Черта: ${label}`}, tag = isLesson(feat.owner) ? ' (уроки древних)' : isLevel(feat.owner) ? ' (4-й уровень)' : '';
         if (feat.id === 'skilled') slot(`${feat.owner}-skilled`, 'skillOrTool', [...Object.keys(rules.SKILLS), ...Object.keys(rules.TOOLS)], `Одарённый${tag}: навык или инструмент`, 3, source);
         if (feat.id === 'crafter') slot(`${feat.owner}-crafter`, 'tool', FAST_CRAFTING, `Мастеровой${tag}: инструменты`, 3, source);
         if (feat.id === 'musician') slot(`${feat.owner}-musician`, 'tool', rules.INSTRUMENTS, `Музыкант${tag}: инструмент`, 3, source);
@@ -480,8 +500,8 @@
   const alone = c => ({...c, race: undefined, race_sub: undefined, background: undefined, creation_lesson_feats: undefined});
   const classChoices = (c = {}) => [...classOnlyChoices(c), ...spellChoices(alone(c))];
   // Only the questions the lesson feats ask; `taken` are cantrips the character already knows from other classes.
-  function lessonChoices(c = {}, {taken = []} = {}) {
-    const lesson = group => group.id.startsWith('creation_lesson_'), spells = spellPicks(c, {taken}).groups.map(group => choose(group.id, group.label, group.options, SPELL_NAMES, 'spells', group.count));
+  function lessonChoices(c = {}, {taken = [], prefix = 'creation_lesson_'} = {}) {
+    const lesson = group => group.id.startsWith(prefix), spells = spellPicks(c, {taken}).groups.map(group => choose(group.id, group.label, group.options, SPELL_NAMES, 'spells', group.count));
     return [...featChoices(c), ...spells].filter(lesson);
   }
   const namedOrders = Object.fromEntries(Object.entries(ORDERS).map(([id, list]) => [id, named(list)]));
