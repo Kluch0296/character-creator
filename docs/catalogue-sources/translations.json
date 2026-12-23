@@ -9485,6 +9485,494 @@
     "create-spelljamming-helm": {
       "label": "Сотворение магического руля",
       "url": "https://5e14.dnd.su/spells/4761-creating-spelljamming-helm/"
+    },
+    "dark-star": {
+      "label": "Тёмная звезда",
+      "url": "https://5e14.dnd.su/spells/2453-dark-star/"
+    },
+    "gravity-fissure": {
+      "label": "Гравитационный разлом",
+      "url": "https://5e14.dnd.su/spells/2451-gravity-fissure/"
+    },
+    "ravenous-void": {
+      "label": "Ревущая бездна",
+      "url": "https://5e14.dnd.su/spells/2455-ravenous-void/"
+    },
+    "reality-break": {
+      "label": "Брешь в реальности",
+      "url": "https://5e14.dnd.su/spells/2454-reality-break/"
+    },
+    "tether-essence": {
+      "label": "Единство сущностей",
+      "url": "https://5e14.dnd.su/spells/2452-tether-essence/"
+    },
+    "time-ravage": {
+      "label": "Утрата времени",
+      "url": "https://5e14.dnd.su/spells/2456-time-ravage/"
+    },
+    "draconic-transformation": {
+      "label": "Драконоподобное превращение",
+      "url": "https://5e14.dnd.su/spells/3814-draconic-transformation/"
+    },
+    "fizbans-platinum-shield": {
+      "label": "Платиновый щит Физбана",
+      "url": "https://5e14.dnd.su/spells/3815-fizbans-platinum-shield/"
+    },
+    "create-magen": {
+      "label": "Сотворение магена",
+      "url": "https://5e14.dnd.su/spells/3023-create-magen/"
+    },
+    "animal-shapes": {
+      "label": "Превращение в животных",
+      "url": "https://5e14.dnd.su/spells/261-animal-shapes/"
+    },
+    "antimagic-field": {
+      "label": "Преграда магии",
+      "url": "https://5e14.dnd.su/spells/263-antimagic-field/"
+    },
+    "antipathy-sympathy": {
+      "label": "Антипатия/симпатия",
+      "url": "https://5e14.dnd.su/spells/2-antipathysympathy/"
+    },
+    "arcane-gate": {
+      "label": "Магические врата",
+      "url": "https://5e14.dnd.su/spells/150-arcane-gate/"
+    },
+    "astral-projection": {
+      "label": "Проекция в астрал",
+      "url": "https://5e14.dnd.su/spells/284-astral-projection/"
+    },
+    "blade-barrier": {
+      "label": "Стена клинков",
+      "url": "https://5e14.dnd.su/spells/338-blade-barrier/"
+    },
+    "chain-lightning": {
+      "label": "Пляшущая молния",
+      "url": "https://5e14.dnd.su/spells/233-chain-lightning/"
+    },
+    "circle-of-death": {
+      "label": "Круг смерти",
+      "url": "https://5e14.dnd.su/spells/136-circle-of-death/"
+    },
+    "clone": {
+      "label": "Двойник",
+      "url": "https://5e14.dnd.su/spells/54-clone/"
+    },
+    "conjure-celestial": {
+      "label": "Призыв небожителя",
+      "url": "https://5e14.dnd.su/spells/273-conjure-celestial/"
+    },
+    "conjure-fey": {
+      "label": "Призыв феи",
+      "url": "https://5e14.dnd.su/spells/274-conjure-fey/"
+    },
+    "contingency": {
+      "label": "Предосторожность",
+      "url": "https://5e14.dnd.su/spells/265-contingency/"
+    },
+    "control-weather": {
+      "label": "Власть над погодой",
+      "url": "https://5e14.dnd.su/spells/22-control-weather/"
+    },
+    "create-undead": {
+      "label": "Сотворение нежити",
+      "url": "https://5e14.dnd.su/spells/334-create-undead/"
+    },
+    "delayed-blast-fireball": {
+      "label": "Замедленный огненный шар",
+      "url": "https://5e14.dnd.su/spells/87-delayed-blast-fireball/"
+    },
+    "demiplane": {
+      "label": "Демиплан",
+      "url": "https://5e14.dnd.su/spells/55-demiplane/"
+    },
+    "disintegrate": {
+      "label": "Распад",
+      "url": "https://5e14.dnd.su/spells/299-disintegrate/"
+    },
+    "divine-word": {
+      "label": "Божественное слово",
+      "url": "https://5e14.dnd.su/spells/12-divine-word/"
+    },
+    "dominate-monster": {
+      "label": "Подчинение чудовища",
+      "url": "https://5e14.dnd.su/spells/241-dominate-monster/"
+    },
+    "drawmijs-instant-summons": {
+      "label": "Дромиджево появление",
+      "url": "https://5e14.dnd.su/spells/68-drawmijs-instant-summons/"
+    },
+    "earthquake": {
+      "label": "Землетрясение",
+      "url": "https://5e14.dnd.su/spells/111-earthquake/"
+    },
+    "etherealness": {
+      "label": "Эфирность",
+      "url": "https://5e14.dnd.su/spells/64-etherealness/"
+    },
+    "eyebite": {
+      "label": "Разящее око",
+      "url": "https://5e14.dnd.su/spells/297-eyebite/"
+    },
+    "feeblemind": {
+      "label": "Слабоумие",
+      "url": "https://5e14.dnd.su/spells/317-feeblemind/"
+    },
+    "find-the-path": {
+      "label": "Поиск пути",
+      "url": "https://5e14.dnd.su/spells/245-find-the-path/"
+    },
+    "finger-of-death": {
+      "label": "Перст смерти",
+      "url": "https://5e14.dnd.su/spells/229-finger-of-death/"
+    },
+    "fire-storm": {
+      "label": "Огненная буря",
+      "url": "https://5e14.dnd.su/spells/201-fire-storm/"
+    },
+    "flesh-to-stone": {
+      "label": "Окаменение",
+      "url": "https://5e14.dnd.su/spells/209-flesh-to-stone/"
+    },
+    "forbiddance": {
+      "label": "Запрет",
+      "url": "https://5e14.dnd.su/spells/89-forbiddance/"
+    },
+    "forcecage": {
+      "label": "Узилище",
+      "url": "https://5e14.dnd.su/spells/107-forcecage/"
+    },
+    "foresight": {
+      "label": "Предвидение",
+      "url": "https://5e14.dnd.su/spells/264-foresight/"
+    },
+    "gate": {
+      "label": "Врата",
+      "url": "https://5e14.dnd.su/spells/36-gate/"
+    },
+    "glibness": {
+      "label": "Находчивость",
+      "url": "https://5e14.dnd.su/spells/179-glibness/"
+    },
+    "globe-of-invulnerability": {
+      "label": "Сфера неуязвимости",
+      "url": "https://5e14.dnd.su/spells/342-globe-of-invulnerability/"
+    },
+    "guards-and-wards": {
+      "label": "Стражи",
+      "url": "https://5e14.dnd.su/spells/341-guards-and-wards/"
+    },
+    "harm": {
+      "label": "Поражение",
+      "url": "https://5e14.dnd.su/spells/253-harm/"
+    },
+    "heal": {
+      "label": "Полное исцеление",
+      "url": "https://5e14.dnd.su/spells/250-heal/"
+    },
+    "heroes-feast": {
+      "label": "Пир героев",
+      "url": "https://5e14.dnd.su/spells/230-heroes-feast/"
+    },
+    "holy-aura": {
+      "label": "Аура святости",
+      "url": "https://5e14.dnd.su/spells/6-holy-aura/"
+    },
+    "imprisonment": {
+      "label": "Заточение",
+      "url": "https://5e14.dnd.su/spells/97-imprisonment/"
+    },
+    "incendiary-cloud": {
+      "label": "Воспламеняющаяся туча",
+      "url": "https://5e14.dnd.su/spells/34-incendiary-cloud/"
+    },
+    "magic-jar": {
+      "label": "Волшебный сосуд",
+      "url": "https://5e14.dnd.su/spells/30-magic-jar/"
+    },
+    "mass-heal": {
+      "label": "Множественное полное исцеление",
+      "url": "https://5e14.dnd.su/spells/172-mass-heal/"
+    },
+    "mass-suggestion": {
+      "label": "Множественное внушение",
+      "url": "https://5e14.dnd.su/spells/169-mass-suggestion/"
+    },
+    "maze": {
+      "label": "Лабиринт",
+      "url": "https://5e14.dnd.su/spells/138-maze/"
+    },
+    "meteor-swarm": {
+      "label": "Метеоритный дождь",
+      "url": "https://5e14.dnd.su/spells/163-meteor-swarm/"
+    },
+    "mind-blank": {
+      "label": "Сокрытие разума",
+      "url": "https://5e14.dnd.su/spells/328-mind-blank/"
+    },
+    "mirage-arcane": {
+      "label": "Таинственный мираж",
+      "url": "https://5e14.dnd.su/spells/343-mirage-arcane/"
+    },
+    "mordenkainens-magnificent-mansion": {
+      "label": "Великолепный особняк Морденкайнена",
+      "url": "https://5e14.dnd.su/spells/16-mordenkainens-magnificent-mansion/"
+    },
+    "mordenkainens-sword": {
+      "label": "Меч Морденкайнена",
+      "url": "https://5e14.dnd.su/spells/166-mordenkainens-sword/"
+    },
+    "move-earth": {
+      "label": "Движение почвы",
+      "url": "https://5e14.dnd.su/spells/53-move-earth/"
+    },
+    "otilukes-freezing-sphere": {
+      "label": "Отилюков ледяной шар",
+      "url": "https://5e14.dnd.su/spells/215-otilukes-freezing-sphere/"
+    },
+    "ottos-irresistible-dance": {
+      "label": "Неудержимая пляска Отто",
+      "url": "https://5e14.dnd.su/spells/187-ottos-irresistible-dance/"
+    },
+    "planar-ally": {
+      "label": "Планарный союзник",
+      "url": "https://5e14.dnd.su/spells/232-planar-ally/"
+    },
+    "plane-shift": {
+      "label": "Уход в иной мир",
+      "url": "https://5e14.dnd.su/spells/95-plane-shift/"
+    },
+    "power-word-heal": {
+      "label": "Слово силы: исцеление",
+      "url": "https://5e14.dnd.su/spells/320-power-word-heal/"
+    },
+    "power-word-kill": {
+      "label": "Слово силы: смерть",
+      "url": "https://5e14.dnd.su/spells/322-power-word-kill/"
+    },
+    "power-word-stun": {
+      "label": "Слово силы: ошеломление",
+      "url": "https://5e14.dnd.su/spells/321-power-word-stun/"
+    },
+    "prismatic-spray": {
+      "label": "Радужные брызги",
+      "url": "https://5e14.dnd.su/spells/291-prismatic-spray/"
+    },
+    "prismatic-wall": {
+      "label": "Радужная стена",
+      "url": "https://5e14.dnd.su/spells/290-prismatic-wall/"
+    },
+    "programmed-illusion": {
+      "label": "Заданная иллюзия",
+      "url": "https://5e14.dnd.su/spells/82-programmed-illusion/"
+    },
+    "project-image": {
+      "label": "Проекция",
+      "url": "https://5e14.dnd.su/spells/283-project-image/"
+    },
+    "regenerate": {
+      "label": "Регенерация",
+      "url": "https://5e14.dnd.su/spells/302-regenerate/"
+    },
+    "resurrection": {
+      "label": "Воскрешение",
+      "url": "https://5e14.dnd.su/spells/33-resurrection/"
+    },
+    "reverse-gravity": {
+      "label": "Изменение тяготения",
+      "url": "https://5e14.dnd.su/spells/120-reverse-gravity/"
+    },
+    "sequester": {
+      "label": "Изоляция",
+      "url": "https://5e14.dnd.su/spells/122-sequester/"
+    },
+    "shapechange": {
+      "label": "Полное превращение",
+      "url": "https://5e14.dnd.su/spells/251-shapechange/"
+    },
+    "simulacrum": {
+      "label": "Подобие",
+      "url": "https://5e14.dnd.su/spells/237-simulacrum/"
+    },
+    "storm-of-vengeance": {
+      "label": "Гроза гнева",
+      "url": "https://5e14.dnd.su/spells/51-storm-of-vengeance/"
+    },
+    "sunbeam": {
+      "label": "Солнечный луч",
+      "url": "https://5e14.dnd.su/spells/329-sunbeam/"
+    },
+    "sunburst": {
+      "label": "Солнечный ожог",
+      "url": "https://5e14.dnd.su/spells/330-sunburst/"
+    },
+    "symbol": {
+      "label": "Знак",
+      "url": "https://5e14.dnd.su/spells/114-symbol/"
+    },
+    "telepathy": {
+      "label": "Телепатия",
+      "url": "https://5e14.dnd.su/spells/345-telepathy/"
+    },
+    "teleport": {
+      "label": "Телепортация",
+      "url": "https://5e14.dnd.su/spells/367-teleport/"
+    },
+    "time-stop": {
+      "label": "Остановка времени",
+      "url": "https://5e14.dnd.su/spells/214-time-stop/"
+    },
+    "transport-via-plants": {
+      "label": "Путешествие через растения",
+      "url": "https://5e14.dnd.su/spells/288-transport-via-plants/"
+    },
+    "true-polymorph": {
+      "label": "Истинное превращение",
+      "url": "https://5e14.dnd.su/spells/127-true-polymorph/"
+    },
+    "true-resurrection": {
+      "label": "Истинное воскрешение",
+      "url": "https://5e14.dnd.su/spells/125-true-resurrection/"
+    },
+    "true-seeing": {
+      "label": "Истинное зрение",
+      "url": "https://5e14.dnd.su/spells/126-true-seeing/"
+    },
+    "tsunami": {
+      "label": "Цунами",
+      "url": "https://5e14.dnd.su/spells/84-tsunami/"
+    },
+    "wall-of-ice": {
+      "label": "Ледяная стена",
+      "url": "https://5e14.dnd.su/spells/141-wall-of-ice/"
+    },
+    "wall-of-thorns": {
+      "label": "Терновая стена",
+      "url": "https://5e14.dnd.su/spells/347-wall-of-thorns/"
+    },
+    "weird": {
+      "label": "Смертный ужас",
+      "url": "https://5e14.dnd.su/spells/324-weird/"
+    },
+    "wind-walk": {
+      "label": "Хождение по ветру",
+      "url": "https://5e14.dnd.su/spells/90-wind-walk/"
+    },
+    "wish": {
+      "label": "Исполнение желаний",
+      "url": "https://5e14.dnd.su/spells/124-wish/"
+    },
+    "word-of-recall": {
+      "label": "Слово возврата",
+      "url": "https://5e14.dnd.su/spells/319-word-of-recall/"
+    },
+    "blade-of-disaster": {
+      "label": "Клинок разрушения",
+      "url": "https://5e14.dnd.su/spells/3048-blade-of-disaster/"
+    },
+    "dream-of-the-blue-veil": {
+      "label": "Сон синей вуали",
+      "url": "https://5e14.dnd.su/spells/3054-dream-of-the-blue-veil/"
+    },
+    "summon-fiend": {
+      "label": "Призыв духа исчадия",
+      "url": "https://5e14.dnd.su/spells/3064-summon-fiend/"
+    },
+    "tashas-otherworldly-guise": {
+      "label": "Потусторонний облик Таши",
+      "url": "https://5e14.dnd.su/spells/3052-tashas-otherworldly-guise/"
+    },
+    "abi-dalzims-horrid-wilting": {
+      "label": "Ужасное увядание Аби-Далзима",
+      "url": "https://5e14.dnd.su/spells/412-abi-dalzims-horrid-wilting/"
+    },
+    "bones-of-the-earth": {
+      "label": "Кости земли",
+      "url": "https://5e14.dnd.su/spells/387-bones-of-the-earth/"
+    },
+    "create-homunculus": {
+      "label": "Сотворение гомункула",
+      "url": "https://5e14.dnd.su/spells/499-create-homunculus/"
+    },
+    "crown-of-stars": {
+      "label": "Корона звёзд",
+      "url": "https://5e14.dnd.su/spells/501-crown-of-stars/"
+    },
+    "druid-grove": {
+      "label": "Роща друида",
+      "url": "https://5e14.dnd.su/spells/498-druid-grove/"
+    },
+    "illusory-dragon": {
+      "label": "Иллюзорный дракон",
+      "url": "https://5e14.dnd.su/spells/504-illusory-dragon/"
+    },
+    "investiture-of-flame": {
+      "label": "Облачение огня",
+      "url": "https://5e14.dnd.su/spells/395-investiture-of-flame/"
+    },
+    "investiture-of-ice": {
+      "label": "Облачение льда",
+      "url": "https://5e14.dnd.su/spells/394-investiture-of-ice/"
+    },
+    "investiture-of-stone": {
+      "label": "Облачение камня",
+      "url": "https://5e14.dnd.su/spells/393-investiture-of-stone/"
+    },
+    "investiture-of-wind": {
+      "label": "Облачение ветра",
+      "url": "https://5e14.dnd.su/spells/392-investiture-of-wind/"
+    },
+    "invulnerability": {
+      "label": "Неуязвимость",
+      "url": "https://5e14.dnd.su/spells/508-invulnerability/"
+    },
+    "maddening-darkness": {
+      "label": "Одуряющая тьма",
+      "url": "https://5e14.dnd.su/spells/506-maddening-darkness/"
+    },
+    "mass-polymorph": {
+      "label": "Множественное превращение",
+      "url": "https://5e14.dnd.su/spells/507-mass-polymorph/"
+    },
+    "mental-prison": {
+      "label": "Ментальная тюрьма",
+      "url": "https://5e14.dnd.su/spells/496-mental-prison/"
+    },
+    "mighty-fortress": {
+      "label": "Могучая крепость",
+      "url": "https://5e14.dnd.su/spells/505-mighty-fortress/"
+    },
+    "power-word-pain": {
+      "label": "Слово силы: боль",
+      "url": "https://5e14.dnd.su/spells/502-power-word-pain/"
+    },
+    "primordial-ward": {
+      "label": "Первородный страж",
+      "url": "https://5e14.dnd.su/spells/398-primordial-ward/"
+    },
+    "psychic-scream": {
+      "label": "Психический крик",
+      "url": "https://5e14.dnd.su/spells/509-psychic-scream/"
+    },
+    "scatter": {
+      "label": "Раскидывание",
+      "url": "https://5e14.dnd.su/spells/497-scatter/"
+    },
+    "soul-cage": {
+      "label": "Клетка душ",
+      "url": "https://5e14.dnd.su/spells/495-soul-cage/"
+    },
+    "temple-of-the-gods": {
+      "label": "Храм богов",
+      "url": "https://5e14.dnd.su/spells/503-temple-of-the-gods/"
+    },
+    "tensers-transformation": {
+      "label": "Трансформация Тензера",
+      "url": "https://5e14.dnd.su/spells/500-tensers-transformation/"
+    },
+    "whirlwind": {
+      "label": "Смерч",
+      "url": "https://5e14.dnd.su/spells/408-whirlwind/"
     }
   },
   "audit": {

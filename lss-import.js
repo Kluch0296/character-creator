@@ -393,11 +393,11 @@
   const INVOCATION_GROUP = /(^|:)invocations$/;
   // Later picks our export names one by one on a line of their own: «<line>: <name>: <rule>; <name>: <rule>».
   const LINE_PICKS = {invocation_new: 'Воззвания', maneuvers_new: 'Боевые приёмы', arcane_shot_new: 'Мистические выстрелы', rune_new: 'Руны', maneuvers_10: 'Боевые приёмы', arcane_shot_10: 'Мистические выстрелы', rune_10: 'Руны', metamagic_10: 'Метамагия', style_10: 'Дополнительный боевой стиль',
-    secrets_10: 'Тайны магии', terrain_10: 'Третья избранная местность', primal_skill_10: 'Первобытное знание, 10-й уровень', discipline_new: 'Стихийная дисциплина',
+    secrets_10: 'Тайны магии', terrain_10: 'Третья избранная местность', primal_skill_10: 'Первобытное знание, 10-й уровень', discipline_new: 'Стихийная дисциплина', discipline_11: 'Стихийная дисциплина', hunter_multiattack: 'Мультиатака охотника', arcanum_6: 'Таинственный арканум (6-й круг)',
     totem_aspect: 'Аспект зверя', defensive_tactics: 'Оборонительная тактика', enemy_new: 'Ещё один избранный враг', terrain_new: 'Ещё одна избранная местность',
-    humanoids_new: 'Ещё один избранный враг: Два вида гуманоидов', expertise: 'Компетентность', kensei_weapon: 'Дополнительное оружие кэнсэя', magical_secrets: 'Дополнительные секреты магии'};
+    humanoids_new: 'Ещё один избранный враг: Два вида гуманоидов', expertise: 'Компетентность', kensei_weapon: 'Дополнительное оружие кэнсэя', kensei_weapon_11: 'Дополнительное оружие кэнсэя', magical_secrets: 'Дополнительные секреты магии'};
   // Lines that list the picks of several levels in the order taken: each level takes its own, first come first.
-  const REPEATED_PICKS = new Set(['maneuvers_new', 'maneuvers_10', 'arcane_shot_new', 'arcane_shot_10', 'rune_new', 'rune_10', 'metamagic_10', 'expertise']);
+  const REPEATED_PICKS = new Set(['maneuvers_new', 'maneuvers_10', 'arcane_shot_new', 'arcane_shot_10', 'rune_new', 'rune_10', 'metamagic_10', 'discipline_new', 'discipline_11', 'kensei_weapon', 'kensei_weapon_11', 'expertise']);
   function namedOnLine(lines, head, key, options) {
     // These lines carry every rule text of the list, so they are far longer than MAX_LINE; splitting them stays linear.
     const rest = lines.map(t => t.slice(0, 20 * MAX_LINE)).filter(t => t.startsWith(head + ': ')).map(t => t.slice(head.length + 2));
@@ -1927,6 +1927,8 @@
       if (name === 'tome_cantrips' || name === 'tome_rituals') return lineIds(s => s.cat === 'tome' || s.cat === null);
       // Magic Initiate taken as a lesson: the feat lines the origin feats do not hold.
       if (/^lesson_.*_magic_(?:cantrips|spell)$/.test(name)) return lineIds(s => s.cat === 'feat' && !featHeld.has(s.id));
+      // Mystic Arcanum: our export names it on the spell line, like Magical Discoveries.
+      if (name === 'arcanum') return lineIds(s => s.source === 'таинственный арканум');
       // A swap is never guessed.
       if (/_(?:add|remove)$/.test(name) && name !== 'book_add') return [];
       return lineIds(s => fromClass(s) && !held.has(s.id));
