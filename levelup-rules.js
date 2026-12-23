@@ -1,7 +1,15 @@
 /* Sequential advancement transactions. The creation_* record is never rewritten. */
 (function(root,factory){const api=factory(typeof module==='object'&&module.exports?require('./rules'):root.CharacterRules,typeof module==='object'&&module.exports?require('./levelup-data'):root.LevelUpData);if(typeof module==='object'&&module.exports)module.exports=api;else root.LevelUpRules=api;})(typeof globalThis!=='undefined'?globalThis:this,function(R,D){
  'use strict';
- const clone=x=>JSON.parse(JSON.stringify(x)), arr=x=>Array.isArray(x)?x:x?[x]:[], uniq=x=>[...new Set(x)], mod=n=>Math.floor((Number(n??10)-10)/2);
+ // A copy with the semantics of a JSON round trip, several times faster: the replay of a ledger copies states many times.
+ function clone(x){
+  if(x===null||typeof x!=='object')return typeof x!=='number'?x:Number.isFinite(x)?x||0:null;
+  if(Array.isArray(x)){const r=new Array(x.length);for(let i=0;i<x.length;i++){const v=x[i];r[i]=v===undefined||typeof v==='function'?null:clone(v);}return r;}
+  if(typeof x.toJSON==='function')return JSON.parse(JSON.stringify(x));
+  const r={};for(const k of Object.keys(x)){const v=x[k];if(v===undefined||typeof v==='function')continue;if(k==='__proto__')Object.defineProperty(r,k,{value:clone(v),writable:true,enumerable:true,configurable:true});else r[k]=clone(v);}
+  return r;
+ }
+ const arr=x=>Array.isArray(x)?x:x?[x]:[], uniq=x=>[...new Set(x)], mod=n=>Math.floor((Number(n??10)-10)/2);
  const slug=s=>String(s).split(/[|#]/)[0].toLowerCase().replace(/['’]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
  const FIELD={cleric:'creation_domain',sorcerer:'creation_origin',warlock:'creation_patron'};
  const NAMES={barbarian:'Варвар',bard:'Бард',cleric:'Жрец',druid:'Друид',fighter:'Воин',monk:'Монах',paladin:'Паладин',ranger:'Следопыт',rogue:'Плут',sorcerer:'Чародей',warlock:'Колдун',wizard:'Волшебник',artificer:'Изобретатель'};
@@ -544,7 +552,8 @@
  const label=id=>OPTION_NAMES[id]||SUBNAMES[id]||FEATURE_RULES[id]?.[0]||D.labels?.[id]||D.spells[id]?.label||D.spells[id]?.name||R.LABELS[id]||D.options.find(o=>o.id===id)?.name||String(id).replaceAll('-',' ');const infusionLabel=id=>String(id).startsWith('replicate:')?'Копия магического предмета: '+label(String(id).slice(10)):label(id);
  const url=cls=>'https://5e14.dnd.su/class/'+D.references[cls]+'/';
  function subclasses(cls){return D.subclasses.filter(s=>s.class===cls).map(s=>({...s,label:cls==='wizard'&&s.id==='war'?'Военная магия':cls==='sorcerer'&&s.id==='shadow'?'Теневая магия':SUBNAMES[s.id]||s.name}));}
- function subclass(c,state={}){return subclasses(c.class).find(s=>s.id===(FIELD[c.class]?c[FIELD[c.class]]:state.subclass));}
+ function subclass(c,state={}){const id=FIELD[c.class]?c[FIELD[c.class]]:state.subclass;if(!SUBCLASS_BY_ID.has(c.class))SUBCLASS_BY_ID.set(c.class,new Map(subclasses(c.class).map(s=>[s.id,s])));const found=SUBCLASS_BY_ID.get(c.class).get(id);return found&&{...found};}
+ const SUBCLASS_BY_ID=new Map();
  // Include creation ability/proficiency decisions in the fingerprint, but allow narrative edits.
  // A DM-permission tick is not a mechanical decision: it must never invalidate saved advancement.
  const PERMISSION_FIELD='creation_campaign_permission';
@@ -577,9 +586,12 @@
   for(const [k,v] of Object.entries(group?.[kind]||{})) if(k==='_'||Number(k.replace(/^s/,''))<=(k.startsWith('s')?Math.min(5,Math.ceil(level/2)):level))visit(v);
   return uniq(result);
  }
+ const SPELL_LISTS=new Map();
  function spellList(cls,max,c={},s=firstState(c),exact=false){
   const expanded=(c.creation_expanded_spells||s.choices?.expanded_spells)==='yes';
-  let ids=Object.values(D.spells).filter(x=>(x.classes.includes(cls)||(expanded&&x.optionalClasses?.includes(cls)))&&(exact?x.level===max:x.level>0&&x.level<=max)&&!x.restrictions).map(x=>x.id);
+  const key=cls+'|'+max+'|'+exact+'|'+expanded;let base=SPELL_LISTS.get(key);
+  if(!base)SPELL_LISTS.set(key,base=Object.values(D.spells).filter(x=>(x.classes.includes(cls)||(expanded&&x.optionalClasses?.includes(cls)))&&(exact?x.level===max:x.level>0&&x.level<=max)&&!x.restrictions).map(x=>x.id));
+  let ids=base.slice();
   if(cls==='sorcerer'&&c.class==='sorcerer'&&c.creation_origin==='divine-soul')ids.push(...Object.values(D.spells).filter(x=>x.classes.includes('cleric')&&(exact?x.level===max:x.level>0&&x.level<=max)).map(x=>x.id));
   if(cls==='warlock')ids.push(...additional(c,s,'expanded').filter(id=>exact?D.spells[id].level===max:D.spells[id].level>0&&D.spells[id].level<=max));
   if(cls==='wizard'&&['chronurgy','graviturgy'].includes(s.subclass))ids.push(...Object.values(D.spells).filter(x=>x.source==='EGW'&&(exact?x.level===max:x.level>0&&x.level<=max)).map(x=>x.id));
@@ -2251,7 +2263,13 @@
   return result;
  }
  // Decisions after level 1 depend on everything the hero already has from every class.
- function progressContext(c,context,s){if(s.level<2)return context;const e=derive(c,context,context.baseExtras||{},s);return {...context,...(heroAdvances(s).length?{abilities:R.finalAbilities(c,e)}:{}),proficiencies:R.resolveProficiencies(c,e),knownSpells:uniq(e.spells.map(x=>x.id)),totalLevel:s.level+1,heroFacts:lazy(()=>heroFacts(c,context,s))};}
+ function progressContext(c,context,s){if(s.level<2)return context;const e=derivedFor(c,context,s);return {...context,...(heroAdvances(s).length?{abilities:R.finalAbilities(c,e)}:{}),proficiencies:R.resolveProficiencies(c,e),knownSpells:uniq(e.spells.map(x=>x.id)),totalLevel:s.level+1,heroFacts:lazy(()=>heroFacts(c,context,s))};}
+ // During one replay every state is derived once: the next entry reads the state this one produced. Read-only for callers.
+ let replayDerived=null;
+ function derivedFor(c,context,s){
+  let e=replayDerived?.get(s);if(e)return e;
+  e=derive(c,context,context.baseExtras||{},s);replayDerived?.set(s,e);return e;
+ }
  function getChoices(c,p,context={},previous){
   const racial=p&&simicGroup(c,p.to);
   if(racial){const {simic_enhancement,...choices}=p.choices||{};return [...classChoicesAt(c,{...p,choices},context,previous),racial];}
@@ -2286,7 +2304,7 @@
   const {simic_enhancement:pick,...choices}=p.choices,result=classTransition(c,{...p,choices},context,previous,replay,warnings);
   if(result.errors.length)return result;
   if(!racial.options.some(o=>o.value===pick))return {errors:[{id:racial.id,field:racial.id,message:racial.label+': выберите 1 вариант.'}],state:previous||inspect(c,context).state};
-  result.state.simic=pick;result.state.entries=[...result.state.entries.slice(0,-1),clone(p)];
+  result.state.simic=pick;replayDerived?.delete(result.state);result.state.entries=[...result.state.entries.slice(0,-1),clone(p)];
   return result;
  }
  function classTransition(c,p,context={},previous,replay=false,warnings){
@@ -2341,7 +2359,7 @@
     const held=heldStyles(s,cls);
     if(held.size)for(const g of getChoices(c,p,context,s).filter(g=>STYLE_GROUP(g.id)))for(const id of arr(p.choices[g.id]))if(held.has(canonicalStyle(id)))return fail(g.id,'Боевой стиль «'+label(id)+'» уже получен от другого класса и не может быть выбран повторно.');
    }
-   const before=R.resolveProficiencies(c,derive(c,context,context.baseExtras||{},s)).errors,e=derive(c,context,context.baseExtras||{},next),errors=R.resolveProficiencies(c,e).errors.filter(err=>!before.some(old=>old.id===err.id&&old.message===err.message));
+   const before=R.resolveProficiencies(c,derivedFor(c,context,s)).errors,e=derivedFor(c,context,next),errors=R.resolveProficiencies(c,e).errors.filter(err=>!before.some(old=>old.id===err.id&&old.message===err.message));
    if(errors.length){if(!replay)return {errors:errors.map(x=>({...x,field:x.id})),state:s};for(const x of errors)warn(x.id,x.message);}
   }
   return {errors:[],state:next};
@@ -2349,10 +2367,31 @@
  const prefixPermission=cls=>cls+':'+PERMISSION_FIELD;
  function heroAbilities(c,context,s){const base=context.baseExtras||{};return R.finalAbilities(c,{...base,abilityBonuses:addBonuses(c,base,heroAdvances(s))});}
  function unmetForNewClass(c,context,s,cls){return unmetRequirements(heroAbilities(c,context,s),[...Object.keys(s.classStates),cls]);}
+ // Replay cache. Every public call replays the saved ledger, and one screen render makes several of them, so the states
+ // already reached are kept: per hero and context, one step per entry. A longer ledger continues from the common prefix.
+ // Stored states are never handed out or changed: callers get a copy. The key holds everything the replay reads.
+ const REPLAYS=new Map(),REPLAY_LIMIT=8;
+ function replayKey(c,context){const {advancement,pendingAdvancement,level,...hero}=c;return JSON.stringify([hero,context]);}
+ function replay(c,context,entries){
+  const key=replayKey(c,context),steps=REPLAYS.get(key)||[];REPLAYS.delete(key);REPLAYS.set(key,steps);
+  if(REPLAYS.size>REPLAY_LIMIT)REPLAYS.delete(REPLAYS.keys().next().value);
+  let state=null,count=0,warnings=[],errors=[];const texts=entries.map(entry=>JSON.stringify(entry));
+  while(count<texts.length&&count<steps.length&&steps[count].text===texts[count])count++;
+  if(count){state=steps[count-1].state;warnings=steps[count-1].warnings.slice();}else state=multiState(c);
+  if(count<texts.length){
+   steps.length=count;const outer=replayDerived;replayDerived=new WeakMap();
+   try{
+    for(;count<texts.length;count++){const result=transition(c,entries[count],context,state,true,warnings);if(result.errors.length){errors=result.errors;break;}state=result.state;steps.push({text:texts[count],state,warnings:warnings.slice()});}
+   }finally{replayDerived=outer;}
+  }
+  // The starting class holds a copy of the hero as passed now, not of the call that filled the cache (level, ledger, draft).
+  const result=clone({...state,classStates:{...state.classStates,[c.class]:{state:state.classStates[c.class].state}}});result.classStates[c.class]={character:clone(c),state:result.classStates[c.class].state};
+  return {state:result,errors:clone(errors),warnings:clone(warnings)};
+ }
  function inspect(c,context={}){
-  let state=multiState(c);const errors=[],warnings=[],ledger=c.advancement;
-  if(ledger!==undefined&&(!ledger||![1,2].includes(ledger.version)||!Array.isArray(ledger.entries)))return {state,errors:[{field:'advancement',message:'Повреждён журнал повышения.'}],warnings};
-  for(const entry of ledger?.entries||[]){const result=transition(c,entry,context,state,true,warnings);if(result.errors.length){errors.push(...result.errors);break;}state=result.state;}
+  const ledger=c.advancement;
+  if(ledger!==undefined&&(!ledger||![1,2].includes(ledger.version)||!Array.isArray(ledger.entries)))return {state:multiState(c),errors:[{field:'advancement',message:'Повреждён журнал повышения.'}],warnings:[]};
+  let {state,errors,warnings}=replay(c,context,ledger?.entries||[]);
   if(c.level!==undefined&&c.level!==state.level)errors.push({field:'level',message:'Уровень не совпадает с последовательным журналом. Повышение не применяется.'});
   return {state:errors.length?multiState(c):state,errors,warnings};
  }
@@ -2504,6 +2543,6 @@
   e.simicEnhancement=s.simic;
   if(s.simic==='acid')e.resources.push({id:'acid-spit',name:'Кислотный плевок',max:Math.max(1,mod(a.constitution)),rest:'long-rest'});
  }
- function setSpellNames(names){for(const [id,name] of Object.entries(names))if(D.spells[id]&&!D.spells[id].label&&/[А-Яа-яЁё]/.test(name))D.spells[id].label=name;for(const [id,s]of Object.entries(D.spells))names[id]=s.label||names[id]||s.name;}
+ function setSpellNames(names){REPLAYS.clear();for(const [id,name] of Object.entries(names))if(D.spells[id]&&!D.spells[id].label&&/[А-Яа-яЁё]/.test(name))D.spells[id].label=name;for(const [id,s]of Object.entries(D.spells))names[id]=s.label||names[id]||s.name;}
  return {maxLevel:MAX_LEVEL,asiAt,canonicalManeuver,martialAdeptManeuvers,superiorTechniqueManeuvers,distinctManeuverOptions,subclasses,subclass,foundation,upgradeLegacyFoundation,spellList,automaticSpells,creationChoices:createChoices,creationExtras,getChoices,inspect,transition,begin,selectClass,classOptions,hpGain,commit,reset,derive,magic,label,optionList,eligible,setSpellNames};
 });
