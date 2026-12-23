@@ -3992,3 +3992,12 @@ noscript {
   color: var(--gold-bright);
   font-weight: 700;
 }
+
+.draft-damaged {
+  padding: 12px 16px;
+  border: 1px solid rgba(255, 141, 141, 0.38);
+  border-radius: var(--radius-md);
+  margin: 0 0 16px;
+  color: #ffd8d8;
+  background: var(--red-soft);
+}

@@ -15,6 +15,7 @@ let lssPickMode = 'import';
 let lssFlash = '';
 
 let editionSwitching = false;
+let draftDamaged = false;
 let editionNotice = '';
 const editionStash = new Map();
 
@@ -298,6 +299,7 @@ function restoreDraft() {
   const base = { level: config.meta && config.meta.level ? config.meta.level : 1 };
   character = base;
   currentPageIndex = 0;
+  draftDamaged = false;
 
   try {
     if (typeof window === 'undefined' || !window.localStorage) return;
@@ -356,6 +358,7 @@ function restoreDraft() {
   } catch (error) {
     character = base;
     currentPageIndex = 0;
+    draftDamaged = true;
   }
 }
 
@@ -435,6 +438,12 @@ function renderPage() {
   card.appendChild(content);
   const status = renderNavigation(card);
   if (currentPageIndex === 0) renderEditionSwitch(main);
+  if (draftDamaged) {
+    const notice = createElement('p', 'draft-damaged', 'Сохранённый черновик повреждён и не открылся. Начат новый герой.');
+    notice.setAttribute('role', 'alert');
+    main.appendChild(notice);
+    draftDamaged = false;
+  }
   renderLssImportNote(main, true);
   main.appendChild(card);
   renderScopeNote(main);
@@ -800,6 +809,15 @@ function openPopup(field, resultContainer, opener) {
   };
   const onKeyDown = event => {
     if (event.key === 'Escape') closeModal(false, true);
+    if (event.key !== 'Tab') return;
+    // Keyboard focus stays inside the open dialog.
+    const controls = [...dialog.querySelectorAll('button, input, select, textarea')].filter(node => !node.disabled);
+    const first = controls[0], last = controls[controls.length - 1];
+    const inside = controls.includes(document.activeElement);
+    if (event.shiftKey ? !inside || document.activeElement === first : !inside || document.activeElement === last) {
+      event.preventDefault();
+      (event.shiftKey ? last : first)?.focus();
+    }
   };
 
   close.addEventListener('click', () => closeModal(false, true));
@@ -1522,9 +1540,10 @@ function showResult(container) {
   const edit = createElement('button', 'secondary-button', '← Вернуться к редактированию');
   edit.type = 'button';
   edit.addEventListener('click', () => {
-    if(advancementEnabled()&&!confirmProgressionResetForEdit(()=>{currentPageIndex=config.pages.length-1;renderPage();}))return;
+    if(advancementEnabled()&&!confirmProgressionResetForEdit(()=>{currentPageIndex=config.pages.length-1;renderPage();scrollToPageTop();}))return;
     currentPageIndex = config.pages.length - 1;
     renderPage();
+    scrollToPageTop();
   });
   const copy = createElement('button', 'secondary-button', 'Копировать JSON');
   copy.type = 'button';
@@ -1534,7 +1553,7 @@ function showResult(container) {
   download.addEventListener('click', () => { downloadCharacterData(); if (lastExportNotice) status.textContent = lastExportNotice; });
   const restart = createElement('button', 'text-button', 'Создать нового героя');
   restart.type = 'button';
-  restart.addEventListener('click', restartWizard);
+  restart.addEventListener('click', confirmRestart);
   actions.appendChild(edit);
   let notes=[];
   if(advancementEnabled()) {

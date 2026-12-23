@@ -70,3 +70,36 @@ test('ability cards of a level-up show the current score and the score after the
   run("globalThis.box = document.createElement('div'); advancementField(box, {id: 'asi_ability', label: 'Характеристика', count: 1, options: [{value: 'strength', label: 'Сила'}]}, {choices: {asi_mode: 'plus2'}}, getAdvancementContext())");
   assert.ok(dom && run('box.textContent').includes(`Сейчас ${strength} → станет`));
 });
+
+test('a new hero from the result screen asks first, and going back to editing scrolls up', async () => {
+  const {dom, run, hero} = await boot('2024');
+  await hero(two.create());
+  const scrolls = [];
+  dom.window.scrollTo = options => scrolls.push(options.top);
+  dom.window.confirm = () => false;
+  buttonNamed(dom.root, 'Создать нового героя').click();
+  assert.equal(run('character.class'), 'fighter');
+  buttonNamed(dom.root, '← Вернуться к редактированию').click();
+  assert.deepEqual(scrolls, [0]);
+});
+
+test('a damaged draft is reported once instead of silently starting over', async () => {
+  const dom = createDOM();
+  dom.window.localStorage.setItem('dnd-character-draft-v2', '{not json');
+  const context = loadScript(dom, editionConfigs);
+  await flush();
+  assert.match(dom.root.querySelector('.draft-damaged').textContent, /черновик повреждён/);
+  vm.runInContext('renderPage()', context);
+  assert.equal(dom.root.querySelector('.draft-damaged'), null);
+});
+
+test('arrow keys move between ability methods, and point buy keeps focus at a limit', async () => {
+  const {dom, run} = await boot();
+  run("character = {level: 1, class: 'fighter'}; currentPageIndex = config.pages.findIndex(page => page.id === 'abilities'); renderPage()");
+  const method = value => dom.root.querySelector(`[data-focus-key="method-${value}"]`);
+  method('standard').dispatchEvent({type: 'keydown', key: 'ArrowRight', preventDefault() {}});
+  assert.equal(run('character.abilityMethod'), 'point_buy');
+  assert.equal(dom.document.activeElement, method('point_buy'));
+  for (let value = 8; value < 15; value++) dom.root.querySelector('[data-focus-key="plus-strength"]').click();
+  assert.equal(dom.document.activeElement.getAttribute('data-focus-key'), 'minus-strength');
+});
