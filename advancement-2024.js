@@ -513,6 +513,9 @@
     e.subclasses = parts.filter(part => part.cs.subclass).map(({cls, cs}) => { const s = CLASSES[cls].subclasses[cs.subclass]; return {id: cs.subclass, label: s.label, name: s.name, classId: cls, url: s.url}; });
     e.subclass = e.subclasses.find(s => s.classId === c.class) || null;
     e.levelChoices = clone(state.choices);
+    const mastered = uniq(Object.values(state.classStates).flatMap(cs => cs.mastery));
+    // Every class adds its own kinds; the creation choice alone lists the first class only.
+    e.weaponMastery = mastered.map(id => C.WEAPONS[id]?.label).filter(Boolean);
     if (!full) return e;
 
     const casters = byClass.filter(x => x.type !== 'pact'), pact = byClass.find(x => x.type === 'pact')?.pactSlots;
@@ -524,7 +527,7 @@
     const warlock = state.classStates.warlock, invocations = warlock?.invocations || [];
     const bound = id => invocations.filter(value => headOf(value) === id && tailOf(value)).map(tailOf);
     const prof = R.resolveProficiencies(c, e);
-    e.attacks = C.buildAttacks({abilities, proficiencyBonus: pb, equipment: e.equipment, armor, shield, weapons: prof.weapons, styles: uniq(styles), mastered: uniq(Object.values(state.classStates).flatMap(cs => cs.mastery)),
+    e.attacks = C.buildAttacks({abilities, proficiencyBonus: pb, equipment: e.equipment, armor, shield, weapons: prof.weapons, styles: uniq(styles), mastered,
       martialArts: !!state.classStates.monk, feats: C.originFeats(hero).map(feat => feat.id), pactWeapon: invocations.includes('pact-of-the-blade') ? warlock.pact : null,
       spells: e.spells.filter(s => s.ability).map(({id, label: title, ability}) => ({id, label: title, ability})), unarmed, boundCantrips: {agonizing: bound('agonizing-blast'), repelling: bound('repelling-blast'), spear: bound('eldritch-spear')}, warlockLevel: warlock?.level, distinct: true});
     for (const info of rows) {
