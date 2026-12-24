@@ -8,7 +8,7 @@ test('catalogue admits every published legacy branch and all 26 transitions pres
  assert.equal(transitions,236);
 });
 test('ordinary official spell lists and metadata are complete; restricted spells stay restricted',()=>{
- for(const s of Object.values(D.spells)){assert.ok(s.level<=8);assert.ok(D.sources.includes(s.source));assert.ok(S.get(s.id),s.id);if(!s.restrictions&&s.id!=='encode-thoughts')assert.ok(s.classes.length,s.id);}
+ for(const s of Object.values(D.spells)){assert.ok(s.level<=9);assert.ok(D.sources.includes(s.source));assert.ok(S.get(s.id),s.id);if(!s.restrictions&&s.id!=='encode-thoughts')assert.ok(s.classes.length,s.id);}
  for(const id of ['absorb-elements','catapult','tashas-mind-whip','rimes-binding-ice'])assert.ok(L.spellList('wizard',2,{},undefined,false).includes(id),id);assert.ok(L.spellList('wizard',0,{},undefined,true).includes('mind-sliver'));
  assert.ok(!L.spellList('wizard',2).includes('gift-of-alacrity'));
 });
@@ -155,7 +155,7 @@ test('styles, initiative and social check bonuses apply once and spell/style rep
  let fey=advance(advance(create('ranger')),'fey-wanderer');const before=stats(create('ranger'));assert.equal(stats(fey).skills.deception,8);assert.equal(stats(fey).skills.performance,before.skills.performance+3);
  let warrior=advance(create('paladin'),null,{style:'blessed-warrior'});const old=L.inspect(warrior,context(warrior)).state.choices.style_cantrips;let p=fill(warrior,L.begin(warrior,context(warrior)),{subclass:'devotion',style_cantrip_remove:old[0]});assert.ok(p.choices.style_cantrip_add);warrior=L.commit(warrior,p,context(warrior));assert.equal(extras(warrior).spells.filter(s=>s.level===0).length,2);
  let divine=advance(create('sorcerer','divine-soul'));let dp=fill(divine,L.begin(divine,context(divine)),{spell_remove:'cure-wounds'});assert.deepEqual(L.transition(divine,dp,context(divine)).errors,[]);let bad=copy(dp);bad.choices.spell_add='magic-missile';assert.ok(L.transition(divine,bad,context(divine)).errors.length);
- assert.equal(D.audit.unmatchedOfficialLowSpells.length,0);assert.equal(Object.keys(D.spells).length,502);for(const spell of Object.values(D.spells)){assert.match(spell.label,/[А-Яа-яЁё]/);assert.ok(spell.url.startsWith('https://5e14.dnd.su/spells/'));}
+ assert.equal(D.audit.unmatchedOfficialLowSpells.length,0);assert.equal(Object.keys(D.spells).length,524);for(const spell of Object.values(D.spells)){assert.match(spell.label,/[А-Яа-яЁё]/);assert.ok(spell.url.startsWith('https://5e14.dnd.su/spells/'));}
 });
 
 test('selected metamagic, runes, infusions and disciplines retain usable summaries on sheet and export',()=>{

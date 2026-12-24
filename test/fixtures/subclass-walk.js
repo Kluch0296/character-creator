@@ -77,9 +77,15 @@ const FIFTEENTH={
  artificer:id=>({alchemist:'Химическое мастерство',armorer:'Идеальная броня',artillerist:'Укреплённая позиция','battle-smith':'Улучшенный защитник'})[id],
  warlock:()=>'Таинственный арканум (8-й круг)'
 };
+// Level-17 subclass features of the three classes that get one; everyone else grows a number or opens a circle.
+const SEVENTEENTH={
+ cleric:id=>({knowledge:'Видения прошлого',life:'Высшее исцеление',light:'Корона света',nature:'Мастер природы',tempest:'Рождённый бурей',trickery:'Улучшенная двуличность',war:'Воплощение битвы',arcana:'Мастерство магии',death:'Улучшенный жнец',forge:'Святой кузницы и огня',grave:'Хранитель душ',order:'Гнев порядка',peace:'Расширенная связь',twilight:'Сумеречная пелена'})[id],
+ monk:id=>({'open-hand':'Дрожащая ладонь',shadow:'Оппортунист','long-death':'Касание долгой смерти',kensei:'Безошибочная точность','drunken-master':'Опьяняющая ярость','sun-soul':'Солнечный щит','astral-self':'Пробуждение астрального тела',mercy:'Рука абсолютного милосердия','ascendant-dragon':'Аспект восхождения','four-elements':'Предел ци на заклинание'})[id],
+ rogue:id=>({thief:'Воровские рефлексы',assassin:'Смертельный удар','arcane-trickster':'Вор заклинаний',swashbuckler:'Мастер дуэлянт',mastermind:'Душа обмана',scout:'Внезапный удар',inquisitive:'Взгляд на слабость',phantom:'Друг смерти',soulknife:'Раздирание разума'})[id]
+};
 // The levelling walk ends at the limit of the engine; a higher limit needs its own expectations here.
 module.exports=classes=>test('every subclass of '+classes.join(', ')+' reaches levels 6 to '+L.maxLevel+' with their features and a clean journal',()=>{
- assert.equal(L.maxLevel,16);
+ assert.equal(L.maxLevel,17);
  for(const sub of D.subclasses.filter(x=>classes.includes(x.class))){
   const five=at(sub.class,sub.id,5),name=FEATURE[sub.class][sub.id];
   const c=advance(five,sub.id);clean(c);
@@ -140,7 +146,16 @@ module.exports=classes=>test('every subclass of '+classes.join(', ')+' reaches l
   // Level 16 gives every class an ability score improvement and no subclass feature.
   const sixteen=advance(fifteen,sub.id);clean(sixteen);assert.equal(sixteen.level,16,label);assert.equal(stats(sixteen).proficiencyBonus,5,label);
   assert.ok(sixteen.advancement.entries.at(-1).choices.asi_mode,label+': ability score improvement');
-  assert.throws(()=>L.begin(sixteen,context(sixteen)),/16-й уровень/,label);
+  const seventeen=advance(sixteen,sub.id);clean(seventeen);assert.equal(seventeen.level,17,label);assert.equal(stats(seventeen).proficiencyBonus,6,label);
+  assert.throws(()=>L.begin(seventeen,context(seventeen)),/17-й уровень/,label);
+  const peak=extras(seventeen);
+  if(SEVENTEENTH[sub.class]){const gained=SEVENTEENTH[sub.class](sub.id);assert.ok(gained,'no level-17 expectation for '+label);assert.ok(feature(seventeen,gained),label+': '+gained);if(sub.id!=='four-elements')assert.ok(!feature(sixteen,gained),label+': '+gained+' appeared before level 17');}
+  if(sub.class==='barbarian')assert.match(feature(seventeen,'Сильный критический удар').description,/три дополнительные/,label);
+  if(sub.class==='bard')assert.ok(feature(seventeen,'Песнь отдыха (к12)')&&!feature(seventeen,'Песнь отдыха (к10)'),label);
+  if(sub.class==='fighter')assert.deepEqual(['action-surge','indomitable'].map(id=>peak.resources.find(r=>r.id===id).max),[2,3],label);
+  if(['bard','cleric','druid','sorcerer','wizard'].includes(sub.class))assert.equal(peak.spellcasting.slotTiers[9],1,label);
+  if(['paladin','ranger','artificer'].includes(sub.class))assert.equal(peak.spellcasting.slotTiers[5],1,label);
+  if(sub.class==='warlock'){assert.deepEqual(peak.spellcasting.pactSlots,{level:5,count:4},label);assert.equal(peak.spells.filter(x=>x.level===9).length,1,label);}
   if(sub.class==='barbarian')assert.match(feature(sixteen,'Ярость').description,/\+4 к урону/,label);
   if(FIFTEENTH[sub.class]){const gained=FIFTEENTH[sub.class](sub.id);assert.ok(gained,'no level-15 expectation for '+label);assert.ok(feature(fifteen,gained),label+': '+gained);assert.ok(!feature(fourteen,gained),label+': '+gained+' appeared before level 15');}
   else{assert.equal(extras(fifteen).spellcasting.slotTiers[8],1,label);assert.ok(!extras(fourteen).spellcasting.slotTiers[8],label);}
