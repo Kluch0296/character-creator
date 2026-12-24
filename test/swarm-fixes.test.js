@@ -9,7 +9,8 @@ const offered=(c,id)=>O.getChoices(c,context(c)).find(g=>g.id===id)?.options.map
 test('a racial cantrip is not offered again as a class cantrip',()=>{
  const elf=create('wizard',null,{race:'elf',race_sub:'high_elf',high_elf_cantrip:'light'});
  assert.ok(!offered(elf,'creation_cantrips').includes('light'));assert.ok(offered(elf,'creation_cantrips').includes('fire-bolt'));
- assert.ok(!offered(create('cleric','life',{race:'aasimar',race_sub:'fallen-aasimar'}),'creation_cantrips').includes('light'));
+ assert.ok(!offered(create('sorcerer','draconic',{race:'aasimar',race_sub:'fallen-aasimar'}),'creation_cantrips').includes('light'));
+ assert.ok(offered(create('cleric','life',{race:'aasimar',race_sub:'fallen-aasimar'}),'creation_cantrips').includes('light'));
  // Another ability gives the cantrip another save DC or attack: that repeat is a real choice.
  assert.ok(offered(create('wizard',null,{race:'yuan-ti-pureblood'}),'creation_cantrips').includes('poison-spray'));
  assert.ok(!offered(create('sorcerer','draconic',{race:'yuan-ti-pureblood'}),'creation_cantrips').includes('poison-spray'));

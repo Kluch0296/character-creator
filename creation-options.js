@@ -166,7 +166,8 @@
     return null;
   }
   // Repeated cantrips that give nothing: the same ability, or no attack and no save that an ability could change (a different one is a real choice).
-  const abilityMatters = id => id==='minor-illusion'||!!levelup()?.damagingCantrip(id);
+  // Light allows a save when the lit object is held by a hostile creature, Minor Illusion is checked against the save DC.
+  const abilityMatters = id => ['minor-illusion','light'].includes(id)||!!levelup()?.damagingCantrip(id);
   const sameCantrips = (held,ability) => held.filter(spell=>spell.ability===ability||!abilityMatters(spell.id)).map(spell=>spell.id);
   const racialCantrips = (c,ability) => sameCantrips(raceSpells(c).filter(spell=>!spell.level),ability);
   // `context.saved` or a levelled hero: the answers were settled under earlier rules, so nothing already chosen is withdrawn.
