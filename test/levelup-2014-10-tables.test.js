@@ -4,7 +4,7 @@ const assert=require('node:assert/strict');
 const {L,extras,stats,at,advance,resources,feature,state}=require('./fixtures/level-9');
 
 test('class tables at level 10: slots, cantrips, known spells, pools and dice',()=>{
- assert.equal(L.maxLevel,15);
+ assert.equal(L.maxLevel,16);
  for(const [cls,sub,cantrips] of [['bard','lore',4],['cleric','life',5],['druid','land',4],['sorcerer','draconic',6],['wizard','evocation',5],['warlock','fiend',4],['artificer','alchemist',3]]){
   const nine=at(cls,sub,9),ten=advance(nine,sub);
   assert.equal(state(ten).cantrips.length,state(nine).cantrips.length+1,cls+': one more cantrip');

@@ -398,7 +398,7 @@
     totem_aspect: 'Аспект зверя', defensive_tactics: 'Оборонительная тактика', enemy_new: 'Ещё один избранный враг', terrain_new: 'Ещё одна избранная местность',
     humanoids_new: 'Ещё один избранный враг: Два вида гуманоидов', expertise: 'Компетентность', kensei_weapon: 'Дополнительное оружие кэнсэя', kensei_weapon_11: 'Дополнительное оружие кэнсэя', magical_secrets: 'Дополнительные секреты магии'};
   // Lines that list the picks of several levels in the order taken: each level takes its own, first come first.
-  const REPEATED_PICKS = new Set(['infusions', 'infusion_new', 'maneuvers_15', 'arcane_shot_15', 'rune_15', 'maneuvers_new', 'maneuvers_10', 'arcane_shot_new', 'arcane_shot_10', 'rune_new', 'rune_10', 'metamagic_10', 'discipline_new', 'discipline_11', 'kensei_weapon', 'kensei_weapon_11', 'expertise', 'secrets_10', 'secrets_14']);
+  const REPEATED_PICKS = new Set(['invocation_new', 'infusions', 'infusion_new', 'maneuvers_15', 'arcane_shot_15', 'rune_15', 'maneuvers_new', 'maneuvers_10', 'arcane_shot_new', 'arcane_shot_10', 'rune_new', 'rune_10', 'metamagic_10', 'discipline_new', 'discipline_11', 'kensei_weapon', 'kensei_weapon_11', 'expertise', 'secrets_10', 'secrets_14']);
   function namedOnLine(lines, head, key, options) {
     // These lines carry every rule text of the list, so they are far longer than MAX_LINE; splitting them stays linear.
     const rest = lines.map(t => t.slice(0, 20 * MAX_LINE)).filter(t => t.startsWith(head + ': ')).map(t => t.slice(head.length + 2));
@@ -1261,6 +1261,8 @@
         } else if (INVOCATION_GROUP.test(g.id)) {
           // An invocation is a trait line whose name (before the colon) is the invocation label.
           cands = g.options.filter(o => heads.has(normalizeLabel(o.label))).map(o => o.value);
+          // Our own export lists them on one line in the order taken: the first ones not taken by an earlier level are these.
+          if (!cands.length) cands = namedOnLine(restore.invocationTexts || [], 'Воззвания', 'invocations', g.options).slice(0, g.count - selected.length);
         } else if (LINE_PICKS[g.id.split(':').pop()]) {
           const key = g.id.split(':').pop();
           cands = namedOnLine(restore.invocationTexts || [], LINE_PICKS[key], key, g.options);
