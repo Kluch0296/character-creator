@@ -939,7 +939,8 @@ test('damaging cantrips become spell attack rows: attack rolls with to-hit, savi
  assert.ok(!extras(create('fighter')).attacks.some(a=>a.cantrip));
 });
 test('racial and feat cantrips use their own ability; one row per cantrip and ability',()=>{
- const elf=create('wizard',null,{race:'elf',race_sub:'high_elf',high_elf_cantrip:'fire-bolt',creation_cantrips:['fire-bolt','mage-hand','light']});
+ // A repeat with the same ability is no longer offered; heroes saved with one still get a single row.
+ const elf={...create('wizard',null,{race:'elf',race_sub:'high_elf',high_elf_cantrip:'fire-bolt'}),creation_cantrips:['fire-bolt','mage-hand','light']};
  const bolts=extras(elf).attacks.filter(a=>a.cantripId==='fire-bolt');assert.equal(bolts.length,1);assert.equal(bolts[0].ability,'intelligence');assert.equal(bolts[0].attackBonus,5);assert.equal(bolts[0].id,'cantrip-fire-bolt');
  const racial=extras(create('fighter',null,{race:'elf',race_sub:'high_elf',high_elf_cantrip:'fire-bolt'})).attacks.find(a=>a.cantripId==='fire-bolt');assert.equal(racial.ability,'intelligence');
  const initiate=create('wizard',null,{human_feature:'human_alt',creation_feat:'magic-initiate',creation_feat_class:'warlock',creation_feat_cantrips:['eldritch-blast','chill-touch'],creation_feat_spells:['hex'],creation_cantrips:['chill-touch','mage-hand','light']});

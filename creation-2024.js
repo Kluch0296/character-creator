@@ -156,7 +156,7 @@
       if (c.race_sub === 'wood_elf') add('druidcraft');
       if (c.race_sub === 'high_elf') { const id = one(c, 'high_elf_cantrip', spellList('wizard', 0)); if (id) add(id, ability, 'Заговор; можно заменить после долгого отдыха'); }
     }
-    if (c.race === 'gnome' && c.race_sub === 'forest-gnome') { add('minor-illusion'); add('speak-with-animals', ability, 'Всегда подготовлено; без ячейки — 2 раза / долгий отдых'); }
+    if (c.race === 'gnome' && c.race_sub === 'forest-gnome') { add('minor-illusion'); add('speak-with-animals', ability, 'Всегда подготовлено; без ячейки — столько раз за долгий отдых, каков бонус мастерства'); }
     if (c.race === 'gnome' && c.race_sub === 'rock-gnome') { add('mending'); add('prestidigitation'); }
     if (c.race === 'tiefling') { add('thaumaturgy'); const id = {abyssal: 'poison-spray', chthonic: 'chill-touch', infernal: 'fire-bolt'}[c.race_sub]; if (id) add(id); }
     return result;

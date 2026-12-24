@@ -37,7 +37,7 @@
     actor:{label:'Артистичный',fixed:'charisma',text:'Преимущество на Обман и Выступление при выдаче себя за другого; подражание голосам.'},
     charger:{label:'Налётчик',text:'После действия Рывок — атака или толчок бонусным действием; при прямом разбеге 10 футов +5 урона либо толчок на 10 футов.'},
     'crossbow-expert':{label:'Эксперт в арбалетах',text:'Игнорирование свойства «перезарядка» знакомых арбалетов; стрельба вблизи без помехи; особая бонусная атака ручным арбалетом. Свободная рука для боеприпасов по-прежнему нужна.'},
-    'defensive-duelist':{label:'Оборонительный дуэлянт',requires:['dexterity',13],text:'Реакция: +2 к КД от одной рукопашной атаки при фехтовальном оружии, которым владеете.'},
+    'defensive-duelist':{label:'Оборонительный дуэлянт',requires:['dexterity',13],text:'Реакция: + бонус мастерства к КД от одной рукопашной атаки при фехтовальном оружии, которым владеете.'},
     'dual-wielder':{label:'Мастер двух оружий',text:'+1 КД при двух рукопашных оружиях в руках; бой двумя оружиями не требует лёгкого оружия; можно достать два оружия одновременно.'},
     'dungeon-delver':{label:'Исследователь подземелий',text:'Преимущество на поиск тайных дверей и спасброски от ловушек; сопротивление урону ловушек; быстрый темп не мешает искать ловушки.'},
     durable:{label:'Крепкий',fixed:'constitution',text:'При трате кости хитов минимум восстановленных хитов равен удвоенному модификатору Телосложения (минимум 2).'},
@@ -155,9 +155,30 @@
   // The names are exchanged once per engine: the exchange walks both catalogues and level-up rules are asked for on every derivation.
   let named=null;
   function levelup() { const api=typeof module==='object'&&module.exports ? require('./levelup-rules') : (typeof LevelUpRules!=='undefined'?LevelUpRules:null); if(api&&api!==named){api.setSpellNames(SPELL_NAMES);named=api;}return api; }
+  // Why the hero cannot take a feat at level 1, or null. A score that is not entered yet does not hide anything.
+  function featGap(id,c,a) {
+    const feat=FEATS[id],score=key=>a[key]===undefined||a[key]===null?NaN:Number(a[key]);
+    if(!feat) return null;
+    if(feat.requires&&score(feat.requires[0])<feat.requires[1]) return `${feat.label}: требуется ${ABILITIES[feat.requires[0]]} ${feat.requires[1]}.`;
+    if(feat.armorPrerequisite&&!baseArmor(c).includes(feat.armorPrerequisite)) return `${feat.label}: отсутствует обязательное владение доспехами.`;
+    if(feat.spellPrerequisite&&!CASTING[c.class]&&!raceSpells(c).length) return `${feat.label}: требуется возможность сотворить хотя бы одно заклинание.`;
+    if(id==='ritual-caster'&&score('intelligence')<13&&score('wisdom')<13) return 'Ритуальный заклинатель: требуется Интеллект или Мудрость 13.';
+    return null;
+  }
+  // Repeated cantrips that give nothing: the same ability, or no attack and no save that an ability could change (a different one is a real choice).
+  // Light allows a save when the lit object is held by a hostile creature, Minor Illusion is checked against the save DC.
+  const abilityMatters = id => ['minor-illusion','light'].includes(id)||!!levelup()?.damagingCantrip(id);
+  const sameCantrips = (held,ability) => held.filter(spell=>spell.ability===ability||!abilityMatters(spell.id)).map(spell=>spell.id);
+  const racialCantrips = (c,ability) => sameCantrips(raceSpells(c).filter(spell=>!spell.level),ability);
+  // `context.saved` or a levelled hero: the answers were settled under earlier rules, so nothing already chosen is withdrawn.
+  const settled = (c,context) => !!(context.saved||c.level>1||c.advancement?.entries?.length);
   function getChoices(c={},context={}) {
     const a=context.abilities||c.abilities||{};
-    const result=[];
+    const result=[],kept=settled(c,context);
+    // A repeat of a racial cantrip would be a wasted pick. The class list also gives way to the feat's picks, never both ways: two lists that
+    // exclude each other would not settle.
+    const castingAbility=CASTING[c.class]?.[0],featAbility=CASTING[c.creation_feat_class]?.[0];
+    const fresh=(ids,ability,more=[])=>{if(kept)return ids;const held=[...racialCantrips(c,ability),...more];return ids.filter(id=>!held.includes(id));};
     const add=(...args)=>result.push(choose(...args));
     const backgroundItem={acolyte:['prayer-book','prayer-wheel'],soldier:['dice','playing-cards'],charlatan:['loaded-dice','marked-cards','fake-signet']}[c.background];
     if(backgroundItem) add('background_item','Предмет предыстории',backgroundItem);
@@ -178,7 +199,7 @@
       add('terrain','Исследователь природы: местность',Object.keys(TERRAINS),1,TERRAINS,'class');
     }
     if(c.race==='human'&&c.human_feature==='human_alt') {
-      add('feat','Черта вариантного человека (PHB 2014)',Object.keys(FEATS),1,FEATS,'feat');
+      add('feat','Черта вариантного человека (PHB 2014)',Object.keys(FEATS).filter(id=>kept||!featGap(id,c,catalogs().finalAbilities?.(c)||a)),1,FEATS,'feat');
       const feat=FEATS[activeFeat(c)];
       if(feat?.text) result[result.length-1].description=feat.text;
       if(feat?.ability) add('feat_ability','Характеристика черты: +1',feat.ability,1,ABILITIES,'feat');
@@ -188,9 +209,9 @@
         add('feat_class','Класс заклинаний черты',Object.keys(CLASSES).filter(k=>k!=='artificer'&&(activeFeat(c)!=='spell-sniper'||spellList(k,0).some(id=>ATTACK_CANTRIPS.includes(id)))),1,CLASSES,'feat');
         const cls=c.creation_feat_class;
         if(CLASSES[cls]&&cls!=='artificer') {
-          if(activeFeat(c)==='magic-initiate') { add('feat_cantrips','Заговоры черты',spellList(cls,0),2,SPELL_NAMES,'spells'); add('feat_spells','Заклинание черты',spellList(cls,1),1,SPELL_NAMES,'spells'); }
+          if(activeFeat(c)==='magic-initiate') { add('feat_cantrips','Заговоры черты',fresh(spellList(cls,0),featAbility),2,SPELL_NAMES,'spells'); add('feat_spells','Заклинание черты',spellList(cls,1),1,SPELL_NAMES,'spells'); }
           if(activeFeat(c)==='ritual-caster') add('feat_spells','Ритуальная книга: два ритуала',spellList(cls,1).filter(id=>RITUALS.includes(id)),2,SPELL_NAMES,'spells');
-          if(activeFeat(c)==='spell-sniper') add('feat_cantrips','Атакующий заговор',spellList(cls,0).filter(id=>ATTACK_CANTRIPS.includes(id)),1,SPELL_NAMES,'spells');
+          if(activeFeat(c)==='spell-sniper') add('feat_cantrips','Атакующий заговор',fresh(spellList(cls,0).filter(id=>ATTACK_CANTRIPS.includes(id)),featAbility),1,SPELL_NAMES,'spells');
         }
       }
     }
@@ -210,7 +231,7 @@
       let cantrips=spellList(c.class,0,c).filter(id=>!levelup()?.automaticSpells(c).includes(id));
       if(c.class==='cleric'&&c.creation_domain==='light') cantrips=cantrips.filter(id=>id!=='light');
       if(c.class==='cleric'&&['arcana','death'].includes(c.creation_domain)) cantrips=cantrips.filter(id=>!values(c.creation_domain_cantrips).includes(id));
-      add('cantrips','Заговоры класса',cantrips,casting[1],SPELL_NAMES,'spells');
+      add('cantrips','Заговоры класса',fresh(cantrips,casting[0],['magic-initiate','spell-sniper'].includes(activeFeat(c))?sameCantrips(values(c.creation_feat_cantrips).map(id=>({id,ability:featAbility})),casting[0]):[]),casting[1],SPELL_NAMES,'spells');
       const prep=Math.min(c.class==='wizard'?6:Infinity,Math.max(1,mod(a[casting[0]])+(c.class==='artificer'?0:1)));
       if(casting[2]==='book') {
         add('spellbook','Книга волшебника: шесть заклинаний 1-го уровня',spellList('wizard',1),6,SPELL_NAMES,'spells');
@@ -218,8 +239,9 @@
       } else if(casting[2]==='prepared') add('prepared','Подготовленные заклинания 1-го уровня',spellList(c.class,1,c).filter(id=>!levelup()?.automaticSpells(c).includes(id)),prep,SPELL_NAMES,'spells');
       else add('known_spells','Известные заклинания 1-го уровня',spellList(c.class,1,c).filter(id=>!levelup()?.automaticSpells(c).includes(id)),casting[2],SPELL_NAMES,'spells');
     }
-    if(c.class==='cleric'&&c.creation_domain==='nature') add('nature_cantrip','Заговор домена Природы',spellList('druid',0),1,SPELL_NAMES,'spells');
+    if(c.class==='cleric'&&c.creation_domain==='nature') add('nature_cantrip','Заговор домена Природы',fresh(spellList('druid',0),castingAbility),1,SPELL_NAMES,'spells');
     const supplement = levelup()?.creationChoices(c, context) || [];
+    for(const group of supplement) if(group.id==='creation_domain_cantrips') {const open=fresh(group.options.map(option=>option.value),castingAbility);group.options=group.options.filter(option=>open.includes(option.value));}
     return result.filter(g=>!supplement.some(s=>s.id===g.id)&&!(c.class==='ranger'&&c.creation_favored_feature==='favored-foe'&&['creation_favored_enemy','creation_humanoids'].includes(g.id))&&!(c.class==='ranger'&&c.creation_explorer_feature==='deft-explorer'&&g.id==='creation_terrain')).concat(supplement);
   }
   function catalogs() {
@@ -249,20 +271,17 @@
     return result;
   }
   function validate(c={},context={}) {
-    const errors=[];
+    const errors=[],a=context.abilities||c.abilities||{};
     const error=(field,message)=>errors.push({id:field,field,message});
     for(const group of getChoices(c,context)) {
       const selection=values(c[group.id]);
       if(group.optional&&!selection.length)continue;
+      // A feat whose requirement is not met gets its own message below.
+      if(group.id==='creation_feat'&&selection.length===1&&featGap(selection[0],c,a))continue;
       if(selection.length!==group.count||unique(selection).length!==selection.length||selection.some(id=>!group.options.some(o=>o.value===id))) error(group.id,`${group.label}: выберите ${group.count} ${group.count===1?'вариант':catalogs().ruPlural(group.count,['различный вариант','различных варианта','различных вариантов'])}.`);
     }
-    const feat=FEATS[activeFeat(c)],a=context.abilities||c.abilities||{};
-    if(feat) {
-      if(feat.requires&&Number(a[feat.requires[0]]||0)<feat.requires[1]) error('creation_feat',`${feat.label}: требуется ${ABILITIES[feat.requires[0]]} ${feat.requires[1]}.`);
-      if(feat.armorPrerequisite&&!baseArmor(c).includes(feat.armorPrerequisite)) error('creation_feat',`${feat.label}: отсутствует обязательное владение доспехами.`);
-      if(feat.spellPrerequisite&&!CASTING[c.class]&&!raceSpells(c).length) error('creation_feat',`${feat.label}: требуется возможность сотворить хотя бы одно заклинание.`);
-      if(activeFeat(c)==='ritual-caster'&&Number(a.intelligence||0)<13&&Number(a.wisdom||0)<13) error('creation_feat','Ритуальный заклинатель: требуется Интеллект или Мудрость 13.');
-    }
+    const gap=featGap(activeFeat(c),c,a);
+    if(gap) error('creation_feat',gap);
     if(c.class==='ranger'&&c.creation_weapon&&c.creation_second_weapon&&(c.creation_weapon==='shortsword')!==(c.creation_second_weapon==='shortsword')) error('creation_second_weapon','Следопыт получает два коротких меча либо два простых рукопашных оружия; смешивать эти комплекты нельзя.');
     const worn=getEquipment(c).some(i=>i.id===c.creation_worn_armor)?ARMOR[c.creation_worn_armor]:null;
     if(c.race==='tortle'&&worn) error('creation_worn_armor','Тортл не может носить доспех: выберите «Без доспеха».');
@@ -431,5 +450,5 @@
     result.savingThrowProficiencies=[];result.abilityBonuses={};result.raceSpells=[];
     return result;
   }
-  return {ENEMIES,HUMANOIDS,TERRAINS,ENEMY_LANGUAGES,HUMANOID_LANGUAGES,getChoices,validate,derive,classChoices,classExtras,getEquipment,raceSpells,spellList,featEffects,baseArmor,FEATS,MANEUVERS,RITUALS,ATTACK_CANTRIPS,SPELL_CLASSES:CLASSES,DOMAINS,PATRONS,SPELL_NAMES,LISTS,WEAPONS,ARMOR,CASTING};
+  return {ENEMIES,HUMANOIDS,TERRAINS,ENEMY_LANGUAGES,HUMANOID_LANGUAGES,getChoices,validate,derive,classChoices,classExtras,getEquipment,raceSpells,racialCantrips,spellList,featEffects,baseArmor,FEATS,MANEUVERS,RITUALS,ATTACK_CANTRIPS,SPELL_CLASSES:CLASSES,DOMAINS,PATRONS,SPELL_NAMES,LISTS,WEAPONS,ARMOR,CASTING};
 });
