@@ -70,6 +70,9 @@
   const lessonAnswer = (key, feat) => key.startsWith(`creation_${lessonKey(feat)}_`) || key.startsWith(`proficiency:creation:${lessonKey(feat)}-`);
 
   function subclasses(cls) { return Object.entries(own(CLASSES, cls)?.subclasses || {}).map(([id, s]) => ({id, class: cls, name: s.name, label: s.label, url: s.url, hint: s.hint, source: 'PH24'})); }
+  const savantSchool = id => own(SAVANT, id) || null, school = id => own(SPELLS, id)?.school || null, spellLevel = id => own(SPELLS, id)?.level || 0;
+  // Spells a school savant of this wizard level has taken: two at level 3 and one with every new circle.
+  const savantSpells = level => SAVANT_LEVELS.filter(at => at <= level).length + (level >= 3 ? 1 : 0);
   function subclass(c, state = {}) { return subclasses(c?.class).find(s => s.id === state.subclass); }
   function label(id) {
     if (id === 'none') return 'Не заменять';
@@ -254,8 +257,10 @@
     const warrior = own(OPTIONS.STYLES_EXTRA, level === 2 && choices.style ? choices.style : cs.style);
     if (warrior && !cs.styleCantrips.length) add('style_cantrips', `${warrior.label}: два заговора`, spellList(warrior.list, 0).filter(id => !others.includes(id)), 2, 'spells');
     else if (warrior) {
-      replacement('style_cantrip_remove', `${warrior.label}: заменить заговор`, cs.styleCantrips, 'spells');
-      if (removed('style_cantrip_remove')) add('style_cantrip_add', `${warrior.label}: новый заговор`, spellList(warrior.list, 0).filter(id => !others.includes(id) && !cs.styleCantrips.includes(id)), 1, 'spells');
+      const spare = spellList(warrior.list, 0).filter(id => !others.includes(id) && !cs.styleCantrips.includes(id));
+      // Without a cantrip to take instead, the swap is not offered: it would only lose one. Saved entries keep reading as made.
+      if (spare.length || (env.replay && choices.style_cantrip_remove !== undefined)) replacement('style_cantrip_remove', `${warrior.label}: заменить заговор`, cs.styleCantrips, 'spells');
+      if (removed('style_cantrip_remove')) add('style_cantrip_add', `${warrior.label}: новый заговор`, spare, 1, 'spells');
     }
 
     const type = casterType(cls, level, sub), target = type ? PREPARED[type === 'third' ? 'third' : cls][level - 1] : 0, max = maxSpellLevel(type, level);
@@ -266,11 +271,14 @@
 
     // Cantrips.
     const freeCantrips = spellList(list, 0).filter(id => !cs.cantrips.includes(id) && !others.includes(id) && !always.includes(id) && !cs.tome.includes(id) && !(type === 'third' && cls === 'rogue' && id === 'mage-hand'));
-    if ((CANTRIP_SWAP.includes(cls) && CANTRIP_GAINS.includes(level)) || (type === 'third' && level === 10)) add('cantrip_new', 'Новый заговор класса', freeCantrips.filter(id => id !== choices.cantrip_add && !arr(choices.tome_cantrips).includes(id)), 1, 'spells');
+    const gains = (CANTRIP_SWAP.includes(cls) && CANTRIP_GAINS.includes(level)) || (type === 'third' && level === 10);
+    if (gains) add('cantrip_new', 'Новый заговор класса', freeCantrips.filter(id => id !== choices.cantrip_add && !arr(choices.tome_cantrips).includes(id)), 1, 'spells');
     if ((CANTRIP_SWAP.includes(cls) || type === 'third') && cs.cantrips.length) {
       const bound = finalInvocations(cs, choices).filter(id => invocation(id)?.cantrip).map(tailOf);
-      replacement('cantrip_remove', 'Замена заговора', cs.cantrips.filter(id => !bound.includes(id)), 'spells');
-      if (gone) add('cantrip_add', 'Заговор взамен', freeCantrips.filter(id => !arr(choices.cantrip_new).includes(id)), 1, 'spells');
+      const spare = freeCantrips.filter(id => !arr(choices.cantrip_new).includes(id));
+      // Offered only when a cantrip is left to take instead (the new one of this level comes first); saved entries read as made.
+      if (spare.length > (gains && !arr(choices.cantrip_new).length ? 1 : 0) || (env.replay && choices.cantrip_remove !== undefined)) replacement('cantrip_remove', 'Замена заговора', cs.cantrips.filter(id => !bound.includes(id)), 'spells');
+      if (gone) add('cantrip_add', 'Заговор взамен', spare, 1, 'spells');
     }
 
     if (cls === 'sorcerer') {
@@ -781,7 +789,7 @@
     }
     // A damaged save may hold a one-item list where a single value belongs.
     p = {...p, choices: Object.fromEntries(Object.entries(p.choices).map(([key, value]) => [key, Array.isArray(value) && value.length === 1 ? value[0] : value]))};
-    const groups = choiceList(env, state, p), errors = [];
+    const groups = choiceList(replay ? {...env, replay} : env, state, p), errors = [];
     for (const g of groups) {
       const selected = arr(p.choices[g.id]);
       if (selected.length !== g.count || uniq(selected).length !== selected.length || !selected.every(value => g.options.some(o => o.value === value))) errors.push({id: g.id, field: g.id, message: groupError(g)});
@@ -881,5 +889,5 @@
   }
   function setSpellNames(names) { for (const [id, spell] of Object.entries(SPELLS)) names[id] = spell.label; }
 
-  return {maxLevel: MAX_LEVEL, foundation, upgradeLegacyFoundation, subclass, subclasses, spellList: (cls, max, c, state, exact) => exact ? spellList(cls, max).slice() : upTo(cls, max), automaticSpells, getChoices, inspect, transition, begin, selectClass, normalize, classOptions, hpGain, commit, reset, derive, label, setSpellNames};
+  return {maxLevel: MAX_LEVEL, foundation, upgradeLegacyFoundation, subclass, subclasses, savantSchool, savantSpells, school, spellLevel, spellList: (cls, max, c, state, exact) => exact ? spellList(cls, max).slice() : upTo(cls, max), automaticSpells, getChoices, inspect, transition, begin, selectClass, normalize, classOptions, hpGain, commit, reset, derive, label, setSpellNames};
 });

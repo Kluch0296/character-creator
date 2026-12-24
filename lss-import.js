@@ -1596,7 +1596,10 @@
 
   /* Spell groups filled from the sheet's spell lines: lines naming the group's source first, then free-text lines.
      Returns {rows: Map(group id -> report data), used: ids}. */
-  function fillSpells2024(character, spells, D, ownClass) {
+  function fillSpells2024(character, spells, D, ownClass, subclassText, classLevel) {
+    /* A school savant takes spells of its school at later levels: the first spellbook leaves those levels enough of them. */
+    const words = normalizeLabel(subclassText), savant = character.class === 'wizard' && D.levelup.subclasses('wizard').find(s => words.includes(normalizeLabel(s.label)));
+    const school = savant && D.levelup.savantSchool(savant.id), needed = school ? D.levelup.savantSpells(classLevel) : 0;
     const species = new Set(D.creation.raceSpells(character).map(s => s.id));
     const rows = new Map();
     for (let pass = 0; pass < 6; pass++) {
@@ -1621,6 +1624,17 @@
         // A spell whose card was removed on the site is taken only when nothing else fills the place.
         const gone = tagged.length + free.length < g.count ? spells.filter(line => line.cat === cat && usable(line) && line.removed) : [];
         for (const line of [...tagged, ...free, ...gone, ...spare]) if (!pool.some(x => x.id === line.id)) pool.push(line);
+        if (needed && name === 'spellbook') {
+          const of = id => D.levelup.school(id) === school;
+          const written = [...new Set(spells.filter(line => (line.cat === cat || line.cat === null) && !line.removed && of(line.id) && D.levelup.spellLevel(line.id)).map(line => line.id))];
+          // The two spells of level 3 are of the first two circles.
+          const short = () => { const left = written.filter(id => !pool.slice(0, g.count).some(line => line.id === id)); return left.length < needed || left.filter(id => D.levelup.spellLevel(id) <= 2).length < 2; };
+          for (let i = Math.min(g.count, pool.length) - 1; i >= 0 && short(); i--) {
+            const other = pool.findIndex((line, at) => at >= g.count && !of(line.id));
+            if (other < 0) break;
+            if (of(pool[i].id)) [pool[i], pool[other]] = [pool[other], pool[i]];
+          }
+        }
         const picks = pool.slice(0, g.count);
         if (!shared) for (const line of picks) taken.add(line);
         if (!picks.length) continue;
@@ -1789,7 +1803,7 @@
     }
 
     // Spells. The class groups of a multiclass sheet take only lines that name the starting class.
-    const rows = character.class ? fillSpells2024(character, spells, D, !multiclass) : new Map();
+    const rows = character.class ? fillSpells2024(character, spells, D, !multiclass, entry.subclassText, multiclass ? cls.parts.find(part => part.id === 'wizard')?.level : sourceLevel) : new Map();
     // The ability of each Magic Initiate is written on its spell lines.
     for (const g of character.class ? choicesNow() : []) {
       const owner = /^creation_(.+)_magic_ability$/.exec(g.id)?.[1];

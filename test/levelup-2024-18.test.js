@@ -2,7 +2,7 @@
 // PHB 2024 character level 18: features of every class and subclass and the growing numbers (XPHB class tables).
 const test = require('node:test'), assert = require('node:assert/strict');
 const L = require('../advancement-2024.js'), S = require('../spells-2024.js'), {CLASSES} = require('../classes-2024.js');
-const {levelUp, state, draft, context} = require('./fixtures/level-2024.js');
+const {levelUp, state, draft, context, create} = require('./fixtures/level-2024.js');
 const ledger = require('./fixtures/ledger-2024-level17.json');
 
 const clone = x => JSON.parse(JSON.stringify(x));
@@ -170,4 +170,23 @@ test('2024: ledgers of levels 10-17 are read unchanged and go up to 18', () => {
     assert.deepEqual(names(s).sort(), features, name);
     assert.deepEqual(s.extras.spells.map(x => `${x.id} ${x.status}`).sort(), spells, name);
   }
+});
+
+test('2024: a cantrip swap is not offered when there is no cantrip to take instead', () => {
+  let c = create({class: 'cleric', race: 'aasimar', background: 'acolyte', creation_order: 'thaumaturge',
+    abilities: {strength: 13, dexterity: 13, constitution: 13, intelligence: 14, wisdom: 14, charisma: 14}});
+  for (let level = 2; level <= 9; level++) c = levelUp(c, 'cleric', level === 3 ? {subclass: 'life'} : {});
+  const cantrips = hero => state(hero).extras.spells.filter(s => !s.level).map(s => s.id).sort();
+  // Eight of the nine cleric cantrips are held: the ninth is the new one of level 10.
+  const p = L.begin(c, context(c));
+  assert.deepEqual(groups(c, p).map(g => g.id).filter(id => id.startsWith('cantrip_')), ['cantrip_new']);
+  const next = levelUp(c, 'cleric');
+  sound(next, 'cleric 10');
+  assert.equal(cantrips(next).length, cantrips(c).length + 1);
+  // A journal saved with such a swap still reads as it was made and levels further.
+  const old = clone(next);
+  old.advancement.entries.at(-1).choices.cantrip_remove = 'guidance';
+  sound(old, 'old journal');
+  assert.deepEqual(cantrips(old), cantrips(next).filter(id => id !== 'guidance'));
+  sound(levelUp(old, 'cleric'), 'old journal, level 11');
 });

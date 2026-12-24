@@ -3,7 +3,7 @@
 const test = require('node:test'), assert = require('node:assert/strict');
 const R = require('../rules-2024.js'), C = require('../creation-2024.js'), L = require('../advancement-2024.js'), S = require('../spells-2024.js');
 const X = require('../lss-export.js'), I = require('../lss-import.js'), config = require('../config-2024.json');
-const {levelUp, state, draft, context} = require('./fixtures/level-2024.js');
+const {levelUp, state, draft, context, create} = require('./fixtures/level-2024.js');
 const ledger = require('./fixtures/ledger-2024-level17.json');
 
 const clone = x => JSON.parse(JSON.stringify(x));
@@ -59,9 +59,9 @@ const view = c => {
 
 // Charm Person was picked before the College gave it: the sheet cannot say so, and the later groups then ask for one pick fewer than
 // the hero once made. The plan is followed as a player would: open spell groups are answered with spells of the sheet.
-function restoredByPlayer(c, onPlan) {
+function restoredByPlayer(c, onPlan, order = ids => ids) {
   let next = imported(textOnly(exportOf(c)[0]));
-  const onSheet = state(c).extras.spells.map(x => x.id);
+  const onSheet = order(state(c).extras.spells.map(x => x.id));
   while ((next.level || 1) < c.level) {
     const ctx = context(next), {lssHpInferred, step, ...p} = I.buildRestorePlan(next, ctx, deps), original = c.advancement.entries[next.advancement?.entries.length || 0].choices;
     onPlan?.(p, next);
@@ -130,4 +130,38 @@ test('2024 LSS: a level 17 sheet loses its outdated lines on the way to level 18
     assert.ok(lines.some(l => came.test(l)), `${name}: ${came}`);
     assert.deepEqual(lines.filter(l => gone.test(l)), [], name);
   }
+});
+
+test('2024 LSS: a line of the user under a heading of ours survives the merge', () => {
+  const before = at17('barbarian zealot 15'), out = exportOf(before), data = JSON.parse(out[0].data), mine = 'Ярость: кричу имя клана';
+  data.text.traits.value.data.content.push({type: 'paragraph', content: [{type: 'text', text: mine}]});
+  const character = imported({...out[0], data: JSON.stringify(data)}), back = restored(character), up = levelUp(back);
+  const merged = X.mergeLssExport(exportOf(up), character.lssImport.original, {baseline: baselineOf(back)});
+  assert.ok(sheetLines(merged).includes(mine));
+  // Our own lines of the previous level are replaced, not kept beside the new ones.
+  assert.equal(sheetLines(merged).filter(line => line.startsWith('Ярость:')).length, sheetLines(exportOf(up)).filter(line => line.startsWith('Ярость:')).length + 1);
+  // Also under a heading that only the new level brings.
+  const rogue = exportOf(at17('rogue soulknife 15')), sheet = JSON.parse(rogue[0].data), note = 'Неуловимость: спросить у ведущего';
+  sheet.text.traits.value.data.content.push({type: 'paragraph', content: [{type: 'text', text: note}]});
+  const loaded = imported({...rogue[0], data: JSON.stringify(sheet)}), was = restored(loaded);
+  const lines = sheetLines(X.mergeLssExport(exportOf(levelUp(was)), loaded.lssImport.original, {baseline: baselineOf(was)}));
+  assert.ok(lines.includes(note));
+  assert.equal(lines.filter(line => line.startsWith('Неуловимость')).length, 2);
+  // And through one more load and save.
+  const again = imported(merged[0]), hero = restored(again);
+  assert.ok(sheetLines(X.mergeLssExport(exportOf(hero), again.lssImport.original, {baseline: baselineOf(hero)})).includes(mine));
+});
+
+test('2024 LSS: an evoker without the creator mark keeps school spells for the school savant', () => {
+  // The sheet lists the prepared spells first: the two evocations of the savant stand among the spells of the first six.
+  const book = ['mage-armor', 'shield', 'sleep', 'silent-image', 'longstrider', 'jump'], school = ['magic-missile', 'chromatic-orb'];
+  let c = create({class: 'wizard', race: 'orc', background: 'sage', abilities: {strength: 13, dexterity: 13, constitution: 13, intelligence: 14, wisdom: 14, charisma: 14},
+    creation_spellbook: book, creation_prepared: book.slice(0, 4)});
+  c = levelUp(c, 'wizard', {picks: {book_add: ['identify', 'fog-cloud']}});
+  c = levelUp(c, 'wizard', {subclass: 'evoker', picks: {savant_spells: school, book_add: ['alarm', 'grease'], prepared: [...school, ...book.slice(0, 4)]}});
+  const written = c => state(c).extras.spellcastingByClass[0].spellbook.slice().sort(), evocation = id => S.SPELLS[id].school === 'evo';
+  assert.deepEqual(imported(textOnly(exportOf(c)[0])).creation_spellbook.filter(evocation), []);
+  // The player answers the open book groups with the spells of the book, the other schools first.
+  const back = restoredByPlayer(c, undefined, () => [...written(c).filter(id => !evocation(id)), ...written(c).filter(evocation)]);
+  assert.deepEqual(written(back), written(c));
 });

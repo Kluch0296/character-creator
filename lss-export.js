@@ -611,11 +611,16 @@
     const is2024 = !!origin2024, before = origin2024?.lines || [], shapes2024 = is2024 && origin2024.ownExport && !origin2024.lines;
     const keys = new Set([...generated, ...(origin2024?.ownExport ? before : [])].map(text => lineKey(text, is2024))), texts = new Set(generated.map(normText)), old = new Set(before.map(normText));
     let own = blockParagraphs(originalBlock);
+    // 2024: while every line we wrote under a heading is still on the sheet as written, another line with that heading is the user's
+    // («Ярость: …» of their own beside our «Ярость»). So is one under a heading our export of that level did not have yet.
+    const onSheet = new Set(own.map(normText)), edited = new Set(before.filter(text => !onSheet.has(normText(text))).map(text => lineKey(text, is2024)));
+    const had = new Set(before.map(text => lineKey(text, is2024)));
+    const theirs = key => is2024 && before.length > 0 && !edited.has(key) && (had.has(key) || !!origin2024.ownExport);
     const marker = own.lastIndexOf(MERGE_MARKER);
     if(marker >= 0) own = own.slice(marker + 1);
     // Before the marker a paragraph is the user's only if no generated shape or key claims it. After the marker it was the user's already,
     // so it stays unless it is an exact copy of generated text; this keeps lines such as «Оружие: …» the user wrote below the marker.
-    own = own.filter(text => text !== MERGE_MARKER && (marker >= 0 ? !texts.has(normText(text)) : !isCreatorLine(text, shapes2024) && !keys.has(lineKey(text, is2024)) && !(!is2024 && keys.has(RENAMED_KEYS[paragraphKey(text)])) && !texts.has(normText(text)) && !old.has(normText(text))));
+    own = own.filter(text => text !== MERGE_MARKER && (marker >= 0 ? !texts.has(normText(text)) : !isCreatorLine(text, shapes2024) && (!keys.has(lineKey(text, is2024)) || theirs(lineKey(text, is2024))) && !(!is2024 && keys.has(RENAMED_KEYS[paragraphKey(text)])) && !texts.has(normText(text)) && !old.has(normText(text))));
     block.value.data.content.push(...extraLines.map(paragraphNode));
     if(own.length) block.value.data.content.push(paragraphNode(MERGE_MARKER), ...own.map(paragraphNode));
     return block;
