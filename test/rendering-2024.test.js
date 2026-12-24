@@ -119,7 +119,7 @@ const PATHS = [
   {hero: {class: 'warlock', race: 'elf', race_sub: 'drow', creation_invocation: 'pact-of-the-blade'}, subclass: 'fiend'},
   {hero: {class: 'wizard', race: 'gnome', background: 'sage'}, subclass: 'evoker'}
 ];
-for (const {hero, subclass} of PATHS) test(`2024 screens: ${hero.class} is created and reaches level 15 (${subclass}) by clicking`, async () => {
+for (const {hero, subclass} of PATHS) test(`2024 screens: ${hero.class} is created and reaches level 16 (${subclass}) by clicking`, async () => {
   const app = await boot(), {dom, context} = app;
   await createHero(app, hero);
   levelByClicking(app);
@@ -139,13 +139,14 @@ for (const {hero, subclass} of PATHS) test(`2024 screens: ${hero.class} is creat
   levelByClicking(app);
   levelByClicking(app);
   levelByClicking(app);
-  assert.equal(evaluate(context, 'character.level'), 15);
+  levelByClicking(app);
+  assert.equal(evaluate(context, 'character.level'), 16);
   assert.equal(json(context, 'getCreationExtras().subclass.id'), subclass);
-  assert.ok(!button(dom, 'Повысить до 16-го уровня'));
-  assert.ok(screenText(dom.root).includes('Поддерживается прокачка до 15-го уровня включительно.'));
-  assert2024Export(context, 15);
+  assert.ok(!button(dom, 'Повысить до 17-го уровня'));
+  assert.ok(screenText(dom.root).includes('Поддерживается прокачка до 16-го уровня включительно.'));
+  assert2024Export(context, 16);
   const reloaded = await boot(dom, null);
-  assert.equal(evaluate(reloaded.context, 'activeEdition().id + character.level + getCreationExtras().subclass.id'), `202415${subclass}`);
+  assert.equal(evaluate(reloaded.context, 'activeEdition().id + character.level + getCreationExtras().subclass.id'), `202416${subclass}`);
 });
 
 test('2024 screens: a second class is taken from the class step and the third level returns to it or the first', async () => {

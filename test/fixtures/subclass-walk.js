@@ -79,7 +79,7 @@ const FIFTEENTH={
 };
 // The levelling walk ends at the limit of the engine; a higher limit needs its own expectations here.
 module.exports=classes=>test('every subclass of '+classes.join(', ')+' reaches levels 6 to '+L.maxLevel+' with their features and a clean journal',()=>{
- assert.equal(L.maxLevel,15);
+ assert.equal(L.maxLevel,16);
  for(const sub of D.subclasses.filter(x=>classes.includes(x.class))){
   const five=at(sub.class,sub.id,5),name=FEATURE[sub.class][sub.id];
   const c=advance(five,sub.id);clean(c);
@@ -137,7 +137,11 @@ module.exports=classes=>test('every subclass of '+classes.join(', ')+' reaches l
   if(sub.class==='warlock'){assert.equal(high.spells.filter(x=>x.level===7).length,1,label);assert.ok(high.resources.some(r=>r.id==='mystic-arcanum-7'),label);assert.deepEqual(high.spellcasting.pactSlots,{level:5,count:3},label);}
   const fourteen=advance(thirteen,sub.id);clean(fourteen);assert.equal(fourteen.level,14,label);assert.equal(stats(fourteen).proficiencyBonus,5,label);
   const fifteen=advance(fourteen,sub.id);clean(fifteen);assert.equal(fifteen.level,15,label);assert.equal(stats(fifteen).proficiencyBonus,5,label);
-  assert.throws(()=>L.begin(fifteen,context(fifteen)),/15-й уровень/,label);
+  // Level 16 gives every class an ability score improvement and no subclass feature.
+  const sixteen=advance(fifteen,sub.id);clean(sixteen);assert.equal(sixteen.level,16,label);assert.equal(stats(sixteen).proficiencyBonus,5,label);
+  assert.ok(sixteen.advancement.entries.at(-1).choices.asi_mode,label+': ability score improvement');
+  assert.throws(()=>L.begin(sixteen,context(sixteen)),/16-й уровень/,label);
+  if(sub.class==='barbarian')assert.match(feature(sixteen,'Ярость').description,/\+4 к урону/,label);
   if(FIFTEENTH[sub.class]){const gained=FIFTEENTH[sub.class](sub.id);assert.ok(gained,'no level-15 expectation for '+label);assert.ok(feature(fifteen,gained),label+': '+gained);assert.ok(!feature(fourteen,gained),label+': '+gained+' appeared before level 15');}
   else{assert.equal(extras(fifteen).spellcasting.slotTiers[8],1,label);assert.ok(!extras(fourteen).spellcasting.slotTiers[8],label);}
   if(sub.class==='warlock')assert.equal(L.inspect(fifteen,context(fifteen)).state.invocations.length,7,label);
