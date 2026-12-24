@@ -78,7 +78,9 @@ test('2024 level 14: multiclass slots and bonus follow the character level, feat
   assert.equal(s.stats.proficiencyBonus, 5);
   assert.deepEqual(clone(s.extras.spellcasting.slotTiers), {1: 4, 2: 3, 3: 3, 4: 3, 5: 2, 6: 1, 7: 1});
   assert.ok(!names(s).includes('Улучшенные Благословленные удары') && !names(s).includes('Перегрузка'));
-  assert.throws(() => L.begin(mixed, context(mixed)));
+  const top = levelUp(mixed, 'wizard');
+  assert.equal(top.level, 15);
+  assert.throws(() => L.begin(top, context(top)));
   // Thirteen levels of one class and one of another: the fourteenth feature is not reached.
   const monk = build(path('monk', 13, 'rogue', 1), {subs: {monk: 'mercy'}});
   sound(monk, 'monk 13 / rogue 1');
