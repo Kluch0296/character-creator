@@ -1679,7 +1679,8 @@
     for (const worn of armor ? armor.options.map(o => o.value) : [null]) for (const held of shield ? shield.options.map(o => o.value) : [null]) {
       const trial = {...character, ...(raised ? {abilities: raised} : {}), ...(worn ? {creation_worn_armor: worn} : {}), ...(held ? {creation_shield_equipped: held} : {})};
       const extras = D.creation.derive(trial, creationContext(trial, D));
-      const added = later && {unarmoredDefense: later.unarmoredDefense, acFormulas: [...(extras.acFormulas || []), ...later.acFormulas], acBonus: (extras.acBonus || 0) + (later.defense && worn && worn !== 'none' ? 1 : 0)};
+      // The only armour bonus of creation is the Defense style of a level-1 fighter: the same style is not added again.
+      const added = later && {unarmoredDefense: later.unarmoredDefense, acFormulas: [...(extras.acFormulas || []), ...later.acFormulas], acBonus: extras.acBonus || (later.defense && worn && worn !== 'none' ? 1 : 0)};
       const stats = D.rules.derivedStats(trial, added ? {...extras, ...added} : extras);
       const free = (!worn || worn === 'none') && held !== 'yes';
       if (stats.ac === ac) hits.push({worn, held, speed: stats.speed + (free ? later?.monkSpeed || 0 : 0)});

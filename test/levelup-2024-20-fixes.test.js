@@ -124,3 +124,13 @@ test('without the mark the Unarmored Defense of a third class is counted', () =>
     assert.notEqual(reread(hero).creation_worn_armor, 'leather', `${start} / ${second} / monk`);
   }
 });
+
+test('without the mark the Defense style of level 1 counts once in the armour class', () => {
+  const scores = {strength: 13, dexterity: 14, constitution: 16, intelligence: 8, wisdom: 10, charisma: 12};
+  const hero = worn => build('fighter', ['barbarian'], {}, {creation_style: 'defense', creation_equipment: 'b', creation_worn_armor: worn, abilities: scores});
+  const studded = hero('studded-leather'), next = reread(studded);
+  // Without armour the barbarian has the same armour class: the sheet proves neither, so the player is asked.
+  assert.equal(state(studded).stats.ac, state(hero('none')).stats.ac);
+  assert.equal(next.creation_style, 'defense');
+  assert.equal(next.creation_worn_armor, undefined);
+});
