@@ -76,3 +76,14 @@ test('a hero of two classes gets no capstone of either',()=>{
  assert.ok(!feature(c,'Дикий чемпион'));assert.ok(resource(c,'rage'));
  assert.throws(()=>L.begin(c,context(c)),/20-й уровень/);
 });
+
+test('eldritch knight and arcane trickster learn a spell of any school at level 20',()=>{
+ for(const [cls,sub,schools] of [['fighter','eldritch-knight',['A','V']],['rogue','arcane-trickster',['E','I']]]){
+  const before=at(cls,sub,19),asked=groups(before,draft(before)).find(g=>g.id==='learn');
+  assert.ok(asked.options.some(o=>!schools.includes(D.spells[o.value].school)),sub);
+ }
+});
+
+test('druid: Beast Spells does not contradict Archdruid',()=>{
+ assert.match(text(pair('druid','land')[1],'Заклинания зверя'),/не нужны/);
+});

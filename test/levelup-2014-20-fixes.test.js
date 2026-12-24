@@ -70,3 +70,17 @@ test('text only: each class of two casters gets its own preparation back',()=>{
   });
  }
 });
+
+test('an older ledger of a bard who doubled a doubled skill is still read',()=>{
+ let c=at('rogue','thief',1);
+ c=enter(c,'bard');c=up(c,'bard');
+ const held=R.resolveProficiencies(c,extras(c)).expertise.filter(id=>id!=='thieves_tools').slice(0,2);
+ assert.ok(held.length,'the rogue holds a doubled skill');
+ const p=L.selectClass(c,L.begin(c,context(c)),'bard',context(c));fill(c,p,{subclass:'lore'});
+ const asked=groups(c,p).find(g=>g.id==='expertise');
+ assert.ok(!asked.options.some(o=>held.includes(o.value)),'a new choice does not offer it');
+ // What the build before level 20 wrote.
+ const old=clone(L.commit(c,p,context(c)));
+ old.advancement.entries.at(-1).choices.expertise=[held[0],asked.options[0].value];
+ clean(old);assert.equal(old.level,4);
+});

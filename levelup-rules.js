@@ -1466,7 +1466,8 @@ const RAGING_STORM={desert:'Пустыня: когда существо в ва�
    add('style_cantrip_remove','Заменить один заговор боевого стиля',[option('none','Оставить прежние'),...arr(old.choices.style_cantrips).map(id=>option(id))],1,'spells','TCE');
    if(p.choices.style_cantrip_remove&&p.choices.style_cantrip_remove!=='none')add('style_cantrip_add','Новый заговор боевого стиля',spellList(s.choices.style==='blessed-warrior'?'cleric':'druid',0,c,s,true).filter(id=>!arr(old.choices.style_cantrips).includes(id)),1,'spells','TCE');
   }
-  if(p.to===3&&c.class==='bard'){const prof=context.proficiencies||R.resolveProficiencies(c),open=uniq([...prof.skills,...arr(p.choices.subclass_skills)]).filter(id=>!arr(prof.expertise).includes(id));if(open.length)add('expertise',open.length>1?'Компетентность: два известных навыка':'Компетентность: известный навык',open,Math.min(2,open.length),'proficiencies');}
+  // Older ledgers may double a skill that is doubled already: a choice written there stays among the options.
+  if(p.to===3&&c.class==='bard'){const prof=context.proficiencies||R.resolveProficiencies(c),open=uniq([...prof.skills,...arr(p.choices.subclass_skills)]).filter(id=>!arr(prof.expertise).includes(id)||arr(p.choices.expertise).includes(id));if(open.length)add('expertise',open.length>1?'Компетентность: два известных навыка':'Компетентность: известный навык',open,Math.min(2,open.length),'proficiencies');}
   if(p.to===3&&c.class==='sorcerer')add('metamagic','Два варианта метамагии',optionList('MM',c,s),2);
   const variants={barbarian:{3:['primal-knowledge','Первобытное знание']},rogue:{3:['steady-aim','Точное прицеливание']},bard:{2:['magical-inspiration','Магическое вдохновение']},cleric:{2:['harness-divine-power','Использование божественной силы']},druid:{2:['wild-companion','Дикий спутник']},monk:{2:['dedicated-weapon','Специальное оружие'],3:['ki-fueled-attack','Атака за ци']},paladin:{3:['harness-divine-power','Использование божественной силы']},ranger:{3:['primal-awareness','Первобытная осведомлённость вместо Первозданной осведомлённости']}};
   if(variants[c.class]?.[p.to]){const [id,name]=variants[c.class][p.to];add('variant_'+id,'Вариант TCE: '+name,['no','yes'],1,'class','TCE');}
@@ -1574,7 +1575,7 @@ const RAGING_STORM={desert:'Пустыня: когда существо в ва�
     // A spell the subclass gives from now on frees its place among the known ones.
     const kept=old.known.filter(id=>!reinforcements(c,sc,p.to).includes(id)),delta=m.knownQuota-kept.length;
     // Eldritch knights and arcane tricksters learn only their two schools after level 3.
-    const learnable=m.third?allowed.filter(id=>EK_SCHOOLS[sc.id].includes(D.spells[id].school)):allowed,freed=[old.freeSpell,old.freeSpell8,old.freeSpell14].filter(Boolean),anySchool=m.third&&(p.to===8||p.to===14);
+    const learnable=m.third?allowed.filter(id=>EK_SCHOOLS[sc.id].includes(D.spells[id].school)):allowed,freed=[old.freeSpell,old.freeSpell8,old.freeSpell14,old.freeSpell20].filter(Boolean),anySchool=m.third&&[8,14,20].includes(p.to);
     const anySecrets=c.class==='bard'&&[10,14,18].includes(p.to)?Math.max(0,Math.min(2,delta)):0,secretsKey='secrets_'+p.to;
     if(anySecrets){const held=new Set([...old.cantrips,...old.known,...arr(old.choices.magical_secrets),...knownElsewhere(context),...automatic,...arr(p.choices.learn),...arr(p.choices.spell_add),...arr(p.choices.new_cantrip)]);add(secretsKey,'Тайны магии: заклинания любого класса',Object.values(D.spells).filter(x=>x.level<=m.max&&!x.restrictions&&x.classes.length&&!held.has(x.id)).map(x=>x.id),anySecrets,'spells','PHB');}
     if(delta>anySecrets)add('learn',anySchool?'Новое заклинание любой школы':'Новые известные заклинания',(anySchool?allowed:learnable).filter(id=>!old.known.includes(id)),delta-anySecrets,'spells');
@@ -1923,6 +1924,7 @@ const RAGING_STORM={desert:'Пустыня: когда существо в ва�
   if(p.choices.third_cantrips){s.cantrips=arr(p.choices.third_cantrips);s.known=arr(p.choices.third_restricted).concat(arr(p.choices.third_free));s.freeSpell=arr(p.choices.third_free)[0];}
   if(p.to===8&&THIRD_CASTERS.includes(s.subclass))s.freeSpell8=arr(p.choices.learn)[0];
   if(p.to===14&&THIRD_CASTERS.includes(s.subclass))s.freeSpell14=arr(p.choices.learn)[0];
+  if(p.to===20&&THIRD_CASTERS.includes(s.subclass))s.freeSpell20=arr(p.choices.learn)[0];
   if(p.choices.spell_remove&&p.choices.spell_remove===old.freeSpell)s.freeSpell=arr(p.choices.spell_add)[0];
   if(p.choices.spell_remove&&p.choices.spell_remove===old.freeSpell8)s.freeSpell8=arr(p.choices.spell_add)[0];
   if(p.choices.spell_remove&&p.choices.spell_remove===old.freeSpell14)s.freeSpell14=arr(p.choices.spell_add)[0];
@@ -2428,6 +2430,7 @@ const RAGING_STORM={desert:'Пустыня: когда существо в ва�
   if(c.class==='cleric')describe('Божественное вмешательство','Действием просите божество о помощи, описав нужное. С 20-го уровня вмешательство всегда успешно, бросок не нужен; его характер выбирает Мастер. После этого — снова через 7 дней.');
   if(c.class==='druid'){
    e.resources=e.resources.filter(r=>r.id!=='wild-shape');
+   describe(named('beast-spells'),'В Диком облике можно накладывать заклинания друида: выполняются вербальные и соматические компоненты. С 20-го уровня друида вербальные, соматические и не имеющие цены и не расходуемые материальные компоненты не нужны («Архидруид»).');
    reword('Дикий облик','затем вернитесь в обычный облик или потратьте ещё одно использование.','затем вернитесь в обычный облик или превратитесь снова: с 20-го уровня друида число превращений не ограничено.');
    reword('Дикий облик','вербальные и соматические компоненты выполняются, материальные — нет («Заклинания зверя»).','вербальные, соматические и не имеющие цены и не расходуемые материальные компоненты не нужны («Архидруид»).');
   }
