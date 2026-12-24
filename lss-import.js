@@ -852,12 +852,21 @@
   /* What the levels above the first took, as far as the sheet says it. Ability increases are part of the final scores, so they are
      taken off before the creation scores are solved. */
   const INCREASE_LINE = /^(Увеличение характеристик|Прибавка черты за уровень)\s*:\s*(.{1,120})/;
+  // The capstones of level 20 name what they really added (2024: Primal Champion, Body and Mind).
+  const CAPSTONE_LINE = /^(?:Дикий чемпион|Тело и разум)\s*:\s*((?:[А-Яа-яё]{4,14} \+[1-4](?:, )?){1,2}) \(не выше 25\)\./;
   function levelIncreases(lines) {
     // `asiList` and `featAbilities` keep every level that raised something; `asi` and `featAbility` are the last one.
     const out = {bonuses: {}, asi: null, featAbility: null, asiList: [], featAbilities: [], order: []};
     const seen = new Set();
     const ids = new Map(Object.entries(ABILITY_NAMES_2024).map(([id, label]) => [label, id]));
     for (const line of lines) {
+      const top = CAPSTONE_LINE.exec(line.slice(0, MAX_LINE));
+      if (top && !seen.has(line)) {
+        seen.add(line);
+        // The capstone is no choice of a level: only the scores before it matter.
+        for (const [, word, n] of top[1].matchAll(/(Сила|Ловкость|Телосложение|Мудрость) \+([1-4])/g)) out.bonuses[ids.get(word)] = (out.bonuses[ids.get(word)] || 0) + Number(n);
+        continue;
+      }
       const hit = INCREASE_LINE.exec(line.slice(0, MAX_LINE));
       // The same words twice are one line shown in two blocks; a second equal increase says that it is repeated.
       if (!hit || seen.has(line) || seen.size >= 8) continue;
@@ -1992,8 +2001,11 @@
       // Spell Mastery: our feature line names both spells; they are prepared by the feature, not among the prepared ones.
       const mastered = () => lines.find(line => line.startsWith('Мастерство заклинателя:')) || '', named = id => mastered().includes(`«${L.label(id)}»`);
       if (name.startsWith('spell_mastery_')) return [...options].filter(named);
+      // Signature Spells of level 20 likewise: the feature line names them.
+      const signed = id => (lines.find(line => line.startsWith('Фирменные заклинания:')) || '').includes(`«${L.label(id)}»`);
+      if (name === 'signature_spells') return [...options].filter(signed);
       if (name === 'prepared') {
-        const own = s => fromClass(s) && !(classLevel >= 18 && named(s.id));
+        const own = s => fromClass(s) && !(classLevel >= 18 && named(s.id)) && !(classLevel >= 20 && signed(s.id));
         const marked = lineIds(s => own(s) && s.status === 'подготовлено');
         return marked.length ? marked : lineIds(s => own(s) && s.status !== 'книга заклинаний');
       }
