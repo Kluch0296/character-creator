@@ -86,3 +86,11 @@ test('improved divine smite also marks a thrown melee weapon, but not a bow',()=
  assert.ok(sheet.attacks.filter(a=>['simple','martial'].includes(a.group)&&!(a.properties||[]).includes('ranged')).every(smite));
  assert.ok(sheet.attacks.filter(a=>(a.properties||[]).includes('ranged')).every(a=>!smite(a)));
 });
+
+test('a pact swapped at level 12 decides which pact invocations the same level offers',()=>{
+ const eleven=at('warlock','fiend',11,{3:{pact:'blade'}});
+ const offered=group(eleven,'invocation_new',{versatility:'pact',versatility_add:'talisman'}).options.map(o=>o.value);
+ assert.ok(offered.includes('bond-of-the-talisman'));assert.ok(!offered.includes('lifedrinker'));
+ const twelve=advance(eleven,'fiend',{versatility:'pact',versatility_add:'talisman',invocation_new:'bond-of-the-talisman'});
+ clean(twelve);assert.equal(L.inspect(twelve,context(twelve)).state.choices.pact,'talisman');
+});
