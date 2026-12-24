@@ -23,7 +23,7 @@ const feat=(id,extra={})=>({asi_mode:'feat',feat:id,...extra});
 const plus2=id=>({asi_mode:'plus2',asi_ability:id});
 
 test('class tables at level 8: slots, known spells, resources and dice',()=>{
- assert.equal(L.maxLevel,11);
+ assert.equal(L.maxLevel,12);
  for(const [cls,sub] of [['bard','lore'],['cleric','life'],['druid','land'],['sorcerer','draconic'],['wizard','evocation']])assert.deepEqual(extras(at(cls,sub)).spellcasting.slotTiers,{1:4,2:3,3:3,4:2},cls);
  for(const [cls,sub] of [['paladin','devotion'],['ranger','hunter'],['artificer','alchemist']])assert.deepEqual(extras(at(cls,sub)).spellcasting.slotTiers,{1:4,2:3},cls);
  for(const [cls,sub] of [['fighter','eldritch-knight'],['rogue','arcane-trickster']]){const casting=extras(at(cls,sub)).spellcasting;assert.deepEqual(casting.slotTiers,{1:4,2:2},sub);assert.equal(casting.knownCount,6,sub);}

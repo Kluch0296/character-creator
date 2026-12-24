@@ -1,4 +1,4 @@
-/* Levelling to character level 11 with multiclassing, D&D 5e 2024 (PHB 2024). Same public interface as levelup-rules.js. Pure functions.
+/* Levelling to character level 12 with multiclassing, D&D 5e 2024 (PHB 2024). Same public interface as levelup-rules.js. Pure functions.
    A state is level-1 class projections plus the effect of every ledger entry; class texts and choices come from classes-2024.js. */
 (function (root, factory) {
   const node = typeof module === 'object' && module.exports;
@@ -25,7 +25,7 @@
   const ENTRY = {barbarian: {armor: ['shield'], weapon: ['martial']}, bard: {armor: ['light']}, cleric: {armor: ['light', 'medium', 'shield']}, druid: {armor: ['light', 'shield']}, fighter: {armor: ['light', 'medium', 'shield'], weapon: ['martial']}, monk: {}, paladin: {armor: ['light', 'medium', 'shield'], weapon: ['martial']}, ranger: {armor: ['light', 'medium', 'shield'], weapon: ['martial']}, rogue: {armor: ['light'], tool: ['thieves_tools']}, sorcerer: {}, warlock: {armor: ['light']}, wizard: {}};
   const CASTER = {bard: 'full', cleric: 'full', druid: 'full', sorcerer: 'full', wizard: 'full', paladin: 'half', ranger: 'half', warlock: 'pact'};
   const THIRD = ['eldritch-knight', 'arcane-trickster'];
-  const MAX_LEVEL = 11;
+  const MAX_LEVEL = 12;
   // Every table below is indexed by class level - 1 (PACT and TIERS too) and goes up to class level 20.
   const FULL_PREPARED = [4, 5, 6, 7, 9, 10, 11, 12, 14, 15, 16, 16, 17, 17, 18, 18, 19, 20, 21, 22], HALF_PREPARED = [2, 3, 4, 5, 6, 6, 7, 7, 9, 9, 10, 10, 11, 11, 12, 12, 14, 14, 15, 15];
   const PREPARED = {bard: FULL_PREPARED, cleric: FULL_PREPARED, druid: FULL_PREPARED, wizard: [4, 5, 6, 7, 9, 10, 11, 12, 14, 15, 16, 16, 17, 18, 19, 21, 22, 23, 24, 25], sorcerer: [2, 4, 6, 7, 9, 10, 11, 12, 14, 15, 16, 16, 17, 17, 18, 18, 19, 20, 21, 22],
@@ -36,7 +36,7 @@
     half: rows('2*2 3*2 42*2 43*2 432*2 433*2 4331*2 4332*2 43331*2 43332*2'), third: [{}, {}, ...rows('2 3*3 42*3 43*3 432*3 433*3 4331*2')]};
   const PACT = Array.from({length: 20}, (_, i) => ({level: Math.min(5, Math.ceil((i + 1) / 2)), count: i >= 16 ? 4 : i >= 10 ? 3 : i ? 2 : 1}));
   // Class levels that bring an Ability Score Improvement, one more kind of weapon mastery, new invocations or a school savant spell.
-  const ASI_LEVELS = {default: [4, 8], fighter: [4, 6, 8], rogue: [4, 8, 10]}, MASTERY_LEVELS = {barbarian: [4, 10], fighter: [4, 10, 16]}, INVOCATION_GAINS = {2: 2, 5: 2, 7: 1, 9: 1, 12: 1, 15: 1, 18: 1}, SAVANT_LEVELS = [3, 5, 7, 9, 11, 13, 15, 17];
+  const ASI_LEVELS = {default: [4, 8, 12, 16], fighter: [4, 6, 8, 12, 14, 16], rogue: [4, 8, 10, 12, 16]}, MASTERY_LEVELS = {barbarian: [4, 10], fighter: [4, 10, 16]}, INVOCATION_GAINS = {2: 2, 5: 2, 7: 1, 9: 1, 12: 1, 15: 1, 18: 1}, SAVANT_LEVELS = [3, 5, 7, 9, 11, 13, 15, 17];
   const asiAt = (cls, level) => (ASI_LEVELS[cls] || ASI_LEVELS.default).includes(level);
   // A repeatable general feat may be taken again; its other feats cannot.
   const REPEATABLE_FEATS = ['elemental-adept'];
@@ -594,7 +594,7 @@
           spell: (id, info = {}) => part.extraSpells.push({id, ...info}), acFormula: (title, list, info = {}) => acFormulas.push({label: title, abilities: list, shield: info.shield !== false}),
           hp: n => { bonus.hpFlat += n; }, speed: n => { bonus.speedBonus += n; }, unarmoredSpeed: n => { bonus.unarmoredSpeedBonus += n; }, initiative: n => { bonus.initiativeBonus += n; }, darkvision: n => { bonus.darkvisionBonus += n; },
           climb: () => { bonus.climbSpeed = true; }, swim: () => { bonus.swimSpeed = true; }, saveBonus: n => { bonus.saveBonus += n; }, jack: () => { bonus.jackOfAllTrades = true; }, charismaCheck: n => { bonus.charismaCheckBonus += n; },
-          extraAttack: (at, count = 2) => { attacksPerAction = Math.max(attacksPerAction, count); feature('Дополнительная атака', `Действием «Атака» вы атакуете ${count === 3 ? 'трижды' : 'дважды'}.`, at); },
+          extraAttack: (at, count = 2) => { attacksPerAction = Math.max(attacksPerAction, count); if (count > 2) part.features = part.features.filter(f => f.name !== 'Дополнительная атака'); feature(count > 2 ? 'Две дополнительные атаки' : 'Дополнительная атака', `Действием «Атака» вы атакуете ${count === 3 ? 'трижды' : 'дважды'}.`, at); },
           save: id => saves.push(id), cantripBonus: value => cantripBonuses.push({cls, value}),
           unarmed: info => unarmed.push(info), attack: info => rows.push(info), weaponNote: (filter, text) => weaponNotes.push({filter, text}),
           // Option labels of the class's own choices are needed by k.label.
@@ -710,7 +710,8 @@
       e.attacks.push({group: 'natural', properties: [], notes: [], ...info, proficient: true, attackBonus: pb + value, damageBonus: value, damage: `${info.damage}${signed(value)}`});
     }
     if (attacksPerAction > 1) weaponNotes.push({filter: row => row.group !== 'spell', text: `Дополнительная атака: ${attacksPerAction === 3 ? 'три' : 'две'} атаки действием «Атака».`});
-    else if (invocations.includes('thirsting-blade')) weaponNotes.push({filter: row => String(row.id).startsWith('pact-'), text: 'Жаждущий клинок: две атаки этим оружием действием «Атака».'});
+    const pactAttacks = invocations.includes('devouring-blade') ? 3 : invocations.includes('thirsting-blade') ? 2 : 1;
+    if (pactAttacks > attacksPerAction) weaponNotes.push({filter: row => String(row.id).startsWith('pact-'), text: pactAttacks === 3 ? 'Пожирающий клинок: три атаки этим оружием действием «Атака».' : 'Жаждущий клинок: две атаки этим оружием действием «Атака».'});
     if (hasFeat('great-weapon-master')) weaponNotes.push({filter: row => (row.properties || []).includes('heavy'), text: `Мастер тяжёлого оружия: в действии «Атака» ещё +${pb} урона.`});
     for (const {filter, text} of weaponNotes) for (const row of e.attacks) if (filter(row)) row.notes = uniq([...(row.notes || []), text]);
     return e;
