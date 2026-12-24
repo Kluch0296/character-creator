@@ -738,7 +738,7 @@ const RAGING_STORM={desert:'Пустыня: когда существо в ва�
   function subclassAttacks(e,a,monkLevel=0){
    const has=(cls,id)=>(e.subclasses||[e.subclass]).some(s=>s?.id===id&&(s.classId||s.class)===cls);
    if(has('barbarian','beast')&&e.attacks){
-    const rage=(e.classes?.find(x=>x.id==='barbarian')?.level||e.effectiveLevel||1)>=9?3:2,bonus=mod(a.strength)+rage;
+    const rage=rageBonus(e.classes?.find(x=>x.id==='barbarian')?.level||e.effectiveLevel||1),bonus=mod(a.strength)+rage;
     for(const [id,label,die,type,note] of [
      ['bite','Укус','1d8','piercing','Один раз в свой ход при попадании, если хитов меньше половины максимума: восстановите бонус мастерства хитов.'],
      ['claws','Когти','1d6','slashing','Один раз в свой ход при атаке когтем действием Атака: ещё одна атака когтем тем же действием.'],
@@ -907,6 +907,8 @@ const RAGING_STORM={desert:'Пустыня: когда существо в ва�
  const asiAt=(cls,level)=>(ASI_LEVELS[cls]||DEFAULT_ASI).includes(level);
  // Value of the last row whose level is reached; rows are [level,value] in ascending order.
  const stepped=(rows,level)=>rows.reduce((value,[from,next])=>level>=from?next:value,0);
+ // Rage damage by barbarian level: the Rage text and the Path of the Beast rows must agree.
+ const rageBonus=level=>stepped([[1,2],[9,3],[16,4]],level);
  // Unlimited rages of level 20 are not a number: that level adds its own wording.
  const RAGE_USES=[[1,2],[3,3],[6,4],[12,5],[17,6]],CHANNEL_USES=[[1,1],[6,2],[18,3]],MONK_SPEED=[[2,10],[6,15],[10,20],[14,25],[18,30]];
  // TCE Harness Divine Power: the paladin's uses grow at its own levels, not at the cleric's channel levels.
@@ -2286,7 +2288,7 @@ const RAGING_STORM={desert:'Пустыня: когда существо в ва�
    // Replace obsolete first-level counters and future-tense hints with current values.
    e.features=e.features.filter(f=>!(f.name==='Умение 1-го уровня'&&/появ|одна ячейка|1к10 \+ 1|запас 5|Ярость: 2|Скрытая атака:/.test(f.description)));
    for(const f of D.features.filter(f=>f.class===c.class&&f.level>1&&f.level<=s.level&&(!f.subclass||f.subclass===sc?.id)&&(f.subclass||f.source!=='TCE'||c.class==='artificer')&&!(f.subclass==='hunter'&&f.level===15))) if(FEATURE_RULES[f.id]&&!e.features.some(x=>x.name===FEATURE_RULES[f.id][0]))feature(f.name,FEATURE_RULES[f.id][1],f.source,f.level);
-   if(c.class==='barbarian'){feature('Ярость','Бонусным действием в свой ход войдите в ярость максимум на 1 минуту. Только без тяжёлого доспеха: преимущество на проверки и спасброски Силы; +'+(s.level>=16?4:s.level>=9?3:2)+' к урону рукопашных атак оружием от Силы; сопротивление дробящему, колющему и рубящему урону. Пока ярость действует, нельзя накладывать заклинания или поддерживать концентрацию. Ярость заканчивается при потере сознания либо в конце вашего хода, если с конца прошлого хода вы не атаковали враждебное существо и не получали урон. Можно закончить её бонусным действием в свой ход. Применения восстанавливаются после долгого отдыха.');}
+   if(c.class==='barbarian'){feature('Ярость','Бонусным действием в свой ход войдите в ярость максимум на 1 минуту. Только без тяжёлого доспеха: преимущество на проверки и спасброски Силы; +'+rageBonus(s.level)+' к урону рукопашных атак оружием от Силы; сопротивление дробящему, колющему и рубящему урону. Пока ярость действует, нельзя накладывать заклинания или поддерживать концентрацию. Ярость заканчивается при потере сознания либо в конце вашего хода, если с конца прошлого хода вы не атаковали враждебное существо и не получали урон. Можно закончить её бонусным действием в свой ход. Применения восстанавливаются после долгого отдыха.');}
    if(c.class==='bard'){e.jackOfAllTrades=true;feature('Мастер на все руки','+'+Math.floor(pb/2)+' (половина бонуса мастерства) к проверкам характеристик без владения, в том числе инициативе без владения.');}
    if(sc?.id==='creation')resource('performance-of-creation','Представление созидания: бесплатное применение',1,'long-rest');
    if(sc?.id==='glamour')resource('enthralling-performance','Завораживающее представление',1,'short-rest');
