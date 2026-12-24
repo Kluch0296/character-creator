@@ -1263,7 +1263,7 @@ const RAGING_STORM={desert:'Пустыня: когда существо в ва�
   }
   if(c.class==='rogue'){
    const prof=context.proficiencies||R.resolveProficiencies(c,context.baseExtras||{}),held=[...arr(prof.expertise),...arr(old.choices.expertise)];
-   const open=[...prof.skills,...(prof.tools.includes('thieves_tools')?['thieves_tools']:[])].filter(id=>!held.includes(id));
+   const open=[...prof.skills,...(prof.tools.includes('thieves_tools')?['thieves_tools']:[])].filter(id=>!held.includes(id));
    if(open.length)add('expertise',open.length>1?'Компетентность: ещё два владения':'Компетентность: ещё одно владение',open,Math.min(2,open.length),'proficiencies','PHB');
   }
   if(c.class==='barbarian'&&sc?.id==='totem-warrior'){
