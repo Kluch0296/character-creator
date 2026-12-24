@@ -1547,6 +1547,7 @@ const RAGING_STORM={desert:'Пустыня: когда существо в ва�
    // Delayed casters (ranger) decide on the TCE list when their spellcasting starts.
    if(!c.creation_expanded_spells&&!magic(c,old,a)&&Object.values(D.spells).some(x=>x.optionalClasses?.includes(cls)&&x.level>0&&x.level<=m.max))add('expanded_spells','Дополнительный список заклинаний TCE (с разрешения Мастера)',['no','yes'],1,'spells','TCE',true);
    // Use the pending replacement for learning, but keep original state for its picker and replay.
+   const keepPrepared=()=>{const g=result[result.length-1],held=arr(old.prepared).filter(id=>g.options.some(o=>o.value===id)).slice(0,g.count);if(held.length)g.default=held;};
    const spellState=clone(s),divine=c.creation_origin==='divine-soul',remove=divine?p.choices.spell_remove:p.choices.bonus_remove,replace=divine?p.choices.spell_add:p.choices.bonus_add;
    if(c.class==='sorcerer'&&replace&&((['aberrant-mind','clockwork-soul'].includes(c.creation_origin)&&p.choices.bonus_remove&&p.choices.bonus_remove!=='none')||c.creation_origin==='divine-soul')){
     const original=additional(c,s,'known').find(id=>(s.bonusReplacements[id]||id)===remove);
@@ -1554,8 +1555,8 @@ const RAGING_STORM={desert:'Пустыня: когда существо в ва�
    }
    const automatic=automaticSpells(c,spellState),secrets=[...arr(s.choices.magical_secrets),...arr(s.choices.secrets_10)],allowed=spellList(cls,m.max,c,s).filter(id=>!automatic.includes(id)&&!secrets.includes(id)&&!reinforcements(c,sc,p.to).includes(id));
    if(m.third&&p.to===3){const known=new Set([...old.cantrips,...knownElsewhere(context)]);add('third_cantrips','Заговоры подкласса',spellList('wizard',0,c,s,true).filter(id=>!known.has(id)&&(sc.id!=='arcane-trickster'||id!=='mage-hand')),2,'spells');add('third_restricted','Два заклинания ограниченных школ',allowed.filter(id=>(sc.id==='eldritch-knight'?['A','V']:['E','I']).includes(D.spells[id].school)),2,'spells');add('third_free','Одно заклинание любой школы',allowed.filter(id=>!arr(p.choices.third_restricted).includes(id)),1,'spells');}
-   else if(c.class==='wizard'){const granted=bookGrants(c,s.subclass,p.to);add('book_add','Два новых заклинания в книгу',allowed.filter(id=>!old.book.includes(id)&&!granted.includes(id)),2,'spells');const book=uniq([...old.book,...granted,...arr(p.choices.book_add)]);add('prepared','Подготовка из книги',book,Math.min(book.length,m.prepareCount),'spells');}
-   else if(m.prepareCount){add('prepared','Подготовленные заклинания (бонусные отдельно)',allowed.filter(id=>!additional(c,s,'prepared').includes(id)),m.prepareCount,'spells');}
+   else if(c.class==='wizard'){const granted=bookGrants(c,s.subclass,p.to);add('book_add','Два новых заклинания в книгу',allowed.filter(id=>!old.book.includes(id)&&!granted.includes(id)),2,'spells');const book=uniq([...old.book,...granted,...arr(p.choices.book_add)]);add('prepared','Подготовка из книги',book,Math.min(book.length,m.prepareCount),'spells');keepPrepared();}
+   else if(m.prepareCount){add('prepared','Подготовленные заклинания (бонусные отдельно)',allowed.filter(id=>!additional(c,s,'prepared').includes(id)),m.prepareCount,'spells');keepPrepared();}
    else if(m.knownQuota){
     const divine=c.class==='sorcerer'&&c.creation_origin==='divine-soul';
     const bonus=divine?additional(c,old,'known').filter(id=>D.spells[id]?.level>0).map(id=>old.bonusReplacements[id]||id):[];
@@ -2163,6 +2164,8 @@ const RAGING_STORM={desert:'Пустыня: когда существо в ва�
  }
  // Level-14 numbers and texts that depend on the hero; plain texts live in FEATURE_RULES. Runs after the level-13 rewording.
  function levelFourteenFeatures(c,e,s,sc,a,{feature,resource,spell,gain,pb}){
+  // Magic Item Savant raises the attunement limit, so the older Adept no longer states its own.
+  if(c.class==='artificer')e.features=e.features.map(f=>f.name===FEATURE_RULES['magic-item-adept'][0]?{...f,description:f.description.replace('Настройка на четыре предмета одновременно; создание','Создание')}:f);
   const is=id=>sc?.id===id;
   const named=id=>FEATURE_RULES[id]?.[0]||id;
   const reword=(name,from,to)=>{e.features=e.features.map(f=>f.name===name?{...f,description:f.description.split(from).join(to)}:f);};
@@ -2343,7 +2346,6 @@ const RAGING_STORM={desert:'Пустыня: когда существо в ва�
    reword(named('aura-of-alacrity'),'начинающий ход в 5 футах','начинающий ход в 10 футах');
   }
   if(c.class==='artificer'){
-   reword(named('magic-item-adept'),'Настройка на четыре предмета одновременно; создание','Создание');
    reword(named('magic-item-savant'),'Можно настроиться на пять магических предметов; требования','Требования');
   }
   if(c.class==='fighter'){
@@ -2973,6 +2975,10 @@ const RAGING_STORM={desert:'Пустыня: когда существо в ва�
    if(part.subclass)e.subclasses.push({...part.subclass,classId:cls});
    if(part.spellcasting)e.spellcastingByClass.push({classId:cls,label:NAMES[cls],level:x.state.level,...part.spellcasting});
   }
+  // PHB multiclassing: Extra Attack of two classes does not stack. One entry stays, with the larger number of attacks; the Bladesinger's cantrip goes with it.
+  const strikes=e.features.filter(f=>f.name===FEATURE_RULES['extra-attack'][0]);
+  if(strikes.length>1){const singer=strikes.find(f=>f.description.includes('заговор')),best=strikes.find(f=>f.description.includes('три атаки'))||singer||strikes[0],text=singer&&best!==singer?best.description+' Вместо одной из атак можно сотворить заговор («Песнь клинка»).':best.description;
+   e.features=e.features.flatMap(f=>f===strikes[0]?[{...best,description:text}]:strikes.includes(f)?[]:[f]);}
   // PHB multiclassing: a second Channel Divinity adds options, not uses.
   const channel=e.resources.filter(r=>/(^|:)channel-divinity$/.test(r.id));
   if(channel.length>1){const {classId,...first}=channel[0];e.resources=e.resources.filter(r=>!channel.includes(r));e.resources.push({...first,id:'channel-divinity',max:Math.max(...channel.map(r=>r.max))});}

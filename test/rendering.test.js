@@ -728,7 +728,7 @@ test('multiclass advancement selects class, explains +7 HP and renders independe
 test('advancement confirmation preserves daily and conditional resource recovery',async()=>{
  for(const overrides of [{class:'wizard'},{class:'sorcerer',creation_origin:'wild'},{class:'sorcerer',creation_origin:'shadow'}]){
   const dom=createDOM(),context=loadScript(dom,readConfig());await flush();fillWizard(context,overrides);
-  vm.runInContext(`for(let pass=0;pass<5;pass++)for(const g of CreationOptions.getChoices(character,getCreationContext())){const chosen=[].concat(character[g.id]||[]);if(chosen.length!==g.count||chosen.some(id=>!g.options.some(o=>o.value===id)))character[g.id]=g.count===1?g.options[0].value:g.options.slice(0,g.count).map(x=>x.value);}currentPageIndex=config.pages.length;startAdvancement();const p=character.pendingAdvancement;for(let pass=0;pass<10;pass++)for(const g of LevelUpRules.getChoices(character,p,getAdvancementContext()))if(!p.choices[g.id])p.choices[g.id]=g.count===1?g.options[0].value:g.options.slice(0,g.count).map(x=>x.value);p.step=4;renderPage();resourceProbe=getCreationExtras().resources.filter(r=>r.recovery);`,context);
+  vm.runInContext(`for(let pass=0;pass<5;pass++)for(const g of CreationOptions.getChoices(character,getCreationContext())){const chosen=[].concat(character[g.id]||[]);if(chosen.length!==g.count||chosen.some(id=>!g.options.some(o=>o.value===id)))character[g.id]=g.count===1?g.options[0].value:g.options.slice(0,g.count).map(x=>x.value);}currentPageIndex=config.pages.length;startAdvancement();const p=character.pendingAdvancement;for(let pass=0;pass<10;pass++)for(const g of LevelUpRules.getChoices(character,p,getAdvancementContext())){const held=[].concat(p.choices[g.id]||[]),rest=g.options.map(x=>x.value).filter(id=>!held.includes(id));if(held.length<g.count)p.choices[g.id]=g.count===1?g.options[0].value:[...held,...rest.slice(0,g.count-held.length)];}p.step=4;renderPage();resourceProbe=getCreationExtras().resources.filter(r=>r.recovery);`,context);
   const resources=JSON.parse(vm.runInContext('JSON.stringify(resourceProbe)',context));assert.equal(resources.length,1);for(const r of resources)assert.ok(dom.root.textContent.includes(`${r.name}: ${r.max}, ${r.recovery}`));assert.equal(vm.runInContext('character.level',context),1);
  }
 });
@@ -2016,4 +2016,19 @@ test('2024 wizard: a new background clears the ability bonuses, a new species ke
   vm.runInContext('currentPageIndex = 1; renderPage()', context);
   dom.root.querySelector('[data-value="sage"]').click();
   assert.equal(vm.runInContext('character.abilityBonusPlan', context), undefined);
+});
+
+test('a prepared spell that the new subclass makes permanent leaves the prefilled list of the draft', async () => {
+  const H = require('./fixtures/characters'), dom = createDOM(), context = loadScript(dom, readConfig());
+  await flush();
+  const c = H.advance(H.create('paladin'), undefined, {prepared: ['protection-from-evil-and-good', 'bless', 'command', 'heroism']});
+  vm.runInContext(`character=${JSON.stringify(c)};currentPageIndex=config.pages.length;startAdvancement();`, context);
+  const read = code => JSON.parse(vm.runInContext(`JSON.stringify(${code})`, context));
+  assert.ok(read('character.pendingAdvancement.choices.prepared').includes('protection-from-evil-and-good'), 'the previous list is prefilled');
+  vm.runInContext(`{const p=character.pendingAdvancement;p.choices.subclass='devotion';refreshAdvancement(p,getAdvancementContext());}`, context);
+  const picked = read('character.pendingAdvancement.choices.prepared');
+  const offered = read("activeLevelUp().getChoices(character,character.pendingAdvancement,getAdvancementContext()).find(g=>g.id==='prepared').options.map(o=>o.value)");
+  assert.ok(!picked.includes('protection-from-evil-and-good'));
+  assert.deepEqual(picked.filter(id => !offered.includes(id)), []);
+  assert.ok(picked.includes('bless'), 'the rest stays');
 });

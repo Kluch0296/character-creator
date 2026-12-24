@@ -4,13 +4,15 @@ const assert=require('node:assert/strict');
 const {L,extras,stats,advance,clean,context}=require('./fixtures/level-9'),{copy}=require('./fixtures/characters');
 const elapsed=require('./fixtures/timing');
 const saved=require('./fixtures/ledger-2014-level18.json');
+// Level 19 fixed two doubled texts of old heroes: Extra Attack of two classes is one entry now.
+const once=names=>names.filter((name,i)=>name!=='Дополнительная атака'||names.indexOf(name)===i);
 
 test('level-18 ledgers read unchanged and go up to 19',()=>{
  for(const [name,{character,hp,features,spells}] of Object.entries(saved)){
   clean(character);
   const sheet=extras(character);
   assert.equal(stats(character).hp,hp,name);
-  assert.deepEqual(sheet.features.map(f=>f.name),features,name);
+  assert.deepEqual(sheet.features.map(f=>f.name),once(features),name);
   assert.deepEqual(sheet.spells.map(s=>s.id).sort(),spells,name);
   const next=advance(character,sheet.subclass?.id);clean(next);assert.equal(next.level,19,name);assert.equal(stats(next).proficiencyBonus,6,name);
  }
