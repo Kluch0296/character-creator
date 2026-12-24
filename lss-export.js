@@ -705,7 +705,10 @@
     // 2024: a row of ours the user did not touch follows the level (a new damage bonus, a swapped cantrip); an edited one is kept.
     if(is2024 && Array.isArray(pick(baseline,'rows'))) {
       const written = new Map(baseline.rows.filter(isObject).map(row => [normName(rowName(row)), row])), next = new Map(list(data.weaponsList).map(row => [normName(rowName(row)), row]));
-      const untouched = row => { const base = fromCreator(row) && written.get(normName(rowName(row))); return base && Object.entries(base).every(([key, value]) => JSON.stringify(row[key]) === JSON.stringify(value)); };
+      // Sheets written before the level-19 release lack the two pact weapon notes the baseline now has: without them the row is still ours.
+      const older = base => ({...base, notes:{value:String(base.notes?.value ?? '').replace(/(?:^|; )(?:Пьющий жизни: .*?\+ ТЕЛ\.|Мистическая кара: .*?сбить с ног\.)/g, '').replace(/^; /, '')}});
+      const same = (row, base) => Object.entries(base).every(([key, value]) => JSON.stringify(row[key]) === JSON.stringify(value));
+      const untouched = row => { const base = fromCreator(row) && written.get(normName(rowName(row))); return base && (same(row, base) || same(row, older(base))); };
       ownRows = ownRows.flatMap(row => { if(!untouched(row)) return [row]; const now = next.get(normName(rowName(row))); return now ? [{...row, ...mergeClone(now), id:row.id}] : []; });
     }
     const keptIds = new Set(ownRows.map(row => row.id)), removedTargets = [...ownById].filter(id => !keptIds.has(id)).map(id => `weapon.${id}.`);

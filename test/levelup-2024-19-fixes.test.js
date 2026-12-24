@@ -59,3 +59,20 @@ test('2024 LSS: a ranger whose Expertise sits on a bard skill is restored from t
   assert.deepEqual(held(next), held(c));
   assert.equal(next.level, c.level);
 });
+
+test('2024 merge: a pact weapon row written before its new notes still follows the level', () => {
+  let c = create({class: 'warlock', creation_invocation: 'pact-of-the-blade', abilities: {strength: 8, dexterity: 13, constitution: 14, intelligence: 12, wisdom: 10, charisma: 15}});
+  for (let level = 2; level <= 9; level++) c = levelUp(c, 'warlock', level === 3 ? {subclass: 'fiend'} : level === 9 ? {picks: {invocations: 'lifedrinker'}} : level === 4 || level === 8 ? {picks: {asi_mode: 'plus2', asi_ability: 'constitution'}} : {});
+  let up = c;
+  for (let level = 10; level <= 12; level++) up = levelUp(up, 'warlock', level === 12 ? {picks: {asi_mode: 'plus2', asi_ability: 'charisma'}} : {});
+  const page = id => config.pages.find(p => p.id === id);
+  const sheet = hero => { const {extras, stats} = state(hero); return X.buildLssExport(hero, {class: extras.classes[0].label, race: page('race').options.find(o => o.value === hero.race).label,
+    background: page('background').options.find(o => o.value === hero.background).label}, stats, {...extras, labels: R.LABELS, edition: '2024'}); };
+  const older = sheet(c), data = JSON.parse(older[0].data);
+  for (const row of data.weaponsList) row.notes.value = row.notes.value.replace(/(?:^|; )Пьющий жизни: .*?\+ ТЕЛ\./, '').replace(/^; /, '');
+  const written = [{...older[0], data: JSON.stringify(data)}];
+  const merged = JSON.parse(X.mergeLssExport(sheet(up), written, {baseline: X.creatorBaseline(sheet(c))})[0].data);
+  const rows = d => d.weaponsList.filter(row => /договора/.test(row.name.value)).map(row => [row.dmg.value, row.notes.value]);
+  assert.ok(rows(data).length);
+  assert.deepEqual(rows(merged), rows(JSON.parse(sheet(up)[0].data)));
+});
