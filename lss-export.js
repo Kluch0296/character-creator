@@ -323,10 +323,12 @@
       const feat = choices?.asi_mode === 'feat';
       const fixed = feat && edition === '2014' ? lazy('CreationOptions','./creation-options.js').FEATS[list([choices.feat].flat())[0]]?.fixed : null;
       const nominal = choices?.asi_mode === 'plus2' ? 2 : 1;
+      // An Epic Boon goes up to 30: nothing of it is cut off, and it takes no room of the increases that stop at 20.
+      const boon = feat && edition === '2024' && !!lazy('Classes2024','./classes-2024.js').OPTIONS.FEATS[list([choices.feat].flat())[0]]?.boon;
       const raised = list([fixed || choices?.[feat ? 'feat_ability' : 'asi_ability']].flat()).filter(id => ABILITY_NAMES[id]).map(id => {
         // Below 20 nothing was cut off; at 20 the increases are counted from the creation score in the order they were taken.
-        const amount = abilities[id] < 20 ? nominal : Math.min(nominal, 20 - (start ||= creationScores(character, edition))[id] - (taken[id] || 0));
-        if (amount > 0) taken[id] = (taken[id] || 0) + amount;
+        const amount = boon || abilities[id] < 20 ? nominal : Math.min(nominal, 20 - (start ||= creationScores(character, edition))[id] - (taken[id] || 0));
+        if (amount > 0 && !boon) taken[id] = (taken[id] || 0) + amount;
         return amount > 0 ? `${ABILITY_NAMES[id]} +${amount}` : null;
       }).filter(Boolean);
       if (!raised.length) return [];

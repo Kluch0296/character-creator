@@ -67,7 +67,8 @@ function advancementAbilityNote(g, p, value) {
   if (!Number.isFinite(now)) return '';
   const mode = advancementSelection(p, `${g.id.slice(0, match.index)}${match[1]}asi_mode`)[0];
   const step = match[2] === 'feat' || mode === 'plus1x2' ? 1 : mode === 'plus2' ? 2 : 0;
-  return step ? `Сейчас ${now} → станет ${Math.max(now, Math.min(20, now + step))}` : `Сейчас ${now}`;
+  // An Epic Boon raises a score up to 30: its group says so.
+  return step ? `Сейчас ${now} → станет ${Math.max(now, Math.min(g.cap || 20, now + step))}` : `Сейчас ${now}`;
 }
 
 function advancementField(container, g, p, context) {

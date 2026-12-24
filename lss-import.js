@@ -1982,6 +1982,10 @@
         return [...rows(featRows.filter(row => !later(row))), ...styleLines(g.options), ...rows(featRows.filter(later))].slice(0, 1);
       }
       if (name === 'feat_ability') { const own = abilityOf(chosenRow()) || restore.featAbilities?.[taken.filter(f => f.ability).length] || restore.featAbility; return options.has(own) ? [own] : []; }
+      if (name === 'feat_resist') {
+        const words = (detail(chosenRow(), /Сопротивление урону: ([^.]{1,60})\./g) || '').split(', ').map(normalizeLabel);
+        return g.options.filter(o => words.includes(normalizeLabel(o.label))).map(o => o.value);
+      }
       if (/^feat_(?:element|skill|expertise|mastery)$/.test(name)) {
         const line = chosenRow();
         const word = name === 'feat_element' ? detail(line, /Выбранный урон: ([а-яё]+)\./gi) : name === 'feat_mastery' ? detail(line, /Приём: ([^.]{1,60})\./g)

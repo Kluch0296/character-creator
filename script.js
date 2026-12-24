@@ -1161,7 +1161,14 @@ function findFirstInvalidPage() {
   } finally { currentPageIndex = previousIndex; }
 }
 
-function getAbilitiesValidationMessage() { return activeRules().validateAbilities(character, getCreationExtras())[0]?.message || ""; }
+// The limit of 20 belongs to creation: an Epic Boon of level 19 raises a score above it, so the levels stay out of this check.
+function getAbilitiesValidationMessage() {
+  const { advancement, pendingAdvancement, ...first } = character;
+  first.level = 1;
+  const rules = activeRules(), creation = activeCreation();
+  const extras = creation.derive(first, { abilities: rules.finalAbilities(first, creation.derive(first, { abilities: rules.finalAbilities(first) })) });
+  return rules.validateAbilities(first, extras)[0]?.message || "";
+}
 
 function getPopupValidationMessage(field) {
   const fields = (field.additionalFields || []).filter(inner => inner.required !== false);
