@@ -1,4 +1,4 @@
-// Every ordered pair of classes at total level 19: the increase follows the level of the CLASS, not of the hero. Split over files to keep each short.
+// Every ordered pair of classes up to total level 20: the increase follows the level of the CLASS, not of the hero. Split over files to keep each short.
 const test=require('node:test');
 const assert=require('node:assert/strict');
 const {L,context,advance,enter,at,draft,groups,clean,fill}=require('./level-9');
@@ -20,7 +20,9 @@ module.exports=(firsts,name)=>test('class levels decide the increase for every p
    assert.ok(asked(c,a),label+': '+a+' 16');assert.ok(asked(c,b),label+': '+b+' 4');
    const next=up(c,a);assert.equal(next.level,19,label);clean(next);
    assert.ok(next.advancement.entries.at(-1).choices.asi_mode,label);
-   assert.throws(()=>L.begin(next,context(next)),/19-й уровень/,label);
+   const last=up(next,b);assert.equal(last.level,20,label);clean(last);
+   assert.ok(last.advancement.entries.at(-1).choices.asi_mode,label+': '+b+' 4');
+   assert.throws(()=>L.begin(last,context(last)),/20-й уровень/,label);
   }
  }
 });

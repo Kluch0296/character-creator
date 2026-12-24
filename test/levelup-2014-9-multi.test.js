@@ -1,7 +1,7 @@
 // Level 9 of the 2014 edition: invocations, multiclass, journals of the earlier levels and the new limit.
 const test=require('node:test');
 const assert=require('node:assert/strict');
-const {L,context,advance,extras,stats,at,draft,groups,resources,clean,state,mixed}=require('./fixtures/level-9');
+const {L,context,advance,extras,stats,at,draft,groups,resources,clean,state,mixed,limit20}=require('./fixtures/level-9');
 
 test('the warlock takes a fifth invocation and the level-9 ones are offered and named',()=>{
  const eight=at('warlock','fiend',8,{3:{pact:'tome'}}),p=draft(eight),extra=groups(eight,p).find(g=>g.id==='invocation_new');
@@ -21,7 +21,7 @@ test('multiclass up to nine levels: bonus, combined slots and the limit',()=>{
  const pairs=[mixed('wizard','evocation',5,[['cleric','life',4]]),mixed('paladin','devotion',5,[['sorcerer','draconic',4]]),mixed('fighter','champion',5,[['rogue','thief',4]]),mixed('warlock','fiend',5,[['bard','lore',4]])];
  for(const c of pairs){
   clean(c);assert.equal(c.level,9);assert.equal(stats(c).proficiencyBonus,4);
-  const top=advance(advance(advance(advance(advance(advance(c))))));assert.equal(top.level,15);const last=advance(advance(advance(advance(top))));assert.equal(last.level,19);assert.throws(()=>L.begin(last,context(last)),/19-й уровень/);
+  const top=advance(advance(advance(advance(advance(advance(c))))));assert.equal(top.level,15);const last=advance(advance(advance(advance(top))));assert.equal(last.level,19);limit20(last);
   for(const casting of extras(c).spellcastingByClass||[])assert.equal(casting.saveDC,12+stats(c).modifiers[casting.ability],c.class);
  }
  assert.deepEqual(extras(pairs[0]).spellcasting.slotTiers,{1:4,2:3,3:3,4:3,5:1});

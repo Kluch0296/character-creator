@@ -8,7 +8,7 @@ const group=(c,id,pins)=>groups(c,draft(c,pins)).find(g=>g.id===id);
 const dice=(c,id)=>extras(c).attacks.find(a=>a.cantripId===id)?.damage;
 
 test('full casters open circle 6 and cannot choose circle 7',()=>{
- assert.equal(L.maxLevel,19);
+ assert.equal(L.maxLevel,20);
  assert.equal(Math.max(...Object.values(D.spells).map(s=>s.level)),9);
  for(const [cls,sub] of [['bard','lore'],['cleric','life'],['druid','land'],['sorcerer','draconic'],['wizard','evocation']]){
   const ten=at(cls,sub,10),id=cls==='wizard'?'book_add':cls==='bard'||cls==='sorcerer'?'learn':'prepared';

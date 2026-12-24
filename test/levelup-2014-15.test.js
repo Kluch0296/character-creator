@@ -1,7 +1,7 @@
 // Level 15 of the 2014 edition: the limit, the eighth spell circle, repeated picks, grown older features and multiclass. Old ledgers and speed are in levelup-2014-15-ledger.test.js.
 const test=require('node:test');
 const assert=require('node:assert/strict');
-const {L,D,extras,stats,at,advance,draft,groups,values,resources,feature,clean,state,context,mixed}=require('./fixtures/level-9');
+const {L,D,extras,stats,at,advance,draft,groups,values,resources,feature,clean,state,context,mixed,limit20}=require('./fixtures/level-9');
 
 const group=(c,id,pins)=>groups(c,draft(c,pins)).find(g=>g.id===id);
 const up=(c,sub,pins)=>L.commit(c,draft(c,pins),context(c));
@@ -10,13 +10,13 @@ const circle8=g=>values(g).filter(id=>D.spells[id]?.level===8);
 const CLASSES=[['barbarian','zealot'],['bard','lore'],['cleric','life'],['druid','land'],['fighter','champion'],['monk','open-hand'],['paladin','devotion'],['ranger','hunter'],['rogue','thief'],['sorcerer','draconic'],['warlock','fiend'],['wizard','evocation'],['artificer','alchemist']];
 
 test('every class reaches level 15 and the limit is 16',()=>{
- assert.equal(L.maxLevel,19);
+ assert.equal(L.maxLevel,20);
  assert.equal(Math.max(...Object.values(D.spells).map(s=>s.level)),9);
  assert.equal(Object.values(D.spells).filter(s=>s.level===8).length,24);
  for(const s of Object.values(D.spells).filter(s=>s.level===8))assert.match(L.label(s.id),/[а-яё]/i,s.id);
  for(const [cls,sub] of CLASSES){
   const c=at(cls,sub,15);clean(c);assert.equal(c.level,15,cls);assert.equal(stats(c).proficiencyBonus,5,cls);
-  const top=advance(advance(advance(advance(c,sub),sub),sub),sub);assert.throws(()=>L.begin(top,context(top)),/19-й уровень/,cls);
+  const top=advance(advance(advance(advance(c,sub),sub),sub),sub);limit20(top,cls);
  }
 });
 
@@ -141,7 +141,7 @@ test('multiclass to 15: features and circles by class level, bonus and slots by 
  assert.equal(c.level,15);assert.equal(stats(c).proficiencyBonus,5);
  assert.equal(extras(c).spellcasting.slotTiers[8],1);
  assert.ok(!extras(c).spells.some(s=>s.level>5),'class levels 10 and 5 open circle 5 at most');
- const top=advance(advance(advance(advance(c,'evocation'),'evocation'),'evocation'),'evocation');assert.throws(()=>L.begin(top,context(top)),/19-й уровень/);
+ const top=advance(advance(advance(advance(c,'evocation'),'evocation'),'evocation'),'evocation');limit20(top);
  const lock=mixed('warlock','fiend',14,[['bard','lore',1]]);clean(lock);
  assert.equal(lock.level,15);assert.equal(state(lock).choices.arcanum_8,undefined);
  assert.ok(!extras(lock).resources.some(r=>r.id.includes('arcanum-8')));

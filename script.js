@@ -1578,7 +1578,7 @@ function showResult(container) {
       const reset=createElement('button','secondary-button','Сбросить повреждённую прокачку до уровня 1');reset.type='button';reset.addEventListener('click',()=>{if(confirmProgressionResetForEdit())renderPage();});actions.appendChild(reset);
     } else if(restoring){const planned=lssRestorePlanAvailable();if(planned){const restore=createElement('button','primary-button',`Восстановить ${ledger.state.level+1}-й уровень из листа`);restore.type='button';restore.addEventListener('click',()=>restoreLssLevel(status));actions.appendChild(restore);}const advance=createElement('button',planned?'secondary-button':'primary-button',`Повысить до ${ledger.state.level+1}-го уровня`);advance.type='button';advance.addEventListener('click',startAdvancement);actions.appendChild(advance);copy.disabled=true;download.disabled=true;status.textContent=planned?`Сначала восстановите ${character.lssImport.sourceLevel}-й уровень из листа — иначе в LSS попадёт персонаж ниже исходного уровня.`:`Сначала повысьте до ${character.lssImport.sourceLevel}-го уровня — иначе в LSS попадёт персонаж ниже исходного уровня.`;}
     else if(ledger.state.level<maxLevel()){const advance=createElement('button','primary-button',`Повысить до ${ledger.state.level+1}-го уровня`);advance.type='button';advance.addEventListener('click',startAdvancement);actions.appendChild(advance);}
-    else status.textContent=`Поддерживается прокачка до ${maxLevel()}-го уровня включительно.`;
+    else status.textContent=maxLevel()>=20?`Герой достиг ${maxLevel()}-го уровня — это предел персонажа, повышать дальше некуда.`:`Поддерживается прокачка до ${maxLevel()}-го уровня включительно.`;
   }
   actions.appendChild(copy);
   actions.appendChild(download);
@@ -2111,7 +2111,7 @@ function renderLssList(card, session) {
   if (session.error) card.appendChild(lssStatus(session.error, true));
   if (!entries.some(entry => entry.support.ok)) {
     const onlyLevel = entries.every(entry => entry.support.code === 'level_unsupported');
-    card.appendChild(lssStatus(onlyLevel ? 'В файле нет персонажей 1-го или 2-го уровня — пока поддерживаются только они.' : 'Лист пока не удаётся загрузить — причина указана ниже.', false));
+    card.appendChild(lssStatus(onlyLevel ? `В файле нет персонажей 1–${maxLevel()}-го уровня, а загрузить можно только их.` : 'Лист пока не удаётся загрузить — причина указана ниже.', false));
   } else if (entries.length > 1) {
     card.appendChild(createElement('p', 'lss-import-hint', 'В файле несколько персонажей. Выберите одного.'));
   }

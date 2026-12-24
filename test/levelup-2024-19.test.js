@@ -20,13 +20,6 @@ function sound(c, where) {
 const SOLO = Object.entries(CLASSES).flatMap(([cls, x]) => Object.keys(x.subclasses).map(sub => [cls, sub, `${cls} ${sub} 15`]));
 const BOONS = Object.keys(OPTIONS.FEATS).filter(id => OPTIONS.FEATS[id].boon);
 
-test('2024 level 19 is the limit of the engine', () => {
-  assert.equal(L.maxLevel, 19);
-  const top = levelUp(at18('fighter champion 15'));
-  assert.equal(top.level, 19);
-  assert.throws(() => L.begin(top, context(top)), /19-й уровень/);
-});
-
 for (const cls of Object.keys(CLASSES)) test(`2024 ${cls}: every subclass takes the Epic Boon at level 19`, () => {
   for (const [, sub, name] of SOLO.filter(x => x[0] === cls)) {
     const before = at18(name), where = `${cls}/${sub}`, p = draft(before), found = groups(before, p);

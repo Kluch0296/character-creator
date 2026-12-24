@@ -333,7 +333,7 @@
     if (!sheet) support = {ok: false, code: 'corrupt', message: 'Данные листа повреждены: их не удалось прочитать. Скачайте лист из LSS заново.'};
     else if (level === null) support = {ok: false, code: 'level_unknown', message: 'Не удалось определить уровень персонажа. Проверьте лист в LSS и скачайте его заново.'};
     else if (allNumbered && hasInfoLevel && infoNum !== classSum) support = {ok: false, code: 'level_conflict', message: `Уровень в листе (${infoNum}) не совпадает с уровнями классов «${classText}». Исправьте лист в LSS и скачайте его заново.`};
-    else if (level > maxLevel(edition)) support = {ok: false, code: 'level_unsupported', message: `Лист ${level}-го уровня: пока поддерживаются только персонажи 1–${maxLevel(edition)}-го уровня.`};
+    else if (level > maxLevel(edition)) support = {ok: false, code: 'level_unsupported', message: `Лист ${level}-го уровня: ${maxLevel(edition) >= 20 ? 'выше 20-го уровня персонажей не бывает, ' : 'пока '}поддерживаются только персонажи 1–${maxLevel(edition)}-го уровня.`};
     else support = {ok: true, code: 'ok', message: ''};
     // Entries expose copies only: the raw parsed objects can carry own "__proto__" keys.
     const sheetCopy = sheet ? copyDeep(sheet) : null;
@@ -392,7 +392,7 @@
   const PREPARED_GROUP = /(^|:)prepared$/;
   const INVOCATION_GROUP = /(^|:)invocations$/;
   // Later picks our export names one by one on a line of their own: «<line>: <name>: <rule>; <name>: <rule>».
-  const LINE_PICKS = {secrets_14: 'Тайны магии', secrets_18: 'Тайны магии', arcane_shot_18: 'Мистические выстрелы', spell_mastery_1: 'Мастерство заклинателя', spell_mastery_2: 'Мастерство заклинателя', totem_attunement: 'Гармония тотема', enemy_14: 'Третий избранный враг', humanoids_14: 'Третий избранный враг: Два вида гуманоидов',
+  const LINE_PICKS = {signature_spells: 'Фирменное заклинание', secrets_14: 'Тайны магии', secrets_18: 'Тайны магии', arcane_shot_18: 'Мистические выстрелы', spell_mastery_1: 'Мастерство заклинателя', spell_mastery_2: 'Мастерство заклинателя', totem_attunement: 'Гармония тотема', enemy_14: 'Третий избранный враг', humanoids_14: 'Третий избранный враг: Два вида гуманоидов',
     invocation_new: 'Воззвания', maneuvers_new: 'Боевые приёмы', arcane_shot_new: 'Мистические выстрелы', rune_new: 'Руны', maneuvers_10: 'Боевые приёмы', arcane_shot_10: 'Мистические выстрелы', rune_10: 'Руны', metamagic_10: 'Метамагия', style_10: 'Дополнительный боевой стиль',
     secrets_10: 'Тайны магии', terrain_10: 'Третья избранная местность', primal_skill_10: 'Первобытное знание, 10-й уровень', discipline_new: 'Стихийная дисциплина', discipline_11: 'Стихийная дисциплина', hunter_multiattack: 'Мультиатака охотника', arcanum_6: 'Таинственный арканум (6-й круг)', arcanum_7: 'Таинственный арканум (7-й круг)', arcanum_8: 'Таинственный арканум (8-й круг)', arcanum_9: 'Таинственный арканум (9-й круг)', metamagic_17: 'Метамагия', discipline_17: 'Стихийная дисциплина', kensei_weapon_17: 'Дополнительное оружие кэнсэя', arcane_mastery_6: 'Заклинания Мастерства магии', arcane_mastery_7: 'Заклинания Мастерства магии', arcane_mastery_8: 'Заклинания Мастерства магии', arcane_mastery_9: 'Заклинания Мастерства магии', maneuvers_15: 'Боевые приёмы', arcane_shot_15: 'Мистические выстрелы', rune_15: 'Руны', superior_defense: 'Улучшенная защита охотника', infusions: 'Инфузии', infusion_new: 'Инфузии',
     totem_aspect: 'Аспект зверя', defensive_tactics: 'Оборонительная тактика', enemy_new: 'Ещё один избранный враг', terrain_new: 'Ещё одна избранная местность',
@@ -403,7 +403,7 @@
     // These lines carry every rule text of the list, so they are far longer than MAX_LINE; splitting them stays linear.
     const rest = lines.map(t => t.slice(0, 20 * MAX_LINE)).filter(t => t.startsWith(head + ': ')).map(t => t.slice(head.length + 2));
     // Spell names and creature kinds are a comma list that ends at the first full stop; other picks are separated by semicolons.
-    const listed = key.startsWith('arcane_mastery_') || key.startsWith('spell_mastery_') || key === 'secrets_18' || key === 'magical_secrets' || key === 'secrets_10' || key === 'secrets_14' || key === 'humanoids_new' || key === 'humanoids_14';
+    const listed = key === 'signature_spells' || key.startsWith('arcane_mastery_') || key.startsWith('spell_mastery_') || key === 'secrets_18' || key === 'magical_secrets' || key === 'secrets_10' || key === 'secrets_14' || key === 'humanoids_new' || key === 'humanoids_14';
     const parts = rest.flatMap(t => listed ? t.split('.')[0].split(', ') : t.split('; '));
     const place = o => { const label = o.label.toLowerCase(); return parts.findIndex(part => { const p = part.toLowerCase(); return p === label || p.startsWith(label + ':') || p.startsWith(label + '.'); }); };
     return options.map(o => ({value: o.value, at: place(o)})).filter(o => o.at >= 0).sort((a, b) => a.at - b.at).map(o => o.value);
@@ -478,6 +478,9 @@
   // Names that share no stem with the label: the wizard's War school is «Военная магия» (value war), written «Войны» in sheets.
   const SUBCLASS_ALIASES = {войны: 'war', война: 'war'};
   function matchSubclass(text, options) {
+    // A name written in full is taken as it is: «Путь дикого сердца» loses its first word to the head pattern below.
+    const exact = options.find(o => normalizeLabel(o.label) === normalizeLabel(String(text || '').trim()));
+    if (exact) return {option: exact, status: 'recognized', remainder: null};
     const core = String(text || '').trim().replace(SUBCLASS_HEAD, '').trim();
     const alias = SUBCLASS_ALIASES[normalizeLabel(core)];
     const aliased = alias ? options.find(o => o.value === alias) : null;
@@ -711,7 +714,7 @@
     const grantedCards = ours([...values(wrapper.spells?.slotless), ...values(wrapper.spells?.granted).map(g => (isObject(g) ? g.id : g))]);
     const available = ours(sheet.spellsInfo?.available?.spells);
     const index = spellIndex(D);
-    const names = [], grantedNames = [], preparedNames = [];
+    const names = [], grantedNames = [], preparedNames = [], byClass = {};
     const blocks = [...Object.keys(sheet.text || {}).filter(k => /^spells-level-\d+$/.test(k)).sort(), 'attacks'];
     for (const key of blocks) {
       for (const line of plainText(sheet.text?.[key]).split('\n')) {
@@ -721,13 +724,20 @@
         const foreign = source !== null && classLabels.length > 0 && !classLabels.includes(source);
         (GRANT_NOTE.test(line) || foreign ? grantedNames : names).push(...ids);
         // A prepared spell without an LSS card (ceremony, chromatic-orb...) is named only in its line: its status says «подготовлено».
-        if (/;\s*подготовлено/.test(line)) preparedNames.push(...ids);
+        const isPrepared = /;\s*подготовлено/.test(line);
+        if (isPrepared) preparedNames.push(...ids);
+        if (source !== null && classLabels.includes(source)) {
+          const own = byClass[source] || (byClass[source] = {prepared: []});
+          if (isPrepared) own.prepared.push(...ids);
+        }
       }
     }
     const granted = [...new Set([...grantedCards, ...grantedNames])];
     const prepared = [...new Set([...preparedCards, ...preparedNames])];
     const all = [...new Set([...book, ...prepared, ...available, ...names, ...granted])];
-    return {all, granted, book, prepared};
+    // What is granted beyond doubt: on a sheet of two classes every card sits among the granted ones, only to get past LSS's limits.
+    const grants = [...new Set([...ours(wrapper.spells?.slotless), ...grantedNames])];
+    return {all, granted, book, prepared, byClass, grants};
   }
 
   // Lines of a rich text block; empty lines dropped.
@@ -845,12 +855,21 @@
   /* What the levels above the first took, as far as the sheet says it. Ability increases are part of the final scores, so they are
      taken off before the creation scores are solved. */
   const INCREASE_LINE = /^(Увеличение характеристик|Прибавка черты за уровень)\s*:\s*(.{1,120})/;
+  // The capstones of level 20 name what they really added (2024: Primal Champion, Body and Mind).
+  const CAPSTONE_LINE = /^(?:Дикий чемпион|Тело и разум)\s*:\s*((?:[А-Яа-яё]{4,14} \+[1-4](?:, )?){1,2}) \(не выше 25\)\./;
   function levelIncreases(lines) {
     // `asiList` and `featAbilities` keep every level that raised something; `asi` and `featAbility` are the last one.
     const out = {bonuses: {}, asi: null, featAbility: null, asiList: [], featAbilities: [], order: []};
     const seen = new Set();
     const ids = new Map(Object.entries(ABILITY_NAMES_2024).map(([id, label]) => [label, id]));
     for (const line of lines) {
+      const top = CAPSTONE_LINE.exec(line.slice(0, MAX_LINE));
+      if (top && !seen.has(line)) {
+        seen.add(line);
+        // The capstone is no choice of a level: only the scores before it matter.
+        for (const [, word, n] of top[1].matchAll(/(Сила|Ловкость|Телосложение|Мудрость) \+([1-4])/g)) out.bonuses[ids.get(word)] = (out.bonuses[ids.get(word)] || 0) + Number(n);
+        continue;
+      }
       const hit = INCREASE_LINE.exec(line.slice(0, MAX_LINE));
       // The same words twice are one line shown in two blocks; a second equal increase says that it is repeated.
       if (!hit || seen.has(line) || seen.size >= 8) continue;
@@ -956,6 +975,8 @@
     if (stats) {
       const finals = {};
       for (const [code, id] of Object.entries(ABILITY_CODES)) finals[id] = num(fieldValue(stats[code]?.score ?? stats[code]));
+      // Primal Champion: a barbarian of level 20 holds +4 Strength and Constitution on top of every increase.
+      if (sourceLevel >= 20 && cls.parts.length === 1 && cls.start?.id === 'barbarian') for (const id of ['strength', 'constitution']) if (finals[id] > 4) finals[id] -= 4;
       for (const [id, n] of Object.entries(increases.bonuses)) finals[id] -= n;
       const solved = solveAbilities({race: character.race, race_sub: character.race_sub}, finals, D);
       character.abilities = solved.abilities;
@@ -1111,6 +1132,8 @@
         hpMax: finite(hpMax) ? hpMax : null,
         spellIds: spells.all,
         prepared: spells.prepared,
+        // Two classes share one pile of cards: only the line says whose a spell is, and «granted» proves nothing.
+        ...(plan.multiclass ? {byClass: spells.byClass, grants: spells.grants} : {}),
         grantedIds: spells.granted,
         skillIds: [...ev.skills],
         languageIds: [...ev.languages],
@@ -1162,9 +1185,11 @@
     let classId = restore.levels ? restore.levels[level - 1] : restore.classId;
     // The classes whose levels are still to be restored, in the order of the plan.
     const waiting = [...(restore.levels || [])];
+    let reserved = {};
     if (D.edition === '2024') {
       for (const taken of character.advancement?.entries || []) if (waiting.includes(taken.classId)) waiting.splice(waiting.indexOf(taken.classId), 1);
-      classId = waiting[0] || classId;
+      reserved = boonLevels(character, D, restore);
+      classId = beforeBoons(waiting, reserved) || classId;
     }
     if (!classId) throw new Error('В листе нет данных об этом уровне.');
     const planFor = id => {
@@ -1173,8 +1198,9 @@
     };
     let plan = planFor(classId);
     // The sheet does not keep the order of the classes. An Expertise in a skill the other class brings has to wait for that class.
-    const other = D.edition === '2024' && waiting.find(id => id !== classId);
-    if (other && (waitsForSkills(character, context, D, plan, restore) || waitsForBoon(character, D, classId, restore))) plan = planFor(other);
+    // A class whose remaining levels are all kept for a boon does not stand in.
+    const other = D.edition === '2024' && withSpareLevels(waiting.filter(id => id !== classId), reserved);
+    if (other && waitsForSkills(character, context, D, plan, restore)) plan = planFor(other);
     return restore.sourceLevel > 2 ? {...plan, ...levelHitPoints(character, context, D, plan, restore, level + 1)} : plan;
   }
   function waitsForSkills(character, context, D, plan, restore) {
@@ -1182,13 +1208,26 @@
     const later = (restore.expertiseIds || []).filter(id => !(held.expertise || []).includes(id) && !(held.skills || []).includes(id));
     return later.length > 0 && D.levelup.getChoices(character, plan, context).some(g => /expertise/.test(g.id) && !/^feat_/.test(g.id) && values(plan.choices[g.id]).length < g.count);
   }
-  /* An Epic Boon asks for character level 19, so its class level has to be restored last. The sheet does not say which class took it:
-     it is the class whose final level brings a feat (of two classes at level 19 only one can, the second class if several do). */
-  function waitsForBoon(character, D, classId, restore) {
-    if (restore.sourceLevel < 19 || !(restore.lines || []).some(line => /^Черта: Дар [^:]{1,60}:/.test(line))) return false;
-    const final = id => (restore.levels || []).filter(x => x === id).length + (id === character.class ? 1 : 0);
-    const owner = unique([character.class, ...(restore.levels || [])]).reverse().find(id => D.levelup.asiAt?.(id, final(id)));
-    return owner === classId && (character.advancement?.entries || []).filter(e => e.classId === classId).length + (classId === character.class ? 2 : 1) === final(classId);
+  /* Epic Boons ask for character level 19, and the sheet says neither which class took one nor at which of its levels. So the class
+     levels that can hold them are kept for the end: a level that brings a feat, with no more levels of its class after it than
+     the character has after level 19. Two boons need two classes that end on such a level. */
+  function boonLevels(character, D, restore) {
+    const boons = unique((restore.lines || []).map(line => /^Черта: (Дар [^:]{1,60}):/.exec(line)?.[1]).filter(Boolean)).length;
+    if (!boons || restore.sourceLevel < 19) return {};
+    const found = unique([...(restore.levels || [])].reverse().concat(character.class)).flatMap(id => {
+      const final = (restore.levels || []).filter(x => x === id).length + (id === character.class ? 1 : 0);
+      for (let after = 0; after <= (boons > 1 ? 0 : restore.sourceLevel - 19); after++) if (D.levelup.asiAt?.(id, final - after)) return [{id, after}];
+      return [];
+    });
+    return Object.fromEntries(found.sort((x, y) => x.after - y.after).slice(0, boons).map(({id, after}) => [id, after + 1]));
+  }
+  // The first class still waiting that has levels besides the ones kept for the boons.
+  function withSpareLevels(waiting, reserved) {
+    return waiting.find(id => waiting.filter(x => x === id).length > (reserved[id] || 0));
+  }
+  // The same, and once only reserved levels are left, the first of them.
+  function beforeBoons(waiting, reserved) {
+    return withSpareLevels(waiting, reserved) || waiting[0];
   }
   // The exact entry of the creator's mark, set on the foundation of the draft as it is now.
   function restoreEntry(character, context, D, saved) {
@@ -1220,12 +1259,18 @@
     if (restore.classId !== character.class) p = L.selectClass(character, p, restore.classId, context);
     const state = L.inspect(character, context).state;
     const racial = new Set(raceSpellIds(character, D));
-    const granted = new Set([...(restore.grantedIds || [])].filter(id => !racial.has(id)));
+    // Signature spells are granted cards too, yet they were learnt into the book at some level.
+    const signed = new Set(namedOnLine(restore.invocationTexts || [], LINE_PICKS.signature_spells, 'signature_spells', (restore.spellIds || []).map(id => ({value: id, label: L.label(id)}))));
+    const granted = new Set([...(restore.grantedIds || [])].filter(id => !racial.has(id) && !signed.has(id)));
     const automatic = new Set(automaticIds(character, D));
     const learnExcluded = new Set([...granted, ...automatic, ...values(state.known), ...values(state.book), ...values(state.cantrips)]);
-    const prepareExcluded = new Set([...granted, ...automatic]);
+    const prepareExcluded = new Set([...[...(restore.grants || [])].filter(id => !racial.has(id)), ...(restore.grants ? [] : granted), ...automatic]);
     const spellOrder = restore.spellIds || [];
     const preparedOrder = restore.prepared && restore.prepared.length ? restore.prepared : spellOrder;
+    // The class of this level and the other classes of the hero, as the spell lines name them.
+    const sourceOf = id => normalizeLabel(restore.labels?.[id] || ''), ownSource = sourceOf(p.classId || restore.classId);
+    const own = restore.byClass?.[ownSource];
+    const othersPrepared = new Set(Object.keys(restore.labels || {}).map(sourceOf).filter(name => name !== ownSource).flatMap(name => restore.byClass?.[name]?.prepared || []));
     const texts = (restore.invocationTexts || []).map(t => normalizeLabel(t));
     const inText = label => {
       const n = normalizeLabel(label);
@@ -1310,7 +1355,13 @@
           const excluded = prepared ? prepareExcluded : learnExcluded;
           const src = prepared ? preparedOrder : spellOrder;
           // Class candidates first; racial spells only when the class candidates cannot fill the group.
-          cands = [...src.filter(id => opts.has(id) && !excluded.has(id) && !racial.has(id)), ...src.filter(id => opts.has(id) && !excluded.has(id) && racial.has(id))];
+          const order = list => [...list.filter(id => opts.has(id) && !excluded.has(id) && !racial.has(id)), ...list.filter(id => opts.has(id) && !excluded.has(id) && racial.has(id))];
+          cands = order(src);
+          if (prepared && own?.prepared.length) {
+            // The lines of this class first; a card no other class claims (added on the site) only fills what they leave open.
+            cands = order(own.prepared);
+            if (cands.length < g.count - selected.length) cands = order([...own.prepared, ...src.filter(id => !othersPrepared.has(id))]);
+          }
         }
         cands = [...new Set(cands)].filter(id => !selected.includes(id));
         // An artificer gains one cantrip at 10 and one at 14: the text does not say which came first, and either order ends the same.
@@ -1603,9 +1654,22 @@
     return {sure: new Set(hits.map(h => JSON.stringify([h.fields, D.creation.getEquipment({...character, ...h.fields, proficiencyChoices: {...character.proficiencyChoices, ...Object.fromEntries(h.slots)}})]))).size === 1};
   }
 
+  // What later levels add to the armour class, as far as the sheet names it: the Unarmored Defense of the other classes, the formulas of
+  // the Dance and Draconic subclasses, the Defense style in armour.
+  function laterArmor(character, others, lines, defense) {
+    const has = name => lines.some(line => line.startsWith(name + ':'));
+    const acFormulas = [];
+    if (has('Ослепительные фуэте')) acFormulas.push({label: 'Защита без доспехов (танец)', abilities: ['dexterity', 'charisma'], shield: false});
+    if (has('Драконья устойчивость')) acFormulas.push({label: 'Драконья устойчивость', abilities: ['dexterity', 'charisma'], shield: true});
+    // The monk's line names the speed bonus. It tells armour from none only while nothing else on the sheet changes the speed.
+    const other = lines.some(line => /^(?:Быстрое передвижение|Аура рвения|Вездеходность|Черта: Быстрый|Черта: Дар скорости):/.test(line));
+    const monk = !other && lines.map(line => /^Движение без доспехов: Без доспеха и щита скорость увеличена на (\d{2}) /.exec(line)).find(Boolean);
+    return {unarmoredDefense: [character.class, ...others].filter(Boolean), acFormulas, defense, monkSpeed: monk ? Number(monk[1]) : 0};
+  }
+
   // Worn armour and shield are proven by the sheet's armour class when only one combination gives it. The armour class of the sheet
   // already holds the ability increases of later levels, so the level-1 trials get them too.
-  function matchArmor(character, sheet, D, increases = {}) {
+  function matchArmor(character, sheet, D, increases = {}, later = null) {
     const raised = character.abilities && Object.fromEntries(Object.entries(character.abilities).map(([id, score]) => [id, score + (increases[id] || 0)]));
     const ac = num(fieldValue(sheet.vitality?.ac));
     const groups = D.creation.getChoices(character, creationContext(character, D));
@@ -1614,8 +1678,16 @@
     const hits = [];
     for (const worn of armor ? armor.options.map(o => o.value) : [null]) for (const held of shield ? shield.options.map(o => o.value) : [null]) {
       const trial = {...character, ...(raised ? {abilities: raised} : {}), ...(worn ? {creation_worn_armor: worn} : {}), ...(held ? {creation_shield_equipped: held} : {})};
-      if (D.rules.derivedStats(trial, D.creation.derive(trial, creationContext(trial, D))).ac === ac) hits.push({worn, held});
+      const extras = D.creation.derive(trial, creationContext(trial, D));
+      // The only armour bonus of creation is the Defense style of a level-1 fighter: the same style is not added again.
+      const added = later && {unarmoredDefense: later.unarmoredDefense, acFormulas: [...(extras.acFormulas || []), ...later.acFormulas], acBonus: extras.acBonus || (later.defense && worn && worn !== 'none' ? 1 : 0)};
+      const stats = D.rules.derivedStats(trial, added ? {...extras, ...added} : extras);
+      const free = (!worn || worn === 'none') && held !== 'yes';
+      if (stats.ac === ac) hits.push({worn, held, speed: stats.speed + (free ? later?.monkSpeed || 0 : 0)});
     }
+    const speed = num(fieldValue(sheet.vitality?.speed));
+    const fast = later?.monkSpeed ? hits.filter(h => h.speed === speed) : [];
+    if (fast.length) hits.splice(0, hits.length, ...fast);
     const only = field => new Set(hits.map(h => h[field])).size === 1 ? hits[0][field] : null;
     if (armor && only('worn')) character.creation_worn_armor = only('worn');
     if (shield && only('held')) character.creation_shield_equipped = only('held');
@@ -1758,7 +1830,7 @@
       const answer = g => {
         const name = g.id.replace(/^creation_/, '');
         const sure = (ids, source = 'LSS') => { if (!ids.length) return false; const picks = ids.slice(0, g.count); set(g, picks, ids.length === g.count ? 'recognized' : 'check', source); return true; };
-        if (name === 'order') return sure(namedOptions(lines, ['Божественный орден', 'Природный орден'], g.options), 'LSS: черты');
+      if (name === 'order') return sure(namedOptions(lines, ['Божественный орден', 'Природный орден'], g.options), 'LSS: черты');
         if (name === 'style') return sure(namedOptions(lines, ['Боевой стиль'], g.options), 'LSS: черты');
         if (name === 'invocation') {
           const ids = namedOptions(lines, ['Воззвание', 'Таинственное воззвание'], g.options);
@@ -1857,9 +1929,9 @@
     const kits = character.class && character.background ? matchEquipment(character, sheet, D, ev) : null;
     if (kits) {
       prof = placeProficiencies(character, ev, D);
-      // A level-2 armour class may include a second class's formula or the Defense style: then it proves nothing about level 1.
+      // A later armour class may include a second class's formula, a subclass formula or the Defense style: the trials add them.
       const defense = !(character.class === 'fighter' && !multiclass) && namedOptions(lines, ['Боевой стиль'], [{value: 'defense', label: C.STYLES.defense[0]}]).length > 0;
-      if (sourceLevel === 1 || (!defense && !['barbarian', 'monk'].includes(cls.second?.id))) matchArmor(character, sheet, D, increases.bonuses);
+      matchArmor(character, sheet, D, increases.bonuses, sourceLevel > 1 ? laterArmor(character, cls.parts.filter(p => p.id && p !== cls.start).map(p => p.id), lines, defense) : null);
       for (const g of choicesNow()) {
         const selected = values(character[g.id]);
         if (g.section === 'equipment' && selected.length) notes.set(g.id, {label: g.label, status: kits.sure || !/instrument/.test(g.id) ? 'recognized' : 'check', source: 'LSS: снаряжение', value: selected.map(id => g.options.find(o => o.value === id)?.label || id).join(', ')});
@@ -1971,8 +2043,11 @@
       // Spell Mastery: our feature line names both spells; they are prepared by the feature, not among the prepared ones.
       const mastered = () => lines.find(line => line.startsWith('Мастерство заклинателя:')) || '', named = id => mastered().includes(`«${L.label(id)}»`);
       if (name.startsWith('spell_mastery_')) return [...options].filter(named);
+      // Signature Spells of level 20 likewise: the feature line names them.
+      const signed = id => (lines.find(line => line.startsWith('Фирменные заклинания:')) || '').includes(`«${L.label(id)}»`);
+      if (name === 'signature_spells') return [...options].filter(signed);
       if (name === 'prepared') {
-        const own = s => fromClass(s) && !(classLevel >= 18 && named(s.id));
+        const own = s => fromClass(s) && !(classLevel >= 18 && named(s.id)) && !(classLevel >= 20 && signed(s.id));
         const marked = lineIds(s => own(s) && s.status === 'подготовлено');
         return marked.length ? marked : lineIds(s => own(s) && s.status !== 'книга заклинаний');
       }
@@ -2028,6 +2103,9 @@
       // The Champion's second style: the style lines no other source of the hero holds.
       if (name === 'extra_style') return namedOptions(lines, ['Боевой стиль'], g.options).slice(0, g.count);
       if (name === 'style') return namedOptions(lines, ['Боевой стиль'], g.options);
+      // The Land druid's terrain and the Fey Wanderer's gift stand on their feature lines.
+      if (name === 'land') { const line = lines.find(l => l.startsWith('Заклинания круга земли:')) || ''; return g.options.filter(o => line.includes(`Местность: ${o.label.toLowerCase()};`)).map(o => o.value); }
+      if (name === 'fey_gift') return namedOptions(lines, ['Благословение фей'], g.options);
       if (name === 'order') return namedOptions(lines, ['Божественный орден', 'Природный орден'], g.options);
       if (name === 'pact_weapon') return restore.pactWeapons || [];
       if (name === 'weapon_mastery') return masteryNames(lines, g.options);

@@ -179,8 +179,8 @@ test('2024 multiclass reset, frozen inputs and nothing past the limit', () => {
   assert.deepEqual(clone(L.reset(three)), {...clone(one), level: 1});
   let top = levelUp(levelUp(levelUp(levelUp(levelUp(levelUp(three, 'wizard'), 'cleric'), 'wizard'), 'cleric'), 'wizard'), 'cleric');
   assert.equal(top.level, 9);
-  assert.equal((top = levelUp(levelUp(levelUp(levelUp(levelUp(levelUp(levelUp(levelUp(levelUp(top, 'wizard'), 'cleric'), 'wizard'), 'cleric'), 'wizard'), 'cleric'), 'wizard'), 'cleric'), 'wizard')).level, L.maxLevel - 1);
-  assert.equal((top = levelUp(top, 'cleric')).level, L.maxLevel);
+  assert.equal((top = levelUp(levelUp(levelUp(levelUp(levelUp(levelUp(levelUp(levelUp(levelUp(top, 'wizard'), 'cleric'), 'wizard'), 'cleric'), 'wizard'), 'cleric'), 'wizard'), 'cleric'), 'wizard')).level, L.maxLevel - 2);
+  assert.equal((top = levelUp(levelUp(top, 'cleric'), 'wizard')).level, L.maxLevel);
   assert.throws(() => L.begin(top, context(top)));
   assert.equal(two.advancement.entries.length, 1);
 });
