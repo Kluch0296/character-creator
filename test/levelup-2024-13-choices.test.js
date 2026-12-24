@@ -132,7 +132,6 @@ test('2024 level 13: multiclass slots and bonus follow the character level, circ
   assert.equal(s.stats.proficiencyBonus, 5);
   assert.deepEqual(clone(s.extras.spellcasting.slotTiers), T);
   assert.ok(s.extras.spells.every(x => x.level <= 4));
-  assert.throws(() => L.begin(mixed, context(mixed)));
   const lock = build(path('fighter', 1, 'warlock', 12), {subs: {warlock: 'fiend'}});
   sound(lock, 'fighter 1 / warlock 12');
   assert.equal(state(lock).stats.proficiencyBonus, 5);
