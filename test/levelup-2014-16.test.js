@@ -9,13 +9,13 @@ const text=(c,name)=>feature(c,name).description;
 const CLASSES=[['barbarian','zealot'],['bard','lore'],['cleric','life'],['druid','land'],['fighter','champion'],['monk','open-hand'],['paladin','devotion'],['ranger','hunter'],['rogue','thief'],['sorcerer','draconic'],['warlock','fiend'],['wizard','evocation'],['artificer','alchemist']];
 
 test('every class reaches level 16 with an increase and the limit is 16',()=>{
- assert.equal(L.maxLevel,18);
+ assert.equal(L.maxLevel,19);
  assert.equal(Math.max(...Object.values(D.spells).map(s=>s.level)),9);
  for(const [cls,sub] of CLASSES){
   const c=at(cls,sub,16);clean(c);assert.equal(c.level,16,cls);assert.equal(stats(c).proficiencyBonus,5,cls);
   assert.ok(c.advancement.entries.at(-1).choices.asi_mode,cls+': ability score improvement');
   assert.ok(!extras(c).spells.some(s=>s.level>8),cls);
-  const top=advance(advance(c,sub),sub);assert.throws(()=>L.begin(top,context(top)),/18-й уровень/,cls);
+  const top=advance(advance(advance(c,sub),sub),sub);assert.throws(()=>L.begin(top,context(top)),/19-й уровень/,cls);
  }
 });
 
@@ -126,7 +126,7 @@ test('multiclass to 16: features by class level, bonus and slots by the total',(
  const full=mixed('wizard','evocation',12,[['cleric','life',4]]);clean(full);
  assert.equal(stats(full).proficiencyBonus,5);assert.equal(extras(full).spellcasting.slotTiers[8],1);
  assert.ok(!extras(full).spells.some(s=>s.level>6),'class level 12 opens circle 6 at most');
- const top=advance(advance(full,'evocation'),'evocation');assert.throws(()=>L.begin(top,context(top)),/18-й уровень/);
+ const top=advance(advance(advance(full,'evocation'),'evocation'),'evocation');assert.throws(()=>L.begin(top,context(top)),/19-й уровень/);
  const paladin=mixed('paladin','devotion',15,[['rogue','thief',1]]);clean(paladin);
  assert.equal(resources(paladin)['lay-on-hands'],75);
 });
