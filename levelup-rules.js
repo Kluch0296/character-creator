@@ -971,7 +971,7 @@ const RAGING_STORM={desert:'Пустыня: когда существо в ва�
   return result;
  }
  // Total character level limit. Class levels share it, so any multiclass up to this sum is supported.
- const MAX_LEVEL=19;
+ const MAX_LEVEL=20;
  // Progression tables by CLASS level. Later levels extend the rows instead of adding conditions.
  const DEFAULT_ASI=[4,8,12,16,19],ASI_LEVELS={fighter:[4,6,8,12,14,16,19],rogue:[4,8,10,12,16,19]};
  const asiAt=(cls,level)=>(ASI_LEVELS[cls]||DEFAULT_ASI).includes(level);
@@ -1021,13 +1021,16 @@ const RAGING_STORM={desert:'Пустыня: когда существо в ва�
  function recordBonuses(record){
   if(record.mode==='plus2')return arr(record.abilities).map(id=>[id,2]);
   if(record.mode==='plus1x2')return arr(record.abilities).map(id=>[id,1]);
+  if(record.mode==='primal')return [['strength',4],['constitution',4]];
   const id=featAbilityOf(optionsAPI().FEATS[record.feat],record.ability);return id?[[id,1]]:[];
  }
- // Adds the improvements on top of base.abilityBonuses; a score never goes above 20.
+ // Primal Champion is not an improvement the player takes: the barbarian of 20 gets it, and it alone reaches 24.
+ const primalRecords=(cls,level)=>cls==='barbarian'&&level===20?[{cls,mode:'primal'}]:[];
+ // Adds the improvements on top of base.abilityBonuses; a score never goes above 20 (24 by Primal Champion).
  function addBonuses(c,base,records){
   const bonuses={...(base.abilityBonuses||{})};
   for(const record of records)for(const [id,n] of recordBonuses(record)){
-   const now=R.finalAbilities(c,{...base,abilityBonuses:bonuses})[id],add=Math.max(0,Math.min(n,20-now));
+   const now=R.finalAbilities(c,{...base,abilityBonuses:bonuses})[id],add=Math.max(0,Math.min(n,(record.mode==='primal'?24:20)-now));
    if(add)bonuses[id]=(bonuses[id]||0)+add;
   }
   return bonuses;
@@ -1410,6 +1413,12 @@ const RAGING_STORM={desert:'Пустыня: когда существо в ва�
    for(const circle of MASTERY_SPELL_CIRCLES){const list=book.filter(id=>D.spells[id]?.level===circle);if(list.length)add(spellMasteryId(circle),'Мастерство заклинателя: заклинание '+circle+'-го круга из книги',list,1,'spells','PHB');}
   }
  }
+ // Picks that level 20 brings. Ids are saved in journals: never rename them.
+ function levelTwentyGroups(c,p,old,s,add){
+  if(p.to!==20||c.class!=='wizard')return;
+  const book=uniq([...old.book,...bookGrants(c,s.subclass,p.to),...arr(p.choices.book_add)]),list=book.filter(id=>D.spells[id]?.level===3);
+  if(list.length)add(SIGNATURE_PICK,'Фирменные заклинания: 3-го круга из книги',list,Math.min(2,list.length),'spells','PHB');
+ }
  // TCE Rune Carver lets a rune knight swap one rune at every fighter level. The levels that also teach a rune ask for it
  // in their own groups; the others were not asked before level 16 of the engine, so no answer there means «keep».
  const RUNE_LEARN_LEVELS=[7,10,15],optionalRuneSwap=(id,to)=>id==='rune_remove'&&!RUNE_LEARN_LEVELS.includes(to);
@@ -1539,6 +1548,7 @@ const RAGING_STORM={desert:'Пустыня: когда существо в ва�
   levelFifteenGroups(c,p,context,old,s,sc,add);
   levelSeventeenGroups(c,p,context,old,s,sc,add);
   levelEighteenGroups(c,p,context,old,s,sc,add);
+  levelTwentyGroups(c,p,old,s,add);
   runeSwapGroups(c,p,old,s,sc,add,result);
   if(c.class==='cleric'&&p.to===8)add('variant_blessed-strikes','Вариант TCE: Благословенные удары (вместо Божественного удара или Мощного колдовства)',['no','yes'],1,'class','TCE');
   // Combat-time forms (wild shape, starry form, cannon, armor, drake essence) remain mutable.
@@ -1556,7 +1566,7 @@ const RAGING_STORM={desert:'Пустыня: когда существо в ва�
    }
    const automatic=automaticSpells(c,spellState),secrets=[...arr(s.choices.magical_secrets),...arr(s.choices.secrets_10)],allowed=spellList(cls,m.max,c,s).filter(id=>!automatic.includes(id)&&!secrets.includes(id)&&!reinforcements(c,sc,p.to).includes(id));
    if(m.third&&p.to===3){const known=new Set([...old.cantrips,...knownElsewhere(context)]);add('third_cantrips','Заговоры подкласса',spellList('wizard',0,c,s,true).filter(id=>!known.has(id)&&(sc.id!=='arcane-trickster'||id!=='mage-hand')),2,'spells');add('third_restricted','Два заклинания ограниченных школ',allowed.filter(id=>(sc.id==='eldritch-knight'?['A','V']:['E','I']).includes(D.spells[id].school)),2,'spells');add('third_free','Одно заклинание любой школы',allowed.filter(id=>!arr(p.choices.third_restricted).includes(id)),1,'spells');}
-   else if(c.class==='wizard'){const granted=bookGrants(c,s.subclass,p.to);add('book_add','Два новых заклинания в книгу',allowed.filter(id=>!old.book.includes(id)&&!granted.includes(id)),2,'spells');const book=uniq([...old.book,...granted,...arr(p.choices.book_add)]);add('prepared','Подготовка из книги',book,Math.min(book.length,m.prepareCount),'spells');keepPrepared();}
+   else if(c.class==='wizard'){const granted=bookGrants(c,s.subclass,p.to);add('book_add','Два новых заклинания в книгу',allowed.filter(id=>!old.book.includes(id)&&!granted.includes(id)),2,'spells');const book=uniq([...old.book,...granted,...arr(p.choices.book_add)]);const open=book.filter(id=>!arr(p.choices[SIGNATURE_PICK]).includes(id));add('prepared','Подготовка из книги',open,Math.min(open.length,m.prepareCount),'spells');keepPrepared();}
    else if(m.prepareCount){add('prepared','Подготовленные заклинания (бонусные отдельно)',allowed.filter(id=>!additional(c,s,'prepared').includes(id)),m.prepareCount,'spells');keepPrepared();}
    else if(m.knownQuota){
     const divine=c.class==='sorcerer'&&c.creation_origin==='divine-soul';
@@ -1807,7 +1817,7 @@ const RAGING_STORM={desert:'Пустыня: когда существо в ва�
  // Friendly name of an answer key such as `rogue:entry_skill` for warnings.
  const GROUP_NAMES={'proficiency:':'Выбор владения',entry_skill:'Дополнительный навык',entry_instrument:'Музыкальный инструмент',entry_expertise:'Компетентность',campaign_permission:'Согласование источника с Мастером',
   // Groups that older versions asked (dragon_proficiency, phantom_proficiency) or that carry no catalogue label of their own.
-  style_cantrips:'Заговоры боевого стиля',style_cantrip_add:'Новый заговор боевого стиля',dragon_proficiency:'Драконье владение',phantom_proficiency:'Владение фантома'};
+  style_cantrips:'Заговоры боевого стиля',style_cantrip_add:'Новый заговор боевого стиля',dragon_proficiency:'Драконье владение',phantom_proficiency:'Владение фантома',signature_spells:'Фирменные заклинания'};
  function keyLabel(key){const m=/^([a-z]+):(.+)$/.exec(key),cls=m&&Object.hasOwn(NAMES,m[1])?m[1]:null,rest=cls?m[2]:key;return (cls?NAMES[cls]+': ':'')+(rest.startsWith('proficiency:')?GROUP_NAMES['proficiency:']:rest.startsWith(SHORTFALL)?'Подготовленные заклинания':GROUP_NAMES[rest]||label(rest));}
  // Context of the group being validated: the hero (c), the state the group is evaluated against (s), the casting rule of the level (m),
  // spells and proficiencies the hero already has. Everything is computed on demand, so the strict path pays nothing.
@@ -1918,6 +1928,7 @@ const RAGING_STORM={desert:'Пустыня: когда существо в ва�
   if(p.choices.spell_remove&&p.choices.spell_remove===old.freeSpell14)s.freeSpell14=arr(p.choices.spell_add)[0];
   if(p.choices.new_cantrip)s.cantrips=uniq([...s.cantrips,...arr(p.choices.new_cantrip)]);
   if(asiAt(c.class,p.to)&&p.choices.asi_mode)s.advances=[...arr(old.advances),advanceRecord(c,p)];
+  if(primalRecords(c.class,p.to).length)s.advances=[...arr(old.advances),...primalRecords(c.class,p.to)];
   applyVersatility(c,p,old,s);
   if(p.choices.invocations)s.invocations=arr(p.choices.invocations);
   if(p.choices.invocation_remove&&p.choices.invocation_remove!=='none')s.invocations=swapEntry(old.invocations,p.choices.invocation_remove,p.choices.invocation_add);
@@ -2379,6 +2390,63 @@ const RAGING_STORM={desert:'Пустыня: когда существо в ва�
    }
   }
  }
+ // Level 20: the capstones of the classes and of the paladin oaths. Numbers that follow the hero are added in levelTwentyFeatures.
+ Object.assign(FEATURE_RULES,{
+  'primal-champion':['Дикий чемпион','Сила и Телосложение увеличиваются на 4; максимум этих характеристик становится 24.'],
+  'superior-inspiration':['Превосходное вдохновение','Если при броске инициативы у вас не осталось применений Бардовского вдохновения, вы получаете одно.'],
+  'archdruid':['Архидруид','Диким обликом можно пользоваться без ограничения числа раз. Накладывая заклинания друида, в обычном облике и в облике зверя игнорируйте вербальные и соматические компоненты, а также материальные, у которых нет цены и которые не расходуются.'],
+  'perfect-self':['Совершенство','Если при броске инициативы у вас не осталось ци, вы получаете 4 ци.'],
+  'foe-slayer':['Убийца врагов','Один раз в каждый свой ход добавьте модификатор Мудрости к броску атаки или урона по одному из избранных врагов; можно решить после броска, но до применения его эффектов.'],
+  'stroke-of-luck':['Удача','Промахнувшись по цели в пределах досягаемости, можно превратить промах в попадание; провалив проверку характеристики, можно считать, что на к20 выпало 20. Одно применение за короткий или долгий отдых.'],
+  'sorcerous-restoration':['Чародейское восстановление','Окончив короткий отдых, восстановите 4 потраченные единицы чародейства.'],
+  'eldritch-master':['Таинственный мастер','За 1 минуту мольбы покровителю восстановите все потраченные ячейки «Магии договора». Одно применение за долгий отдых.'],
+  'soul-of-artifice':['Душа изобретения','+1 ко всем спасброскам за каждый настроенный магический предмет (до шести). Если хиты падают до 0, но вы не убиты, реакцией прекратите одну свою инфузию и останьтесь с 1 хитом. Бонус зависит от предметов и в числа спасбросков листа не входит.'],
+  'holy-nimbus':['Святой нимб','Действие: на 1 минуту излучайте яркий свет в радиусе 30 футов и тусклый ещё на 30 футов. Враг, начинающий ход в ярком свете, получает 10 урона излучением; у вас преимущество на спасброски от заклинаний исчадий и нежити. Одно применение за долгий отдых.'],
+  'elder-champion':['Древний чемпион','Действие: на 1 минуту преобразитесь. В начале каждого своего хода восстанавливаете 10 хитов; заклинания паладина со временем накладывания «1 действие» можно накладывать бонусным действием; враги в 10 футах совершают с помехой спасброски против ваших заклинаний паладина и Божественного канала. Одно применение за долгий отдых.'],
+  'avenging-angel':['Мстящий ангел','Действие: на 1 час получите скорость полёта 60 футов и ауру угрозы радиусом 30 футов. Враг, впервые в бою вошедший в ауру или начавший в ней ход, совершает спасбросок Мудрости или боится вас 1 минуту (до получения урона); атаки по испуганному совершаются с преимуществом. Одно применение за долгий отдых.'],
+  'dread-lord':['Жуткий лорд','Действие: на 1 минуту окружите себя аурой мрака радиусом 30 футов, яркий свет в ней становится тусклым. Испуганный вами враг, начинающий ход в ауре, получает 4к10 урона психической энергией; по вам и выбранным вами существам в тени зрячие атакуют с помехой. Бонусным действием тени совершают рукопашную атаку заклинанием по существу в ауре: 3к10 некротического урона плюс модификатор Харизмы. Одно применение за долгий отдых.'],
+  'exalted-champion':['Возвышенный чемпион','Действие: на 1 час получите сопротивление дробящему, колющему и рубящему урону от немагического оружия; союзники в 30 футах совершают спасброски от смерти с преимуществом; вы и они — спасброски Мудрости с преимуществом. Заканчивается при недееспособности или смерти. Одно применение за долгий отдых.'],
+  'living-legend':['Живая легенда','Бонусное действие: на 1 минуту проверки Харизмы с преимуществом; один раз в каждый свой ход промах атакой оружием можно превратить в попадание; провалив спасбросок, реакцией перебросьте его. Одно применение за долгий отдых, повторно — потратив ячейку 5-го круга.'],
+  'mortal-bulwark':['Оплот смертных','Бонусное действие: на 1 минуту получите истинное зрение на 120 футов и преимущество на атаки по аберрациям, небожителям, элементалям, феям и исчадиям. Попав и нанеся урон, можете заставить цель совершить спасбросок Харизмы или изгнать её на родной план (успех даёт иммунитет на 24 часа). Одно применение за долгий отдых, повторно — потратив ячейку 5-го круга.'],
+  'invincible-conqueror':['Непобедимый покоритель','Действие: на 1 минуту получите сопротивление всему урону, одну дополнительную атаку в действии Атака и критические попадания рукопашными атаками на 19 и 20. Одно применение за долгий отдых.'],
+  'emissary-of-redemption':['Эмиссар искупления','У вас сопротивление всему урону от других существ, а попавший по вам атакой получает урон излучением, равный половине полученного вами. Против существа, которое вы атаковали, задели вредящим заклинанием или ранили, оба свойства не действуют до конца долгого отдыха.'],
+ });
+ // Signature Spells: two circle-3 spells of the book, chosen once.
+ const SIGNATURE_PICK='signature_spells',signatureSpells=s=>arr(s.choices?.[SIGNATURE_PICK]);
+ // Level-20 numbers and texts that depend on the hero. Runs after the level-18 rewording.
+ function levelTwentyFeatures(c,e,s,sc,a,{feature,resource,pb}){
+  const is=id=>sc?.id===id;
+  const named=id=>FEATURE_RULES[id]?.[0]||id;
+  const describe=(name,text)=>{e.features=e.features.map(f=>f.name===name?{...f,description:text}:f);};
+  const reword=(name,from,to)=>{e.features=e.features.map(f=>f.name===name?{...f,description:f.description.split(from).join(to)}:f);};
+  if(c.class==='barbarian'){
+   // Unlimited rages are not a number: the counter goes, the text says it.
+   e.resources=e.resources.filter(r=>r.id!=='rage');
+   reword('Ярость','Применения восстанавливаются после долгого отдыха.','С 20-го уровня варвара число применений не ограничено.');
+   if(is('storm-herald')){reword('Аура бури','по 5 урона огнём','по 6 урона огнём');reword('Аура бури','получает 5 временных хитов','получает 6 временных хитов');reword('Аура бури','получает 3к6 урона молнией','получает 4к6 урона молнией');}
+  }
+  if(c.class==='cleric')describe('Божественное вмешательство','Действием просите божество о помощи, описав нужное. С 20-го уровня вмешательство всегда успешно, бросок не нужен; его характер выбирает Мастер. После этого — снова через 7 дней.');
+  if(c.class==='druid'){
+   e.resources=e.resources.filter(r=>r.id!=='wild-shape');
+   reword('Дикий облик','затем вернитесь в обычный облик или потратьте ещё одно использование.','затем вернитесь в обычный облик или превратитесь снова: с 20-го уровня друида число превращений не ограничено.');
+   reword('Дикий облик','вербальные и соматические компоненты выполняются, материальные — нет («Заклинания зверя»).','вербальные, соматические и не имеющие цены и не расходуемые материальные компоненты не нужны («Архидруид»).');
+  }
+  if(c.class==='fighter')reword(named('extra-attack'),'три атаки','четыре атаки');
+  if(c.class==='warlock')resource('eldritch-master',named('eldritch-master'),1);
+  if(c.class==='rogue')resource('stroke-of-luck',named('stroke-of-luck'),1,'short-rest');
+  if(c.class==='paladin')for(const id of ['holy-nimbus','elder-champion','avenging-angel','dread-lord','exalted-champion','living-legend','mortal-bulwark','invincible-conqueror'])if(e.features.some(f=>f.name===named(id)))resource(id,named(id),1);
+  if(c.class==='ranger')reword(named('foe-slayer'),'добавьте модификатор Мудрости','добавьте модификатор Мудрости ('+signed(mod(a.wisdom))+')');
+  if(c.class==='wizard'){
+   const picks=signatureSpells(s);
+   if(picks.length){
+    feature('Фирменное заклинание',picks.map(label).join(', ')+'. Всегда подготовлены и не входят в число подготовленных. Каждое можно наложить на 3-м круге без траты ячейки один раз за короткий или долгий отдых; на более высоком круге — ячейкой.','PHB',20);
+    for(const id of picks)resource('signature-spell-'+id,'Фирменное заклинание: '+label(id),1,'short-rest');
+    const usage='Фирменное заклинание: раз за отдых на 3-м круге не тратит ячейку';
+    e.spells=e.spells.map(x=>picks.includes(x.id)&&(x.status==='prepared'||x.status==='spellbook')&&x.source===NAMES.wizard?{...x,status:'prepared',limitExempt:true,usage}:x);
+    if(e.spellcasting){e.spellcasting.prepared=uniq([...e.spellcasting.prepared,...picks]);e.spellcasting.alwaysPrepared=uniq([...e.spellcasting.alwaysPrepared,...picks]);}
+   }
+  }
+ }
  // Level-8 cleric strikes: the domain fixes the damage type; TCE Blessed Strikes replaces either domain feature.
  const DIVINE_STRIKES={death:'некротического урона',life:'урона излучением',nature:'урона холодом, огнём или электричеством (на выбор при попадании)',tempest:'урона звуком',trickery:'урона ядом',war:'урона того же вида, что у оружия',order:'психического урона',twilight:'урона излучением',forge:'урона огнём'};
  const POTENT_DOMAINS=['knowledge','light','arcana','grave','peace'];
@@ -2718,6 +2786,7 @@ const RAGING_STORM={desert:'Пустыня: когда существо в ва�
   if(!onlyCreation&&s.level>=15)levelFifteenFeatures(c,e,s,sc,a,{feature,resource,spell,gain,pb});
   if(!onlyCreation&&s.level>=17)levelSeventeenFeatures(c,e,s,sc,a,{feature,resource,pb});
   if(!onlyCreation&&s.level>=18)levelEighteenFeatures(c,e,s,sc,a,{feature,resource,spell,pb});
+  if(!onlyCreation&&s.level>=20)levelTwentyFeatures(c,e,s,sc,a,{feature,resource,pb});
   // The shared text names one use; a cleric has two from level 6 and three from level 18.
   if(!onlyCreation&&c.class==='cleric'&&s.level>=6)e.features=e.features.map(f=>f.name===FEATURE_RULES['channel-divinity'][0]?{...f,description:f.description.replace('Одно применение между',(s.level>=18?'Три':'Два')+' применения между')}:f);
   if(c.class==='sorcerer'&&s.level>=5)e.features=e.features.map(f=>f.name==='Гибкое колдовство'?{...f,description:f.description.replace('2-й — 3 единицы','2-й — 3, 3-й — 5'+(s.level>=7?', 4-й — 6':'')+(s.level>=9?', 5-й — 7':'')+' единиц')}:f);
@@ -2932,7 +3001,7 @@ const RAGING_STORM={desert:'Пустыня: когда существо в ва�
  // `retroactive`: extra hit points that this level's Constitution increase or Tough adds to the earlier levels.
  function hpGain(c,p,context={}){
   const cls=p.classId||c.class,base=hpBaseExtras(c,context),s=inspect(c,context).state,q=s.classStates[cls]?.character||entryCharacter(c,p),raw=Number(p.hp?.value||0);
-  const classLevel=(s.classStates[cls]?.state.level||0)+1,held=heroAdvances(s),pending=asiAt(cls,classLevel)&&p.choices?.asi_mode?[advanceRecord({class:cls},p)]:[];
+  const classLevel=(s.classStates[cls]?.state.level||0)+1,held=heroAdvances(s),pending=[...(asiAt(cls,classLevel)&&p.choices?.asi_mode?[advanceRecord({class:cls},p)]:[]),...primalRecords(cls,classLevel)];
   const values=records=>{const bonuses=addBonuses(c,base,records);return {con:mod(R.finalAbilities(c,{...base,abilityBonuses:bonuses}).constitution),shared:R.subraceHpBonus(c)+hpBonusModel(c,base).shared+records.filter(x=>x.mode==='feat'&&x.feat==='tough').length*2};};
   const before=values(held),after=values([...held,...pending]),bonus=after.shared+entryHpBonus(cls,q);
   const sum=v=>s.entries.reduce((n,entry)=>{const id=entry.classId||c.class;return n+R.levelHp(entry.hp.value,v.con,v.shared+entryHpBonus(id,s.classStates[id].character));},R.levelHp(R.CLASSES[c.class].hitDie,v.con,v.shared+entryHpBonus(c.class,c)));

@@ -3622,6 +3622,15 @@
       "url": "https://5e14.dnd.su/class/87-barbarian/"
     },
     {
+      "id": "primal-champion",
+      "name": "Primal Champion",
+      "class": "barbarian",
+      "source": "PHB",
+      "level": 20,
+      "subclass": null,
+      "url": "https://5e14.dnd.su/class/87-barbarian/"
+    },
+    {
       "id": "giant-power",
       "name": "Giant Power",
       "class": "barbarian",
@@ -4513,6 +4522,15 @@
       "url": "https://5e14.dnd.su/class/88-bard/"
     },
     {
+      "id": "superior-inspiration",
+      "name": "Superior Inspiration",
+      "class": "bard",
+      "source": "PHB",
+      "level": 20,
+      "subclass": null,
+      "url": "https://5e14.dnd.su/class/88-bard/"
+    },
+    {
       "id": "college-of-lore",
       "name": "College of Lore",
       "class": "bard",
@@ -5112,6 +5130,15 @@
       "class": "cleric",
       "source": "PHB",
       "level": 19,
+      "subclass": null,
+      "url": "https://5e14.dnd.su/class/89-cleric/"
+    },
+    {
+      "id": "divine-intervention-improvement",
+      "name": "Divine Intervention Improvement",
+      "class": "cleric",
+      "source": "PHB",
+      "level": 20,
       "subclass": null,
       "url": "https://5e14.dnd.su/class/89-cleric/"
     },
@@ -6124,6 +6151,15 @@
       "url": "https://5e14.dnd.su/class/90-druid/"
     },
     {
+      "id": "archdruid",
+      "name": "Archdruid",
+      "class": "druid",
+      "source": "PHB",
+      "level": 20,
+      "subclass": null,
+      "url": "https://5e14.dnd.su/class/90-druid/"
+    },
+    {
       "id": "circle-of-the-land",
       "name": "Circle of the Land",
       "class": "druid",
@@ -6723,6 +6759,15 @@
       "class": "fighter",
       "source": "PHB",
       "level": 19,
+      "subclass": null,
+      "url": "https://5e14.dnd.su/class/91-fighter/"
+    },
+    {
+      "id": "extra-attack-3",
+      "name": "Extra Attack (3)",
+      "class": "fighter",
+      "source": "PHB",
+      "level": 20,
       "subclass": null,
       "url": "https://5e14.dnd.su/class/91-fighter/"
     },
@@ -7780,6 +7825,15 @@
       "url": "https://5e14.dnd.su/class/93-monk/"
     },
     {
+      "id": "perfect-self",
+      "name": "Perfect Self",
+      "class": "monk",
+      "source": "PHB",
+      "level": 20,
+      "subclass": null,
+      "url": "https://5e14.dnd.su/class/93-monk/"
+    },
+    {
       "id": "way-of-the-ascendant-dragon",
       "name": "Way of the Ascendant Dragon",
       "class": "monk",
@@ -8509,6 +8563,15 @@
       "url": "https://5e14.dnd.su/class/94-paladin/"
     },
     {
+      "id": "sacred-oath-feature",
+      "name": "Sacred Oath feature",
+      "class": "paladin",
+      "source": "PHB",
+      "level": 20,
+      "subclass": null,
+      "url": "https://5e14.dnd.su/class/94-paladin/"
+    },
+    {
       "id": "oathbreaker",
       "name": "Oathbreaker",
       "class": "paladin",
@@ -8568,6 +8631,15 @@
       "class": "paladin",
       "source": "DMG",
       "level": 15,
+      "subclass": "oathbreaker",
+      "url": "https://5e14.dnd.su/class/94-paladin/"
+    },
+    {
+      "id": "dread-lord",
+      "name": "Dread Lord",
+      "class": "paladin",
+      "source": "DMG",
+      "level": 20,
       "subclass": "oathbreaker",
       "url": "https://5e14.dnd.su/class/94-paladin/"
     },
@@ -8644,6 +8716,15 @@
       "url": "https://5e14.dnd.su/class/94-paladin/"
     },
     {
+      "id": "elder-champion",
+      "name": "Elder Champion",
+      "class": "paladin",
+      "source": "PHB",
+      "level": 20,
+      "subclass": "ancients",
+      "url": "https://5e14.dnd.su/class/94-paladin/"
+    },
+    {
       "id": "oath-of-devotion",
       "name": "Oath of Devotion",
       "class": "paladin",
@@ -8712,6 +8793,15 @@
       "class": "paladin",
       "source": "PHB",
       "level": 15,
+      "subclass": "devotion",
+      "url": "https://5e14.dnd.su/class/94-paladin/"
+    },
+    {
+      "id": "holy-nimbus",
+      "name": "Holy Nimbus",
+      "class": "paladin",
+      "source": "PHB",
+      "level": 20,
       "subclass": "devotion",
       "url": "https://5e14.dnd.su/class/94-paladin/"
     },
@@ -8788,6 +8878,15 @@
       "url": "https://5e14.dnd.su/class/94-paladin/"
     },
     {
+      "id": "avenging-angel",
+      "name": "Avenging Angel",
+      "class": "paladin",
+      "source": "PHB",
+      "level": 20,
+      "subclass": "vengeance",
+      "url": "https://5e14.dnd.su/class/94-paladin/"
+    },
+    {
       "id": "oath-of-the-crown",
       "name": "Oath of the Crown",
       "class": "paladin",
@@ -8856,6 +8955,15 @@
       "class": "paladin",
       "source": "SCAG",
       "level": 15,
+      "subclass": "crown",
+      "url": "https://5e14.dnd.su/class/94-paladin/"
+    },
+    {
+      "id": "exalted-champion",
+      "name": "Exalted Champion",
+      "class": "paladin",
+      "source": "SCAG",
+      "level": 20,
       "subclass": "crown",
       "url": "https://5e14.dnd.su/class/94-paladin/"
     },
@@ -8932,6 +9040,15 @@
       "url": "https://5e14.dnd.su/class/94-paladin/"
     },
     {
+      "id": "living-legend",
+      "name": "Living Legend",
+      "class": "paladin",
+      "source": "TCE",
+      "level": 20,
+      "subclass": "glory",
+      "url": "https://5e14.dnd.su/class/94-paladin/"
+    },
+    {
       "id": "oath-of-the-watchers",
       "name": "Oath of the Watchers",
       "class": "paladin",
@@ -9000,6 +9117,15 @@
       "class": "paladin",
       "source": "TCE",
       "level": 15,
+      "subclass": "watchers",
+      "url": "https://5e14.dnd.su/class/94-paladin/"
+    },
+    {
+      "id": "mortal-bulwark",
+      "name": "Mortal Bulwark",
+      "class": "paladin",
+      "source": "TCE",
+      "level": 20,
       "subclass": "watchers",
       "url": "https://5e14.dnd.su/class/94-paladin/"
     },
@@ -9076,6 +9202,15 @@
       "url": "https://5e14.dnd.su/class/94-paladin/"
     },
     {
+      "id": "invincible-conqueror",
+      "name": "Invincible Conqueror",
+      "class": "paladin",
+      "source": "XGE",
+      "level": 20,
+      "subclass": "conquest",
+      "url": "https://5e14.dnd.su/class/94-paladin/"
+    },
+    {
       "id": "oath-of-redemption",
       "name": "Oath of Redemption",
       "class": "paladin",
@@ -9144,6 +9279,15 @@
       "class": "paladin",
       "source": "XGE",
       "level": 15,
+      "subclass": "redemption",
+      "url": "https://5e14.dnd.su/class/94-paladin/"
+    },
+    {
+      "id": "emissary-of-redemption",
+      "name": "Emissary of Redemption",
+      "class": "paladin",
+      "source": "XGE",
+      "level": 20,
       "subclass": "redemption",
       "url": "https://5e14.dnd.su/class/94-paladin/"
     },
@@ -9342,6 +9486,15 @@
       "class": "ranger",
       "source": "PHB",
       "level": 19,
+      "subclass": null,
+      "url": "https://5e14.dnd.su/class/97-ranger/"
+    },
+    {
+      "id": "foe-slayer",
+      "name": "Foe Slayer",
+      "class": "ranger",
+      "source": "PHB",
+      "level": 20,
       "subclass": null,
       "url": "https://5e14.dnd.su/class/97-ranger/"
     },
@@ -10084,6 +10237,15 @@
       "url": "https://5e14.dnd.su/class/99-rogue/"
     },
     {
+      "id": "stroke-of-luck",
+      "name": "Stroke of Luck",
+      "class": "rogue",
+      "source": "PHB",
+      "level": 20,
+      "subclass": null,
+      "url": "https://5e14.dnd.su/class/99-rogue/"
+    },
+    {
       "id": "arcane-trickster",
       "name": "Arcane Trickster",
       "class": "rogue",
@@ -10759,6 +10921,15 @@
       "url": "https://5e14.dnd.su/class/101-sorcerer/"
     },
     {
+      "id": "sorcerous-restoration",
+      "name": "Sorcerous Restoration",
+      "class": "sorcerer",
+      "source": "PHB",
+      "level": 20,
+      "subclass": null,
+      "url": "https://5e14.dnd.su/class/101-sorcerer/"
+    },
+    {
       "id": "lunar-sorcery",
       "name": "Lunar Sorcery",
       "class": "sorcerer",
@@ -11362,6 +11533,15 @@
       "url": "https://5e14.dnd.su/class/104-warlock/"
     },
     {
+      "id": "eldritch-master",
+      "name": "Eldritch Master",
+      "class": "warlock",
+      "source": "PHB",
+      "level": 20,
+      "subclass": null,
+      "url": "https://5e14.dnd.su/class/104-warlock/"
+    },
+    {
       "id": "the-archfey",
       "name": "The Archfey",
       "class": "warlock",
@@ -11925,6 +12105,15 @@
       "class": "wizard",
       "source": "PHB",
       "level": 19,
+      "subclass": null,
+      "url": "https://5e14.dnd.su/class/105-wizard/"
+    },
+    {
+      "id": "signature-spells",
+      "name": "Signature Spells",
+      "class": "wizard",
+      "source": "PHB",
+      "level": 20,
       "subclass": null,
       "url": "https://5e14.dnd.su/class/105-wizard/"
     },
@@ -12816,6 +13005,15 @@
       "class": "artificer",
       "source": "TCE",
       "level": 19,
+      "subclass": null,
+      "url": "https://5e14.dnd.su/class/137-artificer/"
+    },
+    {
+      "id": "soul-of-artifice",
+      "name": "Soul of Artifice",
+      "class": "artificer",
+      "source": "TCE",
+      "level": 20,
       "subclass": null,
       "url": "https://5e14.dnd.su/class/137-artificer/"
     },
@@ -35303,6 +35501,7 @@
     "air-bubble": "Воздушный пузырь",
     "warp-sense": "Чувство искажения",
     "almiraj": "Альмираж",
+    "archdruid": "Архидруид",
     "baboon": "Бабуин",
     "badger": "Барсук",
     "bard": "Бард",
@@ -35724,6 +35923,7 @@
     "air-bubble": "https://5e14.dnd.su/spells/4760-air-bubble/",
     "warp-sense": "https://5e14.dnd.su/spells/6579-warp-sense/",
     "almiraj": "https://5e14.dnd.su/bestiary/1313-almiraj/",
+    "archdruid": "https://5e14.dnd.su/bestiary/6463-archdruid/",
     "baboon": "https://5e14.dnd.su/bestiary/326-baboon/",
     "badger": "https://5e14.dnd.su/bestiary/327-badger/",
     "bard": "https://5e14.dnd.su/bestiary/6476-bard/",

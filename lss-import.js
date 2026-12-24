@@ -333,7 +333,7 @@
     if (!sheet) support = {ok: false, code: 'corrupt', message: 'Данные листа повреждены: их не удалось прочитать. Скачайте лист из LSS заново.'};
     else if (level === null) support = {ok: false, code: 'level_unknown', message: 'Не удалось определить уровень персонажа. Проверьте лист в LSS и скачайте его заново.'};
     else if (allNumbered && hasInfoLevel && infoNum !== classSum) support = {ok: false, code: 'level_conflict', message: `Уровень в листе (${infoNum}) не совпадает с уровнями классов «${classText}». Исправьте лист в LSS и скачайте его заново.`};
-    else if (level > maxLevel(edition)) support = {ok: false, code: 'level_unsupported', message: `Лист ${level}-го уровня: пока поддерживаются только персонажи 1–${maxLevel(edition)}-го уровня.`};
+    else if (level > maxLevel(edition)) support = {ok: false, code: 'level_unsupported', message: `Лист ${level}-го уровня: ${maxLevel(edition) >= 20 ? 'выше 20-го уровня персонажей не бывает, ' : 'пока '}поддерживаются только персонажи 1–${maxLevel(edition)}-го уровня.`};
     else support = {ok: true, code: 'ok', message: ''};
     // Entries expose copies only: the raw parsed objects can carry own "__proto__" keys.
     const sheetCopy = sheet ? copyDeep(sheet) : null;
@@ -392,7 +392,7 @@
   const PREPARED_GROUP = /(^|:)prepared$/;
   const INVOCATION_GROUP = /(^|:)invocations$/;
   // Later picks our export names one by one on a line of their own: «<line>: <name>: <rule>; <name>: <rule>».
-  const LINE_PICKS = {secrets_14: 'Тайны магии', secrets_18: 'Тайны магии', arcane_shot_18: 'Мистические выстрелы', spell_mastery_1: 'Мастерство заклинателя', spell_mastery_2: 'Мастерство заклинателя', totem_attunement: 'Гармония тотема', enemy_14: 'Третий избранный враг', humanoids_14: 'Третий избранный враг: Два вида гуманоидов',
+  const LINE_PICKS = {signature_spells: 'Фирменное заклинание', secrets_14: 'Тайны магии', secrets_18: 'Тайны магии', arcane_shot_18: 'Мистические выстрелы', spell_mastery_1: 'Мастерство заклинателя', spell_mastery_2: 'Мастерство заклинателя', totem_attunement: 'Гармония тотема', enemy_14: 'Третий избранный враг', humanoids_14: 'Третий избранный враг: Два вида гуманоидов',
     invocation_new: 'Воззвания', maneuvers_new: 'Боевые приёмы', arcane_shot_new: 'Мистические выстрелы', rune_new: 'Руны', maneuvers_10: 'Боевые приёмы', arcane_shot_10: 'Мистические выстрелы', rune_10: 'Руны', metamagic_10: 'Метамагия', style_10: 'Дополнительный боевой стиль',
     secrets_10: 'Тайны магии', terrain_10: 'Третья избранная местность', primal_skill_10: 'Первобытное знание, 10-й уровень', discipline_new: 'Стихийная дисциплина', discipline_11: 'Стихийная дисциплина', hunter_multiattack: 'Мультиатака охотника', arcanum_6: 'Таинственный арканум (6-й круг)', arcanum_7: 'Таинственный арканум (7-й круг)', arcanum_8: 'Таинственный арканум (8-й круг)', arcanum_9: 'Таинственный арканум (9-й круг)', metamagic_17: 'Метамагия', discipline_17: 'Стихийная дисциплина', kensei_weapon_17: 'Дополнительное оружие кэнсэя', arcane_mastery_6: 'Заклинания Мастерства магии', arcane_mastery_7: 'Заклинания Мастерства магии', arcane_mastery_8: 'Заклинания Мастерства магии', arcane_mastery_9: 'Заклинания Мастерства магии', maneuvers_15: 'Боевые приёмы', arcane_shot_15: 'Мистические выстрелы', rune_15: 'Руны', superior_defense: 'Улучшенная защита охотника', infusions: 'Инфузии', infusion_new: 'Инфузии',
     totem_aspect: 'Аспект зверя', defensive_tactics: 'Оборонительная тактика', enemy_new: 'Ещё один избранный враг', terrain_new: 'Ещё одна избранная местность',
@@ -963,6 +963,8 @@
     if (stats) {
       const finals = {};
       for (const [code, id] of Object.entries(ABILITY_CODES)) finals[id] = num(fieldValue(stats[code]?.score ?? stats[code]));
+      // Primal Champion: a barbarian of level 20 holds +4 Strength and Constitution on top of every increase.
+      if (sourceLevel >= 20 && cls.parts.length === 1 && cls.start?.id === 'barbarian') for (const id of ['strength', 'constitution']) if (finals[id] > 4) finals[id] -= 4;
       for (const [id, n] of Object.entries(increases.bonuses)) finals[id] -= n;
       const solved = solveAbilities({race: character.race, race_sub: character.race_sub}, finals, D);
       character.abilities = solved.abilities;

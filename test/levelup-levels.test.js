@@ -3,6 +3,7 @@
 const test=require('node:test');
 const assert=require('node:assert/strict');
 const {copy,context,create,fill,advance,enter,extras,stats}=require('./fixtures/characters');
+const {limit20}=require('./fixtures/level-9');
 const R=require('../rules'),L=require('../levelup-rules');
 
 const BOUND={cleric:'creation_domain',sorcerer:'creation_origin',warlock:'creation_patron'};
@@ -33,7 +34,7 @@ test('every class reaches level 5 with proficiency +3, matching slots and hit po
   if(e.spellcasting){const m=s.modifiers[e.spellcasting.ability];assert.equal(e.spellcasting.attackBonus,3+m,cls);assert.equal(e.spellcasting.saveDC,11+m,cls);}
   assert.equal(!!feature(c,'Дополнительная атака'),EXTRA_ATTACK.includes(cls),cls+': extra attack');
   for(const attack of e.attacks.filter(a=>a.proficient&&a.attackBonus!==undefined&&!a.cantrip&&!(['fighter','ranger'].includes(cls)&&a.properties?.includes('ranged'))))assert.equal(attack.attackBonus,3+s.modifiers[attack.ability],cls+' '+attack.id);
-  assert.equal(L.maxLevel,19);const six=advance(c,sub);clean(six);assert.equal(six.level,6);const seven=advance(six,sub);clean(seven);assert.equal(seven.level,7);const eight=advance(seven,sub);clean(eight);assert.equal(eight.level,8);const nine=advance(eight,sub);clean(nine);assert.equal(nine.level,9);const ten=advance(nine,sub);clean(ten);assert.equal(ten.level,10);const eleven=advance(ten,sub);clean(eleven);assert.equal(eleven.level,11);const twelve=advance(eleven,sub);clean(twelve);assert.equal(twelve.level,12);const thirteen=advance(twelve,sub);clean(thirteen);assert.equal(thirteen.level,13);const fourteen=advance(thirteen,sub);clean(fourteen);assert.equal(fourteen.level,14);const fifteen=advance(fourteen,sub);clean(fifteen);assert.equal(fifteen.level,15);const sixteen=advance(fifteen,sub);clean(sixteen);assert.equal(sixteen.level,16);const seventeen=advance(sixteen,sub);clean(seventeen);assert.equal(seventeen.level,17);const eighteen=advance(seventeen,sub);clean(eighteen);assert.equal(eighteen.level,18);const nineteen=advance(eighteen,sub);clean(nineteen);assert.equal(nineteen.level,19);assert.throws(()=>L.begin(nineteen,context(nineteen)),/19-й уровень/);
+  assert.equal(L.maxLevel,20);const six=advance(c,sub);clean(six);assert.equal(six.level,6);const seven=advance(six,sub);clean(seven);assert.equal(seven.level,7);const eight=advance(seven,sub);clean(eight);assert.equal(eight.level,8);const nine=advance(eight,sub);clean(nine);assert.equal(nine.level,9);const ten=advance(nine,sub);clean(ten);assert.equal(ten.level,10);const eleven=advance(ten,sub);clean(eleven);assert.equal(eleven.level,11);const twelve=advance(eleven,sub);clean(twelve);assert.equal(twelve.level,12);const thirteen=advance(twelve,sub);clean(thirteen);assert.equal(thirteen.level,13);const fourteen=advance(thirteen,sub);clean(fourteen);assert.equal(fourteen.level,14);const fifteen=advance(fourteen,sub);clean(fifteen);assert.equal(fifteen.level,15);const sixteen=advance(fifteen,sub);clean(sixteen);assert.equal(sixteen.level,16);const seventeen=advance(sixteen,sub);clean(seventeen);assert.equal(seventeen.level,17);const eighteen=advance(seventeen,sub);clean(eighteen);assert.equal(eighteen.level,18);const nineteen=advance(eighteen,sub);clean(nineteen);assert.equal(nineteen.level,19);limit20(nineteen);
  }
 });
 

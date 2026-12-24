@@ -21,4 +21,6 @@ function mixed(first,sub,levels,others){
  for(const [cls,other,count] of others){c=enter(c,cls);for(let n=1;n<count;n++){let p=L.selectClass(c,L.begin(c,context(c)),cls,context(c));fill(c,p,L.getChoices(c,p,context(c)).some(g=>g.id==='subclass')?{subclass:other}:{});c=L.commit(c,p,context(c));}}
  return c;
 }
-module.exports={L,D,context,create,fill,advance,enter,extras,stats,hero,at,draft,groups,values,resources,feature,clean,state,low,mixed};
+// The limit seen from a hero of level 19: one more level is offered, the hero takes it and there is nothing beyond.
+function limit20(c,label){const p=fill(c,L.begin(c,context(c)));assert.equal(p.to,20,label);const top=L.commit(c,p,context(c));clean(top);assert.throws(()=>L.begin(top,context(top)),/20-й уровень/,label);}
+module.exports={L,D,context,create,fill,advance,enter,extras,stats,hero,at,draft,groups,values,resources,feature,clean,state,low,mixed,limit20};
