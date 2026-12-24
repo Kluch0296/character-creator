@@ -89,9 +89,15 @@ const EIGHTEENTH={
  fighter:id=>({champion:'Уцелевший','eldritch-knight':'Улучшенная боевая магия',cavalier:'Бдительный защитник',samurai:'Стойкость перед смертью','echo-knight':'Легион единого','psi-warrior':'Мастер телекинеза','rune-knight':'Рунический джаггернаут'})[id],
  sorcerer:id=>({draconic:'Образ дракона',wild:'Разрушительные заклинания','divine-soul':'Неземное восстановление',shadow:'Мрачная форма',storm:'Душа ветра','aberrant-mind':'Искажающий взрыв','clockwork-soul':'Заводная кавалькада',lunar:'Лунный феномен'})[id]
 };
+// What level 20 brings: the last class feature; a paladin takes that of the oath, a fighter a fourth attack and a cleric a sure intervention.
+const OATH={devotion:'Святой нимб',ancients:'Древний чемпион',vengeance:'Мстящий ангел',oathbreaker:'Жуткий лорд',crown:'Возвышенный чемпион',glory:'Живая легенда',watchers:'Оплот смертных',conquest:'Непобедимый покоритель',redemption:'Эмиссар искупления'};
+const TWENTIETH={
+ barbarian:()=>'Дикий чемпион',bard:()=>'Превосходное вдохновение',druid:()=>'Архидруид',monk:()=>'Совершенство',paladin:id=>OATH[id],ranger:()=>'Убийца врагов',
+ rogue:()=>'Удача',sorcerer:()=>'Чародейское восстановление',warlock:()=>'Таинственный мастер',wizard:()=>'Фирменное заклинание',artificer:()=>'Душа изобретения'
+};
 // The levelling walk ends at the limit of the engine; a higher limit needs its own expectations here.
 module.exports=classes=>test('every subclass of '+classes.join(', ')+' reaches levels 6 to '+L.maxLevel+' with their features and a clean journal',()=>{
- assert.equal(L.maxLevel,19);
+ assert.equal(L.maxLevel,20);
  for(const sub of D.subclasses.filter(x=>classes.includes(x.class))){
   const five=at(sub.class,sub.id,5),name=FEATURE[sub.class][sub.id];
   const c=advance(five,sub.id);clean(c);
@@ -161,7 +167,17 @@ module.exports=classes=>test('every subclass of '+classes.join(', ')+' reaches l
   if(['bard','cleric','druid','sorcerer','wizard'].includes(sub.class))assert.equal(extras(nineteen).spellcasting.slotTiers[6],2,label);
   if(['paladin','ranger','artificer'].includes(sub.class))assert.equal(extras(nineteen).spellcasting.slotTiers[5],2,label);
   if(['eldritch-knight','arcane-trickster'].includes(sub.id))assert.equal(extras(nineteen).spellcasting.slotTiers[4],1,label);
-  assert.throws(()=>L.begin(nineteen,context(nineteen)),/19-й уровень/,label);
+  const twenty=advance(nineteen,sub.id);clean(twenty);assert.equal(twenty.level,20,label);assert.equal(stats(twenty).proficiencyBonus,6,label);
+  assert.ok(!twenty.advancement.entries.at(-1).choices.asi_mode,label+': no ability score improvement at level 20');
+  assert.throws(()=>L.begin(twenty,context(twenty)),/20-й уровень/,label);
+  const capstone=TWENTIETH[sub.class]?.(sub.id);
+  if(capstone){assert.ok(feature(twenty,capstone),label+': '+capstone);assert.ok(!feature(nineteen,capstone),label+': '+capstone+' appeared before level 20');}
+  else if(sub.class==='fighter'){assert.match(feature(twenty,'Дополнительная атака').description,/четыре атаки/,label);assert.doesNotMatch(feature(nineteen,'Дополнительная атака').description,/четыре атаки/,label);}
+  else if(sub.class==='cleric'){assert.match(feature(twenty,'Божественное вмешательство').description,/бросок не нужен/,label);assert.doesNotMatch(feature(nineteen,'Божественное вмешательство').description,/бросок не нужен/,label);}
+  else assert.fail('no level-20 expectation for '+label);
+  if(['bard','cleric','druid','sorcerer','wizard'].includes(sub.class))assert.equal(extras(twenty).spellcasting.slotTiers[7],2,label);
+  if(sub.class==='wizard')assert.equal(twenty.advancement.entries.at(-1).choices.signature_spells.length,2,label);
+  if(sub.class==='barbarian'){const a=stats(nineteen).abilities,b=stats(twenty).abilities;assert.deepEqual([b.strength-a.strength,b.constitution-a.constitution],[4,4],label);assert.ok(!extras(twenty).resources.some(r=>r.id==='rage'),label);}
   const crown=extras(eighteen),taken=eighteen.advancement.entries.at(-1).choices;
   const eighteenth=EIGHTEENTH[sub.class]?.(sub.id);
   if(eighteenth){assert.ok(feature(eighteen,eighteenth),label+': '+eighteenth);assert.ok(!feature(seventeen,eighteenth),label+': '+eighteenth+' appeared before level 18');}

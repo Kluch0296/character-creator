@@ -1,7 +1,7 @@
 // Level 18 of the 2014 edition: the limit, grown numbers, new features, the new picks and multiclass. Old ledgers and speed are in levelup-2014-18-ledger.test.js.
 const test=require('node:test');
 const assert=require('node:assert/strict');
-const {L,D,extras,stats,at,advance,draft,groups,values,resources,feature,clean,state,context,mixed}=require('./fixtures/level-9');
+const {L,D,extras,stats,at,advance,draft,groups,values,resources,feature,clean,state,context,mixed,limit20}=require('./fixtures/level-9');
 
 const group=(c,id,pins)=>groups(c,draft(c,pins)).find(g=>g.id===id);
 const up=(c,sub,pins)=>L.commit(c,draft(c,pins),context(c));
@@ -9,7 +9,7 @@ const text=(c,name)=>feature(c,name)?.description||'';
 const CLASSES=[['barbarian','zealot'],['bard','lore'],['cleric','life'],['druid','land'],['fighter','champion'],['monk','open-hand'],['paladin','devotion'],['ranger','hunter'],['rogue','thief'],['sorcerer','draconic'],['warlock','fiend'],['wizard','evocation'],['artificer','alchemist']];
 
 test('every class reaches level 18 with +6',()=>{
- assert.equal(L.maxLevel,19);
+ assert.equal(L.maxLevel,20);
  for(const [cls,sub] of CLASSES){
   const c=at(cls,sub,18);clean(c);assert.equal(c.level,18,cls);assert.equal(stats(c).proficiencyBonus,6,cls);
  }
@@ -123,7 +123,7 @@ test('a multiclass hero reaches 18: class features by class level only',()=>{
  const c=mixed('wizard','evocation',13,[['cleric','life',5]]);clean(c);
  assert.equal(c.level,18);assert.equal(stats(c).proficiencyBonus,6);
  assert.equal(feature(c,'Мастерство заклинателя'),undefined);
- const top=advance(c,'evocation');assert.throws(()=>L.begin(top,context(top)),/19-й уровень/);
+ const top=advance(c,'evocation');limit20(top);
  const fighter=mixed('fighter','champion',17,[['barbarian','zealot',1]]);clean(fighter);
  assert.equal(feature(fighter,'Уцелевший'),undefined);
  const bard=mixed('bard','lore',17,[['rogue','thief',1]]);clean(bard);

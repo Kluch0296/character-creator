@@ -10,18 +10,18 @@ const up=(c,sub,pins)=>L.commit(c,draft(c,pins),context(c));
 const text=(c,name)=>feature(c,name)?.description||'';
 const CLASSES=[['barbarian','zealot'],['bard','lore'],['cleric','life'],['druid','land'],['fighter','champion'],['monk','open-hand'],['paladin','devotion'],['ranger','hunter'],['rogue','thief'],['sorcerer','draconic'],['warlock','fiend'],['wizard','evocation'],['artificer','alchemist']];
 
-test('every class reaches level 19 with an increase, no new feature, and the limit is 19',()=>{
- assert.equal(L.maxLevel,19);
+test('every class reaches level 19 with an increase and no new feature',()=>{
+ assert.equal(L.maxLevel,20);
  for(const [cls,sub] of CLASSES){
   const eighteen=at(cls,sub,18),c=advance(eighteen,sub);clean(c);assert.equal(c.level,19,cls);assert.equal(stats(c).proficiencyBonus,6,cls);
   assert.ok(c.advancement.entries.at(-1).choices.asi_mode,cls+': ability score improvement');
   const names=x=>extras(x).features.map(f=>f.name);
   assert.deepEqual(names(c).filter(n=>!names(eighteen).includes(n)),[],cls);
-  assert.throws(()=>L.begin(c,context(c)),/19-й уровень/,cls);
+  assert.equal(L.begin(c,context(c)).to,20,cls);
   assert.equal(D.features.filter(f=>f.class===cls&&f.level===19&&!f.subclass&&f.id==='ability-score-improvement').length,1,cls);
  }
  assert.deepEqual(D.features.filter(f=>f.level===19&&f.id!=='ability-score-improvement'),[],'level 19 has nothing else');
- assert.equal(D.features.filter(f=>f.level>19).length,0);
+ assert.equal(D.features.filter(f=>f.level>20).length,0);
 });
 
 test('table numbers of class level 19',()=>{
@@ -120,10 +120,10 @@ test('TCE replacements are offered on the increase of level 19 and the circle-9 
  for(const [cls,sub] of [['fighter','champion'],['bard','lore'],['cleric','life'],['sorcerer','draconic'],['ranger','hunter'],['paladin','devotion']])assert.ok(group(at(cls,sub,18),'versatility'),cls);
 });
 
-test('multiclass to 19: features by class level, bonus and slots by the total',()=>{
+test('multiclass at 19: features by class level, bonus and slots by the total',()=>{
  const c=mixed('barbarian','zealot',18,[['fighter','champion',1]]);clean(c);
  assert.equal(c.level,19);assert.match(text(c,'Ярость'),/\+4 к урону рукопашных/);
- assert.throws(()=>L.begin(c,context(c)),/19-й уровень/);
+ assert.equal(L.begin(c,context(c)).to,20);
  const full=mixed('wizard','evocation',14,[['cleric','life',5]]);clean(full);
  assert.equal(extras(full).spellcasting.slotTiers[6],2,'19 caster levels');
  const paladin=mixed('paladin','devotion',18,[['rogue','thief',1]]);clean(paladin);

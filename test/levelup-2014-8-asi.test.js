@@ -2,6 +2,7 @@
 const test=require('node:test');
 const assert=require('node:assert/strict');
 const {context,create,fill,advance,enter,extras,stats}=require('./fixtures/characters');
+const {limit20}=require('./fixtures/level-9');
 const R=require('../rules'),O=require('../creation-options'),L=require('../levelup-rules'),D=require('../levelup-data');
 
 const BOUND={cleric:'creation_domain',sorcerer:'creation_origin',warlock:'creation_patron'};
@@ -70,7 +71,7 @@ test('multiclass: an increase at class level 4 of each class, slots and racial g
  assert.deepEqual(c.advancement.entries.filter(e=>e.choices.asi_mode).map(e=>[e.classId,e.choices.asi_ability]),[['fighter','strength'],['wizard','intelligence']]);
  assert.deepEqual(extras(c).spellcasting.slotTiers,{1:4,2:3});
  assert.ok(extras(c).spells.some(x=>x.id==='darkness'&&x.source==='Раса'),'racial spell by total level');
- const top=advance(advance(advance(advance(advance(advance(advance(c)))))));assert.equal(top.level,15);const last=advance(advance(advance(advance(top))));assert.equal(last.level,19);assert.throws(()=>L.begin(last,context(last)),/19-й уровень/);
+ const top=advance(advance(advance(advance(advance(advance(advance(c)))))));assert.equal(top.level,15);const last=advance(advance(advance(advance(top))));assert.equal(last.level,19);limit20(last);
  let mix=at('wizard','evocation',5);mix=enter(mix,'cleric',{'cleric:creation_domain':'life'});mix=enter(mix,'cleric');mix=enter(mix,'cleric');clean(mix);
  assert.equal(mix.level,8);assert.deepEqual(extras(mix).spellcasting.slotTiers,{1:4,2:3,3:3,4:2});
 });

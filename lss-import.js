@@ -333,7 +333,7 @@
     if (!sheet) support = {ok: false, code: 'corrupt', message: 'Данные листа повреждены: их не удалось прочитать. Скачайте лист из LSS заново.'};
     else if (level === null) support = {ok: false, code: 'level_unknown', message: 'Не удалось определить уровень персонажа. Проверьте лист в LSS и скачайте его заново.'};
     else if (allNumbered && hasInfoLevel && infoNum !== classSum) support = {ok: false, code: 'level_conflict', message: `Уровень в листе (${infoNum}) не совпадает с уровнями классов «${classText}». Исправьте лист в LSS и скачайте его заново.`};
-    else if (level > maxLevel(edition)) support = {ok: false, code: 'level_unsupported', message: `Лист ${level}-го уровня: пока поддерживаются только персонажи 1–${maxLevel(edition)}-го уровня.`};
+    else if (level > maxLevel(edition)) support = {ok: false, code: 'level_unsupported', message: `Лист ${level}-го уровня: ${maxLevel(edition) >= 20 ? 'выше 20-го уровня персонажей не бывает, ' : 'пока '}поддерживаются только персонажи 1–${maxLevel(edition)}-го уровня.`};
     else support = {ok: true, code: 'ok', message: ''};
     // Entries expose copies only: the raw parsed objects can carry own "__proto__" keys.
     const sheetCopy = sheet ? copyDeep(sheet) : null;
@@ -392,7 +392,7 @@
   const PREPARED_GROUP = /(^|:)prepared$/;
   const INVOCATION_GROUP = /(^|:)invocations$/;
   // Later picks our export names one by one on a line of their own: «<line>: <name>: <rule>; <name>: <rule>».
-  const LINE_PICKS = {secrets_14: 'Тайны магии', secrets_18: 'Тайны магии', arcane_shot_18: 'Мистические выстрелы', spell_mastery_1: 'Мастерство заклинателя', spell_mastery_2: 'Мастерство заклинателя', totem_attunement: 'Гармония тотема', enemy_14: 'Третий избранный враг', humanoids_14: 'Третий избранный враг: Два вида гуманоидов',
+  const LINE_PICKS = {signature_spells: 'Фирменное заклинание', secrets_14: 'Тайны магии', secrets_18: 'Тайны магии', arcane_shot_18: 'Мистические выстрелы', spell_mastery_1: 'Мастерство заклинателя', spell_mastery_2: 'Мастерство заклинателя', totem_attunement: 'Гармония тотема', enemy_14: 'Третий избранный враг', humanoids_14: 'Третий избранный враг: Два вида гуманоидов',
     invocation_new: 'Воззвания', maneuvers_new: 'Боевые приёмы', arcane_shot_new: 'Мистические выстрелы', rune_new: 'Руны', maneuvers_10: 'Боевые приёмы', arcane_shot_10: 'Мистические выстрелы', rune_10: 'Руны', metamagic_10: 'Метамагия', style_10: 'Дополнительный боевой стиль',
     secrets_10: 'Тайны магии', terrain_10: 'Третья избранная местность', primal_skill_10: 'Первобытное знание, 10-й уровень', discipline_new: 'Стихийная дисциплина', discipline_11: 'Стихийная дисциплина', hunter_multiattack: 'Мультиатака охотника', arcanum_6: 'Таинственный арканум (6-й круг)', arcanum_7: 'Таинственный арканум (7-й круг)', arcanum_8: 'Таинственный арканум (8-й круг)', arcanum_9: 'Таинственный арканум (9-й круг)', metamagic_17: 'Метамагия', discipline_17: 'Стихийная дисциплина', kensei_weapon_17: 'Дополнительное оружие кэнсэя', arcane_mastery_6: 'Заклинания Мастерства магии', arcane_mastery_7: 'Заклинания Мастерства магии', arcane_mastery_8: 'Заклинания Мастерства магии', arcane_mastery_9: 'Заклинания Мастерства магии', maneuvers_15: 'Боевые приёмы', arcane_shot_15: 'Мистические выстрелы', rune_15: 'Руны', superior_defense: 'Улучшенная защита охотника', infusions: 'Инфузии', infusion_new: 'Инфузии',
     totem_aspect: 'Аспект зверя', defensive_tactics: 'Оборонительная тактика', enemy_new: 'Ещё один избранный враг', terrain_new: 'Ещё одна избранная местность',
@@ -403,7 +403,7 @@
     // These lines carry every rule text of the list, so they are far longer than MAX_LINE; splitting them stays linear.
     const rest = lines.map(t => t.slice(0, 20 * MAX_LINE)).filter(t => t.startsWith(head + ': ')).map(t => t.slice(head.length + 2));
     // Spell names and creature kinds are a comma list that ends at the first full stop; other picks are separated by semicolons.
-    const listed = key.startsWith('arcane_mastery_') || key.startsWith('spell_mastery_') || key === 'secrets_18' || key === 'magical_secrets' || key === 'secrets_10' || key === 'secrets_14' || key === 'humanoids_new' || key === 'humanoids_14';
+    const listed = key === 'signature_spells' || key.startsWith('arcane_mastery_') || key.startsWith('spell_mastery_') || key === 'secrets_18' || key === 'magical_secrets' || key === 'secrets_10' || key === 'secrets_14' || key === 'humanoids_new' || key === 'humanoids_14';
     const parts = rest.flatMap(t => listed ? t.split('.')[0].split(', ') : t.split('; '));
     const place = o => { const label = o.label.toLowerCase(); return parts.findIndex(part => { const p = part.toLowerCase(); return p === label || p.startsWith(label + ':') || p.startsWith(label + '.'); }); };
     return options.map(o => ({value: o.value, at: place(o)})).filter(o => o.at >= 0).sort((a, b) => a.at - b.at).map(o => o.value);
@@ -711,7 +711,7 @@
     const grantedCards = ours([...values(wrapper.spells?.slotless), ...values(wrapper.spells?.granted).map(g => (isObject(g) ? g.id : g))]);
     const available = ours(sheet.spellsInfo?.available?.spells);
     const index = spellIndex(D);
-    const names = [], grantedNames = [], preparedNames = [];
+    const names = [], grantedNames = [], preparedNames = [], byClass = {};
     const blocks = [...Object.keys(sheet.text || {}).filter(k => /^spells-level-\d+$/.test(k)).sort(), 'attacks'];
     for (const key of blocks) {
       for (const line of plainText(sheet.text?.[key]).split('\n')) {
@@ -721,13 +721,20 @@
         const foreign = source !== null && classLabels.length > 0 && !classLabels.includes(source);
         (GRANT_NOTE.test(line) || foreign ? grantedNames : names).push(...ids);
         // A prepared spell without an LSS card (ceremony, chromatic-orb...) is named only in its line: its status says «подготовлено».
-        if (/;\s*подготовлено/.test(line)) preparedNames.push(...ids);
+        const isPrepared = /;\s*подготовлено/.test(line);
+        if (isPrepared) preparedNames.push(...ids);
+        if (source !== null && classLabels.includes(source)) {
+          const own = byClass[source] || (byClass[source] = {prepared: []});
+          if (isPrepared) own.prepared.push(...ids);
+        }
       }
     }
     const granted = [...new Set([...grantedCards, ...grantedNames])];
     const prepared = [...new Set([...preparedCards, ...preparedNames])];
     const all = [...new Set([...book, ...prepared, ...available, ...names, ...granted])];
-    return {all, granted, book, prepared};
+    // What is granted beyond doubt: on a sheet of two classes every card sits among the granted ones, only to get past LSS's limits.
+    const grants = [...new Set([...ours(wrapper.spells?.slotless), ...grantedNames])];
+    return {all, granted, book, prepared, byClass, grants};
   }
 
   // Lines of a rich text block; empty lines dropped.
@@ -956,6 +963,8 @@
     if (stats) {
       const finals = {};
       for (const [code, id] of Object.entries(ABILITY_CODES)) finals[id] = num(fieldValue(stats[code]?.score ?? stats[code]));
+      // Primal Champion: a barbarian of level 20 holds +4 Strength and Constitution on top of every increase.
+      if (sourceLevel >= 20 && cls.parts.length === 1 && cls.start?.id === 'barbarian') for (const id of ['strength', 'constitution']) if (finals[id] > 4) finals[id] -= 4;
       for (const [id, n] of Object.entries(increases.bonuses)) finals[id] -= n;
       const solved = solveAbilities({race: character.race, race_sub: character.race_sub}, finals, D);
       character.abilities = solved.abilities;
@@ -1111,6 +1120,8 @@
         hpMax: finite(hpMax) ? hpMax : null,
         spellIds: spells.all,
         prepared: spells.prepared,
+        // Two classes share one pile of cards: only the line says whose a spell is, and «granted» proves nothing.
+        ...(plan.multiclass ? {byClass: spells.byClass, grants: spells.grants} : {}),
         grantedIds: spells.granted,
         skillIds: [...ev.skills],
         languageIds: [...ev.languages],
@@ -1220,12 +1231,18 @@
     if (restore.classId !== character.class) p = L.selectClass(character, p, restore.classId, context);
     const state = L.inspect(character, context).state;
     const racial = new Set(raceSpellIds(character, D));
-    const granted = new Set([...(restore.grantedIds || [])].filter(id => !racial.has(id)));
+    // Signature spells are granted cards too, yet they were learnt into the book at some level.
+    const signed = new Set(namedOnLine(restore.invocationTexts || [], LINE_PICKS.signature_spells, 'signature_spells', (restore.spellIds || []).map(id => ({value: id, label: L.label(id)}))));
+    const granted = new Set([...(restore.grantedIds || [])].filter(id => !racial.has(id) && !signed.has(id)));
     const automatic = new Set(automaticIds(character, D));
     const learnExcluded = new Set([...granted, ...automatic, ...values(state.known), ...values(state.book), ...values(state.cantrips)]);
-    const prepareExcluded = new Set([...granted, ...automatic]);
+    const prepareExcluded = new Set([...[...(restore.grants || [])].filter(id => !racial.has(id)), ...(restore.grants ? [] : granted), ...automatic]);
     const spellOrder = restore.spellIds || [];
     const preparedOrder = restore.prepared && restore.prepared.length ? restore.prepared : spellOrder;
+    // The class of this level and the other classes of the hero, as the spell lines name them.
+    const sourceOf = id => normalizeLabel(restore.labels?.[id] || ''), ownSource = sourceOf(p.classId || restore.classId);
+    const own = restore.byClass?.[ownSource];
+    const othersPrepared = new Set(Object.keys(restore.labels || {}).map(sourceOf).filter(name => name !== ownSource).flatMap(name => restore.byClass?.[name]?.prepared || []));
     const texts = (restore.invocationTexts || []).map(t => normalizeLabel(t));
     const inText = label => {
       const n = normalizeLabel(label);
@@ -1310,7 +1327,13 @@
           const excluded = prepared ? prepareExcluded : learnExcluded;
           const src = prepared ? preparedOrder : spellOrder;
           // Class candidates first; racial spells only when the class candidates cannot fill the group.
-          cands = [...src.filter(id => opts.has(id) && !excluded.has(id) && !racial.has(id)), ...src.filter(id => opts.has(id) && !excluded.has(id) && racial.has(id))];
+          const order = list => [...list.filter(id => opts.has(id) && !excluded.has(id) && !racial.has(id)), ...list.filter(id => opts.has(id) && !excluded.has(id) && racial.has(id))];
+          cands = order(src);
+          if (prepared && own?.prepared.length) {
+            // The lines of this class first; a card no other class claims (added on the site) only fills what they leave open.
+            cands = order(own.prepared);
+            if (cands.length < g.count - selected.length) cands = order([...own.prepared, ...src.filter(id => !othersPrepared.has(id))]);
+          }
         }
         cands = [...new Set(cands)].filter(id => !selected.includes(id));
         // An artificer gains one cantrip at 10 and one at 14: the text does not say which came first, and either order ends the same.
