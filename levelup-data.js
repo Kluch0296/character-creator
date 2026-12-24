@@ -3550,6 +3550,24 @@
       "url": "https://5e14.dnd.su/class/87-barbarian/"
     },
     {
+      "id": "ability-score-improvement",
+      "name": "Ability Score Improvement",
+      "class": "barbarian",
+      "source": "PHB",
+      "level": 12,
+      "subclass": null,
+      "url": "https://5e14.dnd.su/class/87-barbarian/"
+    },
+    {
+      "id": "brutal-critical-2-dice",
+      "name": "Brutal Critical (2 dice)",
+      "class": "barbarian",
+      "source": "PHB",
+      "level": 13,
+      "subclass": null,
+      "url": "https://5e14.dnd.su/class/87-barbarian/"
+    },
+    {
       "id": "giant-power",
       "name": "Giant Power",
       "class": "barbarian",
@@ -4207,6 +4225,24 @@
       "url": "https://5e14.dnd.su/class/88-bard/"
     },
     {
+      "id": "ability-score-improvement",
+      "name": "Ability Score Improvement",
+      "class": "bard",
+      "source": "PHB",
+      "level": 12,
+      "subclass": null,
+      "url": "https://5e14.dnd.su/class/88-bard/"
+    },
+    {
+      "id": "song-of-rest-d10",
+      "name": "Song of Rest (d10)",
+      "class": "bard",
+      "source": "PHB",
+      "level": 13,
+      "subclass": null,
+      "url": "https://5e14.dnd.su/class/88-bard/"
+    },
+    {
       "id": "college-of-lore",
       "name": "College of Lore",
       "class": "bard",
@@ -4671,6 +4707,15 @@
       "class": "cleric",
       "source": "PHB",
       "level": 11,
+      "subclass": null,
+      "url": "https://5e14.dnd.su/class/89-cleric/"
+    },
+    {
+      "id": "ability-score-improvement",
+      "name": "Ability Score Improvement",
+      "class": "cleric",
+      "source": "PHB",
+      "level": 12,
       "subclass": null,
       "url": "https://5e14.dnd.su/class/89-cleric/"
     },
@@ -5503,6 +5548,15 @@
       "url": "https://5e14.dnd.su/class/90-druid/"
     },
     {
+      "id": "ability-score-improvement",
+      "name": "Ability Score Improvement",
+      "class": "druid",
+      "source": "PHB",
+      "level": 12,
+      "subclass": null,
+      "url": "https://5e14.dnd.su/class/90-druid/"
+    },
+    {
       "id": "circle-of-the-land",
       "name": "Circle of the Land",
       "class": "druid",
@@ -5958,6 +6012,24 @@
       "class": "fighter",
       "source": "PHB",
       "level": 11,
+      "subclass": null,
+      "url": "https://5e14.dnd.su/class/91-fighter/"
+    },
+    {
+      "id": "ability-score-improvement",
+      "name": "Ability Score Improvement",
+      "class": "fighter",
+      "source": "PHB",
+      "level": 12,
+      "subclass": null,
+      "url": "https://5e14.dnd.su/class/91-fighter/"
+    },
+    {
+      "id": "indomitable-two-uses",
+      "name": "Indomitable (two uses)",
+      "class": "fighter",
+      "source": "PHB",
+      "level": 13,
       "subclass": null,
       "url": "https://5e14.dnd.su/class/91-fighter/"
     },
@@ -6727,6 +6799,24 @@
       "url": "https://5e14.dnd.su/class/93-monk/"
     },
     {
+      "id": "ability-score-improvement",
+      "name": "Ability Score Improvement",
+      "class": "monk",
+      "source": "PHB",
+      "level": 12,
+      "subclass": null,
+      "url": "https://5e14.dnd.su/class/93-monk/"
+    },
+    {
+      "id": "tongue-of-the-sun-and-moon",
+      "name": "Tongue of the Sun and Moon",
+      "class": "monk",
+      "source": "PHB",
+      "level": 13,
+      "subclass": null,
+      "url": "https://5e14.dnd.su/class/93-monk/"
+    },
+    {
       "id": "way-of-the-ascendant-dragon",
       "name": "Way of the Ascendant Dragon",
       "class": "monk",
@@ -7308,6 +7398,15 @@
       "class": "paladin",
       "source": "PHB",
       "level": 11,
+      "subclass": null,
+      "url": "https://5e14.dnd.su/class/94-paladin/"
+    },
+    {
+      "id": "ability-score-improvement",
+      "name": "Ability Score Improvement",
+      "class": "paladin",
+      "source": "PHB",
+      "level": 12,
       "subclass": null,
       "url": "https://5e14.dnd.su/class/94-paladin/"
     },
@@ -8005,6 +8104,15 @@
       "url": "https://5e14.dnd.su/class/97-ranger/"
     },
     {
+      "id": "ability-score-improvement",
+      "name": "Ability Score Improvement",
+      "class": "ranger",
+      "source": "PHB",
+      "level": 12,
+      "subclass": null,
+      "url": "https://5e14.dnd.su/class/97-ranger/"
+    },
+    {
       "id": "drakewarden",
       "name": "Drakewarden",
       "class": "ranger",
@@ -8572,6 +8680,24 @@
       "url": "https://5e14.dnd.su/class/99-rogue/"
     },
     {
+      "id": "ability-score-improvement",
+      "name": "Ability Score Improvement",
+      "class": "rogue",
+      "source": "PHB",
+      "level": 12,
+      "subclass": null,
+      "url": "https://5e14.dnd.su/class/99-rogue/"
+    },
+    {
+      "id": "roguish-archetype-feature",
+      "name": "Roguish Archetype feature",
+      "class": "rogue",
+      "source": "PHB",
+      "level": 13,
+      "subclass": null,
+      "url": "https://5e14.dnd.su/class/99-rogue/"
+    },
+    {
       "id": "arcane-trickster",
       "name": "Arcane Trickster",
       "class": "rogue",
@@ -8604,6 +8730,15 @@
       "class": "rogue",
       "source": "PHB",
       "level": 9,
+      "subclass": "arcane-trickster",
+      "url": "https://5e14.dnd.su/class/99-rogue/"
+    },
+    {
+      "id": "versatile-trickster",
+      "name": "Versatile Trickster",
+      "class": "rogue",
+      "source": "PHB",
+      "level": 13,
       "subclass": "arcane-trickster",
       "url": "https://5e14.dnd.su/class/99-rogue/"
     },
@@ -8644,6 +8779,15 @@
       "url": "https://5e14.dnd.su/class/99-rogue/"
     },
     {
+      "id": "impostor",
+      "name": "Impostor",
+      "class": "rogue",
+      "source": "PHB",
+      "level": 13,
+      "subclass": "assassin",
+      "url": "https://5e14.dnd.su/class/99-rogue/"
+    },
+    {
       "id": "thief",
       "name": "Thief",
       "class": "rogue",
@@ -8680,6 +8824,15 @@
       "url": "https://5e14.dnd.su/class/99-rogue/"
     },
     {
+      "id": "use-magic-device",
+      "name": "Use Magic Device",
+      "class": "rogue",
+      "source": "PHB",
+      "level": 13,
+      "subclass": "thief",
+      "url": "https://5e14.dnd.su/class/99-rogue/"
+    },
+    {
       "id": "phantom",
       "name": "Phantom",
       "class": "rogue",
@@ -8712,6 +8865,15 @@
       "class": "rogue",
       "source": "TCE",
       "level": 9,
+      "subclass": "phantom",
+      "url": "https://5e14.dnd.su/class/99-rogue/"
+    },
+    {
+      "id": "ghost-walk",
+      "name": "Ghost Walk",
+      "class": "rogue",
+      "source": "TCE",
+      "level": 13,
       "subclass": "phantom",
       "url": "https://5e14.dnd.su/class/99-rogue/"
     },
@@ -8788,6 +8950,15 @@
       "url": "https://5e14.dnd.su/class/99-rogue/"
     },
     {
+      "id": "psychic-veil",
+      "name": "Psychic Veil",
+      "class": "rogue",
+      "source": "TCE",
+      "level": 13,
+      "subclass": "soulknife",
+      "url": "https://5e14.dnd.su/class/99-rogue/"
+    },
+    {
       "id": "inquisitive",
       "name": "Inquisitive",
       "class": "rogue",
@@ -8833,6 +9004,15 @@
       "url": "https://5e14.dnd.su/class/99-rogue/"
     },
     {
+      "id": "unerring-eye",
+      "name": "Unerring Eye",
+      "class": "rogue",
+      "source": "XGE",
+      "level": 13,
+      "subclass": "inquisitive",
+      "url": "https://5e14.dnd.su/class/99-rogue/"
+    },
+    {
       "id": "mastermind",
       "name": "Mastermind",
       "class": "rogue",
@@ -8865,6 +9045,15 @@
       "class": "rogue",
       "source": "XGE",
       "level": 9,
+      "subclass": "mastermind",
+      "url": "https://5e14.dnd.su/class/99-rogue/"
+    },
+    {
+      "id": "misdirection",
+      "name": "Misdirection",
+      "class": "rogue",
+      "source": "XGE",
+      "level": 13,
       "subclass": "mastermind",
       "url": "https://5e14.dnd.su/class/99-rogue/"
     },
@@ -8905,6 +9094,15 @@
       "url": "https://5e14.dnd.su/class/99-rogue/"
     },
     {
+      "id": "ambush-master",
+      "name": "Ambush Master",
+      "class": "rogue",
+      "source": "XGE",
+      "level": 13,
+      "subclass": "scout",
+      "url": "https://5e14.dnd.su/class/99-rogue/"
+    },
+    {
       "id": "swashbuckler",
       "name": "Swashbuckler",
       "class": "rogue",
@@ -8937,6 +9135,15 @@
       "class": "rogue",
       "source": "XGE",
       "level": 9,
+      "subclass": "swashbuckler",
+      "url": "https://5e14.dnd.su/class/99-rogue/"
+    },
+    {
+      "id": "elegant-maneuver",
+      "name": "Elegant Maneuver",
+      "class": "rogue",
+      "source": "XGE",
+      "level": 13,
       "subclass": "swashbuckler",
       "url": "https://5e14.dnd.su/class/99-rogue/"
     },
@@ -9027,6 +9234,15 @@
       "class": "sorcerer",
       "source": "PHB",
       "level": 10,
+      "subclass": null,
+      "url": "https://5e14.dnd.su/class/101-sorcerer/"
+    },
+    {
+      "id": "ability-score-improvement",
+      "name": "Ability Score Improvement",
+      "class": "sorcerer",
+      "source": "PHB",
+      "level": 12,
       "subclass": null,
       "url": "https://5e14.dnd.su/class/101-sorcerer/"
     },
@@ -9423,6 +9639,24 @@
       "class": "warlock",
       "source": "PHB",
       "level": 11,
+      "subclass": null,
+      "url": "https://5e14.dnd.su/class/104-warlock/"
+    },
+    {
+      "id": "ability-score-improvement",
+      "name": "Ability Score Improvement",
+      "class": "warlock",
+      "source": "PHB",
+      "level": 12,
+      "subclass": null,
+      "url": "https://5e14.dnd.su/class/104-warlock/"
+    },
+    {
+      "id": "mystic-arcanum-7th-level",
+      "name": "Mystic Arcanum (7th level)",
+      "class": "warlock",
+      "source": "PHB",
+      "level": 13,
       "subclass": null,
       "url": "https://5e14.dnd.su/class/104-warlock/"
     },
@@ -9864,6 +10098,15 @@
       "class": "wizard",
       "source": "PHB",
       "level": 10,
+      "subclass": null,
+      "url": "https://5e14.dnd.su/class/105-wizard/"
+    },
+    {
+      "id": "ability-score-improvement",
+      "name": "Ability Score Improvement",
+      "class": "wizard",
+      "source": "PHB",
+      "level": 12,
       "subclass": null,
       "url": "https://5e14.dnd.su/class/105-wizard/"
     },
@@ -10584,6 +10827,15 @@
       "class": "artificer",
       "source": "TCE",
       "level": 11,
+      "subclass": null,
+      "url": "https://5e14.dnd.su/class/137-artificer/"
+    },
+    {
+      "id": "ability-score-improvement",
+      "name": "Ability Score Improvement",
+      "class": "artificer",
+      "source": "TCE",
+      "level": 12,
       "subclass": null,
       "url": "https://5e14.dnd.su/class/137-artificer/"
     },
@@ -11484,6 +11736,37 @@
       "label": "Временной сдвиг",
       "url": "https://5e14.dnd.su/spells/2450-temporal-shunt/"
     },
+    "tether-essence": {
+      "id": "tether-essence",
+      "name": "Tether Essence",
+      "source": "EGW",
+      "level": 7,
+      "school": "N",
+      "classes": [],
+      "optionalClasses": [],
+      "ritual": false,
+      "concentration": true,
+      "time": {
+        "number": 1,
+        "unit": "action"
+      },
+      "range": {
+        "type": "feet",
+        "amount": 60
+      },
+      "components": {
+        "v": true,
+        "s": true,
+        "m": {
+          "text": "a spool of platinum cord worth at least 250 gp, which the spell consumes",
+          "cost": 25000,
+          "consume": true
+        }
+      },
+      "restrictions": "Дюнамантия: разрешение Мастера; вне традиции список не расширяется автоматически.",
+      "label": "Единство сущностей",
+      "url": "https://5e14.dnd.su/spells/2452-tether-essence/"
+    },
     "wristpocket": {
       "id": "wristpocket",
       "name": "Wristpocket",
@@ -11537,6 +11820,39 @@
       "restrictions": "",
       "label": "Ашардалонова поступь",
       "url": "https://5e14.dnd.su/spells/3813-ashardalons-stride/"
+    },
+    "draconic-transformation": {
+      "id": "draconic-transformation",
+      "name": "Draconic Transformation",
+      "source": "FTD",
+      "level": 7,
+      "school": "T",
+      "classes": [
+        "druid",
+        "sorcerer",
+        "wizard"
+      ],
+      "optionalClasses": [],
+      "ritual": false,
+      "concentration": true,
+      "time": {
+        "number": 1,
+        "unit": "bonus"
+      },
+      "range": {
+        "type": "self"
+      },
+      "components": {
+        "v": true,
+        "s": true,
+        "m": {
+          "text": "a statuette of a dragon, worth at least 500 gp",
+          "cost": 50000
+        }
+      },
+      "restrictions": "",
+      "label": "Драконоподобное превращение",
+      "url": "https://5e14.dnd.su/spells/3814-draconic-transformation/"
     },
     "fizbans-platinum-shield": {
       "id": "fizbans-platinum-shield",
@@ -11717,6 +12033,38 @@
       "restrictions": "",
       "label": "Кодировка мыслей",
       "url": "https://5e14.dnd.su/spells/741-encode-thoughts/"
+    },
+    "create-magen": {
+      "id": "create-magen",
+      "name": "Create Magen",
+      "source": "IDRotF",
+      "level": 7,
+      "school": "T",
+      "classes": [
+        "wizard"
+      ],
+      "optionalClasses": [],
+      "ritual": false,
+      "concentration": false,
+      "time": {
+        "number": 1,
+        "unit": "hour"
+      },
+      "range": {
+        "type": "touch"
+      },
+      "components": {
+        "v": true,
+        "s": true,
+        "m": {
+          "text": "a vial of quicksilver worth 500 gp and a life-sized human doll, both of which the spell consumes, and an intricate crystal rod worth at least 1,500 gp that is not consumed",
+          "cost": 50000,
+          "consume": true
+        }
+      },
+      "restrictions": "",
+      "label": "Сотворение магена",
+      "url": "https://5e14.dnd.su/spells/3023-create-magen/"
     },
     "frost-fingers": {
       "id": "frost-fingers",
@@ -13602,6 +13950,34 @@
       "label": "Призыв заграждения",
       "url": "https://5e14.dnd.su/spells/268-conjure-barrage/"
     },
+    "conjure-celestial": {
+      "id": "conjure-celestial",
+      "name": "Conjure Celestial",
+      "source": "PHB",
+      "level": 7,
+      "school": "C",
+      "classes": [
+        "cleric"
+      ],
+      "optionalClasses": [],
+      "ritual": false,
+      "concentration": true,
+      "time": {
+        "number": 1,
+        "unit": "minute"
+      },
+      "range": {
+        "type": "feet",
+        "amount": 90
+      },
+      "components": {
+        "v": true,
+        "s": true
+      },
+      "restrictions": "",
+      "label": "Призыв небожителя",
+      "url": "https://5e14.dnd.su/spells/273-conjure-celestial/"
+    },
     "conjure-elemental": {
       "id": "conjure-elemental",
       "name": "Conjure Elemental",
@@ -14330,6 +14706,36 @@
       "label": "Защита от смерти",
       "url": "https://5e14.dnd.su/spells/104-death-ward/"
     },
+    "delayed-blast-fireball": {
+      "id": "delayed-blast-fireball",
+      "name": "Delayed Blast Fireball",
+      "source": "PHB",
+      "level": 7,
+      "school": "V",
+      "classes": [
+        "sorcerer",
+        "wizard"
+      ],
+      "optionalClasses": [],
+      "ritual": false,
+      "concentration": true,
+      "time": {
+        "number": 1,
+        "unit": "action"
+      },
+      "range": {
+        "type": "feet",
+        "amount": 150
+      },
+      "components": {
+        "v": true,
+        "s": true,
+        "m": "a tiny ball of bat guano and sulfur"
+      },
+      "restrictions": "",
+      "label": "Замедленный огненный шар",
+      "url": "https://5e14.dnd.su/spells/87-delayed-blast-fireball/"
+    },
     "destructive-wave": {
       "id": "destructive-wave",
       "name": "Destructive Wave",
@@ -14723,6 +15129,33 @@
       "label": "Божественное благоволение",
       "url": "https://5e14.dnd.su/spells/10-divine-favor/"
     },
+    "divine-word": {
+      "id": "divine-word",
+      "name": "Divine Word",
+      "source": "PHB",
+      "level": 7,
+      "school": "V",
+      "classes": [
+        "cleric"
+      ],
+      "optionalClasses": [],
+      "ritual": false,
+      "concentration": false,
+      "time": {
+        "number": 1,
+        "unit": "bonus"
+      },
+      "range": {
+        "type": "feet",
+        "amount": 30
+      },
+      "components": {
+        "v": true
+      },
+      "restrictions": "",
+      "label": "Божественное слово",
+      "url": "https://5e14.dnd.su/spells/12-divine-word/"
+    },
     "dominate-beast": {
       "id": "dominate-beast",
       "name": "Dominate Beast",
@@ -15082,6 +15515,37 @@
       "restrictions": "",
       "label": "Речь златоуста",
       "url": "https://5e14.dnd.su/spells/303-enthrall/"
+    },
+    "etherealness": {
+      "id": "etherealness",
+      "name": "Etherealness",
+      "source": "PHB",
+      "level": 7,
+      "school": "T",
+      "classes": [
+        "bard",
+        "cleric",
+        "sorcerer",
+        "warlock",
+        "wizard"
+      ],
+      "optionalClasses": [],
+      "ritual": false,
+      "concentration": false,
+      "time": {
+        "number": 1,
+        "unit": "action"
+      },
+      "range": {
+        "type": "self"
+      },
+      "components": {
+        "v": true,
+        "s": true
+      },
+      "restrictions": "",
+      "label": "Эфирность",
+      "url": "https://5e14.dnd.su/spells/64-etherealness/"
     },
     "evards-black-tentacles": {
       "id": "evards-black-tentacles",
@@ -15479,6 +15943,36 @@
       "label": "Поиск ловушек",
       "url": "https://5e14.dnd.su/spells/243-find-traps/"
     },
+    "finger-of-death": {
+      "id": "finger-of-death",
+      "name": "Finger of Death",
+      "source": "PHB",
+      "level": 7,
+      "school": "N",
+      "classes": [
+        "sorcerer",
+        "warlock",
+        "wizard"
+      ],
+      "optionalClasses": [],
+      "ritual": false,
+      "concentration": false,
+      "time": {
+        "number": 1,
+        "unit": "action"
+      },
+      "range": {
+        "type": "feet",
+        "amount": 60
+      },
+      "components": {
+        "v": true,
+        "s": true
+      },
+      "restrictions": "",
+      "label": "Перст смерти",
+      "url": "https://5e14.dnd.su/spells/229-finger-of-death/"
+    },
     "fire-bolt": {
       "id": "fire-bolt",
       "name": "Fire Bolt",
@@ -15539,6 +16033,36 @@
       "restrictions": "",
       "label": "Огненный щит",
       "url": "https://5e14.dnd.su/spells/206-fire-shield/"
+    },
+    "fire-storm": {
+      "id": "fire-storm",
+      "name": "Fire Storm",
+      "source": "PHB",
+      "level": 7,
+      "school": "V",
+      "classes": [
+        "cleric",
+        "druid",
+        "sorcerer"
+      ],
+      "optionalClasses": [],
+      "ritual": false,
+      "concentration": false,
+      "time": {
+        "number": 1,
+        "unit": "action"
+      },
+      "range": {
+        "type": "feet",
+        "amount": 150
+      },
+      "components": {
+        "v": true,
+        "s": true
+      },
+      "restrictions": "",
+      "label": "Огненная буря",
+      "url": "https://5e14.dnd.su/spells/201-fire-storm/"
     },
     "fireball": {
       "id": "fireball",
@@ -15787,6 +16311,40 @@
       "restrictions": "",
       "label": "Запрет",
       "url": "https://5e14.dnd.su/spells/89-forbiddance/"
+    },
+    "forcecage": {
+      "id": "forcecage",
+      "name": "Forcecage",
+      "source": "PHB",
+      "level": 7,
+      "school": "V",
+      "classes": [
+        "bard",
+        "warlock",
+        "wizard"
+      ],
+      "optionalClasses": [],
+      "ritual": false,
+      "concentration": false,
+      "time": {
+        "number": 1,
+        "unit": "action"
+      },
+      "range": {
+        "type": "feet",
+        "amount": 100
+      },
+      "components": {
+        "v": true,
+        "s": true,
+        "m": {
+          "text": "ruby dust worth 1,500 gp",
+          "cost": 150000
+        }
+      },
+      "restrictions": "",
+      "label": "Узилище",
+      "url": "https://5e14.dnd.su/spells/107-forcecage/"
     },
     "freedom-of-movement": {
       "id": "freedom-of-movement",
@@ -17980,6 +18538,35 @@
       "label": "Малая иллюзия",
       "url": "https://5e14.dnd.su/spells/154-minor-illusion/"
     },
+    "mirage-arcane": {
+      "id": "mirage-arcane",
+      "name": "Mirage Arcane",
+      "source": "PHB",
+      "level": 7,
+      "school": "I",
+      "classes": [
+        "bard",
+        "druid",
+        "wizard"
+      ],
+      "optionalClasses": [],
+      "ritual": false,
+      "concentration": false,
+      "time": {
+        "number": 10,
+        "unit": "minute"
+      },
+      "range": {
+        "type": "sight"
+      },
+      "components": {
+        "v": true,
+        "s": true
+      },
+      "restrictions": "",
+      "label": "Таинственный мираж",
+      "url": "https://5e14.dnd.su/spells/343-mirage-arcane/"
+    },
     "mirror-image": {
       "id": "mirror-image",
       "name": "Mirror Image",
@@ -18156,6 +18743,39 @@
       "label": "Верный пёс Морденкайнена",
       "url": "https://5e14.dnd.su/spells/17-mordenkainens-faithful-hound/"
     },
+    "mordenkainens-magnificent-mansion": {
+      "id": "mordenkainens-magnificent-mansion",
+      "name": "Mordenkainen's Magnificent Mansion",
+      "source": "PHB",
+      "level": 7,
+      "school": "C",
+      "classes": [
+        "bard",
+        "wizard"
+      ],
+      "optionalClasses": [],
+      "ritual": false,
+      "concentration": false,
+      "time": {
+        "number": 1,
+        "unit": "minute"
+      },
+      "range": {
+        "type": "feet",
+        "amount": 300
+      },
+      "components": {
+        "v": true,
+        "s": true,
+        "m": {
+          "text": "a miniature portal carved from ivory, a small piece of polished marble, and a tiny silver spoon, each item worth at least 5 gp",
+          "cost": 1500
+        }
+      },
+      "restrictions": "",
+      "label": "Великолепный особняк Морденкайнена",
+      "url": "https://5e14.dnd.su/spells/16-mordenkainens-magnificent-mansion/"
+    },
     "mordenkainens-private-sanctum": {
       "id": "mordenkainens-private-sanctum",
       "name": "Mordenkainen's Private Sanctum",
@@ -18185,6 +18805,39 @@
       "restrictions": "",
       "label": "Кабинет Морденкайнена",
       "url": "https://5e14.dnd.su/spells/128-mordenkainens-private-sanctum/"
+    },
+    "mordenkainens-sword": {
+      "id": "mordenkainens-sword",
+      "name": "Mordenkainen's Sword",
+      "source": "PHB",
+      "level": 7,
+      "school": "V",
+      "classes": [
+        "bard",
+        "wizard"
+      ],
+      "optionalClasses": [],
+      "ritual": false,
+      "concentration": true,
+      "time": {
+        "number": 1,
+        "unit": "action"
+      },
+      "range": {
+        "type": "feet",
+        "amount": 60
+      },
+      "components": {
+        "v": true,
+        "s": true,
+        "m": {
+          "text": "a miniature platinum sword with a grip and pommel of copper and zinc, worth 250 gp",
+          "cost": 25000
+        }
+      },
+      "restrictions": "",
+      "label": "Меч Морденкайнена",
+      "url": "https://5e14.dnd.su/spells/166-mordenkainens-sword/"
     },
     "move-earth": {
       "id": "move-earth",
@@ -18581,6 +19234,41 @@
       "label": "Планарные узы",
       "url": "https://5e14.dnd.su/spells/231-planar-binding/"
     },
+    "plane-shift": {
+      "id": "plane-shift",
+      "name": "Plane Shift",
+      "source": "PHB",
+      "level": 7,
+      "school": "C",
+      "classes": [
+        "cleric",
+        "druid",
+        "sorcerer",
+        "warlock",
+        "wizard"
+      ],
+      "optionalClasses": [],
+      "ritual": false,
+      "concentration": false,
+      "time": {
+        "number": 1,
+        "unit": "action"
+      },
+      "range": {
+        "type": "touch"
+      },
+      "components": {
+        "v": true,
+        "s": true,
+        "m": {
+          "text": "a forked, metal rod worth at least 250 gp, attuned to a particular plane of existence",
+          "cost": 25000
+        }
+      },
+      "restrictions": "",
+      "label": "Уход в иной мир",
+      "url": "https://5e14.dnd.su/spells/95-plane-shift/"
+    },
     "plant-growth": {
       "id": "plant-growth",
       "name": "Plant Growth",
@@ -18736,6 +19424,37 @@
       "label": "Фокусы",
       "url": "https://5e14.dnd.su/spells/91-prestidigitation/"
     },
+    "prismatic-spray": {
+      "id": "prismatic-spray",
+      "name": "Prismatic Spray",
+      "source": "PHB",
+      "level": 7,
+      "school": "V",
+      "classes": [
+        "sorcerer",
+        "wizard"
+      ],
+      "optionalClasses": [
+        "bard"
+      ],
+      "ritual": false,
+      "concentration": false,
+      "time": {
+        "number": 1,
+        "unit": "action"
+      },
+      "range": {
+        "type": "feet",
+        "amount": 60
+      },
+      "components": {
+        "v": true,
+        "s": true
+      },
+      "restrictions": "",
+      "label": "Радужные брызги",
+      "url": "https://5e14.dnd.su/spells/291-prismatic-spray/"
+    },
     "produce-flame": {
       "id": "produce-flame",
       "name": "Produce Flame",
@@ -18795,6 +19514,39 @@
       "restrictions": "",
       "label": "Заданная иллюзия",
       "url": "https://5e14.dnd.su/spells/82-programmed-illusion/"
+    },
+    "project-image": {
+      "id": "project-image",
+      "name": "Project Image",
+      "source": "PHB",
+      "level": 7,
+      "school": "I",
+      "classes": [
+        "bard",
+        "wizard"
+      ],
+      "optionalClasses": [],
+      "ritual": false,
+      "concentration": true,
+      "time": {
+        "number": 1,
+        "unit": "action"
+      },
+      "range": {
+        "type": "miles",
+        "amount": 500
+      },
+      "components": {
+        "v": true,
+        "s": true,
+        "m": {
+          "text": "a small replica of you made from materials worth at least 5 gp",
+          "cost": 500
+        }
+      },
+      "restrictions": "",
+      "label": "Проекция",
+      "url": "https://5e14.dnd.su/spells/283-project-image/"
     },
     "protection-from-energy": {
       "id": "protection-from-energy",
@@ -19079,6 +19831,36 @@
       "label": "Луч болезни",
       "url": "https://5e14.dnd.su/spells/147-ray-of-sickness/"
     },
+    "regenerate": {
+      "id": "regenerate",
+      "name": "Regenerate",
+      "source": "PHB",
+      "level": 7,
+      "school": "T",
+      "classes": [
+        "bard",
+        "cleric",
+        "druid"
+      ],
+      "optionalClasses": [],
+      "ritual": false,
+      "concentration": false,
+      "time": {
+        "number": 1,
+        "unit": "minute"
+      },
+      "range": {
+        "type": "touch"
+      },
+      "components": {
+        "v": true,
+        "s": true,
+        "m": "a prayer wheel and holy water"
+      },
+      "restrictions": "",
+      "label": "Регенерация",
+      "url": "https://5e14.dnd.su/spells/302-regenerate/"
+    },
     "reincarnate": {
       "id": "reincarnate",
       "name": "Reincarnate",
@@ -19170,6 +19952,70 @@
       "restrictions": "",
       "label": "Сопротивление",
       "url": "https://5e14.dnd.su/spells/332-resistance/"
+    },
+    "resurrection": {
+      "id": "resurrection",
+      "name": "Resurrection",
+      "source": "PHB",
+      "level": 7,
+      "school": "N",
+      "classes": [
+        "bard",
+        "cleric"
+      ],
+      "optionalClasses": [],
+      "ritual": false,
+      "concentration": false,
+      "time": {
+        "number": 1,
+        "unit": "hour"
+      },
+      "range": {
+        "type": "touch"
+      },
+      "components": {
+        "v": true,
+        "s": true,
+        "m": {
+          "text": "a diamond worth at least 1,000 gp, which the spell consumes",
+          "cost": 100000,
+          "consume": true
+        }
+      },
+      "restrictions": "",
+      "label": "Воскрешение",
+      "url": "https://5e14.dnd.su/spells/33-resurrection/"
+    },
+    "reverse-gravity": {
+      "id": "reverse-gravity",
+      "name": "Reverse Gravity",
+      "source": "PHB",
+      "level": 7,
+      "school": "T",
+      "classes": [
+        "druid",
+        "sorcerer",
+        "wizard"
+      ],
+      "optionalClasses": [],
+      "ritual": false,
+      "concentration": true,
+      "time": {
+        "number": 1,
+        "unit": "action"
+      },
+      "range": {
+        "type": "feet",
+        "amount": 100
+      },
+      "components": {
+        "v": true,
+        "s": true,
+        "m": "a lodestone and iron filings"
+      },
+      "restrictions": "",
+      "label": "Изменение тяготения",
+      "url": "https://5e14.dnd.su/spells/120-reverse-gravity/"
     },
     "revivify": {
       "id": "revivify",
@@ -19478,6 +20324,38 @@
       "label": "Послание",
       "url": "https://5e14.dnd.su/spells/256-sending/"
     },
+    "sequester": {
+      "id": "sequester",
+      "name": "Sequester",
+      "source": "PHB",
+      "level": 7,
+      "school": "T",
+      "classes": [
+        "wizard"
+      ],
+      "optionalClasses": [],
+      "ritual": false,
+      "concentration": false,
+      "time": {
+        "number": 1,
+        "unit": "action"
+      },
+      "range": {
+        "type": "touch"
+      },
+      "components": {
+        "v": true,
+        "s": true,
+        "m": {
+          "text": "a powder composed of diamond, emerald, ruby, and sapphire dust worth at least 5,000 gp, which the spell consumes",
+          "cost": 500000,
+          "consume": true
+        }
+      },
+      "restrictions": "",
+      "label": "Изоляция",
+      "url": "https://5e14.dnd.su/spells/122-sequester/"
+    },
     "shatter": {
       "id": "shatter",
       "name": "Shatter",
@@ -19686,6 +20564,38 @@
       "restrictions": "",
       "label": "Безмолвный образ",
       "url": "https://5e14.dnd.su/spells/7-silent-image/"
+    },
+    "simulacrum": {
+      "id": "simulacrum",
+      "name": "Simulacrum",
+      "source": "PHB",
+      "level": 7,
+      "school": "I",
+      "classes": [
+        "wizard"
+      ],
+      "optionalClasses": [],
+      "ritual": false,
+      "concentration": false,
+      "time": {
+        "number": 12,
+        "unit": "hour"
+      },
+      "range": {
+        "type": "touch"
+      },
+      "components": {
+        "v": true,
+        "s": true,
+        "m": {
+          "text": "snow or ice in quantities sufficient to make a life-size copy of the duplicated creature; some hair, fingernail clippings, or other piece of that creature's body placed inside the snow or ice; and powdered ruby worth 1,500 gp, sprinkled over the duplicate and consumed by the spell",
+          "cost": 150000,
+          "consume": true
+        }
+      },
+      "restrictions": "",
+      "label": "Подобие",
+      "url": "https://5e14.dnd.su/spells/237-simulacrum/"
     },
     "sleep": {
       "id": "sleep",
@@ -20234,6 +21144,42 @@
       "label": "Быстрый колчан",
       "url": "https://5e14.dnd.su/spells/14-swift-quiver/"
     },
+    "symbol": {
+      "id": "symbol",
+      "name": "Symbol",
+      "source": "PHB",
+      "level": 7,
+      "school": "A",
+      "classes": [
+        "bard",
+        "cleric",
+        "wizard"
+      ],
+      "optionalClasses": [
+        "druid"
+      ],
+      "ritual": false,
+      "concentration": false,
+      "time": {
+        "number": 1,
+        "unit": "minute"
+      },
+      "range": {
+        "type": "touch"
+      },
+      "components": {
+        "v": true,
+        "s": true,
+        "m": {
+          "text": "mercury, phosphorus, and powdered diamond and opal with a total value of at least 1,000 gp, which the spell consumes",
+          "cost": 100000,
+          "consume": true
+        }
+      },
+      "restrictions": "",
+      "label": "Знак",
+      "url": "https://5e14.dnd.su/spells/114-symbol/"
+    },
     "tashas-hideous-laughter": {
       "id": "tashas-hideous-laughter",
       "name": "Tasha's Hideous Laughter",
@@ -20292,6 +21238,35 @@
       "restrictions": "",
       "label": "Телекинез",
       "url": "https://5e14.dnd.su/spells/344-telekinesis/"
+    },
+    "teleport": {
+      "id": "teleport",
+      "name": "Teleport",
+      "source": "PHB",
+      "level": 7,
+      "school": "C",
+      "classes": [
+        "bard",
+        "sorcerer",
+        "wizard"
+      ],
+      "optionalClasses": [],
+      "ritual": false,
+      "concentration": false,
+      "time": {
+        "number": 1,
+        "unit": "action"
+      },
+      "range": {
+        "type": "feet",
+        "amount": 10
+      },
+      "components": {
+        "v": true
+      },
+      "restrictions": "",
+      "label": "Телепортация",
+      "url": "https://5e14.dnd.su/spells/367-teleport/"
     },
     "teleportation-circle": {
       "id": "teleportation-circle",
@@ -21418,6 +22393,38 @@
       "label": "Громовой клинок",
       "url": "https://5e14.dnd.su/spells/458-booming-blade/"
     },
+    "dream-of-the-blue-veil": {
+      "id": "dream-of-the-blue-veil",
+      "name": "Dream of the Blue Veil",
+      "source": "TCE",
+      "level": 7,
+      "school": "C",
+      "classes": [
+        "bard",
+        "sorcerer",
+        "warlock",
+        "wizard"
+      ],
+      "optionalClasses": [],
+      "ritual": false,
+      "concentration": false,
+      "time": {
+        "number": 10,
+        "unit": "minute"
+      },
+      "range": {
+        "type": "feet",
+        "amount": 20
+      },
+      "components": {
+        "v": true,
+        "s": true,
+        "m": "a magic item or a willing creature from the destination world"
+      },
+      "restrictions": "",
+      "label": "Сон синей вуали",
+      "url": "https://5e14.dnd.su/spells/3054-dream-of-the-blue-veil/"
+    },
     "green-flame-blade": {
       "id": "green-flame-blade",
       "name": "Green-Flame Blade",
@@ -22415,6 +23422,35 @@
       "restrictions": "",
       "label": "Сотворение гомункула",
       "url": "https://5e14.dnd.su/spells/499-create-homunculus/"
+    },
+    "crown-of-stars": {
+      "id": "crown-of-stars",
+      "name": "Crown of Stars",
+      "source": "XGE",
+      "level": 7,
+      "school": "V",
+      "classes": [
+        "sorcerer",
+        "warlock",
+        "wizard"
+      ],
+      "optionalClasses": [],
+      "ritual": false,
+      "concentration": false,
+      "time": {
+        "number": 1,
+        "unit": "action"
+      },
+      "range": {
+        "type": "self"
+      },
+      "components": {
+        "v": true,
+        "s": true
+      },
+      "restrictions": "",
+      "label": "Корона звёзд",
+      "url": "https://5e14.dnd.su/spells/501-crown-of-stars/"
     },
     "danse-macabre": {
       "id": "danse-macabre",
@@ -23491,6 +24527,35 @@
       "label": "Поток негативной энергии",
       "url": "https://5e14.dnd.su/spells/488-negative-energy-flood/"
     },
+    "power-word-pain": {
+      "id": "power-word-pain",
+      "name": "Power Word Pain",
+      "source": "XGE",
+      "level": 7,
+      "school": "E",
+      "classes": [
+        "sorcerer",
+        "warlock",
+        "wizard"
+      ],
+      "optionalClasses": [],
+      "ritual": false,
+      "concentration": false,
+      "time": {
+        "number": 1,
+        "unit": "action"
+      },
+      "range": {
+        "type": "feet",
+        "amount": 60
+      },
+      "components": {
+        "v": true
+      },
+      "restrictions": "",
+      "label": "Слово силы: боль",
+      "url": "https://5e14.dnd.su/spells/502-power-word-pain/"
+    },
     "primal-savagery": {
       "id": "primal-savagery",
       "name": "Primal Savagery",
@@ -24038,6 +25103,38 @@
       "label": "Синаптический разряд",
       "url": "https://5e14.dnd.su/spells/491-synaptic-static/"
     },
+    "temple-of-the-gods": {
+      "id": "temple-of-the-gods",
+      "name": "Temple of the Gods",
+      "source": "XGE",
+      "level": 7,
+      "school": "C",
+      "classes": [
+        "cleric"
+      ],
+      "optionalClasses": [],
+      "ritual": false,
+      "concentration": false,
+      "time": {
+        "number": 1,
+        "unit": "hour"
+      },
+      "range": {
+        "type": "feet",
+        "amount": 120
+      },
+      "components": {
+        "v": true,
+        "s": true,
+        "m": {
+          "text": "a holy symbol worth at least 5 gp",
+          "cost": 500
+        }
+      },
+      "restrictions": "",
+      "label": "Храм богов",
+      "url": "https://5e14.dnd.su/spells/503-temple-of-the-gods/"
+    },
     "tensers-transformation": {
       "id": "tensers-transformation",
       "name": "Tenser's Transformation",
@@ -24427,6 +25524,36 @@
       "restrictions": "",
       "label": "Водяная сфера",
       "url": "https://5e14.dnd.su/spells/377-watery-sphere/"
+    },
+    "whirlwind": {
+      "id": "whirlwind",
+      "name": "Whirlwind",
+      "source": "XGE",
+      "level": 7,
+      "school": "V",
+      "classes": [
+        "druid",
+        "sorcerer",
+        "wizard"
+      ],
+      "optionalClasses": [],
+      "ritual": false,
+      "concentration": true,
+      "time": {
+        "number": 1,
+        "unit": "action"
+      },
+      "range": {
+        "type": "feet",
+        "amount": 300
+      },
+      "components": {
+        "v": true,
+        "m": "a piece of straw"
+      },
+      "restrictions": "",
+      "label": "Смерч",
+      "url": "https://5e14.dnd.su/spells/408-whirlwind/"
     },
     "word-of-radiance": {
       "id": "word-of-radiance",

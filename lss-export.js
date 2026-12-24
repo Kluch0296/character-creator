@@ -9,8 +9,8 @@
   const SKILLS = {athletics:'str',acrobatics:'dex','sleight of hand':'dex',stealth:'dex',arcana:'int',history:'int',investigation:'int',nature:'int',religion:'int','animal handling':'wis',insight:'wis',medicine:'wis',perception:'wis',survival:'wis',deception:'cha',intimidation:'cha',performance:'cha',persuasion:'cha'};
   const DAMAGE = {bludgeoning:'дробящий',piercing:'колющий',slashing:'рубящий'};
   const SPELL_DAMAGE = {force:'силовое поле',radiant:'излучение',fire:'огонь',cold:'холод',necrotic:'некротическая энергия',lightning:'электричество',thunder:'звук',acid:'кислота',poison:'яд',psychic:'психическая энергия',chosen:'на выбор'};
-  // IDs of all 236 SRD 2014 spells of circles 0-5 from the official LSS catalogue
-  // (circles 0-3 verified 2026-10-15, circles 4 and 5 — 2026-12-23; cards with playerId, i.e. user homebrew, are never used).
+  // IDs of the SRD 2014 spells of circles 0-7 from the official LSS catalogue
+  // (circles 0-3 verified 2026-10-15, circles 4 to 7 — 2026-12-23; cards with playerId, i.e. user homebrew, are never used).
   // Non-SRD spells absent from it remain in the sheet text with source and usage.
   const SPELL_IDS = {
     'acid-splash':'65d3c170f3d820fa1add476e','mage-hand':'65d3c16af3d820fa1add43a8',shillelagh:'65d3c16bf3d820fa1add4442',
@@ -110,7 +110,17 @@
     'sunbeam':'65d3c16af3d820fa1add43d9', 'create-undead':'65d3c168f3d820fa1add41b0',
     'blade-barrier':'65d3c168f3d820fa1add4251', 'guards-and-wards':'65d3c170f3d820fa1add478a',
     'globe-of-invulnerability':'65d3c16cf3d820fa1add4529', 'wall-of-thorns':'65d3c173f3d820fa1add48d3',
-    'wind-walk':'65d3c171f3d820fa1add47bb'
+    'wind-walk':'65d3c171f3d820fa1add47bb',
+    'divine-word':'65d3c16ef3d820fa1add45fb', 'mordenkainens-magnificent-mansion':'65d3c176f3d820fa1add4a23',
+    'resurrection':'65d3c16df3d820fa1add4592', 'conjure-celestial':'65d3c16bf3d820fa1add4465',
+    'delayed-blast-fireball':'65d3c168f3d820fa1add41a2', 'symbol':'65d3c16af3d820fa1add4315',
+    'reverse-gravity':'65d3c168f3d820fa1add41d3', 'sequester':'65d3c16ff3d820fa1add4728',
+    'mordenkainens-sword':'65d3c16ef3d820fa1add4687', 'fire-storm':'65d3c172f3d820fa1add4886',
+    'finger-of-death':'65d3c16af3d820fa1add43b6', 'simulacrum':'65d3c172f3d820fa1add48a2',
+    'project-image':'65d3c172f3d820fa1add4878', 'prismatic-spray':'65d3c16af3d820fa1add4370',
+    'regenerate':'65d3c16bf3d820fa1add445e', 'mirage-arcane':'65d3c169f3d820fa1add42c1',
+    'teleport':'65d3c176f3d820fa1add49f9', 'forcecage':'65d3c16cf3d820fa1add44b9',
+    'plane-shift':'65d3c16cf3d820fa1add44dc', 'etherealness':'65d3c168f3d820fa1add4219'
   };
   // The same for the 286 SRD 2024 spells of circles 0-6 (circles 0-2 verified 2026-12-22, circles 3 to 6 — 2026-12-23). Ids of the two catalogues never coincide, and a sheet gets only the
   // ids of its own edition. 50 spells of the 2024 Player's Handbook have no official card: they stay in the sheet text.
@@ -481,6 +491,12 @@
   const normText = value => String(value ?? '').toLowerCase().replace(/ё/g,'е').replace(/\s+/g,' ').trim();
   const normName = value => normText(value).replace(/[^\p{L}\p{N}\s]+/gu,' ').replace(/\s+/g,' ').trim();
   const paragraphKey = text => normText(text.split(/:| \(/)[0]).replace(/^[^\p{L}\p{N}]+/u,'').trim();
+  // Features renamed after sheets with the old name were written: the old line is ours when the new export has the new one.
+  const RENAMED_KEYS = Object.fromEntries([['Неослабевающая ярость','Непреклонная ярость'],['Хранилище заклинаний','Хранящий заклинания предмет'],['Облик змея','Аспект вирма'],
+    ['Безмятежность','Умиротворение'],['Покров теней','Плащ теней'],['Власть над смертью','Мастерство смерти'],['Тело астрального Я','Торс астрального тела'],
+    ['Шквал лечения и вреда','Шквал исцеления и повреждения'],['Пьяная удача','Удача пьяницы'],['Заточка клинка','Заостренный клинок'],
+    ['Палящая солнечная вспышка','Пылающий солнечный взрыв'],['Феи на подмогу','Подкрепление фей'],['Могучий рой','Могущественный рой'],
+    ['Шквал преследователя','Охотничья ярость'],['Дальний удар','Далёкий удар'],['Немезида магов','Враг заклинателя']].map(pair => pair.map(paragraphKey)));
   // Lines the exporter writes itself (checked on every original paragraph, so a previous export is never read back as the user's text).
   const CREATOR_LINE = [
     /^Умение \d+-го уровня:/, /^Умение домена:/, /^Покровитель: /,
@@ -562,7 +578,7 @@
     if(marker >= 0) own = own.slice(marker + 1);
     // Before the marker a paragraph is the user's only if no generated shape or key claims it. After the marker it was the user's already,
     // so it stays unless it is an exact copy of generated text; this keeps lines such as «Оружие: …» the user wrote below the marker.
-    own = own.filter(text => text !== MERGE_MARKER && (marker >= 0 ? !texts.has(normText(text)) : !isCreatorLine(text, shapes2024) && !keys.has(lineKey(text, is2024)) && !texts.has(normText(text)) && !old.has(normText(text))));
+    own = own.filter(text => text !== MERGE_MARKER && (marker >= 0 ? !texts.has(normText(text)) : !isCreatorLine(text, shapes2024) && !keys.has(lineKey(text, is2024)) && !(!is2024 && keys.has(RENAMED_KEYS[paragraphKey(text)])) && !texts.has(normText(text)) && !old.has(normText(text))));
     block.value.data.content.push(...extraLines.map(paragraphNode));
     if(own.length) block.value.data.content.push(paragraphNode(MERGE_MARKER), ...own.map(paragraphNode));
     return block;
