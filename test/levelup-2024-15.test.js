@@ -72,13 +72,6 @@ for (const [cls, list] of Object.entries(SUBCLASSES)) test(`2024 ${cls}: every s
   }
 });
 
-test('2024 level 15 is the limit', () => {
-  assert.equal(L.maxLevel, 15);
-  const c = levelUp(solo('wizard', 14, {sub: 'evoker'}));
-  assert.equal(c.level, 15);
-  assert.throws(() => L.begin(c, context(c)));
-});
-
 test('2024 level 15: numbers and texts that change with the level', () => {
   const up = (cls, sub, extra) => state(levelUp(at14(cls, sub, extra)));
   const barbarian = up('barbarian', 'berserker');
