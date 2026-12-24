@@ -58,9 +58,19 @@ const ELEVENTH={
 };
 // What level 13 brings to the rogue archetypes.
 const THIRTEENTH={'arcane-trickster':'Многогранный ловкач',assassin:'Самозванец',thief:'Использование магических предметов',inquisitive:'Безошибочный взгляд',mastermind:'Подмена',scout:'Мастер засад',swashbuckler:'Элегантный манёвр',phantom:'Призрачная походка',soulknife:'Психическая завеса'};
+// What level 14 brings: a named feature where the class or subclass has one; fighters take an ability score improvement and the eldritch knight a spell of any school.
+const FOURTEENTH={
+ barbarian:id=>({berserker:'Ответный удар','totem-warrior':'Гармония тотема',battlerager:'Шипованная расплата','ancestral-guardian':'Мстительные предки','storm-herald':'Неистовство бури',zealot:'Ярость превыше смерти',beast:'Зов охоты','wild-magic':'Контролируемый всплеск',giant:'Демиург-колосс'})[id],
+ bard:id=>({lore:'Непревзойдённый навык',valor:'Боевая магия',glamour:'Несокрушимое величие',swords:'Мастерский росчерк',whispers:'Знание тени',creation:'Крещендо созидания',eloquence:'Заразительное вдохновение',spirits:'Мистическая связь'})[id],
+ druid:id=>({land:'Природная благодать',moon:'Тысяча лиц',dreams:'Странник во снах',shepherd:'Верные призванные',spores:'Грибное тело',stars:'Состоящий из звёзд',wildfire:'Огненное возрождение'})[id],
+ monk:()=>'Алмазная душа',paladin:()=>'Очищающее касание',ranger:()=>'Исчезновение',rogue:()=>'Слепое зрение',artificer:()=>'Учёный по магическим предметам',
+ sorcerer:id=>({draconic:'Крылья дракона',wild:'Контролируемый хаос','divine-soul':'Крылья из другого мира',shadow:'Хождение по теням',storm:'Ярость шторма','aberrant-mind':'Откровение во плоти','clockwork-soul':'Медитация порядка',lunar:'Лунное усиление'})[id],
+ warlock:id=>({archfey:'Тёмное исступление',fiend:'Бросок сквозь ад','great-old-one':'Создать раба',undying:'Нерушимая жизнь',celestial:'Жгучее возмездие',hexblade:'Мастер проклятий',fathomless:'Бездонное погружение',genie:'Ограниченное желание',undead:'Духовная проекция'})[id],
+ wizard:id=>({abjuration:'Сопротивление заклинаниям',conjuration:'Надёжный призыв',divination:'Великое знамение',enchantment:'Ложные воспоминания',evocation:'Перегрузка',illusion:'Иллюзорная реальность',necromancy:'Управление нежитью',transmutation:'Гений преобразования',war:'Отражающий покров',chronurgy:'Вероятное будущее',graviturgy:'Горизонт событий',bladesinging:'Песнь победы',scribes:'Единство со словом'})[id]
+};
 // The levelling walk ends at the limit of the engine; a higher limit needs its own expectations here.
 module.exports=classes=>test('every subclass of '+classes.join(', ')+' reaches levels 6 to '+L.maxLevel+' with their features and a clean journal',()=>{
- assert.equal(L.maxLevel,13);
+ assert.equal(L.maxLevel,14);
  for(const sub of D.subclasses.filter(x=>classes.includes(x.class))){
   const five=at(sub.class,sub.id,5),name=FEATURE[sub.class][sub.id];
   const c=advance(five,sub.id);clean(c);
@@ -107,7 +117,6 @@ module.exports=classes=>test('every subclass of '+classes.join(', ')+' reaches l
   if(['bard','cleric','druid','sorcerer','wizard'].includes(sub.class))assert.equal(extras(twelve).spellcasting.slotTiers[6],1,label);
   const thirteen=advance(twelve,sub.id);clean(thirteen);assert.equal(thirteen.level,13,label);assert.equal(stats(thirteen).proficiencyBonus,5,label);
   const high=extras(thirteen);
-  assert.throws(()=>L.begin(thirteen,context(thirteen)),/13-й уровень/,label);
   if(sub.class==='rogue'||sub.class==='monk'){const gained=sub.class==='monk'?'Язык солнца и луны':THIRTEENTH[sub.id];assert.ok(gained,'no level-13 expectation for '+label);assert.ok(feature(thirteen,gained),label+': '+gained);assert.ok(!feature(twelve,gained),label+': '+gained+' appeared before level 13');}
   if(sub.class==='barbarian')assert.match(feature(thirteen,'Сильный критический удар').description,/две дополнительные/,label);
   if(sub.class==='bard')assert.ok(feature(thirteen,'Песнь отдыха (к10)')&&!feature(thirteen,'Песнь отдыха (к8)'),label);
@@ -117,6 +126,12 @@ module.exports=classes=>test('every subclass of '+classes.join(', ')+' reaches l
   if(['eldritch-knight','arcane-trickster'].includes(sub.id))assert.equal(high.spellcasting.slotTiers[3],2,label);
   if(sub.class==='paladin')assert.ok(high.spells.filter(x=>x.level===4&&x.limitExempt).length>=2,label+': two oath spells of circle 4');
   if(sub.class==='warlock'){assert.equal(high.spells.filter(x=>x.level===7).length,1,label);assert.ok(high.resources.some(r=>r.id==='mystic-arcanum-7'),label);assert.deepEqual(high.spellcasting.pactSlots,{level:5,count:3},label);}
+  const fourteen=advance(thirteen,sub.id);clean(fourteen);assert.equal(fourteen.level,14,label);assert.equal(stats(fourteen).proficiencyBonus,5,label);
+  assert.throws(()=>L.begin(fourteen,context(fourteen)),/14-й уровень/,label);
+  if(FOURTEENTH[sub.class]){const gained=FOURTEENTH[sub.class](sub.id);assert.ok(gained,'no level-14 expectation for '+label);assert.ok(feature(fourteen,gained),label+': '+gained);if(!(sub.class==='bard'&&sub.id==='valor'))assert.ok(!feature(thirteen,gained),label+': '+gained+' appeared before level 14');}
+  else if(sub.class==='cleric'){assert.match(feature(fourteen,'Уничтожение нежити').description,/опасности 3 и ниже/,label);if(STRIKE.includes(sub.id))assert.match(feature(fourteen,'Божественный удар').description,/2к8/,label);}
+  else if(sub.class==='fighter')assert.ok(fourteen.advancement.entries.at(-1).choices.asi_mode,label+': ability score improvement');
+  if(sub.class==='bard'||sub.class==='artificer')assert.equal(fourteen.advancement.entries.at(-1).choices['bard'===sub.class?'secrets_14':'new_cantrip']!==undefined,true,label);
   if(sub.class==='fighter'){assert.ok(c.advancement.entries.at(-1).choices.asi_mode,sub.id);continue;}
   assert.ok(name,'no expectation for '+sub.class+':'+sub.id);
   assert.ok(feature(c,name),sub.class+':'+sub.id+': '+name);
