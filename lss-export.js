@@ -112,7 +112,7 @@
     'globe-of-invulnerability':'65d3c16cf3d820fa1add4529', 'wall-of-thorns':'65d3c173f3d820fa1add48d3',
     'wind-walk':'65d3c171f3d820fa1add47bb'
   };
-  // The same for the 286 SRD 2024 spells of circles 0-6 (circles 0-2 verified 2026-12-22, circles 3 to 6 — 2026-12-23). Ids of the two catalogues never coincide, and a sheet gets only the
+  // The same for the 306 SRD 2024 spells of circles 0-7 (circles 0-2 verified 2026-12-22, circles 3 to 6 — 2026-12-23, circle 7 — from the same snapshot, 2026-12-24). Ids of the two catalogues never coincide, and a sheet gets only the
   // ids of its own edition. 50 spells of the 2024 Player's Handbook have no official card: they stay in the sheet text.
   const SPELL_IDS_2024 = {
     'poison-spray':'698197b2a5dc6923c7028a63','true-strike':'698197b3a5dc6923c7028a7f','acid-splash':'698197b6a5dc6923c7028ae8',
@@ -225,7 +225,14 @@
     'programmed-illusion':'698197dea5dc6923c7029036','wind-walk':'698197dfa5dc6923c702906e','word-of-recall':'698197e7a5dc6923c7029163',
     'create-undead':'698197e9a5dc6923c70291a9',sunbeam:'698197eaa5dc6923c70291c5','blade-barrier':'698197eba5dc6923c70291f6',
     'wall-of-ice':'698197eba5dc6923c70291fd','globe-of-invulnerability':'698197eca5dc6923c7029219','wall-of-thorns':'698197eea5dc6923c7029251',
-    'chain-lightning':'698197f3a5dc6923c70292eb'
+    'chain-lightning':'698197f3a5dc6923c70292eb',
+    'divine-word':'698197b1a5dc6923c7028a4e','mordenkainens-magnificent-mansion':'698197b2a5dc6923c7028a71','mordenkainens-sword':'698197b5a5dc6923c7028ac5',
+    'mirage-arcane':'698197b5a5dc6923c7028acc',resurrection:'698197b5a5dc6923c7028ada',etherealness:'698197b7a5dc6923c7028b04',
+    sequester:'698197c1a5dc6923c7028c5b','reverse-gravity':'698197cea5dc6923c7028e30','fire-storm':'698197cea5dc6923c7028e37',
+    'delayed-blast-fireball':'698197d2a5dc6923c7028ea7','finger-of-death':'698197d4a5dc6923c7028ee6','plane-shift':'698197d4a5dc6923c7028efb',
+    'conjure-celestial':'698197dca5dc6923c7028ffe','project-image':'698197dea5dc6923c702903d','prismatic-spray':'698197e0a5dc6923c702908a',
+    regenerate:'698197e2a5dc6923c70290c9',forcecage:'698197e5a5dc6923c7029124',symbol:'698197e5a5dc6923c7029139',
+    simulacrum:'698197e6a5dc6923c7029140',teleport:'698197eea5dc6923c702924a'
   };
   const spellCardIds = edition => String(edition) === '2024' ? SPELL_IDS_2024 : SPELL_IDS;
   const field = (name, value = '') => ({name,value:value ?? ''});

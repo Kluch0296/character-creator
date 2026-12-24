@@ -1564,15 +1564,17 @@
     return {sure: new Set(hits.map(h => JSON.stringify([h.fields, D.creation.getEquipment({...character, ...h.fields, proficiencyChoices: {...character.proficiencyChoices, ...Object.fromEntries(h.slots)}})]))).size === 1};
   }
 
-  // Worn armour and shield are proven by the sheet's armour class when only one combination gives it.
-  function matchArmor(character, sheet, D) {
+  // Worn armour and shield are proven by the sheet's armour class when only one combination gives it. The armour class of the sheet
+  // already holds the ability increases of later levels, so the level-1 trials get them too.
+  function matchArmor(character, sheet, D, increases = {}) {
+    const raised = character.abilities && Object.fromEntries(Object.entries(character.abilities).map(([id, score]) => [id, score + (increases[id] || 0)]));
     const ac = num(fieldValue(sheet.vitality?.ac));
     const groups = D.creation.getChoices(character, creationContext(character, D));
     const armor = groups.find(g => g.id === 'creation_worn_armor'), shield = groups.find(g => g.id === 'creation_shield_equipped');
     if (!armor && !shield) return;
     const hits = [];
     for (const worn of armor ? armor.options.map(o => o.value) : [null]) for (const held of shield ? shield.options.map(o => o.value) : [null]) {
-      const trial = {...character, ...(worn ? {creation_worn_armor: worn} : {}), ...(held ? {creation_shield_equipped: held} : {})};
+      const trial = {...character, ...(raised ? {abilities: raised} : {}), ...(worn ? {creation_worn_armor: worn} : {}), ...(held ? {creation_shield_equipped: held} : {})};
       if (D.rules.derivedStats(trial, D.creation.derive(trial, creationContext(trial, D))).ac === ac) hits.push({worn, held});
     }
     const only = field => new Set(hits.map(h => h[field])).size === 1 ? hits[0][field] : null;
@@ -1804,7 +1806,7 @@
       prof = placeProficiencies(character, ev, D);
       // A level-2 armour class may include a second class's formula or the Defense style: then it proves nothing about level 1.
       const defense = !(character.class === 'fighter' && !multiclass) && namedOptions(lines, ['Боевой стиль'], [{value: 'defense', label: C.STYLES.defense[0]}]).length > 0;
-      if (sourceLevel === 1 || (!defense && !['barbarian', 'monk'].includes(cls.second?.id))) matchArmor(character, sheet, D);
+      if (sourceLevel === 1 || (!defense && !['barbarian', 'monk'].includes(cls.second?.id))) matchArmor(character, sheet, D, increases.bonuses);
       for (const g of choicesNow()) {
         const selected = values(character[g.id]);
         if (g.section === 'equipment' && selected.length) notes.set(g.id, {label: g.label, status: kits.sure || !/instrument/.test(g.id) ? 'recognized' : 'check', source: 'LSS: снаряжение', value: selected.map(id => g.options.find(o => o.value === id)?.label || id).join(', ')});
