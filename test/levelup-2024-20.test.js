@@ -202,3 +202,24 @@ test('2024: ledgers of levels 10-19 are read unchanged and go up to 20', () => {
   }
 });
 
+
+// Character level 20 as the first level of a second class, for every pair the abilities allow, and a level 20 of the first class
+// after a second one: no capstone without twenty levels of one class.
+test('2024 level 20: every other class can be taken as the twentieth level, without a capstone or a second boon', () => {
+  let taken = 0;
+  for (const cls of Object.keys(CLASSES)) {
+    const before = at19(SOLO.find(x => x[0] === cls)[2]);
+    for (const option of L.classOptions(before, context(before)).filter(o => !o.level && o.eligible)) {
+      const c = levelUp(before, option.value), s = state(c), where = `${cls} 19 + ${option.value}`;
+      assert.equal(c.level, 20, where);
+      sound(c, where);
+      const boons = list => list.filter(n => /^Черта: Дар /.test(n)).length;
+      assert.equal(boons(names(s)), boons(names(state(before))), where);
+      assert.ok(!names(s).some(n => Object.values(CAPSTONE).includes(n) && n !== 'Три дополнительные атаки' || Object.values(OATHS).includes(n)), where);
+      assert.ok(names(s).filter(n => /дополнительн\S+ атак/i.test(n)).length <= 1, where);
+      assert.throws(() => L.begin(c, context(c)), /предел/, where);
+      taken++;
+    }
+  }
+  assert.ok(taken >= 100, String(taken));
+});
