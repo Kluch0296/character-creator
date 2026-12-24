@@ -2111,7 +2111,7 @@ function renderLssList(card, session) {
   if (session.error) card.appendChild(lssStatus(session.error, true));
   if (!entries.some(entry => entry.support.ok)) {
     const onlyLevel = entries.every(entry => entry.support.code === 'level_unsupported');
-    card.appendChild(lssStatus(onlyLevel ? 'В файле нет персонажей 1-го или 2-го уровня — пока поддерживаются только они.' : 'Лист пока не удаётся загрузить — причина указана ниже.', false));
+    card.appendChild(lssStatus(onlyLevel ? `В файле нет персонажей 1–${maxLevel()}-го уровня, а загрузить можно только их.` : 'Лист пока не удаётся загрузить — причина указана ниже.', false));
   } else if (entries.length > 1) {
     card.appendChild(createElement('p', 'lss-import-hint', 'В файле несколько персонажей. Выберите одного.'));
   }
