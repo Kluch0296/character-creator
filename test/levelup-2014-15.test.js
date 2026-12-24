@@ -161,3 +161,10 @@ test('Ferocious Charger keeps its mechanics next to the save DC',()=>{
 test('Tranquility of the Open Hand keeps its mechanics next to the save DC',()=>{
  assert.match(text(at('monk','open-hand',15),'Умиротворение'),/эффект «Убежища».*Сл спасброска \d+\.$/);
 });
+
+test('the Artillerist cannon text allows two cannons from level 15',()=>{
+ assert.match(text(at('artificer','artillerist',14),'Мистическая пушка'),/Одновременно одна пушка/);
+ const line=text(at('artificer','artillerist',15),'Мистическая пушка');
+ assert.match(line,/до двух пушек/);
+ assert.doesNotMatch(line,/Одновременно одна пушка/);
+});
