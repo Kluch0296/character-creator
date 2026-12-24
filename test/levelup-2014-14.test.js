@@ -9,11 +9,10 @@ const up=(c,sub,pins)=>L.commit(c,draft(c,pins),context(c));
 const text=(c,name)=>feature(c,name).description;
 const CLASSES=[['barbarian','zealot'],['bard','lore'],['cleric','life'],['druid','land'],['fighter','champion'],['monk','open-hand'],['paladin','devotion'],['ranger','hunter'],['rogue','thief'],['sorcerer','draconic'],['warlock','fiend'],['wizard','evocation'],['artificer','alchemist']];
 
-test('every class reaches level 14 and the limit is 14',()=>{
- assert.equal(L.maxLevel,14);
+test('every class reaches level 14',()=>{
+ assert.equal(L.maxLevel,15);
  for(const [cls,sub] of CLASSES){
   const c=at(cls,sub,14);clean(c);assert.equal(c.level,14,cls);assert.equal(stats(c).proficiencyBonus,5,cls);
-  assert.throws(()=>L.begin(c,context(c)),/14-й уровень/,cls);
  }
 });
 
