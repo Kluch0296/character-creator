@@ -1159,11 +1159,28 @@
       return restoreEntry(character, context, D, saved);
     }
     // A draft saved before levels 3–5 holds only the class of level 2.
-    const classId = restore.levels ? restore.levels[level - 1] : restore.classId;
+    let classId = restore.levels ? restore.levels[level - 1] : restore.classId;
+    // The classes whose levels are still to be restored, in the order of the plan.
+    const waiting = [...(restore.levels || [])];
+    if (D.edition === '2024') {
+      for (const taken of character.advancement?.entries || []) if (waiting.includes(taken.classId)) waiting.splice(waiting.indexOf(taken.classId), 1);
+      classId = waiting[0] || classId;
+    }
     if (!classId) throw new Error('В листе нет данных об этом уровне.');
-    const step = {...restore, classId, classLabel: restore.labels?.[classId] ?? restore.classLabel, subclassText: restore.subclassTexts?.[classId] ?? restore.subclassText};
-    const plan = D.edition === '2024' ? restorePlan2024(character, context, D, step) : restorePlan2014(character, context, D, step);
+    const planFor = id => {
+      const step = {...restore, classId: id, classLabel: restore.labels?.[id] ?? restore.classLabel, subclassText: restore.subclassTexts?.[id] ?? restore.subclassText};
+      return D.edition === '2024' ? restorePlan2024(character, context, D, step) : restorePlan2014(character, context, D, step);
+    };
+    let plan = planFor(classId);
+    // The sheet does not keep the order of the classes. An Expertise in a skill the other class brings has to wait for that class.
+    const other = D.edition === '2024' && waiting.find(id => id !== classId);
+    if (other && waitsForSkills(character, context, D, plan, restore)) plan = planFor(other);
     return restore.sourceLevel > 2 ? {...plan, ...levelHitPoints(character, context, D, plan, restore, level + 1)} : plan;
+  }
+  function waitsForSkills(character, context, D, plan, restore) {
+    const held = D.rules.resolveProficiencies(character, D.levelup.derive(character, context, context.baseExtras || {}));
+    const later = (restore.expertiseIds || []).filter(id => !(held.expertise || []).includes(id) && !(held.skills || []).includes(id));
+    return later.length > 0 && D.levelup.getChoices(character, plan, context).some(g => /expertise/.test(g.id) && !/^feat_/.test(g.id) && values(plan.choices[g.id]).length < g.count);
   }
   // The exact entry of the creator's mark, set on the foundation of the draft as it is now.
   function restoreEntry(character, context, D, saved) {

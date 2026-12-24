@@ -668,7 +668,10 @@
       // A spell that is already always prepared only gains the usage text.
       for (const {id, usage, ability: by, status, slotless, source: from} of extraSpells) {
         const known = list.find(spell => spell.id === id && spell.usage?.startsWith(ALWAYS));
+        // A free casting of a spell the hero has prepared or written in the book is a note on that line, not a second spell.
+        const own = !known && usage && !status && !from && list.find(spell => spell.id === id && ['prepared', 'spellbook'].includes(spell.status) && spell.ability === (by || spell.ability));
         if (known) { if (usage) known.usage = `${known.usage}. ${usage}`; if (by) known.ability = by; if (from) known.source = from; }
+        else if (own) own.usage = usage;
         else push(id, {ability: by || ability || 'wisdom', status: status || 'feature', limitExempt: true, ...(from ? {source: from} : {}), ...(usage ? {usage} : {}), ...(slotless ? {slotless} : {})});
       }
       spells.push(...list);
@@ -735,6 +738,9 @@
     const pactAttacks = invocations.includes('devouring-blade') ? 3 : invocations.includes('thirsting-blade') ? 2 : 1;
     if (pactAttacks > attacksPerAction) weaponNotes.push({filter: row => String(row.id).startsWith('pact-'), text: pactAttacks === 3 ? 'Пожирающий клинок: три атаки этим оружием действием «Атака».' : 'Жаждущий клинок: две атаки этим оружием действием «Атака».'});
     const rolled = row => !row.save && !row.weaponRider;
+    const pactRow = row => String(row.id).startsWith('pact-');
+    if (invocations.includes('lifedrinker')) weaponNotes.push({filter: pactRow, text: 'Пьющий жизни: раз в ход ещё 1к6 некротического, психического урона или излучением; можно потратить Кость Хитов и восстановить бросок + ТЕЛ.'});
+    if (invocations.includes('eldritch-smite')) { const slot = PACT[warlock.level - 1].level; weaponNotes.push({filter: pactRow, text: `Мистическая кара: раз в ход, потратив ячейку договора, ещё ${slot + 1}к8 силового урона; цель не крупнее Огромной можно сбить с ног.`}); }
     if (hasFeat('boon-combat-prowess')) weaponNotes.push({filter: rolled, text: 'Дар боевой удали: промах можно сделать попаданием, раз до начала вашего следующего хода.'});
     const offense = feats.find(f => f.id === 'boon-irresistible-offense');
     if (offense) weaponNotes.push({filter: rolled, text: `Дар неотразимого нападения: при 20 на к20 ещё ${abilities[offense.ability]} урона того же вида.`});
