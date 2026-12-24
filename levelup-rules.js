@@ -971,7 +971,7 @@ const RAGING_STORM={desert:'Пустыня: когда существо в ва�
   return result;
  }
  // Total character level limit. Class levels share it, so any multiclass up to this sum is supported.
- const MAX_LEVEL=18;
+ const MAX_LEVEL=19;
  // Progression tables by CLASS level. Later levels extend the rows instead of adding conditions.
  const DEFAULT_ASI=[4,8,12,16,19],ASI_LEVELS={fighter:[4,6,8,12,14,16,19],rogue:[4,8,10,12,16,19]};
  const asiAt=(cls,level)=>(ASI_LEVELS[cls]||DEFAULT_ASI).includes(level);

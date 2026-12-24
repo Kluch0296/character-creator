@@ -91,7 +91,7 @@ const EIGHTEENTH={
 };
 // The levelling walk ends at the limit of the engine; a higher limit needs its own expectations here.
 module.exports=classes=>test('every subclass of '+classes.join(', ')+' reaches levels 6 to '+L.maxLevel+' with their features and a clean journal',()=>{
- assert.equal(L.maxLevel,18);
+ assert.equal(L.maxLevel,19);
  for(const sub of D.subclasses.filter(x=>classes.includes(x.class))){
   const five=at(sub.class,sub.id,5),name=FEATURE[sub.class][sub.id];
   const c=advance(five,sub.id);clean(c);
@@ -154,7 +154,14 @@ module.exports=classes=>test('every subclass of '+classes.join(', ')+' reaches l
   assert.ok(sixteen.advancement.entries.at(-1).choices.asi_mode,label+': ability score improvement');
   const seventeen=advance(sixteen,sub.id);clean(seventeen);assert.equal(seventeen.level,17,label);assert.equal(stats(seventeen).proficiencyBonus,6,label);
   const eighteen=advance(seventeen,sub.id);clean(eighteen);assert.equal(eighteen.level,18,label);assert.equal(stats(eighteen).proficiencyBonus,6,label);
-  assert.throws(()=>L.begin(eighteen,context(eighteen)),/18-й уровень/,label);
+  // Level 19 gives every class an ability score improvement and no new feature.
+  const nineteen=advance(eighteen,sub.id);clean(nineteen);assert.equal(nineteen.level,19,label);assert.equal(stats(nineteen).proficiencyBonus,6,label);
+  assert.ok(nineteen.advancement.entries.at(-1).choices.asi_mode,label+': ability score improvement');
+  assert.deepEqual(extras(nineteen).features.map(f=>f.name).filter(n=>!extras(eighteen).features.some(f=>f.name===n)),[],label+': no new feature at level 19');
+  if(['bard','cleric','druid','sorcerer','wizard'].includes(sub.class))assert.equal(extras(nineteen).spellcasting.slotTiers[6],2,label);
+  if(['paladin','ranger','artificer'].includes(sub.class))assert.equal(extras(nineteen).spellcasting.slotTiers[5],2,label);
+  if(['eldritch-knight','arcane-trickster'].includes(sub.id))assert.equal(extras(nineteen).spellcasting.slotTiers[4],1,label);
+  assert.throws(()=>L.begin(nineteen,context(nineteen)),/19-й уровень/,label);
   const crown=extras(eighteen),taken=eighteen.advancement.entries.at(-1).choices;
   const eighteenth=EIGHTEENTH[sub.class]?.(sub.id);
   if(eighteenth){assert.ok(feature(eighteen,eighteenth),label+': '+eighteenth);assert.ok(!feature(seventeen,eighteenth),label+': '+eighteenth+' appeared before level 18');}
