@@ -12,7 +12,7 @@ const text=(c,name)=>feature(c,name).description;
 const CLASSES=[['barbarian','zealot'],['bard','lore'],['cleric','life'],['druid','land'],['fighter','champion'],['monk','open-hand'],['paladin','devotion'],['ranger','hunter'],['rogue','thief'],['sorcerer','draconic'],['warlock','fiend'],['wizard','evocation'],['artificer','alchemist']];
 
 test('every class reaches level 13 with proficiency bonus +5',()=>{
- assert.equal(L.maxLevel,16);
+ assert.equal(L.maxLevel,17);
  for(const [cls,sub] of CLASSES){
   const c=at(cls,sub,13);clean(c);assert.equal(c.level,13,cls);assert.equal(stats(c).proficiencyBonus,5,cls);
   assert.equal(L.begin(c,context(c)).to,14,cls);

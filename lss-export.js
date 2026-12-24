@@ -10,7 +10,7 @@
   const DAMAGE = {bludgeoning:'дробящий',piercing:'колющий',slashing:'рубящий'};
   const SPELL_DAMAGE = {force:'силовое поле',radiant:'излучение',fire:'огонь',cold:'холод',necrotic:'некротическая энергия',lightning:'электричество',thunder:'звук',acid:'кислота',poison:'яд',psychic:'психическая энергия',chosen:'на выбор'};
   // IDs of the SRD 2014 spells of circles 0-8 from the official LSS catalogue
-  // (circles 0-3 verified 2026-10-15, circles 4 to 7 — 2026-12-23, circle 8 — 2026-12-24; cards with playerId, i.e. user homebrew, are never used).
+  // (circles 0-3 verified 2026-10-15, circles 4 to 7 — 2026-12-23, circles 8 and 9 — 2026-12-24; cards with playerId, i.e. user homebrew, are never used).
   // Non-SRD spells absent from it remain in the sheet text with source and usage.
   const SPELL_IDS = {
     'acid-splash':'65d3c170f3d820fa1add476e','mage-hand':'65d3c16af3d820fa1add43a8',shillelagh:'65d3c16bf3d820fa1add4442',
@@ -128,7 +128,15 @@
     'glibness':'65d3c16cf3d820fa1add4553', 'dominate-monster':'65d3c16ff3d820fa1add46b1',
     'animal-shapes':'65d3c173f3d820fa1add492e', 'antimagic-field':'65d3c172f3d820fa1add4863',
     'feeblemind':'65d3c16af3d820fa1add4307', 'power-word-stun':'65d3c16bf3d820fa1add4481',
-    'mind-blank':'65d3c16ef3d820fa1add4641', 'sunburst':'65d3c172f3d820fa1add48a9'
+    'mind-blank':'65d3c16ef3d820fa1add4641', 'sunburst':'65d3c172f3d820fa1add48a9',
+    'gate':'65d3c168f3d820fa1add4194', 'storm-of-vengeance':'65d3c170f3d820fa1add477c',
+    'imprisonment':'65d3c16df3d820fa1add45a0', 'wish':'65d3c168f3d820fa1add423c',
+    'true-resurrection':'65d3c16af3d820fa1add4323', 'true-polymorph':'65d3c16af3d820fa1add432a',
+    'meteor-swarm':'65d3c16ef3d820fa1add4656', 'mass-heal':'65d3c16ff3d820fa1add46d4',
+    'time-stop':'65d3c171f3d820fa1add4801', 'shapechange':'65d3c16ef3d820fa1add462c',
+    'foresight':'65d3c175f3d820fa1add49ba', 'astral-projection':'65d3c175f3d820fa1add4990',
+    'prismatic-wall':'65d3c16cf3d820fa1add44a4', 'power-word-kill':'65d3c16cf3d820fa1add4514',
+    'weird':'65d3c168f3d820fa1add4243'
   };
   // The same for the 306 SRD 2024 spells of circles 0-7 (circles 0-2 verified 2026-12-22, circles 3 to 6 — 2026-12-23, circle 7 — from the same snapshot, 2026-12-24). Ids of the two catalogues never coincide, and a sheet gets only the
   // ids of its own edition. 50 spells of the 2024 Player's Handbook have no official card: they stay in the sheet text.
