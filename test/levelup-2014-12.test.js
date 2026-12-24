@@ -6,12 +6,11 @@ const {L,extras,stats,at,advance,draft,groups,values,resources,feature,clean,sta
 const group=(c,id,pins)=>groups(c,draft(c,pins)).find(g=>g.id===id);
 const up=(mode,...ids)=>({asi_mode:mode,asi_ability:mode==='plus2'?ids[0]:ids});
 
-test('every class gets an increase at its class level 12 and the limit is 12',()=>{
- assert.equal(L.maxLevel,12);
+test('every class gets an increase at its class level 12',()=>{
+ assert.equal(L.maxLevel,13);
  for(const [cls,sub] of [['barbarian','zealot'],['bard','lore'],['cleric','life'],['druid','land'],['fighter','champion'],['monk','open-hand'],['paladin','devotion'],['ranger','hunter'],['rogue','thief'],['sorcerer','draconic'],['warlock','fiend'],['wizard','evocation'],['artificer','alchemist']]){
   const eleven=at(cls,sub,11);assert.ok(group(eleven,'asi_mode'),cls);
   const twelve=advance(eleven,sub);clean(twelve);assert.equal(twelve.level,12,cls);assert.equal(stats(twelve).proficiencyBonus,4,cls);
-  assert.throws(()=>L.begin(twelve,context(twelve)),/12-й уровень/,cls);
  }
 });
 

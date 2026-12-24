@@ -9,8 +9,8 @@
   const SKILLS = {athletics:'str',acrobatics:'dex','sleight of hand':'dex',stealth:'dex',arcana:'int',history:'int',investigation:'int',nature:'int',religion:'int','animal handling':'wis',insight:'wis',medicine:'wis',perception:'wis',survival:'wis',deception:'cha',intimidation:'cha',performance:'cha',persuasion:'cha'};
   const DAMAGE = {bludgeoning:'дробящий',piercing:'колющий',slashing:'рубящий'};
   const SPELL_DAMAGE = {force:'силовое поле',radiant:'излучение',fire:'огонь',cold:'холод',necrotic:'некротическая энергия',lightning:'электричество',thunder:'звук',acid:'кислота',poison:'яд',psychic:'психическая энергия',chosen:'на выбор'};
-  // IDs of all 236 SRD 2014 spells of circles 0-5 from the official LSS catalogue
-  // (circles 0-3 verified 2026-10-15, circles 4 and 5 — 2026-12-23; cards with playerId, i.e. user homebrew, are never used).
+  // IDs of the SRD 2014 spells of circles 0-7 from the official LSS catalogue
+  // (circles 0-3 verified 2026-10-15, circles 4 to 7 — 2026-12-23; cards with playerId, i.e. user homebrew, are never used).
   // Non-SRD spells absent from it remain in the sheet text with source and usage.
   const SPELL_IDS = {
     'acid-splash':'65d3c170f3d820fa1add476e','mage-hand':'65d3c16af3d820fa1add43a8',shillelagh:'65d3c16bf3d820fa1add4442',
@@ -110,7 +110,17 @@
     'sunbeam':'65d3c16af3d820fa1add43d9', 'create-undead':'65d3c168f3d820fa1add41b0',
     'blade-barrier':'65d3c168f3d820fa1add4251', 'guards-and-wards':'65d3c170f3d820fa1add478a',
     'globe-of-invulnerability':'65d3c16cf3d820fa1add4529', 'wall-of-thorns':'65d3c173f3d820fa1add48d3',
-    'wind-walk':'65d3c171f3d820fa1add47bb'
+    'wind-walk':'65d3c171f3d820fa1add47bb',
+    'divine-word':'65d3c16ef3d820fa1add45fb', 'mordenkainens-magnificent-mansion':'65d3c176f3d820fa1add4a23',
+    'resurrection':'65d3c16df3d820fa1add4592', 'conjure-celestial':'65d3c16bf3d820fa1add4465',
+    'delayed-blast-fireball':'65d3c168f3d820fa1add41a2', 'symbol':'65d3c16af3d820fa1add4315',
+    'reverse-gravity':'65d3c168f3d820fa1add41d3', 'sequester':'65d3c16ff3d820fa1add4728',
+    'mordenkainens-sword':'65d3c16ef3d820fa1add4687', 'fire-storm':'65d3c172f3d820fa1add4886',
+    'finger-of-death':'65d3c16af3d820fa1add43b6', 'simulacrum':'65d3c172f3d820fa1add48a2',
+    'project-image':'65d3c172f3d820fa1add4878', 'prismatic-spray':'65d3c16af3d820fa1add4370',
+    'regenerate':'65d3c16bf3d820fa1add445e', 'mirage-arcane':'65d3c169f3d820fa1add42c1',
+    'teleport':'65d3c176f3d820fa1add49f9', 'forcecage':'65d3c16cf3d820fa1add44b9',
+    'plane-shift':'65d3c16cf3d820fa1add44dc', 'etherealness':'65d3c168f3d820fa1add4219'
   };
   // The same for the 286 SRD 2024 spells of circles 0-6 (circles 0-2 verified 2026-12-22, circles 3 to 6 — 2026-12-23). Ids of the two catalogues never coincide, and a sheet gets only the
   // ids of its own edition. 50 spells of the 2024 Player's Handbook have no official card: they stay in the sheet text.

@@ -393,7 +393,7 @@
   const INVOCATION_GROUP = /(^|:)invocations$/;
   // Later picks our export names one by one on a line of their own: «<line>: <name>: <rule>; <name>: <rule>».
   const LINE_PICKS = {invocation_new: 'Воззвания', maneuvers_new: 'Боевые приёмы', arcane_shot_new: 'Мистические выстрелы', rune_new: 'Руны', maneuvers_10: 'Боевые приёмы', arcane_shot_10: 'Мистические выстрелы', rune_10: 'Руны', metamagic_10: 'Метамагия', style_10: 'Дополнительный боевой стиль',
-    secrets_10: 'Тайны магии', terrain_10: 'Третья избранная местность', primal_skill_10: 'Первобытное знание, 10-й уровень', discipline_new: 'Стихийная дисциплина', discipline_11: 'Стихийная дисциплина', hunter_multiattack: 'Мультиатака охотника', arcanum_6: 'Таинственный арканум (6-й круг)',
+    secrets_10: 'Тайны магии', terrain_10: 'Третья избранная местность', primal_skill_10: 'Первобытное знание, 10-й уровень', discipline_new: 'Стихийная дисциплина', discipline_11: 'Стихийная дисциплина', hunter_multiattack: 'Мультиатака охотника', arcanum_6: 'Таинственный арканум (6-й круг)', arcanum_7: 'Таинственный арканум (7-й круг)',
     totem_aspect: 'Аспект зверя', defensive_tactics: 'Оборонительная тактика', enemy_new: 'Ещё один избранный враг', terrain_new: 'Ещё одна избранная местность',
     humanoids_new: 'Ещё один избранный враг: Два вида гуманоидов', expertise: 'Компетентность', kensei_weapon: 'Дополнительное оружие кэнсэя', kensei_weapon_11: 'Дополнительное оружие кэнсэя', magical_secrets: 'Дополнительные секреты магии'};
   // Lines that list the picks of several levels in the order taken: each level takes its own, first come first.
