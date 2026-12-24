@@ -1447,6 +1447,8 @@
       if (!line.carded || !Object.hasOwn(D.spellIds, line.id)) return line;
       if (!seen.has(line.id)) return {...line, status: null, removed: true};
       // One line, so the card belongs to that source: the lists tell a prepared spell from one that is only in the book.
+      // A book spell our export granted is cast for free by a feature: its card sits among the prepared ones, yet the hero has not prepared it.
+      if (line.status === 'книга заклинаний' && has.granted.has(line.id)) return line;
       return line.cat === 'class' && count.get(line.id) === 1 && ['подготовлено', 'книга заклинаний'].includes(line.status) && status(line.id) ? {...line, status: status(line.id)} : line;
     });
     const extra = known.filter(id => !count.has(id)), level = id => D.spellData[id]?.level || 0;

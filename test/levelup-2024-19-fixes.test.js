@@ -15,6 +15,7 @@ test('2024: the Third Eye of a diviner does not list See Invisibility twice', ()
   assert.equal(book.length, 1);
   assert.match(book[0].usage, /Третий глаз/);
   assert.equal(book[0].status, 'spellbook');
+  assert.equal(book[0].limitExempt, true);
   let c = create({class: 'wizard', abilities: {strength: 8, dexterity: 13, constitution: 14, intelligence: 15, wisdom: 12, charisma: 10}});
   for (let level = 2; level <= 10; level++) c = levelUp(c, 'wizard', level === 3 ? {subclass: 'diviner', picks: {book_add: ['see-invisibility']}} : level === 4 ? {picks: {prepared: 'see-invisibility'}} : {});
   const prepared = state(c).extras.spells.filter(s => s.id === 'see-invisibility');
@@ -43,6 +44,24 @@ function textOnly(c) {
   const data = JSON.parse(wrapper.data); delete data.creatorSnapshot;
   return {...wrapper, data: JSON.stringify(data)};
 }
+
+test('2024 LSS: the Third Eye casts an unprepared book spell: its card is granted, and a sheet read by text does not call it prepared', () => {
+  const c = at18('wizard diviner 15'), id = X.SPELL_IDS_2024['see-invisibility'], sheet = textOnly(c);
+  assert.ok(sheet.spells.book.includes(id));
+  assert.ok(sheet.spells.prepared.includes(id));
+  assert.ok(sheet.spells.granted.some(g => g.id === id));
+  // Any other unprepared book spell stays a plain book card.
+  const plain = state(c).extras.spells.filter(s => s.status === 'spellbook' && !s.limitExempt && X.SPELL_IDS_2024[s.id]).map(s => X.SPELL_IDS_2024[s.id]);
+  assert.ok(plain.length);
+  assert.ok(plain.every(x => sheet.spells.book.includes(x) && !sheet.spells.prepared.includes(x)));
+  let next = I.recognize(I.readLssFile(JSON.stringify([sheet]), {edition: '2024'}).entries[0], deps).character;
+  while ((next.level || 1) < c.level) {
+    const ctx = context(next), {lssHpInferred, step, ...p} = I.buildRestorePlan(next, ctx, deps), original = c.advancement.entries[(next.level || 1) - 1].choices;
+    assert.ok(![p.choices.prepared].flat().includes('see-invisibility'));
+    next = L.commit(next, {...p, choices: original}, ctx);
+  }
+  assert.equal(next.level, c.level);
+});
 
 test('2024 LSS: a ranger whose Expertise sits on a bard skill is restored from the sheet text', () => {
   const c = at18('ranger bard 6/6');
