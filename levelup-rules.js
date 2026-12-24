@@ -1260,7 +1260,8 @@ const RAGING_STORM={desert:'Пустыня: когда существо в ва�
   }
   if(c.class==='rogue'){
    const prof=context.proficiencies||R.resolveProficiencies(c,context.baseExtras||{}),held=[...arr(prof.expertise),...arr(old.choices.expertise)];
-   add('expertise','Компетентность: ещё два владения',[...prof.skills,...(prof.tools.includes('thieves_tools')?['thieves_tools']:[])].filter(id=>!held.includes(id)),2,'proficiencies','PHB');
+   const open=[...prof.skills,...(prof.tools.includes('thieves_tools')?['thieves_tools']:[])].filter(id=>!held.includes(id));
+   if(open.length)add('expertise',open.length>1?'Компетентность: ещё два владения':'Компетентность: ещё одно владение',open,Math.min(2,open.length),'proficiencies','PHB');
   }
   if(c.class==='barbarian'&&sc?.id==='totem-warrior'){
    add('totem_aspect','Аспект зверя',['bear','eagle','wolf','elk','tiger'].map(id=>({value:id,label:label(id),source:['elk','tiger'].includes(id)?'SCAG':'PHB',description:ASPECT_RULES[id]})),1,'class','PHB');
@@ -1456,7 +1457,7 @@ const RAGING_STORM={desert:'Пустыня: когда существо в ва�
    add('style_cantrip_remove','Заменить один заговор боевого стиля',[option('none','Оставить прежние'),...arr(old.choices.style_cantrips).map(id=>option(id))],1,'spells','TCE');
    if(p.choices.style_cantrip_remove&&p.choices.style_cantrip_remove!=='none')add('style_cantrip_add','Новый заговор боевого стиля',spellList(s.choices.style==='blessed-warrior'?'cleric':'druid',0,c,s,true).filter(id=>!arr(old.choices.style_cantrips).includes(id)),1,'spells','TCE');
   }
-  if(p.to===3&&c.class==='bard')add('expertise','Компетентность: два известных навыка',uniq([...(context.proficiencies||R.resolveProficiencies(c)).skills,...arr(p.choices.subclass_skills)]),2,'proficiencies');
+  if(p.to===3&&c.class==='bard'){const prof=context.proficiencies||R.resolveProficiencies(c),open=uniq([...prof.skills,...arr(p.choices.subclass_skills)]).filter(id=>!arr(prof.expertise).includes(id));if(open.length)add('expertise',open.length>1?'Компетентность: два известных навыка':'Компетентность: известный навык',open,Math.min(2,open.length),'proficiencies');}
   if(p.to===3&&c.class==='sorcerer')add('metamagic','Два варианта метамагии',optionList('MM',c,s),2);
   const variants={barbarian:{3:['primal-knowledge','Первобытное знание']},rogue:{3:['steady-aim','Точное прицеливание']},bard:{2:['magical-inspiration','Магическое вдохновение']},cleric:{2:['harness-divine-power','Использование божественной силы']},druid:{2:['wild-companion','Дикий спутник']},monk:{2:['dedicated-weapon','Специальное оружие'],3:['ki-fueled-attack','Атака за ци']},paladin:{3:['harness-divine-power','Использование божественной силы']},ranger:{3:['primal-awareness','Первобытная осведомлённость вместо Первозданной осведомлённости']}};
   if(variants[c.class]?.[p.to]){const [id,name]=variants[c.class][p.to];add('variant_'+id,'Вариант TCE: '+name,['no','yes'],1,'class','TCE');}
@@ -2494,7 +2495,7 @@ const RAGING_STORM={desert:'Пустыня: когда существо в ва�
   if(!onlyCreation&&s.level>1){
    // Replace obsolete first-level counters and future-tense hints with current values.
    e.features=e.features.filter(f=>!(f.name==='Умение 1-го уровня'&&/появ|одна ячейка|1к10 \+ 1|запас 5|Ярость: 2|Скрытая атака:/.test(f.description)));
-   for(const f of D.features.filter(f=>f.class===c.class&&f.level>1&&f.level<=s.level&&(!f.subclass||f.subclass===sc?.id)&&(f.subclass||f.source!=='TCE'||c.class==='artificer')&&!(f.subclass==='hunter'&&f.level===15))) if(FEATURE_RULES[f.id]&&!e.features.some(x=>x.name===FEATURE_RULES[f.id][0]))feature(f.name,FEATURE_RULES[f.id][1],f.source,f.level);
+   for(const f of D.features.filter(f=>f.class===c.class&&f.level>1&&f.level<=s.level&&(!f.subclass||f.subclass===sc?.id)&&(f.subclass||f.source!=='TCE'||c.class==='artificer')&&!(f.subclass==='hunter'&&f.level===15)&&!(f.id==='war-magic'&&f.class==='wizard'))) if(FEATURE_RULES[f.id]&&!e.features.some(x=>x.name===FEATURE_RULES[f.id][0]))feature(f.name,FEATURE_RULES[f.id][1],f.source,f.level);
    if(c.class==='barbarian'){feature('Ярость','Бонусным действием в свой ход войдите в ярость максимум на 1 минуту. Только без тяжёлого доспеха: преимущество на проверки и спасброски Силы; +'+rageBonus(s.level)+' к урону рукопашных атак оружием от Силы; сопротивление дробящему, колющему и рубящему урону. Пока ярость действует, нельзя накладывать заклинания или поддерживать концентрацию. Ярость заканчивается при потере сознания либо в конце вашего хода, если с конца прошлого хода вы не атаковали враждебное существо и не получали урон. Можно закончить её бонусным действием в свой ход. Применения восстанавливаются после долгого отдыха.');}
    if(c.class==='bard'){e.jackOfAllTrades=true;feature('Мастер на все руки','+'+Math.floor(pb/2)+' (половина бонуса мастерства) к проверкам характеристик без владения, в том числе инициативе без владения.');}
    if(sc?.id==='creation')resource('performance-of-creation','Представление созидания: бесплатное применение',1,'long-rest');
@@ -2774,7 +2775,7 @@ const RAGING_STORM={desert:'Пустыня: когда существо в ва�
   const add=(id,name,ids,count=1)=>result.push(group(prefix+id,name,ids,count,'proficiencies'));
   if(['bard','rogue','ranger'].includes(p.classId))add('entry_skill','Дополнительный навык',featureSkills(R.CLASSES[p.classId].choices[0].options,{proficiencies:prof},false));
   if(p.classId==='bard')add('entry_instrument','Музыкальный инструмент',R.INSTRUMENTS.filter(id=>!prof.tools.includes(id)));
-  if(p.classId==='rogue')add('entry_expertise','Компетентность: два известных владения',uniq([...prof.skills,...entryPick(p,'entry_skill'),'thieves_tools']).filter(id=>!prof.expertise.includes(id)),2);
+  if(p.classId==='rogue'){const open=uniq([...prof.skills,...entryPick(p,'entry_skill'),'thieves_tools']).filter(id=>!prof.expertise.includes(id));if(open.length)add('entry_expertise',open.length>1?'Компетентность: два известных владения':'Компетентность: известное владение',open,Math.min(2,open.length));}
   const seed=optionsAPI().classExtras(q,context);
   const earlier=[];for(const slot of seed.proficiencySlots||[]){const pickedElsewhere=earlier.map(key=>q.proficiencyChoices[key]);const free=slot.options.filter(id=>!pickedElsewhere.includes(id)&&(slot.grantExpertise||!(uniq([...prof.skills,...prof.tools,...prof.languages,...entryPick(p,'entry_skill'),...entryPick(p,'entry_instrument')]).includes(id))));
    // A ranger who already speaks every language of the favored enemy gets none (PHB): an empty group could never be answered.
@@ -2979,9 +2980,14 @@ const RAGING_STORM={desert:'Пустыня: когда существо в ва�
   const strikes=e.features.filter(f=>f.name===FEATURE_RULES['extra-attack'][0]);
   if(strikes.length>1){const singer=strikes.find(f=>f.description.includes('заговор')),best=strikes.find(f=>f.description.includes('три атаки'))||singer||strikes[0],text=singer&&best!==singer?best.description+' Вместо одной из атак можно сотворить заговор («Песнь клинка»).':best.description;
    e.features=e.features.flatMap(f=>f===strikes[0]?[{...best,description:text}]:strikes.includes(f)?[]:[f]);}
+  // Two classes can bring one and the same feature (Evasion, Land's Stride, the psionic pair): one entry says it.
+  const written=new Set();e.features=e.features.filter(f=>{const key=f.name+'\n'+f.description;return f.name==='Умение 1-го уровня'||!written.has(key)&&!!written.add(key);});
   // PHB multiclassing: a second Channel Divinity adds options, not uses.
   const channel=e.resources.filter(r=>/(^|:)channel-divinity$/.test(r.id));
-  if(channel.length>1){const {classId,...first}=channel[0];e.resources=e.resources.filter(r=>!channel.includes(r));e.resources.push({...first,id:'channel-divinity',max:Math.max(...channel.map(r=>r.max))});}
+  if(channel.length>1){const {classId,...first}=channel[0],max=Math.max(...channel.map(r=>r.max));e.resources=e.resources.filter(r=>!channel.includes(r));e.resources.push({...first,id:'channel-divinity',max});
+   // One entry of the feature too: the number of uses is that of the pool, the effects stand under their own names.
+   const title=FEATURE_RULES['channel-divinity'][0],texts=e.features.filter(f=>f.name===title);
+   if(texts.length>1){const description=['Одно применение','Два применения','Три применения'][max-1]+' между короткими или долгими отдыхами (второй класс добавляет эффекты, а не применения); выбирайте один доступный эффект жреца или паладина при использовании.';e.features=e.features.flatMap(f=>f===texts[0]?[{...f,description}]:texts.includes(f)?[]:[f]);}}
   const ordinary=e.spellcastingByClass.filter(x=>x.classId!=='warlock'),pact=e.spellcastingByClass.find(x=>x.classId==='warlock')?.pactSlots;
   let tiers=ordinary[0]?.slotTiers||{};
   if(ordinary.length>1){const casterLevel=ordinary.reduce((sum,x)=>sum+(x.third?Math.floor(x.level/3):['paladin','ranger'].includes(x.classId)?Math.floor(x.level/2):x.classId==='artificer'?Math.ceil(x.level/2):x.level),0);tiers=MULTICLASS_SLOTS[casterLevel]||{};}

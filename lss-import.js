@@ -711,7 +711,7 @@
     const grantedCards = ours([...values(wrapper.spells?.slotless), ...values(wrapper.spells?.granted).map(g => (isObject(g) ? g.id : g))]);
     const available = ours(sheet.spellsInfo?.available?.spells);
     const index = spellIndex(D);
-    const names = [], grantedNames = [], preparedNames = [];
+    const names = [], grantedNames = [], preparedNames = [], byClass = {};
     const blocks = [...Object.keys(sheet.text || {}).filter(k => /^spells-level-\d+$/.test(k)).sort(), 'attacks'];
     for (const key of blocks) {
       for (const line of plainText(sheet.text?.[key]).split('\n')) {
@@ -721,13 +721,20 @@
         const foreign = source !== null && classLabels.length > 0 && !classLabels.includes(source);
         (GRANT_NOTE.test(line) || foreign ? grantedNames : names).push(...ids);
         // A prepared spell without an LSS card (ceremony, chromatic-orb...) is named only in its line: its status says «подготовлено».
-        if (/;\s*подготовлено/.test(line)) preparedNames.push(...ids);
+        const isPrepared = /;\s*подготовлено/.test(line);
+        if (isPrepared) preparedNames.push(...ids);
+        if (source !== null && classLabels.includes(source)) {
+          const own = byClass[source] || (byClass[source] = {prepared: []});
+          if (isPrepared) own.prepared.push(...ids);
+        }
       }
     }
     const granted = [...new Set([...grantedCards, ...grantedNames])];
     const prepared = [...new Set([...preparedCards, ...preparedNames])];
     const all = [...new Set([...book, ...prepared, ...available, ...names, ...granted])];
-    return {all, granted, book, prepared};
+    // What is granted beyond doubt: on a sheet of two classes every card sits among the granted ones, only to get past LSS's limits.
+    const grants = [...new Set([...ours(wrapper.spells?.slotless), ...grantedNames])];
+    return {all, granted, book, prepared, byClass, grants};
   }
 
   // Lines of a rich text block; empty lines dropped.
@@ -1111,6 +1118,8 @@
         hpMax: finite(hpMax) ? hpMax : null,
         spellIds: spells.all,
         prepared: spells.prepared,
+        // Two classes share one pile of cards: only the line says whose a spell is, and «granted» proves nothing.
+        ...(plan.multiclass ? {byClass: spells.byClass, grants: spells.grants} : {}),
         grantedIds: spells.granted,
         skillIds: [...ev.skills],
         languageIds: [...ev.languages],
@@ -1198,9 +1207,13 @@
     const granted = new Set([...(restore.grantedIds || [])].filter(id => !racial.has(id)));
     const automatic = new Set(automaticIds(character, D));
     const learnExcluded = new Set([...granted, ...automatic, ...values(state.known), ...values(state.book), ...values(state.cantrips)]);
-    const prepareExcluded = new Set([...granted, ...automatic]);
+    const prepareExcluded = new Set([...[...(restore.grants || [])].filter(id => !racial.has(id)), ...(restore.grants ? [] : granted), ...automatic]);
     const spellOrder = restore.spellIds || [];
     const preparedOrder = restore.prepared && restore.prepared.length ? restore.prepared : spellOrder;
+    // The class of this level and the other classes of the hero, as the spell lines name them.
+    const sourceOf = id => normalizeLabel(restore.labels?.[id] || ''), ownSource = sourceOf(p.classId || restore.classId);
+    const own = restore.byClass?.[ownSource];
+    const othersPrepared = new Set(Object.keys(restore.labels || {}).map(sourceOf).filter(name => name !== ownSource).flatMap(name => restore.byClass?.[name]?.prepared || []));
     const texts = (restore.invocationTexts || []).map(t => normalizeLabel(t));
     const inText = label => {
       const n = normalizeLabel(label);
@@ -1285,7 +1298,13 @@
           const excluded = prepared ? prepareExcluded : learnExcluded;
           const src = prepared ? preparedOrder : spellOrder;
           // Class candidates first; racial spells only when the class candidates cannot fill the group.
-          cands = [...src.filter(id => opts.has(id) && !excluded.has(id) && !racial.has(id)), ...src.filter(id => opts.has(id) && !excluded.has(id) && racial.has(id))];
+          const order = list => [...list.filter(id => opts.has(id) && !excluded.has(id) && !racial.has(id)), ...list.filter(id => opts.has(id) && !excluded.has(id) && racial.has(id))];
+          cands = order(src);
+          if (prepared && own?.prepared.length) {
+            // The lines of this class first; a card no other class claims (added on the site) only fills what they leave open.
+            cands = order(own.prepared);
+            if (cands.length < g.count - selected.length) cands = order([...own.prepared, ...src.filter(id => !othersPrepared.has(id))]);
+          }
         }
         cands = [...new Set(cands)].filter(id => !selected.includes(id));
         // An artificer gains one cantrip at 10 and one at 14: the text does not say which came first, and either order ends the same.
