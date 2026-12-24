@@ -138,8 +138,8 @@
     'prismatic-wall':'65d3c16cf3d820fa1add44a4', 'power-word-kill':'65d3c16cf3d820fa1add4514',
     'weird':'65d3c168f3d820fa1add4243'
   };
-  // The same for the 323 SRD 2024 spells of circles 0-8 (circles 0-2 verified 2026-12-22, circles 3 to 6 — 2026-12-23, circles 7 and 8 — from the same snapshot, 2026-12-24). Ids of the two catalogues never coincide, and a sheet gets only the
-  // ids of its own edition. 51 spells of the 2024 Player's Handbook have no official card: they stay in the sheet text.
+  // The same for the 339 SRD 2024 spells of circles 0-9 (circles 0-2 verified 2026-12-22, circles 3 to 6 — 2026-12-23, circles 7 to 9 — from the same snapshot, 2026-12-24). Ids of the two catalogues never coincide, and a sheet gets only the
+  // ids of its own edition. 52 spells of the 2024 Player's Handbook have no official card: they stay in the sheet text.
   const SPELL_IDS_2024 = {
     'poison-spray':'698197b2a5dc6923c7028a63','true-strike':'698197b3a5dc6923c7028a7f','acid-splash':'698197b6a5dc6923c7028ae8',
     druidcraft:'698197baa5dc6923c7028b82',elementalism:'698197bca5dc6923c7028bcf','starry-wisp':'698197bfa5dc6923c7028c23',
@@ -265,7 +265,14 @@
     earthquake:'698197bfa5dc6923c7028c2a',clone:'698197c3a5dc6923c7028cbd',maze:'698197c5a5dc6923c7028ce7',
     'dominate-monster':'698197d6a5dc6923c7028f33','antimagic-field':'698197d7a5dc6923c7028f56',befuddlement:'698197dfa5dc6923c7029052',
     'power-word-stun':'698197e7a5dc6923c7029178','mind-blank':'698197e9a5dc6923c70291b7',sunburst:'698197eaa5dc6923c70291be',
-    'control-weather':'698197f1a5dc6923c70292ac',tsunami:'698197f3a5dc6923c70292f2'
+    'control-weather':'698197f1a5dc6923c70292ac',tsunami:'698197f3a5dc6923c70292f2',
+    // Circle 9 (from the same snapshot, 2026-12-24).
+    'astral-projection':'698197afa5dc6923c7028a0f','storm-of-vengeance':'698197b2a5dc6923c7028a6a','gate':'698197b6a5dc6923c7028ae1',
+    'wish':'698197bba5dc6923c7028bac','weird':'698197bca5dc6923c7028bc1','imprisonment':'698197bda5dc6923c7028bdd',
+    'true-resurrection':'698197c2a5dc6923c7028c7e','true-polymorph':'698197c2a5dc6923c7028c85','mass-heal':'698197c8a5dc6923c7028d6c',
+    'shapechange':'698197caa5dc6923c7028d9d','meteor-swarm':'698197caa5dc6923c7028da4','time-stop':'698197d1a5dc6923c7028ea0',
+    'foresight':'698197daa5dc6923c7028fb8','prismatic-wall':'698197e0a5dc6923c7029083','power-word-heal':'698197e7a5dc6923c702916a',
+    'power-word-kill':'698197e7a5dc6923c7029171'
   };
   const spellCardIds = edition => String(edition) === '2024' ? SPELL_IDS_2024 : SPELL_IDS;
   const field = (name, value = '') => ({name,value:value ?? ''});

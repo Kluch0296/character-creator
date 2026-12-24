@@ -350,11 +350,13 @@ const cardsOf = out => ({...Object.fromEntries(['prepared', 'book', 'slotless'].
 const sorted = list => [...list].sort();
 const recognized = sheet => I.recognize(read([sheet].flat()).entries[0], deps);
 
-test('SPELL_IDS_2024 covers exactly the SRD 2024 spells of circles 0-8 from the official LSS catalogue', () => {
+test('SPELL_IDS_2024 covers exactly the SRD 2024 spells of circles 0-9 from the official LSS catalogue', () => {
   // Fixture: [lssSlug, lssId, level, englishName] read from the catalogue the LSS app itself requests (2026-12-22; circles 3 to 6 — 2026-12-23).
-  const catalogue = [...require('./fixtures/lss-catalog-2024-0-3.json'), ...require('./fixtures/lss-catalog-2024-4-5.json'), ...require('./fixtures/lss-catalog-2024-6-9.json').filter(row => row[2] >= 6 && row[2] <= 8)];
+  const catalogue = [...require('./fixtures/lss-catalog-2024-0-3.json'), ...require('./fixtures/lss-catalog-2024-4-5.json'), ...require('./fixtures/lss-catalog-2024-6-9.json').filter(row => row[2] >= 6)];
   const ALIASES = {'hideous-laughter': 'tashas-hideous-laughter', 'floating-disk': 'tensers-floating-disk', 'acid-arrow': 'melfs-acid-arrow', 'arcanists-magic-aura': 'nystuls-magic-aura', 'tiny-hut': 'leomunds-tiny-hut', 'black-tentacles': 'evards-black-tentacles', 'secret-chest': 'leomunds-secret-chest', 'faithful-hound': 'mordenkainens-faithful-hound', 'private-sanctum': 'mordenkainens-private-sanctum', 'resilient-sphere': 'otilukes-resilient-sphere', 'magnificent-mansion': 'mordenkainens-magnificent-mansion', 'arcane-sword': 'mordenkainens-sword'};
-  assert.deepEqual([0, 1, 2, 3, 4, 5, 6, 7, 8].map(level => catalogue.filter(row => row[2] === level).length), [27, 57, 57, 42, 34, 38, 31, 20, 17]);
+  assert.deepEqual([0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(level => catalogue.filter(row => row[2] === level).length), [27, 57, 57, 42, 34, 38, 31, 20, 17, 16]);
+  // Every circle 9 spell has a card.
+  assert.deepEqual(Object.keys(S.SPELLS).filter(id => S.SPELLS[id].level === 9 && !ID[id]), []);
   // One circle 8 spell has no card either.
   assert.deepEqual(Object.keys(S.SPELLS).filter(id => S.SPELLS[id].level === 8 && !ID[id]), ['telepathy']);
   // One circle 7 spell has no card either.
@@ -368,8 +370,8 @@ test('SPELL_IDS_2024 covers exactly the SRD 2024 spells of circles 0-8 from the 
     assert.equal(name.toLowerCase().replace(/['’]/g, '').replace(/[^a-z]+/g, '-'), slug);
     assert.match(id, /^[0-9a-f]{24}$/);
   }
-  assert.equal(OURS.size, 323);
-  assert.equal(Object.keys(ID).length, 323);
+  assert.equal(OURS.size, 339);
+  assert.equal(Object.keys(ID).length, 339);
   const old = new Set(Object.values(X.SPELL_IDS));
   assert.ok(Object.values(ID).every(id => !old.has(id)), 'the two catalogues share no id');
   assert.deepEqual(Object.keys(S.SPELLS).filter(id => S.SPELLS[id].level <= 5 && !ID[id]).sort(), ('arcane-vigor armor-of-agathys arms-of-hadar beast-sense blade-ward cloud-of-daggers compelled-duel cordon-of-arrows crown-of-madness friends '

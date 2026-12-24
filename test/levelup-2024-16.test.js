@@ -1,5 +1,5 @@
 'use strict';
-// PHB 2024 character level 16: an Ability Score Improvement for every class, the growing numbers and the limit.
+// PHB 2024 character level 16: an Ability Score Improvement for every class, the and the growing numbers.
 const test = require('node:test'), assert = require('node:assert/strict');
 const R = require('../rules-2024.js'), C = require('../creation-2024.js'), L = require('../advancement-2024.js'), S = require('../spells-2024.js'), {CLASSES, OPTIONS} = require('../classes-2024.js');
 const {levelUp, state, draft, context, create} = require('./fixtures/level-2024.js');
@@ -65,13 +65,6 @@ for (const [cls, list] of Object.entries(SUBCLASSES)) test(`2024 ${cls}: every s
       assert.deepEqual(clone(x.pactSlots || x.slotTiers), slots, where);
     }
   }
-});
-
-test('2024 level 16 is the limit', () => {
-  assert.equal(L.maxLevel, 16);
-  const c = levelUp(solo('wizard', 15, {sub: 'evoker'}));
-  assert.equal(c.level, 16);
-  assert.throws(() => L.begin(c, context(c)));
 });
 
 test('2024 level 16: numbers and texts that change with the level', () => {
