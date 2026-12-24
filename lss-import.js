@@ -252,7 +252,7 @@
       const hero = entries.length ? {...character, level: entry.level, advancement: saved.advancement} : character;
       const context = advancementContext(hero, D);
       if (entries.length && D.levelup.inspect(hero, context).errors.length) return null;
-      for (const g of D.creation.getChoices(character, creationContext(character, D))) if (!values(character[g.id]).every(id => g.options.some(o => o.value === id))) return null;
+      for (const g of D.creation.getChoices(character, {...creationContext(character, D), saved: true})) if (!values(character[g.id]).every(id => g.options.some(o => o.value === id))) return null;
       const extras = D.levelup.derive(hero, context, context.baseExtras), stats = D.rules.derivedStats(hero, extras);
 
       const counts = classCounts(character, entries), parts = resolveClasses(entry, sheet, D).parts;
