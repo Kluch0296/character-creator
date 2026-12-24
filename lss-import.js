@@ -1198,7 +1198,8 @@
     };
     let plan = planFor(classId);
     // The sheet does not keep the order of the classes. An Expertise in a skill the other class brings has to wait for that class.
-    const other = D.edition === '2024' && beforeBoons(waiting.filter(id => id !== classId), reserved);
+    // A class whose remaining levels are all kept for a boon does not stand in.
+    const other = D.edition === '2024' && withSpareLevels(waiting.filter(id => id !== classId), reserved);
     if (other && waitsForSkills(character, context, D, plan, restore)) plan = planFor(other);
     return restore.sourceLevel > 2 ? {...plan, ...levelHitPoints(character, context, D, plan, restore, level + 1)} : plan;
   }
@@ -1221,8 +1222,12 @@
     return Object.fromEntries(found.sort((x, y) => x.after - y.after).slice(0, boons).map(({id, after}) => [id, after + 1]));
   }
   // The first class still waiting that has levels besides the ones kept for the boons.
+  function withSpareLevels(waiting, reserved) {
+    return waiting.find(id => waiting.filter(x => x === id).length > (reserved[id] || 0));
+  }
+  // The same, and once only reserved levels are left, the first of them.
   function beforeBoons(waiting, reserved) {
-    return waiting.find(id => waiting.filter(x => x === id).length > (reserved[id] || 0)) || waiting[0];
+    return withSpareLevels(waiting, reserved) || waiting[0];
   }
   // The exact entry of the creator's mark, set on the foundation of the draft as it is now.
   function restoreEntry(character, context, D, saved) {
@@ -1649,9 +1654,9 @@
     return {sure: new Set(hits.map(h => JSON.stringify([h.fields, D.creation.getEquipment({...character, ...h.fields, proficiencyChoices: {...character.proficiencyChoices, ...Object.fromEntries(h.slots)}})]))).size === 1};
   }
 
-  // What later levels add to the armour class, as far as the sheet names it: the Unarmored Defense of a second class, the formulas of
+  // What later levels add to the armour class, as far as the sheet names it: the Unarmored Defense of the other classes, the formulas of
   // the Dance and Draconic subclasses, the Defense style in armour.
-  function laterArmor(character, second, lines, defense) {
+  function laterArmor(character, others, lines, defense) {
     const has = name => lines.some(line => line.startsWith(name + ':'));
     const acFormulas = [];
     if (has('Ослепительные фуэте')) acFormulas.push({label: 'Защита без доспехов (танец)', abilities: ['dexterity', 'charisma'], shield: false});
@@ -1659,7 +1664,7 @@
     // The monk's line names the speed bonus. It tells armour from none only while nothing else on the sheet changes the speed.
     const other = lines.some(line => /^(?:Быстрое передвижение|Аура рвения|Вездеходность|Черта: Быстрый|Черта: Дар скорости):/.test(line));
     const monk = !other && lines.map(line => /^Движение без доспехов: Без доспеха и щита скорость увеличена на (\d{2}) /.exec(line)).find(Boolean);
-    return {unarmoredDefense: [character.class, second].filter(Boolean), acFormulas, defense, monkSpeed: monk ? Number(monk[1]) : 0};
+    return {unarmoredDefense: [character.class, ...others].filter(Boolean), acFormulas, defense, monkSpeed: monk ? Number(monk[1]) : 0};
   }
 
   // Worn armour and shield are proven by the sheet's armour class when only one combination gives it. The armour class of the sheet
@@ -1925,7 +1930,7 @@
       prof = placeProficiencies(character, ev, D);
       // A later armour class may include a second class's formula, a subclass formula or the Defense style: the trials add them.
       const defense = !(character.class === 'fighter' && !multiclass) && namedOptions(lines, ['Боевой стиль'], [{value: 'defense', label: C.STYLES.defense[0]}]).length > 0;
-      matchArmor(character, sheet, D, increases.bonuses, sourceLevel > 1 ? laterArmor(character, cls.second?.id, lines, defense) : null);
+      matchArmor(character, sheet, D, increases.bonuses, sourceLevel > 1 ? laterArmor(character, cls.parts.filter(p => p.id && p !== cls.start).map(p => p.id), lines, defense) : null);
       for (const g of choicesNow()) {
         const selected = values(character[g.id]);
         if (g.section === 'equipment' && selected.length) notes.set(g.id, {label: g.label, status: kits.sure || !/instrument/.test(g.id) ? 'recognized' : 'check', source: 'LSS: снаряжение', value: selected.map(id => g.options.find(o => o.value === id)?.label || id).join(', ')});

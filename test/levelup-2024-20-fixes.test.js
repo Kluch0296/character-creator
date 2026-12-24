@@ -107,3 +107,20 @@ test('without the mark the terrain of the Land druid, the gift of the Fey Wander
     for (const [id, value] of Object.entries(picks)) assert.equal(read[id], value, `${subclass}: ${id}`);
   }
 });
+
+test('without the mark a class kept for its boon is not restored early for the sake of an Expertise', () => {
+  const boon = {19: {picks: {asi_mode: 'feat', feat: 'boon-speed'}}};
+  for (const [start, second] of [['paladin', 'rogue'], ['fighter', 'rogue']]) {
+    // The armour is one the sheet proves: otherwise it would stay a question.
+    const worn = start === 'paladin' ? {creation_worn_armor: 'chain-mail', creation_shield_equipped: 'yes'} : {};
+    const hero = build(start, [...rep(start, 6), ...rep(second, 11), start], boon, worn);
+    assert.deepEqual(view(restored(hero)), view(hero), `${start} 8 / ${second} 11`);
+  }
+});
+
+test('without the mark the Unarmored Defense of a third class is counted', () => {
+  for (const [start, second] of [['warlock', 'ranger'], ['rogue', 'fighter']]) {
+    const hero = build(start, [start, ...rep(second, 2), ...rep('monk', 2)], {}, {creation_worn_armor: 'none'});
+    assert.notEqual(reread(hero).creation_worn_armor, 'leather', `${start} / ${second} / monk`);
+  }
+});
