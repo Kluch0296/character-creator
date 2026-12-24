@@ -1340,7 +1340,7 @@ test('LSS import: header opens a level-1 sheet, review confirms it and the wizar
   assert.ok(dom.root.querySelector('.lss-import-card') === null);
 });
 
-test('LSS import: a file with several characters lists them and disables the level-13 sheet with its reason', async () => {
+test('LSS import: a file with several characters lists them and disables the level-14 sheet with its reason', async () => {
   const dom = createDOM(), context = loadScript(dom, readConfig());
   await flush();
   const base = JSON.parse(lssFixture('lss-native-barbarian-1.json'));
@@ -1351,7 +1351,7 @@ test('LSS import: a file with several characters lists them and disables the lev
     wrapper.data = JSON.stringify(sheet);
     return wrapper;
   };
-  await chooseLssFile(dom, lssFile('several.json', JSON.stringify([withLevel(1), withLevel(2), withLevel(13)])));
+  await chooseLssFile(dom, lssFile('several.json', JSON.stringify([withLevel(1), withLevel(2), withLevel(14)])));
   const options = dom.root.querySelectorAll('.lss-import-option');
   assert.equal(options.length, 3);
   assert.equal(options[0].getAttribute('aria-disabled'), null);

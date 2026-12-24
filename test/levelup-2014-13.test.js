@@ -138,9 +138,24 @@ test('a cleric entry whose domain gives a proficiency the hero has asks for no r
  }
 });
 
-test('the card «Без замены» of a level-up group does not borrow the text of the armour called none',async()=>{
+test('the cards that keep everything do not borrow the text of the armour called none',async()=>{
  const dom=createDOM(),page=loadScript(dom,editionConfigs);await flush();
- const c=at('fighter','champion',3),option=group(c,'versatility').options.find(o=>o.value==='none');
- page.probe=JSON.stringify(option);
- assert.equal(vm.runInContext('describeOption(JSON.parse(probe))',page),'Ничего не менять на этом уровне.');
+ const describe=option=>{page.probe=JSON.stringify(option);return vm.runInContext('describeOption(JSON.parse(probe))',page);};
+ const keep=(c,id)=>group(c,id).options.find(o=>o.value==='none');
+ for(const option of [keep(at('fighter','champion',3),'versatility'),keep(at('warlock','fiend',3),'invocation_remove'),{value:'none',label:'Не заменять'}])assert.equal(describe(option),'',option.label);
+ assert.match(describe({value:'none',label:'Без доспеха'}),/^КД 10/);
+});
+
+test('Flexible Casting names the price of every circle the sorcerer can make',()=>{
+ for(const [to,prices] of [[5,'3-й — 5 единиц'],[7,'4-й — 6 единиц'],[9,'5-й — 7 единиц'],[13,'3-й — 5, 4-й — 6, 5-й — 7 единиц']]){
+  const description=text(at('sorcerer','draconic',to),'Гибкое колдовство');
+  assert.ok(description.includes(prices),String(to));assert.doesNotMatch(description,/6-й —/,String(to));
+ }
+});
+
+test('a multiclass paladin smites with the highest slot the hero has',()=>{
+ const caster=mixed('wizard','evocation',11,[['paladin','devotion',2]]);clean(caster);assert.match(text(caster,'Божественная кара'),/4-го круга \+5к8/);
+ const low2=mixed('paladin','devotion',2,[['bard','lore',5]]);clean(low2);
+ assert.match(text(low2,'Божественная кара'),/2-го круга \+3к8, 3-го круга \+4к8, ещё/);assert.doesNotMatch(text(low2,'Божественная кара'),/4-го круга/);
+ const pact=mixed('paladin','devotion',2,[['warlock','fiend',5]]);clean(pact);assert.match(text(pact,'Божественная кара'),/3-го круга \+4к8, ещё/);
 });

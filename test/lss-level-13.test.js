@@ -100,3 +100,11 @@ test('a level-13 sheet of every class is restored whole by the mark and merges f
  }
 });
 
+test('an invocation swapped away at level 13 leaves no attack line behind after a merge',()=>{
+ const twelve=at('warlock','fiend',{2:{invocations:['armor-of-shadows','mask-of-many-faces']}},12),thirteen=advance(twelve,'fiend',{invocation_remove:'armor-of-shadows'});
+ const name=L.label('armor-of-shadows'),next=exportOf(thirteen,{mark:true}),previous=exportOf(twelve,{mark:true});
+ const body=data=>JSON.stringify(JSON.parse(data).text);
+ assert.ok(body(previous.wrapper.data).includes(name),'level 12 names the invocation');
+ const merged=X.mergeLssExport([clone(next.wrapper)],{...previous.wrapper,data:JSON.parse(previous.wrapper.data)});
+ assert.ok(!body(merged[0].data).includes(name),body(merged[0].data));
+});

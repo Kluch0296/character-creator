@@ -1010,7 +1010,7 @@
   const pactBound=D.options.some(o=>old.invocations.concat(picked).includes(o.id)&&o.prerequisite.some(q=>q.pact));
   const open={cantrip:old.cantrips.length,expertise:arr(old.choices.expertise).length,metamagic:arr(old.choices.metamagic).length,pact:old.choices.pact&&!pactBound,style,maneuver:battleManeuvers(c,old).length,arcanum:heldArcanum(old).size};
   const named=(ids,names)=>ids.map(id=>option(id,names?.[id]));
-  add('versatility',VERSATILITY_NAMES[c.class]+' (TCE, по желанию)',[{...option('none','Без замены'),description:'Ничего не менять на этом уровне.'},...named(kinds.filter(k=>open[k]),VERSATILITY_KINDS)],1,'class','TCE');
+  add('versatility',VERSATILITY_NAMES[c.class]+' (TCE, по желанию)',[option('none','Без замены'),...named(kinds.filter(k=>open[k]),VERSATILITY_KINDS)],1,'class','TCE');
   result[result.length-1].default='none';
   const kind=p.choices.versatility;if(!kinds.includes(kind)||!open[kind])return;
   const remove=(ids)=>add('versatility_remove','Что заменить',named(ids),1,'class','TCE');
@@ -2248,7 +2248,7 @@
   if(!onlyCreation&&s.level>=11)levelElevenFeatures(c,e,s,sc,a,{feature,resource,spell,pb});
   if(!onlyCreation&&s.level>=12)levelTwelveFeatures(c,e,s,a,{resource,pb});
   if(!onlyCreation&&s.level>=13)levelThirteenFeatures(c,e,s,sc,a,{resource});
-  if(c.class==='sorcerer'&&s.level>=5)e.features=e.features.map(f=>f.name==='Гибкое колдовство'?{...f,description:f.description.replace('2-й — 3 единицы','2-й — 3, 3-й — 5 единиц')}:f);
+  if(c.class==='sorcerer'&&s.level>=5)e.features=e.features.map(f=>f.name==='Гибкое колдовство'?{...f,description:f.description.replace('2-й — 3 единицы','2-й — 3, 3-й — 5'+(s.level>=7?', 4-й — 6':'')+(s.level>=9?', 5-й — 7':'')+' единиц')}:f);
   if(c.class==='fighter'&&(c.creation_style==='unarmed-fighting'||s.choices.style_10==='unarmed-fighting'))unarmedStyle(e.attacks);
   e.spells=Array.from(new Map(e.spells.map(x=>[x.id+'|'+x.source+'|'+x.status,x])).values());
   e.notes=e.notes.filter(text=>!(s.level>1&&/появ|одна ячейка|1к10 \+ 1|запас 5|Ярость: 2|Скрытая атака:/.test(text)));
@@ -2493,9 +2493,10 @@
     if(style==='thrown-weapon-fighting')thrownStyle(seed.attacks,context.abilities||R.finalAbilities(c,base));
    }
    const part=deriveSingle(member,{...context,baseExtras:seed},seed,x.state);Object.assign(part.progressionProficiencyChoices,seed.progressionProficiencyChoices);e.attacks=part.attacks;
-   e.features.push(...part.features.filter(f=>!(['barbarian','monk'].includes(cls)&&e.unarmoredDefense!==cls&&f.description.startsWith('Защита без доспехов'))).map(f=>({...f,classId:cls,sourceClass:NAMES[cls]})));e.spells.push(...part.spells.map(sp=>({...sp,classId:cls})));// Another class never opens a replacement: a skill or tool the hero already has, fixed or picked, is not granted again.
-   const owned=R.resolveProficiencies(c,e),held={skill:owned.skills,tool:owned.tools};
-   e.fixedProficiencies.push(...part.fixedProficiencies.filter(g=>!held[g.type]?.includes(g.id)));e.resources.push(...part.resources.map(r=>({...r,id:cls+':'+r.id,classId:cls})));e.proficiencySlots.push(...part.proficiencySlots);e.notes.push(...part.notes);e.fixedExpertise=uniq([...(e.fixedExpertise||[]),...(part.fixedExpertise||[])]);Object.assign(e.progressionProficiencyChoices,part.progressionProficiencyChoices);
+   e.features.push(...part.features.filter(f=>!(['barbarian','monk'].includes(cls)&&e.unarmoredDefense!==cls&&f.description.startsWith('Защита без доспехов'))).map(f=>({...f,classId:cls,sourceClass:NAMES[cls]})));e.spells.push(...part.spells.map(sp=>({...sp,classId:cls})));// A domain of a second class never opens a replacement: a skill or tool the hero already has is not granted again.
+   // What the player picked at the entry stays, so a duplicate pick is still reported.
+   const owned=R.resolveProficiencies(c,e),held={skill:owned.skills,tool:owned.tools},picked=new Set(Object.entries(answers).filter(([k])=>/_(skill|instrument|tool)$/.test(k)).flatMap(([,v])=>arr(v)));
+   e.fixedProficiencies.push(...part.fixedProficiencies.filter(g=>cls!=='cleric'||picked.has(g.id)||!held[g.type]?.includes(g.id)));e.resources.push(...part.resources.map(r=>({...r,id:cls+':'+r.id,classId:cls})));e.proficiencySlots.push(...part.proficiencySlots);e.notes.push(...part.notes);e.fixedExpertise=uniq([...(e.fixedExpertise||[]),...(part.fixedExpertise||[])]);Object.assign(e.progressionProficiencyChoices,part.progressionProficiencyChoices);
    for(const key of ['speedBonus','initiativeBonus','acBonus','saveBonus'])e[key]=(e[key]||0)+(part[key]||0);
    e.remarkableAthlete=!!(e.remarkableAthlete||part.remarkableAthlete);e.superiorMobility=!!(e.superiorMobility||part.superiorMobility);for(const key of ['divineStrike','blessedStrikes','potentSpellcasting','improvedSmite'])if(part[key])e[key]=part[key];e.skillBonuses=[...(e.skillBonuses||[]),...(part.skillBonuses||[])];
    for(const key of ['darkvisionOverride','swimOverride'])e[key]=Math.max(e[key]||0,part[key]||0);
@@ -2510,6 +2511,8 @@
   let tiers=ordinary[0]?.slotTiers||{};
   if(ordinary.length>1){const casterLevel=ordinary.reduce((sum,x)=>sum+(x.third?Math.floor(x.level/3):['paladin','ranger'].includes(x.classId)?Math.floor(x.level/2):x.classId==='artificer'?Math.ceil(x.level/2):x.level),0);tiers=MULTICLASS_SLOTS[casterLevel]||{};}
   if(e.spellcastingByClass.length)e.spellcasting={...e.spellcastingByClass[0],slotTiers:tiers,pactSlots:pact||null,slots:Object.values(tiers)[0]||pact?.count||0};
+  // Кару питает любая ячейка героя: в мультиклассе круг бывает старше, чем даёт уровень одного паладина.
+  if(e.spellcastingByClass.length>1){const top=Math.min(4,Math.max(pact?.level||0,...Object.keys(tiers).map(Number)));e.features=e.features.map(f=>f.name==='Божественная кара'?{...f,description:f.description.replace(/излучения.*, ещё/,'излучения'+['',', 2-го круга +3к8',', 3-го круга +4к8',', 4-го круга +5к8'].slice(0,top).join('')+', ещё')}:f);}
   // Martial Arts belongs to the monk class even if it was acquired later.
   if(s.classStates.monk&&!e.armor&&!e.shield){const martialAbilities=context.abilities||R.finalAbilities(c,base);
    for(const attack of e.attacks||[]){const props=attack.properties||[],eligible=attack.group==='unarmed'||attack.group==='natural'||attack.id==='shortsword'||(attack.group==='simple'&&!props.includes('two-handed')&&!props.includes('heavy')&&!props.includes('ranged'));if(!eligible)continue;

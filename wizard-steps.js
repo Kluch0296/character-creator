@@ -134,7 +134,8 @@ function describeOption(option) {
     const properties = (weapon.properties || []).map(id => WEAPON_PROPERTIES[id]).filter(Boolean);
     return [`${String(weapon.damage || '').replace('d', 'к')} ${DAMAGE_TYPES[weapon.type] || ''}`.trim(), ...properties].filter(Boolean).join(' · ');
   }
-  const armor = activeCreation().ARMOR[option.value];
+  // «none» is also the «keep everything» answer of level-up groups: only the card named after the armour describes it.
+  const armors = activeCreation().ARMOR, armor = option.value !== 'none' || option.label === armors.none?.label ? armors[option.value] : null;
   if (armor && armor.base) {
     const dex = armor.dex === null || armor.dex === Infinity ? ' + ЛОВ' : armor.dex ? ` + ЛОВ (макс. ${armor.dex})` : '';
     return [`КД ${armor.base}${dex}`, ARMOR_TYPES[armor.type], armor.strength ? `Сила ${armor.strength}` : '', armor.stealthDisadvantage ? 'помеха Скрытности' : ''].filter(Boolean).join(' · ');

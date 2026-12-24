@@ -8,7 +8,7 @@ test('catalogue admits every published legacy branch and all 26 transitions pres
  assert.equal(transitions,236);
 });
 test('ordinary official spell lists and metadata are complete; restricted spells stay restricted',()=>{
- for(const s of Object.values(D.spells)){assert.ok(s.level<=6);assert.ok(D.sources.includes(s.source));assert.ok(S.get(s.id),s.id);if(!s.restrictions&&s.id!=='encode-thoughts')assert.ok(s.classes.length,s.id);}
+ for(const s of Object.values(D.spells)){assert.ok(s.level<=7);assert.ok(D.sources.includes(s.source));assert.ok(S.get(s.id),s.id);if(!s.restrictions&&s.id!=='encode-thoughts')assert.ok(s.classes.length,s.id);}
  for(const id of ['absorb-elements','catapult','tashas-mind-whip','rimes-binding-ice'])assert.ok(L.spellList('wizard',2,{},undefined,false).includes(id),id);assert.ok(L.spellList('wizard',0,{},undefined,true).includes('mind-sliver'));
  assert.ok(!L.spellList('wizard',2).includes('gift-of-alacrity'));
 });
