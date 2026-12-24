@@ -394,11 +394,11 @@
   // Later picks our export names one by one on a line of their own: «<line>: <name>: <rule>; <name>: <rule>».
   const LINE_PICKS = {secrets_14: 'Тайны магии', totem_attunement: 'Гармония тотема', enemy_14: 'Третий избранный враг', humanoids_14: 'Третий избранный враг: Два вида гуманоидов',
     invocation_new: 'Воззвания', maneuvers_new: 'Боевые приёмы', arcane_shot_new: 'Мистические выстрелы', rune_new: 'Руны', maneuvers_10: 'Боевые приёмы', arcane_shot_10: 'Мистические выстрелы', rune_10: 'Руны', metamagic_10: 'Метамагия', style_10: 'Дополнительный боевой стиль',
-    secrets_10: 'Тайны магии', terrain_10: 'Третья избранная местность', primal_skill_10: 'Первобытное знание, 10-й уровень', discipline_new: 'Стихийная дисциплина', discipline_11: 'Стихийная дисциплина', hunter_multiattack: 'Мультиатака охотника', arcanum_6: 'Таинственный арканум (6-й круг)', arcanum_7: 'Таинственный арканум (7-й круг)',
+    secrets_10: 'Тайны магии', terrain_10: 'Третья избранная местность', primal_skill_10: 'Первобытное знание, 10-й уровень', discipline_new: 'Стихийная дисциплина', discipline_11: 'Стихийная дисциплина', hunter_multiattack: 'Мультиатака охотника', arcanum_6: 'Таинственный арканум (6-й круг)', arcanum_7: 'Таинственный арканум (7-й круг)', arcanum_8: 'Таинственный арканум (8-й круг)', maneuvers_15: 'Боевые приёмы', arcane_shot_15: 'Мистические выстрелы', rune_15: 'Руны', superior_defense: 'Улучшенная защита охотника', infusions: 'Инфузии', infusion_new: 'Инфузии',
     totem_aspect: 'Аспект зверя', defensive_tactics: 'Оборонительная тактика', enemy_new: 'Ещё один избранный враг', terrain_new: 'Ещё одна избранная местность',
     humanoids_new: 'Ещё один избранный враг: Два вида гуманоидов', expertise: 'Компетентность', kensei_weapon: 'Дополнительное оружие кэнсэя', kensei_weapon_11: 'Дополнительное оружие кэнсэя', magical_secrets: 'Дополнительные секреты магии'};
   // Lines that list the picks of several levels in the order taken: each level takes its own, first come first.
-  const REPEATED_PICKS = new Set(['maneuvers_new', 'maneuvers_10', 'arcane_shot_new', 'arcane_shot_10', 'rune_new', 'rune_10', 'metamagic_10', 'discipline_new', 'discipline_11', 'kensei_weapon', 'kensei_weapon_11', 'expertise', 'secrets_10', 'secrets_14']);
+  const REPEATED_PICKS = new Set(['infusions', 'infusion_new', 'maneuvers_15', 'arcane_shot_15', 'rune_15', 'maneuvers_new', 'maneuvers_10', 'arcane_shot_new', 'arcane_shot_10', 'rune_new', 'rune_10', 'metamagic_10', 'discipline_new', 'discipline_11', 'kensei_weapon', 'kensei_weapon_11', 'expertise', 'secrets_10', 'secrets_14']);
   function namedOnLine(lines, head, key, options) {
     // These lines carry every rule text of the list, so they are far longer than MAX_LINE; splitting them stays linear.
     const rest = lines.map(t => t.slice(0, 20 * MAX_LINE)).filter(t => t.startsWith(head + ': ')).map(t => t.slice(head.length + 2));
@@ -1113,6 +1113,7 @@
         prepared: spells.prepared,
         grantedIds: spells.granted,
         skillIds: [...ev.skills],
+        languageIds: [...ev.languages],
         invocationTexts: lines
       };
       if (restore.classId) add('restore', restoreTitle(sourceLevel), 'check', `${restoreLabel}: выборы ${sourceLevel === 2 ? '2-го уровня' : 'уровней'} восстановятся при повышении`, entry.classText);
@@ -1264,6 +1265,10 @@
           const key = g.id.split(':').pop();
           cands = namedOnLine(restore.invocationTexts || [], LINE_PICKS[key], key, g.options);
           if (REPEATED_PICKS.has(key)) cands = cands.filter(id => !selected.includes(id)).slice(0, g.count - selected.length);
+          // A Magical Secrets spell replaced later has left the line: the sheet's other spells make up the number.
+          if ((key === 'secrets_10' || key === 'secrets_14') && cands.length < g.count - selected.length) cands = [...new Set([...cands, ...spellOrder.filter(id => opts.has(id) && !learnExcluded.has(id) && !racial.has(id) && !selected.includes(id))])].slice(0, g.count - selected.length);
+        } else if (/(^|:)enemy_language_(?:new|14)$/.test(g.id)) {
+          cands = (restore.languageIds || []).filter(id => opts.has(id));
         } else if (STYLE_GROUP.test(g.id)) {
           cands = g.options.filter(o => inText(o.label)).map(o => o.value);
         } else if (ENTRY_SKILL_GROUP.test(g.id)) {

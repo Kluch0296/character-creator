@@ -3577,6 +3577,15 @@
       "url": "https://5e14.dnd.su/class/87-barbarian/"
     },
     {
+      "id": "persistent-rage",
+      "name": "Persistent Rage",
+      "class": "barbarian",
+      "source": "PHB",
+      "level": 15,
+      "subclass": null,
+      "url": "https://5e14.dnd.su/class/87-barbarian/"
+    },
+    {
       "id": "giant-power",
       "name": "Giant Power",
       "class": "barbarian",
@@ -4419,6 +4428,15 @@
       "class": "bard",
       "source": "PHB",
       "level": 14,
+      "subclass": null,
+      "url": "https://5e14.dnd.su/class/88-bard/"
+    },
+    {
+      "id": "bardic-inspiration-d12",
+      "name": "Bardic Inspiration (d12)",
+      "class": "bard",
+      "source": "PHB",
+      "level": 15,
       "subclass": null,
       "url": "https://5e14.dnd.su/class/88-bard/"
     },
@@ -6376,6 +6394,15 @@
       "url": "https://5e14.dnd.su/class/91-fighter/"
     },
     {
+      "id": "martial-archetype-feature",
+      "name": "Martial Archetype feature",
+      "class": "fighter",
+      "source": "PHB",
+      "level": 15,
+      "subclass": null,
+      "url": "https://5e14.dnd.su/class/91-fighter/"
+    },
+    {
       "id": "echo-knight",
       "name": "Echo Knight",
       "class": "fighter",
@@ -6417,6 +6444,15 @@
       "class": "fighter",
       "source": "EGW",
       "level": 10,
+      "subclass": "echo-knight",
+      "url": "https://5e14.dnd.su/class/91-fighter/"
+    },
+    {
+      "id": "reclaim-potential",
+      "name": "Reclaim Potential",
+      "class": "fighter",
+      "source": "EGW",
+      "level": 15,
       "subclass": "echo-knight",
       "url": "https://5e14.dnd.su/class/91-fighter/"
     },
@@ -6502,6 +6538,33 @@
       "url": "https://5e14.dnd.su/class/91-fighter/"
     },
     {
+      "id": "additional-maneuvers",
+      "name": "Additional Maneuvers",
+      "class": "fighter",
+      "source": "PHB",
+      "level": 15,
+      "subclass": "battle-master",
+      "url": "https://5e14.dnd.su/class/91-fighter/"
+    },
+    {
+      "id": "additional-superiority-die",
+      "name": "Additional Superiority Die",
+      "class": "fighter",
+      "source": "PHB",
+      "level": 15,
+      "subclass": "battle-master",
+      "url": "https://5e14.dnd.su/class/91-fighter/"
+    },
+    {
+      "id": "relentless",
+      "name": "Relentless",
+      "class": "fighter",
+      "source": "PHB",
+      "level": 15,
+      "subclass": "battle-master",
+      "url": "https://5e14.dnd.su/class/91-fighter/"
+    },
+    {
       "id": "champion",
       "name": "Champion",
       "class": "fighter",
@@ -6534,6 +6597,15 @@
       "class": "fighter",
       "source": "PHB",
       "level": 10,
+      "subclass": "champion",
+      "url": "https://5e14.dnd.su/class/91-fighter/"
+    },
+    {
+      "id": "superior-critical",
+      "name": "Superior Critical",
+      "class": "fighter",
+      "source": "PHB",
+      "level": 15,
       "subclass": "champion",
       "url": "https://5e14.dnd.su/class/91-fighter/"
     },
@@ -6583,6 +6655,15 @@
       "url": "https://5e14.dnd.su/class/91-fighter/"
     },
     {
+      "id": "arcane-charge",
+      "name": "Arcane Charge",
+      "class": "fighter",
+      "source": "PHB",
+      "level": 15,
+      "subclass": "eldritch-knight",
+      "url": "https://5e14.dnd.su/class/91-fighter/"
+    },
+    {
       "id": "banneret",
       "name": "Purple Dragon Knight (Banneret)",
       "class": "fighter",
@@ -6624,6 +6705,15 @@
       "class": "fighter",
       "source": "SCAG",
       "level": 10,
+      "subclass": "banneret",
+      "url": "https://5e14.dnd.su/class/91-fighter/"
+    },
+    {
+      "id": "bulwark",
+      "name": "Bulwark",
+      "class": "fighter",
+      "source": "SCAG",
+      "level": 15,
       "subclass": "banneret",
       "url": "https://5e14.dnd.su/class/91-fighter/"
     },
@@ -6709,6 +6799,15 @@
       "url": "https://5e14.dnd.su/class/91-fighter/"
     },
     {
+      "id": "bulwark-of-force",
+      "name": "Bulwark of Force",
+      "class": "fighter",
+      "source": "TCE",
+      "level": 15,
+      "subclass": "psi-warrior",
+      "url": "https://5e14.dnd.su/class/91-fighter/"
+    },
+    {
       "id": "rune-knight",
       "name": "Rune Knight",
       "class": "fighter",
@@ -6777,6 +6876,24 @@
       "class": "fighter",
       "source": "TCE",
       "level": 10,
+      "subclass": "rune-knight",
+      "url": "https://5e14.dnd.su/class/91-fighter/"
+    },
+    {
+      "id": "additional-rune-known",
+      "name": "Additional Rune Known",
+      "class": "fighter",
+      "source": "TCE",
+      "level": 15,
+      "subclass": "rune-knight",
+      "url": "https://5e14.dnd.su/class/91-fighter/"
+    },
+    {
+      "id": "master-of-runes",
+      "name": "Master of Runes",
+      "class": "fighter",
+      "source": "TCE",
+      "level": 15,
       "subclass": "rune-knight",
       "url": "https://5e14.dnd.su/class/91-fighter/"
     },
@@ -6853,6 +6970,24 @@
       "url": "https://5e14.dnd.su/class/91-fighter/"
     },
     {
+      "id": "additional-arcane-shot-option",
+      "name": "Additional Arcane Shot Option",
+      "class": "fighter",
+      "source": "XGE",
+      "level": 15,
+      "subclass": "arcane-archer",
+      "url": "https://5e14.dnd.su/class/91-fighter/"
+    },
+    {
+      "id": "ever-ready-shot",
+      "name": "Ever-Ready Shot",
+      "class": "fighter",
+      "source": "XGE",
+      "level": 15,
+      "subclass": "arcane-archer",
+      "url": "https://5e14.dnd.su/class/91-fighter/"
+    },
+    {
       "id": "cavalier",
       "name": "Cavalier",
       "class": "fighter",
@@ -6907,6 +7042,15 @@
       "url": "https://5e14.dnd.su/class/91-fighter/"
     },
     {
+      "id": "ferocious-charger",
+      "name": "Ferocious Charger",
+      "class": "fighter",
+      "source": "XGE",
+      "level": 15,
+      "subclass": "cavalier",
+      "url": "https://5e14.dnd.su/class/91-fighter/"
+    },
+    {
       "id": "samurai",
       "name": "Samurai",
       "class": "fighter",
@@ -6948,6 +7092,15 @@
       "class": "fighter",
       "source": "XGE",
       "level": 10,
+      "subclass": "samurai",
+      "url": "https://5e14.dnd.su/class/91-fighter/"
+    },
+    {
+      "id": "rapid-strike",
+      "name": "Rapid Strike",
+      "class": "fighter",
+      "source": "XGE",
+      "level": 15,
       "subclass": "samurai",
       "url": "https://5e14.dnd.su/class/91-fighter/"
     },
@@ -7164,6 +7317,15 @@
       "class": "monk",
       "source": "PHB",
       "level": 14,
+      "subclass": null,
+      "url": "https://5e14.dnd.su/class/93-monk/"
+    },
+    {
+      "id": "timeless-body",
+      "name": "Timeless Body",
+      "class": "monk",
+      "source": "PHB",
+      "level": 15,
       "subclass": null,
       "url": "https://5e14.dnd.su/class/93-monk/"
     },
@@ -7771,6 +7933,15 @@
       "url": "https://5e14.dnd.su/class/94-paladin/"
     },
     {
+      "id": "sacred-oath-feature",
+      "name": "Sacred Oath feature",
+      "class": "paladin",
+      "source": "PHB",
+      "level": 15,
+      "subclass": null,
+      "url": "https://5e14.dnd.su/class/94-paladin/"
+    },
+    {
       "id": "oathbreaker",
       "name": "Oathbreaker",
       "class": "paladin",
@@ -7821,6 +7992,15 @@
       "class": "paladin",
       "source": "DMG",
       "level": 7,
+      "subclass": "oathbreaker",
+      "url": "https://5e14.dnd.su/class/94-paladin/"
+    },
+    {
+      "id": "supernatural-resistance",
+      "name": "Supernatural Resistance",
+      "class": "paladin",
+      "source": "DMG",
+      "level": 15,
       "subclass": "oathbreaker",
       "url": "https://5e14.dnd.su/class/94-paladin/"
     },
@@ -7888,6 +8068,15 @@
       "url": "https://5e14.dnd.su/class/94-paladin/"
     },
     {
+      "id": "undying-sentinel",
+      "name": "Undying Sentinel",
+      "class": "paladin",
+      "source": "PHB",
+      "level": 15,
+      "subclass": "ancients",
+      "url": "https://5e14.dnd.su/class/94-paladin/"
+    },
+    {
       "id": "oath-of-devotion",
       "name": "Oath of Devotion",
       "class": "paladin",
@@ -7947,6 +8136,15 @@
       "class": "paladin",
       "source": "PHB",
       "level": 7,
+      "subclass": "devotion",
+      "url": "https://5e14.dnd.su/class/94-paladin/"
+    },
+    {
+      "id": "purity-of-spirit",
+      "name": "Purity of Spirit",
+      "class": "paladin",
+      "source": "PHB",
+      "level": 15,
       "subclass": "devotion",
       "url": "https://5e14.dnd.su/class/94-paladin/"
     },
@@ -8014,6 +8212,15 @@
       "url": "https://5e14.dnd.su/class/94-paladin/"
     },
     {
+      "id": "soul-of-vengeance",
+      "name": "Soul of Vengeance",
+      "class": "paladin",
+      "source": "PHB",
+      "level": 15,
+      "subclass": "vengeance",
+      "url": "https://5e14.dnd.su/class/94-paladin/"
+    },
+    {
       "id": "oath-of-the-crown",
       "name": "Oath of the Crown",
       "class": "paladin",
@@ -8073,6 +8280,15 @@
       "class": "paladin",
       "source": "SCAG",
       "level": 7,
+      "subclass": "crown",
+      "url": "https://5e14.dnd.su/class/94-paladin/"
+    },
+    {
+      "id": "unyielding-spirit",
+      "name": "Unyielding Spirit",
+      "class": "paladin",
+      "source": "SCAG",
+      "level": 15,
       "subclass": "crown",
       "url": "https://5e14.dnd.su/class/94-paladin/"
     },
@@ -8140,6 +8356,15 @@
       "url": "https://5e14.dnd.su/class/94-paladin/"
     },
     {
+      "id": "glorious-defense",
+      "name": "Glorious Defense",
+      "class": "paladin",
+      "source": "TCE",
+      "level": 15,
+      "subclass": "glory",
+      "url": "https://5e14.dnd.su/class/94-paladin/"
+    },
+    {
       "id": "oath-of-the-watchers",
       "name": "Oath of the Watchers",
       "class": "paladin",
@@ -8199,6 +8424,15 @@
       "class": "paladin",
       "source": "TCE",
       "level": 7,
+      "subclass": "watchers",
+      "url": "https://5e14.dnd.su/class/94-paladin/"
+    },
+    {
+      "id": "vigilant-rebuke",
+      "name": "Vigilant Rebuke",
+      "class": "paladin",
+      "source": "TCE",
+      "level": 15,
       "subclass": "watchers",
       "url": "https://5e14.dnd.su/class/94-paladin/"
     },
@@ -8266,6 +8500,15 @@
       "url": "https://5e14.dnd.su/class/94-paladin/"
     },
     {
+      "id": "scornful-rebuke",
+      "name": "Scornful Rebuke",
+      "class": "paladin",
+      "source": "XGE",
+      "level": 15,
+      "subclass": "conquest",
+      "url": "https://5e14.dnd.su/class/94-paladin/"
+    },
+    {
       "id": "oath-of-redemption",
       "name": "Oath of Redemption",
       "class": "paladin",
@@ -8325,6 +8568,15 @@
       "class": "paladin",
       "source": "XGE",
       "level": 7,
+      "subclass": "redemption",
+      "url": "https://5e14.dnd.su/class/94-paladin/"
+    },
+    {
+      "id": "protective-spirit",
+      "name": "Protective Spirit",
+      "class": "paladin",
+      "source": "XGE",
+      "level": 15,
       "subclass": "redemption",
       "url": "https://5e14.dnd.su/class/94-paladin/"
     },
@@ -8491,6 +8743,15 @@
       "url": "https://5e14.dnd.su/class/97-ranger/"
     },
     {
+      "id": "ranger-archetype-feature",
+      "name": "Ranger Archetype feature",
+      "class": "ranger",
+      "source": "PHB",
+      "level": 15,
+      "subclass": null,
+      "url": "https://5e14.dnd.su/class/97-ranger/"
+    },
+    {
       "id": "drakewarden",
       "name": "Drakewarden",
       "class": "ranger",
@@ -8536,6 +8797,15 @@
       "url": "https://5e14.dnd.su/class/97-ranger/"
     },
     {
+      "id": "perfected-bond",
+      "name": "Perfected Bond",
+      "class": "ranger",
+      "source": "FTD",
+      "level": 15,
+      "subclass": "drakewarden",
+      "url": "https://5e14.dnd.su/class/97-ranger/"
+    },
+    {
       "id": "beast-master",
       "name": "Beast Master",
       "class": "ranger",
@@ -8568,6 +8838,15 @@
       "class": "ranger",
       "source": "PHB",
       "level": 11,
+      "subclass": "beast-master",
+      "url": "https://5e14.dnd.su/class/97-ranger/"
+    },
+    {
+      "id": "share-spells",
+      "name": "Share Spells",
+      "class": "ranger",
+      "source": "PHB",
+      "level": 15,
       "subclass": "beast-master",
       "url": "https://5e14.dnd.su/class/97-ranger/"
     },
@@ -8680,6 +8959,42 @@
       "url": "https://5e14.dnd.su/class/97-ranger/"
     },
     {
+      "id": "evasion",
+      "name": "Evasion",
+      "class": "ranger",
+      "source": "PHB",
+      "level": 15,
+      "subclass": "hunter",
+      "url": "https://5e14.dnd.su/class/97-ranger/"
+    },
+    {
+      "id": "stand-against-the-tide",
+      "name": "Stand Against the Tide",
+      "class": "ranger",
+      "source": "PHB",
+      "level": 15,
+      "subclass": "hunter",
+      "url": "https://5e14.dnd.su/class/97-ranger/"
+    },
+    {
+      "id": "superior-hunters-defense",
+      "name": "Superior Hunter's Defense",
+      "class": "ranger",
+      "source": "PHB",
+      "level": 15,
+      "subclass": "hunter",
+      "url": "https://5e14.dnd.su/class/97-ranger/"
+    },
+    {
+      "id": "uncanny-dodge",
+      "name": "Uncanny Dodge",
+      "class": "ranger",
+      "source": "PHB",
+      "level": 15,
+      "subclass": "hunter",
+      "url": "https://5e14.dnd.su/class/97-ranger/"
+    },
+    {
       "id": "fey-wanderer",
       "name": "Fey Wanderer",
       "class": "ranger",
@@ -8734,6 +9049,15 @@
       "url": "https://5e14.dnd.su/class/97-ranger/"
     },
     {
+      "id": "misty-wanderer",
+      "name": "Misty Wanderer",
+      "class": "ranger",
+      "source": "TCE",
+      "level": 15,
+      "subclass": "fey-wanderer",
+      "url": "https://5e14.dnd.su/class/97-ranger/"
+    },
+    {
       "id": "swarmkeeper",
       "name": "Swarmkeeper",
       "class": "ranger",
@@ -8775,6 +9099,15 @@
       "class": "ranger",
       "source": "TCE",
       "level": 11,
+      "subclass": "swarmkeeper",
+      "url": "https://5e14.dnd.su/class/97-ranger/"
+    },
+    {
+      "id": "swarming-dispersal",
+      "name": "Swarming Dispersal",
+      "class": "ranger",
+      "source": "TCE",
+      "level": 15,
       "subclass": "swarmkeeper",
       "url": "https://5e14.dnd.su/class/97-ranger/"
     },
@@ -8833,6 +9166,15 @@
       "url": "https://5e14.dnd.su/class/97-ranger/"
     },
     {
+      "id": "shadowy-dodge",
+      "name": "Shadowy Dodge",
+      "class": "ranger",
+      "source": "XGE",
+      "level": 15,
+      "subclass": "gloom-stalker",
+      "url": "https://5e14.dnd.su/class/97-ranger/"
+    },
+    {
       "id": "horizon-walker",
       "name": "Horizon Walker",
       "class": "ranger",
@@ -8887,6 +9229,15 @@
       "url": "https://5e14.dnd.su/class/97-ranger/"
     },
     {
+      "id": "spectral-defense",
+      "name": "Spectral Defense",
+      "class": "ranger",
+      "source": "XGE",
+      "level": 15,
+      "subclass": "horizon-walker",
+      "url": "https://5e14.dnd.su/class/97-ranger/"
+    },
+    {
       "id": "monster-slayer",
       "name": "Monster Slayer",
       "class": "ranger",
@@ -8937,6 +9288,15 @@
       "class": "ranger",
       "source": "XGE",
       "level": 11,
+      "subclass": "monster-slayer",
+      "url": "https://5e14.dnd.su/class/97-ranger/"
+    },
+    {
+      "id": "slayers-counter",
+      "name": "Slayer's Counter",
+      "class": "ranger",
+      "source": "XGE",
+      "level": 15,
       "subclass": "monster-slayer",
       "url": "https://5e14.dnd.su/class/97-ranger/"
     },
@@ -9081,6 +9441,15 @@
       "class": "rogue",
       "source": "PHB",
       "level": 14,
+      "subclass": null,
+      "url": "https://5e14.dnd.su/class/99-rogue/"
+    },
+    {
+      "id": "slippery-mind",
+      "name": "Slippery Mind",
+      "class": "rogue",
+      "source": "PHB",
+      "level": 15,
       "subclass": null,
       "url": "https://5e14.dnd.su/class/99-rogue/"
     },
@@ -10134,6 +10503,15 @@
       "class": "warlock",
       "source": "PHB",
       "level": 14,
+      "subclass": null,
+      "url": "https://5e14.dnd.su/class/104-warlock/"
+    },
+    {
+      "id": "mystic-arcanum-8th-level",
+      "name": "Mystic Arcanum (8th level)",
+      "class": "warlock",
+      "source": "PHB",
+      "level": 15,
       "subclass": null,
       "url": "https://5e14.dnd.su/class/104-warlock/"
     },
@@ -11533,6 +11911,15 @@
       "url": "https://5e14.dnd.su/class/137-artificer/"
     },
     {
+      "id": "artificer-specialist-feature",
+      "name": "Artificer Specialist Feature",
+      "class": "artificer",
+      "source": "TCE",
+      "level": 15,
+      "subclass": null,
+      "url": "https://5e14.dnd.su/class/137-artificer/"
+    },
+    {
       "id": "alchemist",
       "name": "Alchemist",
       "class": "artificer",
@@ -11583,6 +11970,15 @@
       "class": "artificer",
       "source": "TCE",
       "level": 9,
+      "subclass": "alchemist",
+      "url": "https://5e14.dnd.su/class/137-artificer/"
+    },
+    {
+      "id": "chemical-mastery",
+      "name": "Chemical Mastery",
+      "class": "artificer",
+      "source": "TCE",
+      "level": 15,
       "subclass": "alchemist",
       "url": "https://5e14.dnd.su/class/137-artificer/"
     },
@@ -11695,6 +12091,33 @@
       "url": "https://5e14.dnd.su/class/137-artificer/"
     },
     {
+      "id": "guardian",
+      "name": "Guardian",
+      "class": "artificer",
+      "source": "TCE",
+      "level": 15,
+      "subclass": "armorer",
+      "url": "https://5e14.dnd.su/class/137-artificer/"
+    },
+    {
+      "id": "infiltrator",
+      "name": "Infiltrator",
+      "class": "artificer",
+      "source": "TCE",
+      "level": 15,
+      "subclass": "armorer",
+      "url": "https://5e14.dnd.su/class/137-artificer/"
+    },
+    {
+      "id": "perfected-armor",
+      "name": "Perfected Armor",
+      "class": "artificer",
+      "source": "TCE",
+      "level": 15,
+      "subclass": "armorer",
+      "url": "https://5e14.dnd.su/class/137-artificer/"
+    },
+    {
       "id": "artillerist",
       "name": "Artillerist",
       "class": "artificer",
@@ -11745,6 +12168,15 @@
       "class": "artificer",
       "source": "TCE",
       "level": 9,
+      "subclass": "artillerist",
+      "url": "https://5e14.dnd.su/class/137-artificer/"
+    },
+    {
+      "id": "fortified-position",
+      "name": "Fortified Position",
+      "class": "artificer",
+      "source": "TCE",
+      "level": 15,
       "subclass": "artillerist",
       "url": "https://5e14.dnd.su/class/137-artificer/"
     },
@@ -11808,6 +12240,15 @@
       "class": "artificer",
       "source": "TCE",
       "level": 9,
+      "subclass": "battle-smith",
+      "url": "https://5e14.dnd.su/class/137-artificer/"
+    },
+    {
+      "id": "improved-defender",
+      "name": "Improved Defender",
+      "class": "artificer",
+      "source": "TCE",
+      "level": 15,
       "subclass": "battle-smith",
       "url": "https://5e14.dnd.su/class/137-artificer/"
     }
@@ -12184,6 +12625,36 @@
       "label": "Разбрасывание карт",
       "url": "https://5e14.dnd.su/spells/4664-spray-of-cards/"
     },
+    "dark-star": {
+      "id": "dark-star",
+      "name": "Dark Star",
+      "source": "EGW",
+      "level": 8,
+      "school": "V",
+      "classes": [],
+      "optionalClasses": [],
+      "ritual": false,
+      "concentration": true,
+      "time": {
+        "number": 1,
+        "unit": "action"
+      },
+      "range": {
+        "type": "feet",
+        "amount": 150
+      },
+      "components": {
+        "v": true,
+        "s": true,
+        "m": {
+          "text": "a shard of onyx and a drop of the caster's blood, both of which the spell consumes",
+          "consume": true
+        }
+      },
+      "restrictions": "Дюнамантия: разрешение Мастера; вне традиции список не расширяется автоматически.",
+      "label": "Тёмная звезда",
+      "url": "https://5e14.dnd.su/spells/2453-dark-star/"
+    },
     "fortunes-favor": {
       "id": "fortunes-favor",
       "name": "Fortune's Favor",
@@ -12375,6 +12846,33 @@
       "restrictions": "Дюнамантия: разрешение Мастера; вне традиции список не расширяется автоматически.",
       "label": "Силовая волна",
       "url": "https://5e14.dnd.su/spells/2448-pulse-wave/"
+    },
+    "reality-break": {
+      "id": "reality-break",
+      "name": "Reality Break",
+      "source": "EGW",
+      "level": 8,
+      "school": "C",
+      "classes": [],
+      "optionalClasses": [],
+      "ritual": false,
+      "concentration": true,
+      "time": {
+        "number": 1,
+        "unit": "action"
+      },
+      "range": {
+        "type": "feet",
+        "amount": 60
+      },
+      "components": {
+        "v": true,
+        "s": true,
+        "m": "a crystal prism"
+      },
+      "restrictions": "Дюнамантия: разрешение Мастера; вне традиции список не расширяется автоматически.",
+      "label": "Брешь в реальности",
+      "url": "https://5e14.dnd.su/spells/2454-reality-break/"
     },
     "sapping-sting": {
       "id": "sapping-sting",
@@ -13064,6 +13562,34 @@
       "label": "Почтовое животное",
       "url": "https://5e14.dnd.su/spells/259-animal-messenger/"
     },
+    "animal-shapes": {
+      "id": "animal-shapes",
+      "name": "Animal Shapes",
+      "source": "PHB",
+      "level": 8,
+      "school": "T",
+      "classes": [
+        "druid"
+      ],
+      "optionalClasses": [],
+      "ritual": false,
+      "concentration": true,
+      "time": {
+        "number": 1,
+        "unit": "action"
+      },
+      "range": {
+        "type": "feet",
+        "amount": 30
+      },
+      "components": {
+        "v": true,
+        "s": true
+      },
+      "restrictions": "",
+      "label": "Превращение в животных",
+      "url": "https://5e14.dnd.su/spells/261-animal-shapes/"
+    },
     "animate-dead": {
       "id": "animate-dead",
       "name": "Animate Dead",
@@ -13152,6 +13678,68 @@
       "restrictions": "",
       "label": "Преграда жизни",
       "url": "https://5e14.dnd.su/spells/262-antilife-shell/"
+    },
+    "antimagic-field": {
+      "id": "antimagic-field",
+      "name": "Antimagic Field",
+      "source": "PHB",
+      "level": 8,
+      "school": "A",
+      "classes": [
+        "cleric",
+        "wizard"
+      ],
+      "optionalClasses": [],
+      "ritual": false,
+      "concentration": true,
+      "time": {
+        "number": 1,
+        "unit": "action"
+      },
+      "range": {
+        "type": "feet",
+        "amount": 10
+      },
+      "components": {
+        "v": true,
+        "s": true,
+        "m": "a pinch of powdered iron or iron filings"
+      },
+      "restrictions": "",
+      "label": "Преграда магии",
+      "url": "https://5e14.dnd.su/spells/263-antimagic-field/"
+    },
+    "antipathy-sympathy": {
+      "id": "antipathy-sympathy",
+      "name": "Antipathy/Sympathy",
+      "source": "PHB",
+      "level": 8,
+      "school": "E",
+      "classes": [
+        "druid",
+        "wizard"
+      ],
+      "optionalClasses": [
+        "bard"
+      ],
+      "ritual": false,
+      "concentration": false,
+      "time": {
+        "number": 1,
+        "unit": "hour"
+      },
+      "range": {
+        "type": "feet",
+        "amount": 60
+      },
+      "components": {
+        "v": true,
+        "s": true,
+        "m": "either a lump of alum soaked in vinegar for the antipathy effect or a drop of honey for the sympathy effect"
+      },
+      "restrictions": "",
+      "label": "Антипатия/симпатия",
+      "url": "https://5e14.dnd.su/spells/2-antipathysympathy/"
     },
     "arcane-eye": {
       "id": "arcane-eye",
@@ -14256,6 +14844,38 @@
       "label": "Подсматривание",
       "url": "https://5e14.dnd.su/spells/238-clairvoyance/"
     },
+    "clone": {
+      "id": "clone",
+      "name": "Clone",
+      "source": "PHB",
+      "level": 8,
+      "school": "N",
+      "classes": [
+        "wizard"
+      ],
+      "optionalClasses": [],
+      "ritual": false,
+      "concentration": false,
+      "time": {
+        "number": 1,
+        "unit": "hour"
+      },
+      "range": {
+        "type": "touch"
+      },
+      "components": {
+        "v": true,
+        "s": true,
+        "m": {
+          "text": "a diamond worth at least 1,000 gp and at least 1 cubic inch of flesh of the creature that is to be cloned, which the spell consumes, and a vessel worth at least 2,000 gp that has a sealable lid and is large enough to hold the creature being cloned, such as a huge urn, coffin, mud-filled cyst in the ground, or crystal container filled with salt water",
+          "cost": 100000,
+          "consume": true
+        }
+      },
+      "restrictions": "",
+      "label": "Двойник",
+      "url": "https://5e14.dnd.su/spells/54-clone/"
+    },
     "cloud-of-daggers": {
       "id": "cloud-of-daggers",
       "name": "Cloud of Daggers",
@@ -14971,6 +15591,37 @@
       "label": "Власть над водами",
       "url": "https://5e14.dnd.su/spells/21-control-water/"
     },
+    "control-weather": {
+      "id": "control-weather",
+      "name": "Control Weather",
+      "source": "PHB",
+      "level": 8,
+      "school": "T",
+      "classes": [
+        "cleric",
+        "druid",
+        "wizard"
+      ],
+      "optionalClasses": [],
+      "ritual": false,
+      "concentration": true,
+      "time": {
+        "number": 10,
+        "unit": "minute"
+      },
+      "range": {
+        "type": "miles",
+        "amount": 5
+      },
+      "components": {
+        "v": true,
+        "s": true,
+        "m": "burning incense and bits of earth and wood mixed in water"
+      },
+      "restrictions": "",
+      "label": "Власть над погодой",
+      "url": "https://5e14.dnd.su/spells/22-control-weather/"
+    },
     "cordon-of-arrows": {
       "id": "cordon-of-arrows",
       "name": "Cordon of Arrows",
@@ -15429,6 +16080,36 @@
       "label": "Замедленный огненный шар",
       "url": "https://5e14.dnd.su/spells/87-delayed-blast-fireball/"
     },
+    "demiplane": {
+      "id": "demiplane",
+      "name": "Demiplane",
+      "source": "PHB",
+      "level": 8,
+      "school": "C",
+      "classes": [
+        "warlock",
+        "wizard"
+      ],
+      "optionalClasses": [
+        "sorcerer"
+      ],
+      "ritual": false,
+      "concentration": false,
+      "time": {
+        "number": 1,
+        "unit": "action"
+      },
+      "range": {
+        "type": "feet",
+        "amount": 60
+      },
+      "components": {
+        "s": true
+      },
+      "restrictions": "",
+      "label": "Демиплан",
+      "url": "https://5e14.dnd.su/spells/55-demiplane/"
+    },
     "destructive-wave": {
       "id": "destructive-wave",
       "name": "Destructive Wave",
@@ -15880,6 +16561,37 @@
       "label": "Подчинение зверя",
       "url": "https://5e14.dnd.su/spells/239-dominate-beast/"
     },
+    "dominate-monster": {
+      "id": "dominate-monster",
+      "name": "Dominate Monster",
+      "source": "PHB",
+      "level": 8,
+      "school": "E",
+      "classes": [
+        "bard",
+        "sorcerer",
+        "warlock",
+        "wizard"
+      ],
+      "optionalClasses": [],
+      "ritual": false,
+      "concentration": true,
+      "time": {
+        "number": 1,
+        "unit": "action"
+      },
+      "range": {
+        "type": "feet",
+        "amount": 60
+      },
+      "components": {
+        "v": true,
+        "s": true
+      },
+      "restrictions": "",
+      "label": "Подчинение чудовища",
+      "url": "https://5e14.dnd.su/spells/241-dominate-monster/"
+    },
     "dominate-person": {
       "id": "dominate-person",
       "name": "Dominate Person",
@@ -15995,6 +16707,37 @@
       "restrictions": "",
       "label": "Искусство друидов",
       "url": "https://5e14.dnd.su/spells/123-druidcraft/"
+    },
+    "earthquake": {
+      "id": "earthquake",
+      "name": "Earthquake",
+      "source": "PHB",
+      "level": 8,
+      "school": "V",
+      "classes": [
+        "cleric",
+        "druid",
+        "sorcerer"
+      ],
+      "optionalClasses": [],
+      "ritual": false,
+      "concentration": true,
+      "time": {
+        "number": 1,
+        "unit": "action"
+      },
+      "range": {
+        "type": "feet",
+        "amount": 500
+      },
+      "components": {
+        "v": true,
+        "s": true,
+        "m": "a pinch of dirt, a piece of rock, and a lump of clay"
+      },
+      "restrictions": "",
+      "label": "Землетрясение",
+      "url": "https://5e14.dnd.su/spells/111-earthquake/"
     },
     "eldritch-blast": {
       "id": "eldritch-blast",
@@ -16480,6 +17223,38 @@
       "restrictions": "",
       "label": "Падение пёрышком",
       "url": "https://5e14.dnd.su/spells/223-feather-fall/"
+    },
+    "feeblemind": {
+      "id": "feeblemind",
+      "name": "Feeblemind",
+      "source": "PHB",
+      "level": 8,
+      "school": "E",
+      "classes": [
+        "bard",
+        "druid",
+        "warlock",
+        "wizard"
+      ],
+      "optionalClasses": [],
+      "ritual": false,
+      "concentration": false,
+      "time": {
+        "number": 1,
+        "unit": "action"
+      },
+      "range": {
+        "type": "feet",
+        "amount": 150
+      },
+      "components": {
+        "v": true,
+        "s": true,
+        "m": "a handful of clay, crystal, glass, or mineral spheres"
+      },
+      "restrictions": "",
+      "label": "Слабоумие",
+      "url": "https://5e14.dnd.su/spells/317-feeblemind/"
     },
     "feign-death": {
       "id": "feign-death",
@@ -17220,6 +17995,33 @@
       "restrictions": "",
       "label": "Гигантское насекомое",
       "url": "https://5e14.dnd.su/spells/43-giant-insect/"
+    },
+    "glibness": {
+      "id": "glibness",
+      "name": "Glibness",
+      "source": "PHB",
+      "level": 8,
+      "school": "T",
+      "classes": [
+        "bard",
+        "warlock"
+      ],
+      "optionalClasses": [],
+      "ritual": false,
+      "concentration": false,
+      "time": {
+        "number": 1,
+        "unit": "action"
+      },
+      "range": {
+        "type": "self"
+      },
+      "components": {
+        "v": true
+      },
+      "restrictions": "",
+      "label": "Находчивость",
+      "url": "https://5e14.dnd.su/spells/179-glibness/"
     },
     "globe-of-invulnerability": {
       "id": "globe-of-invulnerability",
@@ -18020,6 +18822,37 @@
       "label": "Удержание личности",
       "url": "https://5e14.dnd.su/spells/356-hold-person/"
     },
+    "holy-aura": {
+      "id": "holy-aura",
+      "name": "Holy Aura",
+      "source": "PHB",
+      "level": 8,
+      "school": "A",
+      "classes": [
+        "cleric"
+      ],
+      "optionalClasses": [],
+      "ritual": false,
+      "concentration": true,
+      "time": {
+        "number": 1,
+        "unit": "action"
+      },
+      "range": {
+        "type": "self"
+      },
+      "components": {
+        "v": true,
+        "s": true,
+        "m": {
+          "text": "a tiny reliquary worth at least 1,000 gp containing a sacred relic, such as a scrap of cloth from a saint's robe or a piece of parchment from a religious text",
+          "cost": 100000
+        }
+      },
+      "restrictions": "",
+      "label": "Аура святости",
+      "url": "https://5e14.dnd.su/spells/6-holy-aura/"
+    },
     "hunger-of-hadar": {
       "id": "hunger-of-hadar",
       "name": "Hunger of Hadar",
@@ -18203,6 +19036,37 @@
       "restrictions": "",
       "label": "Невидимое письмо",
       "url": "https://5e14.dnd.su/spells/182-illusory-script/"
+    },
+    "incendiary-cloud": {
+      "id": "incendiary-cloud",
+      "name": "Incendiary Cloud",
+      "source": "PHB",
+      "level": 8,
+      "school": "C",
+      "classes": [
+        "sorcerer",
+        "wizard"
+      ],
+      "optionalClasses": [
+        "druid"
+      ],
+      "ritual": false,
+      "concentration": true,
+      "time": {
+        "number": 1,
+        "unit": "action"
+      },
+      "range": {
+        "type": "feet",
+        "amount": 150
+      },
+      "components": {
+        "v": true,
+        "s": true
+      },
+      "restrictions": "",
+      "label": "Воспламеняющаяся туча",
+      "url": "https://5e14.dnd.su/spells/34-incendiary-cloud/"
     },
     "inflict-wounds": {
       "id": "inflict-wounds",
@@ -19076,6 +19940,34 @@
       "label": "Множественное внушение",
       "url": "https://5e14.dnd.su/spells/169-mass-suggestion/"
     },
+    "maze": {
+      "id": "maze",
+      "name": "Maze",
+      "source": "PHB",
+      "level": 8,
+      "school": "C",
+      "classes": [
+        "wizard"
+      ],
+      "optionalClasses": [],
+      "ritual": false,
+      "concentration": true,
+      "time": {
+        "number": 1,
+        "unit": "action"
+      },
+      "range": {
+        "type": "feet",
+        "amount": 60
+      },
+      "components": {
+        "v": true,
+        "s": true
+      },
+      "restrictions": "",
+      "label": "Лабиринт",
+      "url": "https://5e14.dnd.su/spells/138-maze/"
+    },
     "meld-into-stone": {
       "id": "meld-into-stone",
       "name": "Meld into Stone",
@@ -19199,6 +20091,34 @@
       "restrictions": "",
       "label": "Сообщение",
       "url": "https://5e14.dnd.su/spells/331-message/"
+    },
+    "mind-blank": {
+      "id": "mind-blank",
+      "name": "Mind Blank",
+      "source": "PHB",
+      "level": 8,
+      "school": "A",
+      "classes": [
+        "bard",
+        "wizard"
+      ],
+      "optionalClasses": [],
+      "ritual": false,
+      "concentration": false,
+      "time": {
+        "number": 1,
+        "unit": "action"
+      },
+      "range": {
+        "type": "touch"
+      },
+      "components": {
+        "v": true,
+        "s": true
+      },
+      "restrictions": "",
+      "label": "Сокрытие разума",
+      "url": "https://5e14.dnd.su/spells/328-mind-blank/"
     },
     "minor-illusion": {
       "id": "minor-illusion",
@@ -20055,6 +20975,36 @@
       "restrictions": "",
       "label": "Превращение",
       "url": "https://5e14.dnd.su/spells/260-polymorph/"
+    },
+    "power-word-stun": {
+      "id": "power-word-stun",
+      "name": "Power Word Stun",
+      "source": "PHB",
+      "level": 8,
+      "school": "E",
+      "classes": [
+        "bard",
+        "sorcerer",
+        "warlock",
+        "wizard"
+      ],
+      "optionalClasses": [],
+      "ritual": false,
+      "concentration": false,
+      "time": {
+        "number": 1,
+        "unit": "action"
+      },
+      "range": {
+        "type": "feet",
+        "amount": 60
+      },
+      "components": {
+        "v": true
+      },
+      "restrictions": "",
+      "label": "Слово силы: ошеломление",
+      "url": "https://5e14.dnd.su/spells/321-power-word-stun/"
     },
     "prayer-of-healing": {
       "id": "prayer-of-healing",
@@ -21809,6 +22759,39 @@
       "label": "Солнечный луч",
       "url": "https://5e14.dnd.su/spells/329-sunbeam/"
     },
+    "sunburst": {
+      "id": "sunburst",
+      "name": "Sunburst",
+      "source": "PHB",
+      "level": 8,
+      "school": "V",
+      "classes": [
+        "druid",
+        "sorcerer",
+        "wizard"
+      ],
+      "optionalClasses": [
+        "cleric"
+      ],
+      "ritual": false,
+      "concentration": false,
+      "time": {
+        "number": 1,
+        "unit": "action"
+      },
+      "range": {
+        "type": "feet",
+        "amount": 150
+      },
+      "components": {
+        "v": true,
+        "s": true,
+        "m": "fire and a piece of sunstone"
+      },
+      "restrictions": "",
+      "label": "Солнечный ожог",
+      "url": "https://5e14.dnd.su/spells/330-sunburst/"
+    },
     "swift-quiver": {
       "id": "swift-quiver",
       "name": "Swift Quiver",
@@ -21931,6 +22914,34 @@
       "restrictions": "",
       "label": "Телекинез",
       "url": "https://5e14.dnd.su/spells/344-telekinesis/"
+    },
+    "telepathy": {
+      "id": "telepathy",
+      "name": "Telepathy",
+      "source": "PHB",
+      "level": 8,
+      "school": "V",
+      "classes": [
+        "wizard"
+      ],
+      "optionalClasses": [],
+      "ritual": false,
+      "concentration": false,
+      "time": {
+        "number": 1,
+        "unit": "action"
+      },
+      "range": {
+        "type": "unlimited"
+      },
+      "components": {
+        "v": true,
+        "s": true,
+        "m": "a pair of linked silver rings"
+      },
+      "restrictions": "",
+      "label": "Телепатия",
+      "url": "https://5e14.dnd.su/spells/345-telepathy/"
     },
     "teleport": {
       "id": "teleport",
@@ -22292,6 +23303,33 @@
       "restrictions": "",
       "label": "Меткий удар",
       "url": "https://5e14.dnd.su/spells/165-true-strike/"
+    },
+    "tsunami": {
+      "id": "tsunami",
+      "name": "Tsunami",
+      "source": "PHB",
+      "level": 8,
+      "school": "C",
+      "classes": [
+        "druid"
+      ],
+      "optionalClasses": [],
+      "ritual": false,
+      "concentration": true,
+      "time": {
+        "number": 1,
+        "unit": "minute"
+      },
+      "range": {
+        "type": "sight"
+      },
+      "components": {
+        "v": true,
+        "s": true
+      },
+      "restrictions": "",
+      "label": "Цунами",
+      "url": "https://5e14.dnd.su/spells/84-tsunami/"
     },
     "unseen-servant": {
       "id": "unseen-servant",
@@ -23694,6 +24732,36 @@
       "label": "Потусторонний облик Таши",
       "url": "https://5e14.dnd.su/spells/3052-tashas-otherworldly-guise/"
     },
+    "abi-dalzims-horrid-wilting": {
+      "id": "abi-dalzims-horrid-wilting",
+      "name": "Abi-Dalzim's Horrid Wilting",
+      "source": "XGE",
+      "level": 8,
+      "school": "N",
+      "classes": [
+        "sorcerer",
+        "wizard"
+      ],
+      "optionalClasses": [],
+      "ritual": false,
+      "concentration": false,
+      "time": {
+        "number": 1,
+        "unit": "action"
+      },
+      "range": {
+        "type": "feet",
+        "amount": 150
+      },
+      "components": {
+        "v": true,
+        "s": true,
+        "m": "a bit of sponge"
+      },
+      "restrictions": "",
+      "label": "Ужасное увядание Аби-Далзима",
+      "url": "https://5e14.dnd.su/spells/412-abi-dalzims-horrid-wilting/"
+    },
     "absorb-elements": {
       "id": "absorb-elements",
       "name": "Absorb Elements",
@@ -24745,6 +25813,33 @@
       "label": "Ледяной кинжал",
       "url": "https://5e14.dnd.su/spells/388-ice-knife/"
     },
+    "illusory-dragon": {
+      "id": "illusory-dragon",
+      "name": "Illusory Dragon",
+      "source": "XGE",
+      "level": 8,
+      "school": "I",
+      "classes": [
+        "wizard"
+      ],
+      "optionalClasses": [],
+      "ritual": false,
+      "concentration": true,
+      "time": {
+        "number": 1,
+        "unit": "action"
+      },
+      "range": {
+        "type": "feet",
+        "amount": 120
+      },
+      "components": {
+        "s": true
+      },
+      "restrictions": "",
+      "label": "Иллюзорный дракон",
+      "url": "https://5e14.dnd.su/spells/504-illusory-dragon/"
+    },
     "immolation": {
       "id": "immolation",
       "name": "Immolation",
@@ -24987,6 +26082,35 @@
       "label": "Передача жизни",
       "url": "https://5e14.dnd.su/spells/475-life-transference/"
     },
+    "maddening-darkness": {
+      "id": "maddening-darkness",
+      "name": "Maddening Darkness",
+      "source": "XGE",
+      "level": 8,
+      "school": "V",
+      "classes": [
+        "warlock",
+        "wizard"
+      ],
+      "optionalClasses": [],
+      "ritual": false,
+      "concentration": true,
+      "time": {
+        "number": 1,
+        "unit": "action"
+      },
+      "range": {
+        "type": "feet",
+        "amount": 150
+      },
+      "components": {
+        "v": true,
+        "m": "a drop of pitch mixed with a drop of mercury"
+      },
+      "restrictions": "",
+      "label": "Одуряющая тьма",
+      "url": "https://5e14.dnd.su/spells/506-maddening-darkness/"
+    },
     "maelstrom": {
       "id": "maelstrom",
       "name": "Maelstrom",
@@ -25132,6 +26256,39 @@
       "restrictions": "",
       "label": "Ментальная тюрьма",
       "url": "https://5e14.dnd.su/spells/496-mental-prison/"
+    },
+    "mighty-fortress": {
+      "id": "mighty-fortress",
+      "name": "Mighty Fortress",
+      "source": "XGE",
+      "level": 8,
+      "school": "C",
+      "classes": [
+        "wizard"
+      ],
+      "optionalClasses": [],
+      "ritual": false,
+      "concentration": false,
+      "time": {
+        "number": 1,
+        "unit": "minute"
+      },
+      "range": {
+        "type": "miles",
+        "amount": 1
+      },
+      "components": {
+        "v": true,
+        "s": true,
+        "m": {
+          "text": "a diamond worth at least 500 gp, which the spell consumes",
+          "cost": 50000,
+          "consume": true
+        }
+      },
+      "restrictions": "",
+      "label": "Могучая крепость",
+      "url": "https://5e14.dnd.su/spells/505-mighty-fortress/"
     },
     "mind-spike": {
       "id": "mind-spike",

@@ -11,5 +11,5 @@ test('multiclass to eleven: circles by class level, slots and cantrips by the to
  assert.equal(extras(six).spellcasting.slotTiers[6],1);assert.ok(!extras(six).spells.some(s=>s.level>4));
  const lock=mixed('warlock','fiend',10,[['bard','lore',1]]);clean(lock);
  assert.ok(!extras(lock).spells.some(s=>s.level===6));
- const top=advance(advance(advance(lock)));assert.equal(top.level,14);assert.throws(()=>L.begin(top,context(top)),/14-й уровень/);
+ const top=advance(advance(advance(advance(lock))));assert.equal(top.level,15);assert.throws(()=>L.begin(top,context(top)),/15-й уровень/);
 });
