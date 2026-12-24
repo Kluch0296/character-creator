@@ -11,11 +11,11 @@ const slots=c=>extras(c).spellcasting.slotTiers;
 const text=(c,name)=>feature(c,name).description;
 const CLASSES=[['barbarian','zealot'],['bard','lore'],['cleric','life'],['druid','land'],['fighter','champion'],['monk','open-hand'],['paladin','devotion'],['ranger','hunter'],['rogue','thief'],['sorcerer','draconic'],['warlock','fiend'],['wizard','evocation'],['artificer','alchemist']];
 
-test('every class reaches level 13 with proficiency bonus +5 and the limit is 13',()=>{
- assert.equal(L.maxLevel,13);
+test('every class reaches level 13 with proficiency bonus +5',()=>{
+ assert.equal(L.maxLevel,14);
  for(const [cls,sub] of CLASSES){
   const c=at(cls,sub,13);clean(c);assert.equal(c.level,13,cls);assert.equal(stats(c).proficiencyBonus,5,cls);
-  assert.throws(()=>L.begin(c,context(c)),/13-й уровень/,cls);
+  assert.equal(L.begin(c,context(c)).to,14,cls);
   const e=extras(c),s=stats(c);
   if(e.spellcasting){const m=s.modifiers[e.spellcasting.ability];assert.equal(e.spellcasting.attackBonus,5+m,cls);assert.equal(e.spellcasting.saveDC,13+m,cls);}
   for(const attack of e.attacks.filter(a=>a.proficient&&a.attackBonus!==undefined&&!a.cantrip&&a.group==='simple'&&!(a.properties||[]).includes('ranged')))assert.equal(attack.attackBonus-s.modifiers[attack.ability],5,cls+' '+attack.id);

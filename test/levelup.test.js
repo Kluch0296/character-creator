@@ -8,7 +8,7 @@ test('catalogue admits every published legacy branch and all 26 transitions pres
  assert.equal(transitions,236);
 });
 test('ordinary official spell lists and metadata are complete; restricted spells stay restricted',()=>{
- for(const s of Object.values(D.spells)){assert.ok(s.level<=6);assert.ok(D.sources.includes(s.source));assert.ok(S.get(s.id),s.id);if(!s.restrictions&&s.id!=='encode-thoughts')assert.ok(s.classes.length,s.id);}
+ for(const s of Object.values(D.spells)){assert.ok(s.level<=7);assert.ok(D.sources.includes(s.source));assert.ok(S.get(s.id),s.id);if(!s.restrictions&&s.id!=='encode-thoughts')assert.ok(s.classes.length,s.id);}
  for(const id of ['absorb-elements','catapult','tashas-mind-whip','rimes-binding-ice'])assert.ok(L.spellList('wizard',2,{},undefined,false).includes(id),id);assert.ok(L.spellList('wizard',0,{},undefined,true).includes('mind-sliver'));
  assert.ok(!L.spellList('wizard',2).includes('gift-of-alacrity'));
 });
@@ -806,8 +806,8 @@ test('replay runs the proficiency-conflict check and reports new conflicts as wa
  const wizard=create('wizard',null,{background:'entertainer'}),instrument=context(wizard).proficiencies.tools.find(id=>R.INSTRUMENTS.includes(id));assert.ok(instrument);
  const forged=forgedEntry(wizard,'bard',c=>{c['bard:entry_instrument']=instrument;});
  assert.deepEqual(forged.result.errors,[]);assert.equal(forged.result.state.level,2);
- assert.ok(forged.result.warnings.some(w=>/уже получено из другого источника/.test(w.message)&&/^Уровень 2 \(Бард\)/.test(w.message)),JSON.stringify(forged.result.warnings));
- assert.ok(forged.result.warnings.some(w=>w.field==='bard:entry_instrument'));
+ // An entered class never opens a replacement, so the answer is reported as no longer offered and kept.
+ assert.ok(forged.result.warnings.some(w=>w.field==='bard:entry_instrument'&&/больше не предлагается/.test(w.message)&&/^Уровень 2 \(Бард\)/.test(w.message)),JSON.stringify(forged.result.warnings));
  assert.doesNotThrow(()=>extras(forged.hero));
  // A new entry with the same duplicate is refused.
  assert.ok(L.transition(wizard,forged.entry,context(wizard)).errors.length);assert.throws(()=>L.commit(wizard,forged.entry,context(wizard)));
