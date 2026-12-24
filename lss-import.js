@@ -478,6 +478,9 @@
   // Names that share no stem with the label: the wizard's War school is «Военная магия» (value war), written «Войны» in sheets.
   const SUBCLASS_ALIASES = {войны: 'war', война: 'war'};
   function matchSubclass(text, options) {
+    // A name written in full is taken as it is: «Путь дикого сердца» loses its first word to the head pattern below.
+    const exact = options.find(o => normalizeLabel(o.label) === normalizeLabel(String(text || '').trim()));
+    if (exact) return {option: exact, status: 'recognized', remainder: null};
     const core = String(text || '').trim().replace(SUBCLASS_HEAD, '').trim();
     const alias = SUBCLASS_ALIASES[normalizeLabel(core)];
     const aliased = alias ? options.find(o => o.value === alias) : null;
@@ -1182,9 +1185,11 @@
     let classId = restore.levels ? restore.levels[level - 1] : restore.classId;
     // The classes whose levels are still to be restored, in the order of the plan.
     const waiting = [...(restore.levels || [])];
+    let reserved = {};
     if (D.edition === '2024') {
       for (const taken of character.advancement?.entries || []) if (waiting.includes(taken.classId)) waiting.splice(waiting.indexOf(taken.classId), 1);
-      classId = waiting[0] || classId;
+      reserved = boonLevels(character, D, restore);
+      classId = beforeBoons(waiting, reserved) || classId;
     }
     if (!classId) throw new Error('В листе нет данных об этом уровне.');
     const planFor = id => {
@@ -1193,8 +1198,8 @@
     };
     let plan = planFor(classId);
     // The sheet does not keep the order of the classes. An Expertise in a skill the other class brings has to wait for that class.
-    const other = D.edition === '2024' && waiting.find(id => id !== classId);
-    if (other && (waitsForSkills(character, context, D, plan, restore) || waitsForBoon(character, D, classId, restore))) plan = planFor(other);
+    const other = D.edition === '2024' && beforeBoons(waiting.filter(id => id !== classId), reserved);
+    if (other && waitsForSkills(character, context, D, plan, restore)) plan = planFor(other);
     return restore.sourceLevel > 2 ? {...plan, ...levelHitPoints(character, context, D, plan, restore, level + 1)} : plan;
   }
   function waitsForSkills(character, context, D, plan, restore) {
@@ -1202,13 +1207,22 @@
     const later = (restore.expertiseIds || []).filter(id => !(held.expertise || []).includes(id) && !(held.skills || []).includes(id));
     return later.length > 0 && D.levelup.getChoices(character, plan, context).some(g => /expertise/.test(g.id) && !/^feat_/.test(g.id) && values(plan.choices[g.id]).length < g.count);
   }
-  /* An Epic Boon asks for character level 19, so its class level has to be restored last. The sheet does not say which class took it:
-     it is the class whose final level brings a feat (of two classes at level 19 only one can, the second class if several do). */
-  function waitsForBoon(character, D, classId, restore) {
-    if (restore.sourceLevel < 19 || !(restore.lines || []).some(line => /^Черта: Дар [^:]{1,60}:/.test(line))) return false;
-    const final = id => (restore.levels || []).filter(x => x === id).length + (id === character.class ? 1 : 0);
-    const owner = unique([character.class, ...(restore.levels || [])]).reverse().find(id => D.levelup.asiAt?.(id, final(id)));
-    return owner === classId && (character.advancement?.entries || []).filter(e => e.classId === classId).length + (classId === character.class ? 2 : 1) === final(classId);
+  /* Epic Boons ask for character level 19, and the sheet says neither which class took one nor at which of its levels. So the class
+     levels that can hold them are kept for the end: a level that brings a feat, with no more levels of its class after it than
+     the character has after level 19. Two boons need two classes that end on such a level. */
+  function boonLevels(character, D, restore) {
+    const boons = unique((restore.lines || []).map(line => /^Черта: (Дар [^:]{1,60}):/.exec(line)?.[1]).filter(Boolean)).length;
+    if (!boons || restore.sourceLevel < 19) return {};
+    const found = unique([...(restore.levels || [])].reverse().concat(character.class)).flatMap(id => {
+      const final = (restore.levels || []).filter(x => x === id).length + (id === character.class ? 1 : 0);
+      for (let after = 0; after <= (boons > 1 ? 0 : restore.sourceLevel - 19); after++) if (D.levelup.asiAt?.(id, final - after)) return [{id, after}];
+      return [];
+    });
+    return Object.fromEntries(found.sort((x, y) => x.after - y.after).slice(0, boons).map(({id, after}) => [id, after + 1]));
+  }
+  // The first class still waiting that has levels besides the ones kept for the boons.
+  function beforeBoons(waiting, reserved) {
+    return waiting.find(id => waiting.filter(x => x === id).length > (reserved[id] || 0)) || waiting[0];
   }
   // The exact entry of the creator's mark, set on the foundation of the draft as it is now.
   function restoreEntry(character, context, D, saved) {
@@ -1633,9 +1647,22 @@
     return {sure: new Set(hits.map(h => JSON.stringify([h.fields, D.creation.getEquipment({...character, ...h.fields, proficiencyChoices: {...character.proficiencyChoices, ...Object.fromEntries(h.slots)}})]))).size === 1};
   }
 
+  // What later levels add to the armour class, as far as the sheet names it: the Unarmored Defense of a second class, the formulas of
+  // the Dance and Draconic subclasses, the Defense style in armour.
+  function laterArmor(character, second, lines, defense) {
+    const has = name => lines.some(line => line.startsWith(name + ':'));
+    const acFormulas = [];
+    if (has('Ослепительные фуэте')) acFormulas.push({label: 'Защита без доспехов (танец)', abilities: ['dexterity', 'charisma'], shield: false});
+    if (has('Драконья устойчивость')) acFormulas.push({label: 'Драконья устойчивость', abilities: ['dexterity', 'charisma'], shield: true});
+    // The monk's line names the speed bonus. It tells armour from none only while nothing else on the sheet changes the speed.
+    const other = lines.some(line => /^(?:Быстрое передвижение|Аура рвения|Вездеходность|Черта: Быстрый|Черта: Дар скорости):/.test(line));
+    const monk = !other && lines.map(line => /^Движение без доспехов: Без доспеха и щита скорость увеличена на (\d{2}) /.exec(line)).find(Boolean);
+    return {unarmoredDefense: [character.class, second].filter(Boolean), acFormulas, defense, monkSpeed: monk ? Number(monk[1]) : 0};
+  }
+
   // Worn armour and shield are proven by the sheet's armour class when only one combination gives it. The armour class of the sheet
   // already holds the ability increases of later levels, so the level-1 trials get them too.
-  function matchArmor(character, sheet, D, increases = {}) {
+  function matchArmor(character, sheet, D, increases = {}, later = null) {
     const raised = character.abilities && Object.fromEntries(Object.entries(character.abilities).map(([id, score]) => [id, score + (increases[id] || 0)]));
     const ac = num(fieldValue(sheet.vitality?.ac));
     const groups = D.creation.getChoices(character, creationContext(character, D));
@@ -1644,8 +1671,15 @@
     const hits = [];
     for (const worn of armor ? armor.options.map(o => o.value) : [null]) for (const held of shield ? shield.options.map(o => o.value) : [null]) {
       const trial = {...character, ...(raised ? {abilities: raised} : {}), ...(worn ? {creation_worn_armor: worn} : {}), ...(held ? {creation_shield_equipped: held} : {})};
-      if (D.rules.derivedStats(trial, D.creation.derive(trial, creationContext(trial, D))).ac === ac) hits.push({worn, held});
+      const extras = D.creation.derive(trial, creationContext(trial, D));
+      const added = later && {unarmoredDefense: later.unarmoredDefense, acFormulas: [...(extras.acFormulas || []), ...later.acFormulas], acBonus: (extras.acBonus || 0) + (later.defense && worn && worn !== 'none' ? 1 : 0)};
+      const stats = D.rules.derivedStats(trial, added ? {...extras, ...added} : extras);
+      const free = (!worn || worn === 'none') && held !== 'yes';
+      if (stats.ac === ac) hits.push({worn, held, speed: stats.speed + (free ? later?.monkSpeed || 0 : 0)});
     }
+    const speed = num(fieldValue(sheet.vitality?.speed));
+    const fast = later?.monkSpeed ? hits.filter(h => h.speed === speed) : [];
+    if (fast.length) hits.splice(0, hits.length, ...fast);
     const only = field => new Set(hits.map(h => h[field])).size === 1 ? hits[0][field] : null;
     if (armor && only('worn')) character.creation_worn_armor = only('worn');
     if (shield && only('held')) character.creation_shield_equipped = only('held');
@@ -1788,7 +1822,7 @@
       const answer = g => {
         const name = g.id.replace(/^creation_/, '');
         const sure = (ids, source = 'LSS') => { if (!ids.length) return false; const picks = ids.slice(0, g.count); set(g, picks, ids.length === g.count ? 'recognized' : 'check', source); return true; };
-        if (name === 'order') return sure(namedOptions(lines, ['Божественный орден', 'Природный орден'], g.options), 'LSS: черты');
+      if (name === 'order') return sure(namedOptions(lines, ['Божественный орден', 'Природный орден'], g.options), 'LSS: черты');
         if (name === 'style') return sure(namedOptions(lines, ['Боевой стиль'], g.options), 'LSS: черты');
         if (name === 'invocation') {
           const ids = namedOptions(lines, ['Воззвание', 'Таинственное воззвание'], g.options);
@@ -1887,9 +1921,9 @@
     const kits = character.class && character.background ? matchEquipment(character, sheet, D, ev) : null;
     if (kits) {
       prof = placeProficiencies(character, ev, D);
-      // A level-2 armour class may include a second class's formula or the Defense style: then it proves nothing about level 1.
+      // A later armour class may include a second class's formula, a subclass formula or the Defense style: the trials add them.
       const defense = !(character.class === 'fighter' && !multiclass) && namedOptions(lines, ['Боевой стиль'], [{value: 'defense', label: C.STYLES.defense[0]}]).length > 0;
-      if (sourceLevel === 1 || (!defense && !['barbarian', 'monk'].includes(cls.second?.id))) matchArmor(character, sheet, D, increases.bonuses);
+      matchArmor(character, sheet, D, increases.bonuses, sourceLevel > 1 ? laterArmor(character, cls.second?.id, lines, defense) : null);
       for (const g of choicesNow()) {
         const selected = values(character[g.id]);
         if (g.section === 'equipment' && selected.length) notes.set(g.id, {label: g.label, status: kits.sure || !/instrument/.test(g.id) ? 'recognized' : 'check', source: 'LSS: снаряжение', value: selected.map(id => g.options.find(o => o.value === id)?.label || id).join(', ')});
@@ -2061,6 +2095,9 @@
       // The Champion's second style: the style lines no other source of the hero holds.
       if (name === 'extra_style') return namedOptions(lines, ['Боевой стиль'], g.options).slice(0, g.count);
       if (name === 'style') return namedOptions(lines, ['Боевой стиль'], g.options);
+      // The Land druid's terrain and the Fey Wanderer's gift stand on their feature lines.
+      if (name === 'land') { const line = lines.find(l => l.startsWith('Заклинания круга земли:')) || ''; return g.options.filter(o => line.includes(`Местность: ${o.label.toLowerCase()};`)).map(o => o.value); }
+      if (name === 'fey_gift') return namedOptions(lines, ['Благословение фей'], g.options);
       if (name === 'order') return namedOptions(lines, ['Божественный орден', 'Природный орден'], g.options);
       if (name === 'pact_weapon') return restore.pactWeapons || [];
       if (name === 'weapon_mastery') return masteryNames(lines, g.options);

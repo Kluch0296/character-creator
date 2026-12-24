@@ -699,7 +699,7 @@
     e.proficiencySlots = slots;
     e.progressionProficiencyChoices = choices;
     e.fixedExpertise = uniq(expertise);
-    e.features = [...new Map(features.map(f => [f.name + '\n' + f.description, f])).values()];
+    e.features = oneExtraAttack([...new Map(features.map(f => [f.name + '\n' + f.description, f])).values()]);
     const pool = new Map();
     for (const r of resources) if (!pool.has(r.name) || pool.get(r.name).max < r.max) pool.set(r.name, r);
     e.resources = [...pool.values()];
@@ -763,6 +763,15 @@
   }
   // Names of the feature by the number of attacks, from two.
   const EXTRA_ATTACKS = ['Дополнительная атака', 'Две дополнительные атаки', 'Три дополнительные атаки'];
+  // Extra Attack of two classes does not add up: one line stays, of the most attacks, and keeps the cantrip of the College of Valor.
+  function oneExtraAttack(features) {
+    const lines = features.filter(f => EXTRA_ATTACKS.includes(f.name));
+    if (lines.length < 2) return features;
+    const rank = f => EXTRA_ATTACKS.indexOf(f.name) * 2 + (f.description.includes('заговором') ? 1 : 0);
+    const best = lines.reduce((a, b) => rank(b) > rank(a) ? b : a), cantrip = lines.find(f => f.description.includes('заговором'));
+    const kept = cantrip && cantrip !== best ? {...best, description: best.description + ' Одну из атак можно заменить заговором, накладываемым действием.'} : best;
+    return features.flatMap(f => (f === best ? [kept] : lines.includes(f) ? [] : [f]));
+  }
   const FEAT_GRANTS = {chef: {tool: ['cook']}, poisoner: {tool: ['poisoner_kit']}, 'heavily-armored': {armor: ['heavy']}, 'lightly-armored': {armor: ['light', 'shield']}, 'moderately-armored': {armor: ['medium']}, 'martial-weapon-training': {weapon: ['martial']}, 'boon-skill': {skill: Object.keys(R.SKILLS)}};
   // Everything a feat or Ability Score Improvement of a level shows on the sheet: its feature line, resources, spells and speeds.
   function applyFeatEffects(feat, {c, abilities, total, pb, bonus, features, resources, spells}) {
