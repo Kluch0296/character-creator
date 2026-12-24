@@ -128,7 +128,8 @@ test('2024 level 4: two abilities, the cap of 20 and retroactive hit points', ()
   assert.equal(state(capped).extras.abilityBonuses.strength, 1);
 });
 
-const FEAT_IDS = Object.keys(OPTIONS.FEATS);
+// The general feats; the Epic Boons of level 19 have their own tests.
+const FEAT_IDS = Object.keys(OPTIONS.FEATS).filter(id => !OPTIONS.FEATS[id].boon);
 test('2024 general feats: prerequisites of armour, abilities and casting', () => {
   const offered = (cls, sub, extra) => { const c = to3(cls, sub, extra); return options(c, draft(c, cls, {picks: {asi_mode: 'feat'}}), 'feat'); };
   const rogue = offered('rogue', 'thief'), fighter = offered('fighter', 'champion'), wizard = offered('wizard', 'evoker');

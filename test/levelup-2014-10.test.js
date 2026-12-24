@@ -106,7 +106,7 @@ test('subclass numbers of level 10: spores, stars, samurai, tentacles, spells an
 test('rogue takes an ability score improvement at class level 10',()=>{
  const nine=at('rogue','thief',9),ten=advance(nine,'thief',{asi_mode:'plus2',asi_ability:'dexterity'});clean(ten);
  assert.equal(stats(ten).abilities.dexterity,Math.min(20,stats(nine).abilities.dexterity+2));
- const top=advance(advance(advance(advance(advance(ten,'thief'),'thief'),'thief'),'thief'),'thief');assert.equal(top.level,15);const last=advance(advance(advance(top,'thief'),'thief'),'thief');assert.equal(last.level,18);assert.throws(()=>L.begin(last,context(last)),/18-й уровень/);
+ const top=advance(advance(advance(advance(advance(ten,'thief'),'thief'),'thief'),'thief'),'thief');assert.equal(top.level,15);const last=advance(advance(advance(advance(top,'thief'),'thief'),'thief'),'thief');assert.equal(last.level,19);assert.throws(()=>L.begin(last,context(last)),/19-й уровень/);
 });
 
 test('Tireless adds the real Wisdom modifier: the minimum of 1 is for the total',()=>{

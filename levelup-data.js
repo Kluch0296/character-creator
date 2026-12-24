@@ -3613,6 +3613,15 @@
       "url": "https://5e14.dnd.su/class/87-barbarian/"
     },
     {
+      "id": "ability-score-improvement",
+      "name": "Ability Score Improvement",
+      "class": "barbarian",
+      "source": "PHB",
+      "level": 19,
+      "subclass": null,
+      "url": "https://5e14.dnd.su/class/87-barbarian/"
+    },
+    {
       "id": "giant-power",
       "name": "Giant Power",
       "class": "barbarian",
@@ -4495,6 +4504,15 @@
       "url": "https://5e14.dnd.su/class/88-bard/"
     },
     {
+      "id": "ability-score-improvement",
+      "name": "Ability Score Improvement",
+      "class": "bard",
+      "source": "PHB",
+      "level": 19,
+      "subclass": null,
+      "url": "https://5e14.dnd.su/class/88-bard/"
+    },
+    {
       "id": "college-of-lore",
       "name": "College of Lore",
       "class": "bard",
@@ -5085,6 +5103,15 @@
       "class": "cleric",
       "source": "PHB",
       "level": 18,
+      "subclass": null,
+      "url": "https://5e14.dnd.su/class/89-cleric/"
+    },
+    {
+      "id": "ability-score-improvement",
+      "name": "Ability Score Improvement",
+      "class": "cleric",
+      "source": "PHB",
+      "level": 19,
       "subclass": null,
       "url": "https://5e14.dnd.su/class/89-cleric/"
     },
@@ -6088,6 +6115,15 @@
       "url": "https://5e14.dnd.su/class/90-druid/"
     },
     {
+      "id": "ability-score-improvement",
+      "name": "Ability Score Improvement",
+      "class": "druid",
+      "source": "PHB",
+      "level": 19,
+      "subclass": null,
+      "url": "https://5e14.dnd.su/class/90-druid/"
+    },
+    {
       "id": "circle-of-the-land",
       "name": "Circle of the Land",
       "class": "druid",
@@ -6678,6 +6714,15 @@
       "class": "fighter",
       "source": "PHB",
       "level": 18,
+      "subclass": null,
+      "url": "https://5e14.dnd.su/class/91-fighter/"
+    },
+    {
+      "id": "ability-score-improvement",
+      "name": "Ability Score Improvement",
+      "class": "fighter",
+      "source": "PHB",
+      "level": 19,
       "subclass": null,
       "url": "https://5e14.dnd.su/class/91-fighter/"
     },
@@ -7726,6 +7771,15 @@
       "url": "https://5e14.dnd.su/class/93-monk/"
     },
     {
+      "id": "ability-score-improvement",
+      "name": "Ability Score Improvement",
+      "class": "monk",
+      "source": "PHB",
+      "level": 19,
+      "subclass": null,
+      "url": "https://5e14.dnd.su/class/93-monk/"
+    },
+    {
       "id": "way-of-the-ascendant-dragon",
       "name": "Way of the Ascendant Dragon",
       "class": "monk",
@@ -8442,6 +8496,15 @@
       "class": "paladin",
       "source": "PHB",
       "level": 18,
+      "subclass": null,
+      "url": "https://5e14.dnd.su/class/94-paladin/"
+    },
+    {
+      "id": "ability-score-improvement",
+      "name": "Ability Score Improvement",
+      "class": "paladin",
+      "source": "PHB",
+      "level": 19,
       "subclass": null,
       "url": "https://5e14.dnd.su/class/94-paladin/"
     },
@@ -9274,6 +9337,15 @@
       "url": "https://5e14.dnd.su/class/97-ranger/"
     },
     {
+      "id": "ability-score-improvement",
+      "name": "Ability Score Improvement",
+      "class": "ranger",
+      "source": "PHB",
+      "level": 19,
+      "subclass": null,
+      "url": "https://5e14.dnd.su/class/97-ranger/"
+    },
+    {
       "id": "drakewarden",
       "name": "Drakewarden",
       "class": "ranger",
@@ -10003,6 +10075,15 @@
       "url": "https://5e14.dnd.su/class/99-rogue/"
     },
     {
+      "id": "ability-score-improvement",
+      "name": "Ability Score Improvement",
+      "class": "rogue",
+      "source": "PHB",
+      "level": 19,
+      "subclass": null,
+      "url": "https://5e14.dnd.su/class/99-rogue/"
+    },
+    {
       "id": "arcane-trickster",
       "name": "Arcane Trickster",
       "class": "rogue",
@@ -10669,6 +10750,15 @@
       "url": "https://5e14.dnd.su/class/101-sorcerer/"
     },
     {
+      "id": "ability-score-improvement",
+      "name": "Ability Score Improvement",
+      "class": "sorcerer",
+      "source": "PHB",
+      "level": 19,
+      "subclass": null,
+      "url": "https://5e14.dnd.su/class/101-sorcerer/"
+    },
+    {
       "id": "lunar-sorcery",
       "name": "Lunar Sorcery",
       "class": "sorcerer",
@@ -11263,6 +11353,15 @@
       "url": "https://5e14.dnd.su/class/104-warlock/"
     },
     {
+      "id": "ability-score-improvement",
+      "name": "Ability Score Improvement",
+      "class": "warlock",
+      "source": "PHB",
+      "level": 19,
+      "subclass": null,
+      "url": "https://5e14.dnd.su/class/104-warlock/"
+    },
+    {
       "id": "the-archfey",
       "name": "The Archfey",
       "class": "warlock",
@@ -11817,6 +11916,15 @@
       "class": "wizard",
       "source": "PHB",
       "level": 18,
+      "subclass": null,
+      "url": "https://5e14.dnd.su/class/105-wizard/"
+    },
+    {
+      "id": "ability-score-improvement",
+      "name": "Ability Score Improvement",
+      "class": "wizard",
+      "source": "PHB",
+      "level": 19,
       "subclass": null,
       "url": "https://5e14.dnd.su/class/105-wizard/"
     },
@@ -12699,6 +12807,15 @@
       "class": "artificer",
       "source": "TCE",
       "level": 18,
+      "subclass": null,
+      "url": "https://5e14.dnd.su/class/137-artificer/"
+    },
+    {
+      "id": "ability-score-improvement",
+      "name": "Ability Score Improvement",
+      "class": "artificer",
+      "source": "TCE",
+      "level": 19,
       "subclass": null,
       "url": "https://5e14.dnd.su/class/137-artificer/"
     },

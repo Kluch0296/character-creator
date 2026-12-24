@@ -1,4 +1,4 @@
-/* PHB 2024 classes: features, choices and subclasses of levels 2-18, plus invocations, Metamagic, manoeuvres and the general feats of Ability Score Improvement levels.
+/* PHB 2024 classes: features, choices and subclasses of levels 2-19, plus invocations, Metamagic, manoeuvres, the general feats of Ability Score Improvement levels and the Epic Boons.
    Texts are short original paraphrases; mechanics were checked against the 5etools XPHB data, Russian names follow next.dnd.su.
    advancement-2024.js calls choices(k)/apply(k); every helper on k is defined there. */
 (function (root, factory) {
@@ -1393,6 +1393,7 @@
     FEATS: (() => {
       const all = ['strength', 'dexterity', 'constitution', 'intelligence', 'wisdom', 'charisma'], physical = ['strength', 'dexterity'], mental = ['intelligence', 'wisdom', 'charisma'];
       const feat = (label, abilities, description, extra = {}) => ({label, abilities, description, ...extra});
+      const boon = (label, abilities, description, extra = {}) => feat(label, abilities, description, {boon: true, ...extra});
       return {
         actor: feat('Актёр', ['charisma'], 'В образе другого преимущество на Обман и Выступление; можно подражать голосам и звукам (распознать — Проницательность).', {any: ['charisma']}),
         athlete: feat('Атлет', physical, 'Скорость лазания равна скорости, подъём из положения лёжа за 5 футов, прыжки с разбега после 5 футов.', {any: physical}),
@@ -1435,7 +1436,20 @@
         telekinetic: feat('Телекинетик', mental, '«Волшебная рука» без слов и жестов; бонусным действием сдвиньте существо на 5 футов.'),
         telepathic: feat('Телепат', mental, 'Мысленная речь на 60 футов; «Обнаружение мыслей» всегда подготовлено, раз за долгий отдых без ячейки.'),
         'war-caster': feat('Боевой заклинатель', mental, 'Преимущество на концентрацию, заклинание вместо провоцированной атаки, жесты с занятыми руками.', {casting: true}),
-        'weapon-master': feat('Мастер оружия', physical, 'Приём оружейного мастерства ещё одного вида оружия.')
+        'weapon-master': feat('Мастер оружия', physical, 'Приём оружейного мастерства ещё одного вида оружия.'),
+        // Epic Boons (XPHB, category EB): offered by the Epic Boon feature of class level 19; their +1 goes up to 30.
+        'boon-combat-prowess': boon('Дар боевой удали', all, 'Промахнувшись атакой, можете вместо этого попасть; снова — не раньше начала вашего следующего хода.'),
+        'boon-dimensional-travel': boon('Дар межпространственного перемещения', all, 'Сразу после действия «Атака» или «Магия» можете телепортироваться в видимое свободное пространство в пределах 30 футов.'),
+        'boon-energy-resistance': boon('Дар сопротивления энергии', all, 'Сопротивление двум видам урона на выбор; после долгого отдыха выбор можно сменить. Получив урон выбранного вида, реакцией направьте урон того же вида в другое видимое существо в пределах 60 футов не за полным укрытием: спасбросок Ловкости, при провале 2к12 + модификатор Телосложения.'),
+        'boon-fate': boon('Дар судьбы', all, 'Когда вы или существо в пределах 60 футов преуспевает или проваливает проверку к20, бросьте 2к4 и прибавьте или вычтите сумму из этого к20. Снова — после броска инициативы, короткого или долгого отдыха.'),
+        'boon-fortitude': boon('Дар стойкости', all, 'Максимум хитов +40. Восстанавливая хиты, можете восстановить сверх того столько, каков ваш модификатор Телосложения; снова — не раньше начала вашего следующего хода.'),
+        'boon-irresistible-offense': boon('Дар неотразимого нападения', physical, 'Ваш дробящий, колющий и рубящий урон всегда игнорирует сопротивление. Когда на к20 броска атаки выпадает 20, цель получает дополнительный урон того же вида, равный значению характеристики, повышенной этим даром.'),
+        'boon-recovery': boon('Дар восстановления', all, 'Вместо падения до 0 хитов можете остаться с 1 хитом и восстановить половину максимума хитов (раз за долгий отдых). Запас из десяти к10: бонусным действием потратьте кости из него и восстановите выпавшее; запас возвращается после долгого отдыха.'),
+        'boon-skill': boon('Дар умелости', all, 'Владение всеми навыками и компетентность в одном навыке на выбор.'),
+        'boon-speed': boon('Дар скорости', all, 'Скорость +30 футов. Бонусным действием можете совершить Отход, который также снимает с вас состояние «Схваченный».'),
+        'boon-spell-recall': boon('Дар восстановления заклинаний', mental, 'Сотворяя заклинание ячейкой 1–4-го круга, бросьте 1к4: если выпавшее число равно кругу ячейки, ячейка не тратится.', {casting: true}),
+        'boon-night-spirit': boon('Дар ночного духа', all, 'В тусклом свете или темноте можете бонусным действием стать Невидимым (до вашего действия, бонусного действия или реакции), и там же у вас сопротивление всему урону, кроме психического и излучения.'),
+        'boon-truesight': boon('Дар истинного зрения', all, 'Истинное зрение в пределах 60 футов.')
       };
     })(),
     STYLES_EXTRA: {

@@ -8,11 +8,10 @@ const up=(c,sub,pins)=>L.commit(c,draft(c,pins),context(c));
 const text=(c,name)=>feature(c,name)?.description||'';
 const CLASSES=[['barbarian','zealot'],['bard','lore'],['cleric','life'],['druid','land'],['fighter','champion'],['monk','open-hand'],['paladin','devotion'],['ranger','hunter'],['rogue','thief'],['sorcerer','draconic'],['warlock','fiend'],['wizard','evocation'],['artificer','alchemist']];
 
-test('every class reaches level 18 with +6 and the limit is 18',()=>{
- assert.equal(L.maxLevel,18);
+test('every class reaches level 18 with +6',()=>{
+ assert.equal(L.maxLevel,19);
  for(const [cls,sub] of CLASSES){
   const c=at(cls,sub,18);clean(c);assert.equal(c.level,18,cls);assert.equal(stats(c).proficiencyBonus,6,cls);
-  assert.throws(()=>L.begin(c,context(c)),/18-й уровень/,cls);
  }
 });
 
@@ -124,7 +123,7 @@ test('a multiclass hero reaches 18: class features by class level only',()=>{
  const c=mixed('wizard','evocation',13,[['cleric','life',5]]);clean(c);
  assert.equal(c.level,18);assert.equal(stats(c).proficiencyBonus,6);
  assert.equal(feature(c,'Мастерство заклинателя'),undefined);
- assert.throws(()=>L.begin(c,context(c)),/18-й уровень/);
+ const top=advance(c,'evocation');assert.throws(()=>L.begin(top,context(top)),/19-й уровень/);
  const fighter=mixed('fighter','champion',17,[['barbarian','zealot',1]]);clean(fighter);
  assert.equal(feature(fighter,'Уцелевший'),undefined);
  const bard=mixed('bard','lore',17,[['rogue','thief',1]]);clean(bard);

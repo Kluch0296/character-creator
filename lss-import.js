@@ -1159,11 +1159,36 @@
       return restoreEntry(character, context, D, saved);
     }
     // A draft saved before levels 3–5 holds only the class of level 2.
-    const classId = restore.levels ? restore.levels[level - 1] : restore.classId;
+    let classId = restore.levels ? restore.levels[level - 1] : restore.classId;
+    // The classes whose levels are still to be restored, in the order of the plan.
+    const waiting = [...(restore.levels || [])];
+    if (D.edition === '2024') {
+      for (const taken of character.advancement?.entries || []) if (waiting.includes(taken.classId)) waiting.splice(waiting.indexOf(taken.classId), 1);
+      classId = waiting[0] || classId;
+    }
     if (!classId) throw new Error('В листе нет данных об этом уровне.');
-    const step = {...restore, classId, classLabel: restore.labels?.[classId] ?? restore.classLabel, subclassText: restore.subclassTexts?.[classId] ?? restore.subclassText};
-    const plan = D.edition === '2024' ? restorePlan2024(character, context, D, step) : restorePlan2014(character, context, D, step);
+    const planFor = id => {
+      const step = {...restore, classId: id, classLabel: restore.labels?.[id] ?? restore.classLabel, subclassText: restore.subclassTexts?.[id] ?? restore.subclassText};
+      return D.edition === '2024' ? restorePlan2024(character, context, D, step) : restorePlan2014(character, context, D, step);
+    };
+    let plan = planFor(classId);
+    // The sheet does not keep the order of the classes. An Expertise in a skill the other class brings has to wait for that class.
+    const other = D.edition === '2024' && waiting.find(id => id !== classId);
+    if (other && (waitsForSkills(character, context, D, plan, restore) || waitsForBoon(character, D, classId, restore))) plan = planFor(other);
     return restore.sourceLevel > 2 ? {...plan, ...levelHitPoints(character, context, D, plan, restore, level + 1)} : plan;
+  }
+  function waitsForSkills(character, context, D, plan, restore) {
+    const held = D.rules.resolveProficiencies(character, D.levelup.derive(character, context, context.baseExtras || {}));
+    const later = (restore.expertiseIds || []).filter(id => !(held.expertise || []).includes(id) && !(held.skills || []).includes(id));
+    return later.length > 0 && D.levelup.getChoices(character, plan, context).some(g => /expertise/.test(g.id) && !/^feat_/.test(g.id) && values(plan.choices[g.id]).length < g.count);
+  }
+  /* An Epic Boon asks for character level 19, so its class level has to be restored last. The sheet does not say which class took it:
+     it is the class whose final level brings a feat (of two classes at level 19 only one can, the second class if several do). */
+  function waitsForBoon(character, D, classId, restore) {
+    if (restore.sourceLevel < 19 || !(restore.lines || []).some(line => /^Черта: Дар [^:]{1,60}:/.test(line))) return false;
+    const final = id => (restore.levels || []).filter(x => x === id).length + (id === character.class ? 1 : 0);
+    const owner = unique([character.class, ...(restore.levels || [])]).reverse().find(id => D.levelup.asiAt?.(id, final(id)));
+    return owner === classId && (character.advancement?.entries || []).filter(e => e.classId === classId).length + (classId === character.class ? 2 : 1) === final(classId);
   }
   // The exact entry of the creator's mark, set on the foundation of the draft as it is now.
   function restoreEntry(character, context, D, saved) {
@@ -1422,6 +1447,8 @@
       if (!line.carded || !Object.hasOwn(D.spellIds, line.id)) return line;
       if (!seen.has(line.id)) return {...line, status: null, removed: true};
       // One line, so the card belongs to that source: the lists tell a prepared spell from one that is only in the book.
+      // A book spell our export granted is cast for free by a feature: its card sits among the prepared ones, yet the hero has not prepared it.
+      if (line.status === 'книга заклинаний' && has.granted.has(line.id)) return line;
       return line.cat === 'class' && count.get(line.id) === 1 && ['подготовлено', 'книга заклинаний'].includes(line.status) && status(line.id) ? {...line, status: status(line.id)} : line;
     });
     const extra = known.filter(id => !count.has(id)), level = id => D.spellData[id]?.level || 0;
@@ -1982,6 +2009,10 @@
         return [...rows(featRows.filter(row => !later(row))), ...styleLines(g.options), ...rows(featRows.filter(later))].slice(0, 1);
       }
       if (name === 'feat_ability') { const own = abilityOf(chosenRow()) || restore.featAbilities?.[taken.filter(f => f.ability).length] || restore.featAbility; return options.has(own) ? [own] : []; }
+      if (name === 'feat_resist') {
+        const words = (detail(chosenRow(), /Сопротивление урону: ([^.]{1,60})\./g) || '').split(', ').map(normalizeLabel);
+        return g.options.filter(o => words.includes(normalizeLabel(o.label))).map(o => o.value);
+      }
       if (/^feat_(?:element|skill|expertise|mastery)$/.test(name)) {
         const line = chosenRow();
         const word = name === 'feat_element' ? detail(line, /Выбранный урон: ([а-яё]+)\./gi) : name === 'feat_mastery' ? detail(line, /Приём: ([^.]{1,60})\./g)

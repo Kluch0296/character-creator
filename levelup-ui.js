@@ -44,6 +44,8 @@ function refreshAdvancement(p, context, focusKey, groupId) {
     for (const key of Object.keys(p.choices)) if (!active.has(key)) delete p.choices[key];
     // A group can shrink when an earlier answer changes (two characteristics by +1 -> one by +2): keep no surplus picks.
     for (const group of activeLevelUp().getChoices(character, p, context)) {
+      // A prefilled list may hold what a later answer took away (the new subclass keeps that spell prepared anyway).
+      if (Array.isArray(group.default) && Array.isArray(p.choices[group.id])) p.choices[group.id] = p.choices[group.id].filter(id => group.options.some(o => o.value === id));
       const value = p.choices[group.id];
       if (Array.isArray(value) && value.length > group.count) p.choices[group.id] = group.count === 1 ? value[0] : value.slice(0, group.count);
     }
@@ -65,7 +67,8 @@ function advancementAbilityNote(g, p, value) {
   if (!Number.isFinite(now)) return '';
   const mode = advancementSelection(p, `${g.id.slice(0, match.index)}${match[1]}asi_mode`)[0];
   const step = match[2] === 'feat' || mode === 'plus1x2' ? 1 : mode === 'plus2' ? 2 : 0;
-  return step ? `Сейчас ${now} → станет ${Math.max(now, Math.min(20, now + step))}` : `Сейчас ${now}`;
+  // An Epic Boon raises a score up to 30: its group says so.
+  return step ? `Сейчас ${now} → станет ${Math.max(now, Math.min(g.cap || 20, now + step))}` : `Сейчас ${now}`;
 }
 
 function advancementField(container, g, p, context) {
@@ -80,7 +83,7 @@ function advancementField(container, g, p, context) {
   // A group that starts from what the hero already has: say how to change it and allow going back.
   if (g.default !== undefined && g.default !== 'none' && g.default.length) {
     const initial = Array.isArray(g.default) ? g.default : [g.default];
-    field.appendChild(createElement('p', 'choice-help', 'Отмечено то, что у героя есть сейчас. Чтобы заменить, снимите один пункт и отметьте другой.'));
+    field.appendChild(createElement('p', 'choice-help', 'Отмечено то, что у героя есть сейчас. ' + (initial.length < g.count ? 'На новом уровне мест больше: добавьте недостающее. ' : '') + 'Чтобы заменить, снимите один пункт и отметьте другой.'));
     if (initial.length !== selected.length || initial.some(id => !selected.includes(id))) {
       const restore = createElement('button', 'text-button advancement-restore', 'Вернуть прежний выбор');
       restore.type = 'button';restore.setAttribute('data-focus-key', `restore:${g.id}`);

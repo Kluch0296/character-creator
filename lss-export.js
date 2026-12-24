@@ -323,10 +323,12 @@
       const feat = choices?.asi_mode === 'feat';
       const fixed = feat && edition === '2014' ? lazy('CreationOptions','./creation-options.js').FEATS[list([choices.feat].flat())[0]]?.fixed : null;
       const nominal = choices?.asi_mode === 'plus2' ? 2 : 1;
+      // An Epic Boon goes up to 30: nothing of it is cut off, and it takes no room of the increases that stop at 20.
+      const boon = feat && edition === '2024' && !!lazy('Classes2024','./classes-2024.js').OPTIONS.FEATS[list([choices.feat].flat())[0]]?.boon;
       const raised = list([fixed || choices?.[feat ? 'feat_ability' : 'asi_ability']].flat()).filter(id => ABILITY_NAMES[id]).map(id => {
         // Below 20 nothing was cut off; at 20 the increases are counted from the creation score in the order they were taken.
-        const amount = abilities[id] < 20 ? nominal : Math.min(nominal, 20 - (start ||= creationScores(character, edition))[id] - (taken[id] || 0));
-        if (amount > 0) taken[id] = (taken[id] || 0) + amount;
+        const amount = boon || abilities[id] < 20 ? nominal : Math.min(nominal, 20 - (start ||= creationScores(character, edition))[id] - (taken[id] || 0));
+        if (amount > 0 && !boon) taken[id] = (taken[id] || 0) + amount;
         return amount > 0 ? `${ABILITY_NAMES[id]} +${amount}` : null;
       }).filter(Boolean);
       if (!raised.length) return [];
@@ -478,7 +480,7 @@
     if(nativeSpells.length) data.spellsInfo.available={...(data.spellsInfo.available || {}),spells:spellIds(nativeSpells)};
     // Native manual grants survive LSS's automatic wizard recalculation and do not
     // consume class cantrip/preparation limits. Keep each spell's casting ability.
-    // 2024: LSS shows a grant as «always prepared», so a book spell that is not prepared is never one.
+    // 2024: LSS shows a grant as «always prepared», so a book spell that is not prepared is never one, unless a feature casts it for free (limitExempt).
     const exempt=s=>(multiclass&&!(edition==='2024'&&s.status==='spellbook'))||s.limitExempt||['racial','ritual','feat'].includes(s.status);
     const granted=spellIds(nativeSpells.filter(exempt)).map(id=>({id,source:'manual'}));
     const duplicateAbilities=new Map();
@@ -496,7 +498,7 @@
     return [{jsonType:'character',version:'2',edition,sheetEdition:edition,tags:[],rooms:[],linkAccess:'none',
       disabledBlocks:{'info-left':[],'info-right':[],'subinfo-left':[],'subinfo-right':[],'notes-left':[],'notes-right':[]},
       // In the card mode LSS hides the circles and the slots of a sheet without a single card; the text mode shows them.
-      spells:{mode:edition==='2024'&&!nativeSpells.length&&(casting||list(options.spells).length)?'text':'cards',prepared:spellIds(nativeSpells.filter(s=>s.status!=='spellbook')),
+      spells:{mode:edition==='2024'&&!nativeSpells.length&&(casting||list(options.spells).length)?'text':'cards',prepared:spellIds(nativeSpells.filter(s=>s.status!=='spellbook'||s.limitExempt)),
         book:spellIds(nativeSpells.filter(s=>s.status==='spellbook'||wizardBook.includes(s.id)||(!multiclass&&!(edition==='2024'&&s.limitExempt)&&character.class==='wizard'&&s.level>0&&['prepared','known'].includes(s.status)))),
         slotless:spellIds(nativeSpells.filter(slotless)),edition,granted},data:JSON.stringify(data)}];
   }
@@ -533,7 +535,9 @@
     ['Безмятежность','Умиротворение'],['Покров теней','Плащ теней'],['Власть над смертью','Мастерство смерти'],['Тело астрального Я','Торс астрального тела'],
     ['Шквал лечения и вреда','Шквал исцеления и повреждения'],['Пьяная удача','Удача пьяницы'],['Заточка клинка','Заостренный клинок'],
     ['Палящая солнечная вспышка','Пылающий солнечный взрыв'],['Феи на подмогу','Подкрепление фей'],['Могучий рой','Могущественный рой'],
-    ['Шквал преследователя','Охотничья ярость'],['Дальний удар','Далёкий удар'],['Немезида магов','Враг заклинателя']].map(pair => pair.map(paragraphKey)));
+    ['Шквал преследователя','Охотничья ярость'],['Дальний удар','Далёкий удар'],['Немезида магов','Враг заклинателя'],
+    // A champion of 15 gets one feature in place of the earlier one.
+    ['Улучшенный критический удар','Превосходные критические попадания']].map(pair => pair.map(paragraphKey)));
   // Lines the exporter writes itself (checked on every original paragraph, so a previous export is never read back as the user's text).
   const CREATOR_LINE = [
     /^Умение \d+-го уровня:/, /^Умение домена:/, /^Покровитель: /,
@@ -701,7 +705,10 @@
     // 2024: a row of ours the user did not touch follows the level (a new damage bonus, a swapped cantrip); an edited one is kept.
     if(is2024 && Array.isArray(pick(baseline,'rows'))) {
       const written = new Map(baseline.rows.filter(isObject).map(row => [normName(rowName(row)), row])), next = new Map(list(data.weaponsList).map(row => [normName(rowName(row)), row]));
-      const untouched = row => { const base = fromCreator(row) && written.get(normName(rowName(row))); return base && Object.entries(base).every(([key, value]) => JSON.stringify(row[key]) === JSON.stringify(value)); };
+      // Sheets written before the level-19 release lack the two pact weapon notes the baseline now has: without them the row is still ours.
+      const older = base => ({...base, notes:{value:String(base.notes?.value ?? '').replace(/(?:^|; )(?:Пьющий жизни: .*?\+ ТЕЛ\.|Мистическая кара: .*?сбить с ног\.)/g, '').replace(/^; /, '')}});
+      const same = (row, base) => Object.entries(base).every(([key, value]) => JSON.stringify(row[key]) === JSON.stringify(value));
+      const untouched = row => { const base = fromCreator(row) && written.get(normName(rowName(row))); return base && (same(row, base) || same(row, older(base))); };
       ownRows = ownRows.flatMap(row => { if(!untouched(row)) return [row]; const now = next.get(normName(rowName(row))); return now ? [{...row, ...mergeClone(now), id:row.id}] : []; });
     }
     const keptIds = new Set(ownRows.map(row => row.id)), removedTargets = [...ownById].filter(id => !keptIds.has(id)).map(id => `weapon.${id}.`);

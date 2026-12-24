@@ -596,8 +596,12 @@ test('advancement UI restores a legacy draft, resumes/cancels and commits each l
   click('Повысить до 18-го уровня');click('Далее →');click('Далее →');click('Далее →');click('Далее →');click('Применить повышение');
   const eighteenth=JSON.parse(vm.runInContext('JSON.stringify({character,native:getExportData()})',context));
   assert.equal(eighteenth.character.level,18);assert.equal(eighteenth.character.advancement.entries.length,17);assert.equal(JSON.parse(eighteenth.native[0].data).info.level.value,18);
-  assert.ok(!dom.root.textContent.includes('Повысить до 19-го уровня'));
-  click('← Вернуться к редактированию');assert.ok(dom.document.getElementById('progression-reset-dialog'));click('Оставить героя');assert.equal(vm.runInContext('character.level',context),18);
+  // Level 19 is the champion's last ability score improvement here.
+  click('Повысить до 19-го уровня');click('Далее →');click('Далее →');pick('asi_mode:plus1x2');pick('asi_ability:intelligence');pick('asi_ability:wisdom');click('Далее →');click('Далее →');click('Применить повышение');
+  const nineteenth=JSON.parse(vm.runInContext('JSON.stringify({character,native:getExportData()})',context));
+  assert.equal(nineteenth.character.level,19);assert.equal(nineteenth.character.advancement.entries.length,18);assert.equal(JSON.parse(nineteenth.native[0].data).info.level.value,19);
+  assert.ok(!dom.root.textContent.includes('Повысить до 20-го уровня'));
+  click('← Вернуться к редактированию');assert.ok(dom.document.getElementById('progression-reset-dialog'));click('Оставить героя');assert.equal(vm.runInContext('character.level',context),19);
   click('← Вернуться к редактированию');click('Сбросить прокачку и продолжить');assert.equal(vm.runInContext('character.level',context),1);assert.equal(vm.runInContext('character.name',context),original.name);
 });
 
@@ -724,7 +728,7 @@ test('multiclass advancement selects class, explains +7 HP and renders independe
 test('advancement confirmation preserves daily and conditional resource recovery',async()=>{
  for(const overrides of [{class:'wizard'},{class:'sorcerer',creation_origin:'wild'},{class:'sorcerer',creation_origin:'shadow'}]){
   const dom=createDOM(),context=loadScript(dom,readConfig());await flush();fillWizard(context,overrides);
-  vm.runInContext(`for(let pass=0;pass<5;pass++)for(const g of CreationOptions.getChoices(character,getCreationContext())){const chosen=[].concat(character[g.id]||[]);if(chosen.length!==g.count||chosen.some(id=>!g.options.some(o=>o.value===id)))character[g.id]=g.count===1?g.options[0].value:g.options.slice(0,g.count).map(x=>x.value);}currentPageIndex=config.pages.length;startAdvancement();const p=character.pendingAdvancement;for(let pass=0;pass<10;pass++)for(const g of LevelUpRules.getChoices(character,p,getAdvancementContext()))if(!p.choices[g.id])p.choices[g.id]=g.count===1?g.options[0].value:g.options.slice(0,g.count).map(x=>x.value);p.step=4;renderPage();resourceProbe=getCreationExtras().resources.filter(r=>r.recovery);`,context);
+  vm.runInContext(`for(let pass=0;pass<5;pass++)for(const g of CreationOptions.getChoices(character,getCreationContext())){const chosen=[].concat(character[g.id]||[]);if(chosen.length!==g.count||chosen.some(id=>!g.options.some(o=>o.value===id)))character[g.id]=g.count===1?g.options[0].value:g.options.slice(0,g.count).map(x=>x.value);}currentPageIndex=config.pages.length;startAdvancement();const p=character.pendingAdvancement;for(let pass=0;pass<10;pass++)for(const g of LevelUpRules.getChoices(character,p,getAdvancementContext())){const held=[].concat(p.choices[g.id]||[]),rest=g.options.map(x=>x.value).filter(id=>!held.includes(id));if(held.length<g.count)p.choices[g.id]=g.count===1?g.options[0].value:[...held,...rest.slice(0,g.count-held.length)];}p.step=4;renderPage();resourceProbe=getCreationExtras().resources.filter(r=>r.recovery);`,context);
   const resources=JSON.parse(vm.runInContext('JSON.stringify(resourceProbe)',context));assert.equal(resources.length,1);for(const r of resources)assert.ok(dom.root.textContent.includes(`${r.name}: ${r.max}, ${r.recovery}`));assert.equal(vm.runInContext('character.level',context),1);
  }
 });
@@ -1370,7 +1374,7 @@ test('LSS import: a file with several characters lists them and disables the she
     wrapper.data = JSON.stringify(sheet);
     return wrapper;
   };
-  await chooseLssFile(dom, lssFile('several.json', JSON.stringify([withLevel(1), withLevel(2), withLevel(19)])));
+  await chooseLssFile(dom, lssFile('several.json', JSON.stringify([withLevel(1), withLevel(2), withLevel(20)])));
   const options = dom.root.querySelectorAll('.lss-import-option');
   assert.equal(options.length, 3);
   assert.equal(options[0].getAttribute('aria-disabled'), null);
@@ -2012,4 +2016,19 @@ test('2024 wizard: a new background clears the ability bonuses, a new species ke
   vm.runInContext('currentPageIndex = 1; renderPage()', context);
   dom.root.querySelector('[data-value="sage"]').click();
   assert.equal(vm.runInContext('character.abilityBonusPlan', context), undefined);
+});
+
+test('a prepared spell that the new subclass makes permanent leaves the prefilled list of the draft', async () => {
+  const H = require('./fixtures/characters'), dom = createDOM(), context = loadScript(dom, readConfig());
+  await flush();
+  const c = H.advance(H.create('paladin'), undefined, {prepared: ['protection-from-evil-and-good', 'bless', 'command', 'heroism']});
+  vm.runInContext(`character=${JSON.stringify(c)};currentPageIndex=config.pages.length;startAdvancement();`, context);
+  const read = code => JSON.parse(vm.runInContext(`JSON.stringify(${code})`, context));
+  assert.ok(read('character.pendingAdvancement.choices.prepared').includes('protection-from-evil-and-good'), 'the previous list is prefilled');
+  vm.runInContext(`{const p=character.pendingAdvancement;p.choices.subclass='devotion';refreshAdvancement(p,getAdvancementContext());}`, context);
+  const picked = read('character.pendingAdvancement.choices.prepared');
+  const offered = read("activeLevelUp().getChoices(character,character.pendingAdvancement,getAdvancementContext()).find(g=>g.id==='prepared').options.map(o=>o.value)");
+  assert.ok(!picked.includes('protection-from-evil-and-good'));
+  assert.deepEqual(picked.filter(id => !offered.includes(id)), []);
+  assert.ok(picked.includes('bless'), 'the rest stays');
 });
