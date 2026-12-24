@@ -93,18 +93,18 @@ test('native spell cards use verified 2014 IDs, retain spellbook and mark catalo
   assert.match(JSON.parse(wrapper.data).text.attacks.value.data.content.at(-1).content[0].text,/карточки нет в каталоге LSS/);
   assert.equal(SPELL_IDS['mage-hand'],'65d3c16af3d820fa1add43a8');
 });
-const LSS_SLUG_ALIASES={'arcane-hand':'bigbys-hand','telepathic-bond':'rarys-telepathic-bond','faithful-hound':'mordenkainens-faithful-hound','private-sanctum':'mordenkainens-private-sanctum','secret-chest':'leomunds-secret-chest','resilient-sphere':'otilukes-resilient-sphere','freezing-sphere':'otilukes-freezing-sphere','irresistible-dance':'ottos-irresistible-dance','instant-summons':'drawmijs-instant-summons','black-tentacles':'evards-black-tentacles','hideous-laughter':'tashas-hideous-laughter','floating-disk':'tensers-floating-disk','acid-arrow':'melfs-acid-arrow','arcanists-magic-aura':'nystuls-magic-aura','blindness-or-deafness':'blindness-deafness','enlarge-or-reduce':'enlarge-reduce','tiny-hut':'leomunds-tiny-hut'};
-test('SPELL_IDS covers exactly the 267 SRD 2014 spells of circles 0-6 from the official LSS catalogue',()=>{
-  // Fixture: [lssSlug, lssId, level, englishName] read from the catalogue the LSS app itself requests (2026-10-15; circles 3 to 6 — 2026-12-23).
-  const catalog=[...require('./fixtures/lss-catalog-2014-0-3.json'),...require('./fixtures/lss-catalog-2014-4-5.json').filter(([,,level])=>level===4||level===5),...require('./fixtures/lss-catalog-2014-6-9.json').filter(([,,level])=>level===6)];
-  assert.equal(catalog.length,267);
+const LSS_SLUG_ALIASES={'magnificent-mansion':'mordenkainens-magnificent-mansion','arcane-sword':'mordenkainens-sword','arcane-hand':'bigbys-hand','telepathic-bond':'rarys-telepathic-bond','faithful-hound':'mordenkainens-faithful-hound','private-sanctum':'mordenkainens-private-sanctum','secret-chest':'leomunds-secret-chest','resilient-sphere':'otilukes-resilient-sphere','freezing-sphere':'otilukes-freezing-sphere','irresistible-dance':'ottos-irresistible-dance','instant-summons':'drawmijs-instant-summons','black-tentacles':'evards-black-tentacles','hideous-laughter':'tashas-hideous-laughter','floating-disk':'tensers-floating-disk','acid-arrow':'melfs-acid-arrow','arcanists-magic-aura':'nystuls-magic-aura','blindness-or-deafness':'blindness-deafness','enlarge-or-reduce':'enlarge-reduce','tiny-hut':'leomunds-tiny-hut'};
+test('SPELL_IDS covers exactly the 287 SRD 2014 spells of circles 0-7 from the official LSS catalogue',()=>{
+  // Fixture: [lssSlug, lssId, level, englishName] read from the catalogue the LSS app itself requests (2026-10-15; circles 3 to 7 — 2026-12-23).
+  const catalog=[...require('./fixtures/lss-catalog-2014-0-3.json'),...require('./fixtures/lss-catalog-2014-4-5.json').filter(([,,level])=>level===4||level===5),...require('./fixtures/lss-catalog-2014-6-9.json').filter(([,,level])=>level===6||level===7)];
+  assert.equal(catalog.length,287);
   const levelsOf=(level)=>catalog.filter(([,,l])=>l===level).length;
-  assert.deepEqual([levelsOf(0),levelsOf(1),levelsOf(2),levelsOf(3),levelsOf(4),levelsOf(5),levelsOf(6)],[24,49,54,41,31,37,31]);
+  assert.deepEqual([levelsOf(0),levelsOf(1),levelsOf(2),levelsOf(3),levelsOf(4),levelsOf(5),levelsOf(6),levelsOf(7)],[24,49,54,41,31,37,31,20]);
   for(const [slug,id] of catalog) assert.equal(SPELL_IDS[LSS_SLUG_ALIASES[slug]||slug],id,slug);
   const dataSpells=require('../levelup-data.js').spells;
   for(const appId of Object.keys(SPELL_IDS)) {const row=catalog.find(([slug])=>(LSS_SLUG_ALIASES[slug]||slug)===appId);assert.ok(row,appId);assert.equal(dataSpells[appId]?.level,row[2],appId);}
   assert.deepEqual(new Set(Object.values(SPELL_IDS)),new Set(catalog.map(([,id])=>id)));
-  assert.equal(Object.keys(SPELL_IDS).length,267);
+  assert.equal(Object.keys(SPELL_IDS).length,287);
   for(const id of Object.values(SPELL_IDS)) assert.match(id,/^[0-9a-f]{24}$/);
 });
 test('newly mapped spells become native cards while non-SRD spells stay text',()=>{

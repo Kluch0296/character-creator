@@ -227,6 +227,10 @@
 
 31 заклинание SRD из снимка `test/fixtures/lss-catalog-2014-6-9.json` (снят 23 декабря 2026), в `SPELL_IDS`. Имена SRD без имён магов: `freezing-sphere`, `irresistible-dance`, `instant-summons` — это `otilukes-freezing-sphere`, `ottos-irresistible-dance`, `drawmijs-instant-summons`. Таинственный арканум колдуна идёт карточкой `slotless`: ячейки Магии договора остаются 5-го круга.
 
+### Карточки 7-го круга (2014)
+
+20 заклинаний SRD из того же снимка, в `SPELL_IDS` (всего 287, круги 0–7). `magnificent-mansion` и `arcane-sword` — это `mordenkainens-magnificent-mansion` и `mordenkainens-sword`. Остальные восемь заклинаний 7-го круга каталога (вне SRD) идут строками. Ячейка пишется в `spells.slots-7`. Арканум 7-го круга (13-й уровень колдуна) — карточка `slotless`; без метки мастера он читается по строке «Таинственный арканум (7-й круг)» (`LINE_PICKS.arcanum_7`). С 13-го уровня персонажа `proficiency` равно 5. Листы 13-го уровня в настоящий LSS не загружались.
+
 ### Не проверено на сайте
 
 Листы 4–5-го уровня в настоящий LSS не загружались. Круг «экспорт → импорт» проверен кликами на DOM-стенде (`test/lss-levels.test.js`), в обеих редакциях, с меткой и без неё.

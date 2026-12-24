@@ -156,7 +156,18 @@
  'blessing-of-the-forge':['Благословение кузницы','После долгого отдыха один немагический доспех или оружие становится магическим и получает +1 до следующего долгого отдыха.'],
  'circle-of-mortality':['Круг смертности','Лечение существа с 0 хитов заклинанием использует максимум костей. Уход за умирающим изучается отдельно, бонусное действие и 30 футов.'],
  'eyes-of-the-grave':['Глаза могилы','Действие: до конца следующего хода чувствуйте нежить в 60 футах без полного укрытия и не защищённую от магии школы Прорицания; МДР, минимум 1 применение за долгий отдых.'],
- 'natural-recovery':['Естественное восстановление','При коротком отдыхе восстановите ячейки суммарных кругов до половины уровня друида вверх, каждая не выше 5-го круга; один раз за долгий отдых.'],
+'song-of-rest-d10':['Песнь отдыха (к10)','Вы и каждое дружественное существо, слышащее ваше исполнение во время короткого отдыха и потратившее хотя бы одну кость хитов, восстанавливаете дополнительно 1к10 хитов.'],
+ 'tongue-of-the-sun-and-moon':['Язык солнца и луны','Вы понимаете все устные языки, а любое существо, понимающее хотя бы один язык, понимает вас.'],
+ 'versatile-trickster':['Многогранный ловкач','Бонусное действие: укажите существо в пределах 5 футов от вашей волшебной руки; до конца хода вы атакуете его с преимуществом.'],
+ 'impostor':['Самозванец','Изучив речь, почерк и манеры человека не менее 3 часов, вы безошибочно им подражаете. Если кто-то заподозрил обман, у вас преимущество на проверки Харизмы (Обман), чтобы не раскрыться.'],
+ 'use-magic-device':['Использование магических предметов','Вы игнорируете все требования класса, расы и уровня для использования магических предметов.'],
+ 'ghost-walk':['Призрачная походка','Бонусное действие: призрачный облик на 10 минут (или пока не прервёте бонусным действием): полёт 10 футов с парением, атаки по вам с помехой, существа и предметы — труднопроходимая местность (1к10 урона силовым полем, если закончить ход внутри). Один раз за долгий отдых; повторно — уничтожив один амулет душ.'],
+ 'psychic-veil':['Психическая завеса','Действие: станьте невидимы вместе со снаряжением на 1 час или пока не прервёте. Заканчивается, как только вы нанесёте урон или заставите существо совершить спасбросок. Один раз за долгий отдых; повторно — потратив псионическую кость.'],
+ 'unerring-eye':['Безошибочный взгляд','Действие: если вы не ослеплены и не оглохли, почувствуйте в пределах 30 футов иллюзии, перевёртышей не в истинном облике и иную обманывающую чувства магию (без раскрытия сути). Применений — модификатор Мудрости (минимум 1) за долгий отдых.'],
+ 'misdirection':['Подмена','Реакция: если существо в 5 футах даёт вам укрытие от атаки, направленной в вас, перенаправьте атаку на него.'],
+ 'ambush-master':['Мастер засад','Преимущество на броски инициативы. Первое существо, по которому вы попали в первом раунде боя, до начала вашего следующего хода атакуют с преимуществом все.'],
+ 'elegant-maneuver':['Элегантный манёвр','Бонусное действие: следующая проверка Ловкости (Акробатика) или Силы (Атлетика) в этом же ходу — с преимуществом.'],
+  'natural-recovery':['Естественное восстановление','При коротком отдыхе восстановите ячейки суммарных кругов до половины уровня друида вверх, каждая не выше 5-го круга; один раз за долгий отдых.'],
  'circle-forms':['Формы круга','На этих уровнях Дикий облик доступен до ПО 1; плавание и полёт пока недоступны.'],
  'combat-wild-shape':['Боевой Дикий облик','Превращение бонусным действием; в форме можно бонусным действием потратить ячейку и восстановить 1к8 хитов за её круг.'],
  'halo-of-spores':['Ореол спор','Реакция: видимое вами существо в 10 футах при начале своего хода или входе получает 1к4 некротического урона при провале Телосложения.'],
@@ -816,7 +827,7 @@
   return result;
  }
  // Total character level limit. Class levels share it, so any multiclass up to this sum is supported.
- const MAX_LEVEL=12;
+ const MAX_LEVEL=13;
  // Progression tables by CLASS level. Later levels extend the rows instead of adding conditions.
  const DEFAULT_ASI=[4,8,12,16,19],ASI_LEVELS={fighter:[4,6,8,12,14,16,19],rogue:[4,8,10,12,16,19]};
  const asiAt=(cls,level)=>(ASI_LEVELS[cls]||DEFAULT_ASI).includes(level);
@@ -833,8 +844,8 @@
  const THIRD_KNOWN={3:3,4:4,5:4,6:4,7:5,8:6,9:6,10:7,11:8,12:8,13:9,14:10,15:10,16:11,17:11,18:11,19:12,20:13};
  // Pact Magic slots by warlock level; their circle stops at 5, higher circles come as Mystic Arcanum.
  const PACT_SLOTS=[[1,1],[2,2],[11,3],[17,4]];
- // Mystic Arcanum: warlock level to spell circle. Levels 13, 15 and 17 only add rows here once the limit reaches them.
- const ARCANUM_CIRCLES={11:6};
+ // Mystic Arcanum: warlock level to spell circle. Levels 15 and 17 only add rows here once the limit reaches them.
+ const ARCANUM_CIRCLES={11:6,13:7};
  const arcanumId=circle=>'arcanum_'+circle;
  // Highest circle a class (not the combined multiclass table) can prepare or learn at its class level.
  const topCircle=tiers=>Math.max(0,...Object.keys(tiers||{}).map(Number));
@@ -1894,6 +1905,18 @@
   if(s.invocations.includes('bond-of-the-talisman'))resource('bond-of-the-talisman','Связь с талисманом: телепортация',pb);
   if(s.invocations.includes('lifedrinker')){const extra=Math.max(1,mod(a.charisma));e.attacks=(e.attacks||[]).map(x=>x.pactWeapon?{...x,notes:[...(x.notes||[]),'Пьющий жизнь: при каждом попадании ещё '+extra+' некротического урона.']}:x);}
  }
+// Level-13 growth of older features; the new rogue and monk features are plain FEATURE_RULES texts. Runs after the level-12 rewording.
+ function levelThirteenFeatures(c,e,s,sc,a,{resource}){
+  const is=id=>sc?.id===id;
+  const describe=(name,text)=>{e.features=e.features.map(f=>f.name===name?{...f,description:text}:f);};
+  if(c.class==='barbarian')describe(FEATURE_RULES['brutal-critical-1-die'][0],'При критическом попадании рукопашной атакой бросьте две дополнительные кости урона оружия.');
+  if(c.class==='bard')e.features=e.features.filter(f=>f.name!==FEATURE_RULES['song-of-rest-d8'][0]);
+  if(c.class==='fighter'){for(const item of e.resources)if(item.id==='indomitable')item.max=2;describe(FEATURE_RULES.indomitable[0],'Можете перебросить проваленный спасбросок и обязаны использовать новый результат. Два применения за долгий отдых.');}
+  if(is('four-elements'))describe('Предел ци на заклинание','С 13-го уровня монаха на одно заклинание стихийной дисциплины можно потратить не больше 5 ци.');
+  if(is('inquisitive'))resource('unerring-eye','Безошибочный взгляд',Math.max(1,mod(a.wisdom)));
+  if(is('phantom'))resource('ghost-walk','Призрачная походка',1);
+  if(is('soulknife'))resource('psychic-veil','Психическая завеса',1);
+ }
  // Level-8 cleric strikes: the domain fixes the damage type; TCE Blessed Strikes replaces either domain feature.
  const DIVINE_STRIKES={death:'некротического урона',life:'урона излучением',nature:'урона холодом, огнём или электричеством (на выбор при попадании)',tempest:'урона звуком',trickery:'урона ядом',war:'урона того же вида, что у оружия',order:'психического урона',twilight:'урона излучением',forge:'урона огнём'};
  const POTENT_DOMAINS=['knowledge','light','arcana','grave','peace'];
@@ -2031,7 +2054,7 @@
    if(sc?.id==='land')resource('natural-recovery','Естественное восстановление',1,'long-rest');
    if(c.class==='fighter'){resource('action-surge','Всплеск действий',1,'short-rest');feature('Второе дыхание','Бонусное действие: восстановите 1к10 + '+s.level+' '+R.ruPlural(s.level,['хит','хита','хитов'])+'.');}
    if(c.class==='monk'){const bonus=stepped(MONK_SPEED,s.level);resource('ki','Ци',s.level,'short-rest');if(!e.armor&&!e.shield)e.speedBonus=(e.speedBonus||0)+bonus;feature('Ци','Сл '+(8+pb+mod(a.wisdom))+'; передвижение без доспеха/щита +'+bonus+' футов; формы и оружие выбираются при применении.');}
-   if(c.class==='paladin'){feature('Божественная кара','После попадания рукопашным оружием: ячейка 1-го круга даёт +2к8 излучения'+(s.level>=5?', 2-го круга +3к8':'')+(s.level>=9?', 3-го круга +4к8':'')+', ещё +1к8 против нежити/исчадий.');if(s.level>=3)resource('channel-divinity','Божественный канал',1,'short-rest');}
+   if(c.class==='paladin'){feature('Божественная кара','После попадания рукопашным оружием: ячейка 1-го круга даёт +2к8 излучения'+(s.level>=5?', 2-го круга +3к8':'')+(s.level>=9?', 3-го круга +4к8':'')+(s.level>=13?', 4-го круга +5к8':'')+', ещё +1к8 против нежити/исчадий.');if(s.level>=3)resource('channel-divinity','Божественный канал',1,'short-rest');}
    if(c.class==='rogue')feature('Скрытая атака','+'+Math.ceil(s.level/2)+'к6 урона при попадании один раз за ход. Требуется фехтовальное или дальнобойное оружие и преимущество атаки. Без преимущества: другой враг цели (не вы) в 5 футах от неё, он не недееспособен, а ваша атака без помехи.','PHB',1);
    if(c.class==='sorcerer'){resource('sorcery-points','Единицы чародейства',s.level);if(s.level===3)feature('Метамагия',arr(s.choices.metamagic).map(label).join(', '));}
    if(c.class==='warlock'){feature('Воззвания',s.invocations.map(id=>label(id)+': '+(OPTION_RULES[id]||'')).join('; '));if(s.choices.pact)feature('Предмет договора',label(s.choices.pact)+': '+(OPTION_RULES[s.choices.pact]||''));if(s.choices.pact==='talisman')resource('pact-talisman','Талисман договора: применения к4',2,'long-rest');if(s.choices.pact==='chain')spell('find-familiar','ritual','Договор цепи','charisma',true,'Бонусное заклинание договора; можно применять как ритуал.');}
@@ -2052,12 +2075,12 @@
    if(c.class==='barbarian'&&s.level>=3&&s.choices['variant_primal-knowledge']==='yes'){if(s.choices.primal_skill)gain('skill',s.choices.primal_skill);feature('Первобытное знание',s.choices.primal_skill?'Дополнительное владение навыком варвара: '+R.labelFor('skill',s.choices.primal_skill)+'.':'Все навыки из списка варвара уже известны; нового владения нет.','TCE',3);}
    if(c.class==='rogue'&&s.level>=3&&s.choices['variant_steady-aim']==='yes')feature('Точное прицеливание','Бонусное действие, только если не перемещались в текущем ходу: преимущество на следующий бросок атаки в этом ходу; после применения скорость становится 0 до конца хода.','TCE',3);
    if(s.choices['variant_magical-inspiration']==='yes')feature('Магическое вдохновение','Существо с костью вдохновения может добавить её результат к лечению или урону заклинания одной цели.','TCE');
-   if(s.choices['variant_harness-divine-power']==='yes'){resource('harness-divine-power','Использование божественной силы',stepped(CHANNEL_USES,s.level));feature('Использование божественной силы','Бонусное действие: потратьте Божественный канал и восстановите ячейку 1-го круга; '+stepped(CHANNEL_USES,s.level)+' / долгий отдых.','TCE');}
+   if(s.choices['variant_harness-divine-power']==='yes'){resource('harness-divine-power','Использование божественной силы',stepped(CHANNEL_USES,s.level));feature('Использование божественной силы','Бонусное действие: потратьте Божественный канал и восстановите ячейку не выше '+Math.ceil(pb/2)+'-го круга (половина бонуса мастерства вверх); '+stepped(CHANNEL_USES,s.level)+' / долгий отдых.','TCE');}
    if(s.choices['variant_wild-companion']==='yes'){spell('find-familiar','feature','Дикий спутник','wisdom',true,'Потратьте Дикий облик: без компонентов, фея, на '+Math.floor(s.level/2)+' час.');}
    if(s.choices['variant_dedicated-weapon']==='yes')feature('Специальное оружие','После короткого или долгого отдыха назначьте одно простое или воинское оружие, которым владеете, монашеским до следующего назначения; без тяжёлого и особого свойств. Только одно оружие может быть назначено одновременно.','TCE');
    if(s.choices['variant_ki-fueled-attack']==='yes')feature('Атака за ци','Если потратили ци частью действия, можете бонусным действием атаковать безоружно или монашеским оружием.','TCE');
    if(s.choices['variant_cantrip-formulas']==='yes')feature('Формулы заговоров','После долгого отдыха и изучения формул в книге можно заменить один заговор волшебника другим из его списка. Не даёт свободную замену при повышении.','TCE');
-   if(s.choices['variant_primal-awareness']==='yes'){e.features=e.features.filter(f=>f.id!=='primeval-awareness'&&f.name!=='Primeval Awareness'&&f.name!=='Первозданная осведомлённость');for(const [from,id] of [[3,'speak-with-animals'],[5,'beast-sense'],[9,'speak-with-plants']])if(s.level>=from)spell(id,'feature','Первобытная осведомлённость','wisdom',true,'1 раз / долгий отдых; также можно использовать ячейку.');}
+   if(s.choices['variant_primal-awareness']==='yes'){e.features=e.features.filter(f=>f.id!=='primeval-awareness'&&f.name!=='Primeval Awareness'&&f.name!=='Первозданная осведомлённость');for(const [from,id] of [[3,'speak-with-animals'],[5,'beast-sense'],[9,'speak-with-plants'],[13,'locate-creature'],[17,'commune-with-nature']])if(s.level>=from)spell(id,'feature','Первобытная осведомлённость','wisdom',true,'1 раз / долгий отдых; также можно использовать ячейку.');}
    for(const [key,type] of Object.entries({enemy_language_new:'language',primal_skill_10:'skill',tiger_skills:'skill',kensei_weapon:'weapon',kensei_weapon_11:'weapon',artisan_tool:'tool',archer_skill:'skill',bladesinger_weapon:'weapon',kensei_melee:'weapon',kensei_ranged:'weapon',kensei_tool:'tool',dragon_language:'language',fey_skill:'skill',gaming_set:'tool',languages:'language',giant_language:'language',drake_language:'language',specialist_tool:'tool',subclass_skills:'skill'}))arr(s.choices[key]).filter(id=>(key!=='fey_skill'||!context.proficiencies?.skills?.includes(id))&&(key!=='gaming_set'||!context.proficiencies?.tools?.includes(id))).forEach(id=>gain(type,id));
    for(const key of ['cavalier_proficiency','samurai_proficiency'])arr(s.choices[key]).forEach(id=>gain(R.SKILLS[id]?'skill':R.TOOLS[id]?'tool':'language',id));
    e.fixedExpertise=uniq([...(e.fixedExpertise||[]),...arr(s.choices.expertise)]);
@@ -2224,7 +2247,8 @@
   if(!onlyCreation&&s.level>=10)levelTenFeatures(c,e,s,sc,a,{feature,resource,spell,pb});
   if(!onlyCreation&&s.level>=11)levelElevenFeatures(c,e,s,sc,a,{feature,resource,spell,pb});
   if(!onlyCreation&&s.level>=12)levelTwelveFeatures(c,e,s,a,{resource,pb});
-  if(c.class==='sorcerer'&&s.level>=5)e.features=e.features.map(f=>f.name==='Гибкое колдовство'?{...f,description:f.description.replace('2-й — 3 единицы','2-й — 3, 3-й — 5 единиц')}:f);
+  if(!onlyCreation&&s.level>=13)levelThirteenFeatures(c,e,s,sc,a,{resource});
+  if(c.class==='sorcerer'&&s.level>=5)e.features=e.features.map(f=>f.name==='Гибкое колдовство'?{...f,description:f.description.replace('2-й — 3 единицы','2-й — 3, 3-й — 5'+(s.level>=7?', 4-й — 6':'')+(s.level>=9?', 5-й — 7':'')+' единиц')}:f);
   if(c.class==='fighter'&&(c.creation_style==='unarmed-fighting'||s.choices.style_10==='unarmed-fighting'))unarmedStyle(e.attacks);
   e.spells=Array.from(new Map(e.spells.map(x=>[x.id+'|'+x.source+'|'+x.status,x])).values());
   e.notes=e.notes.filter(text=>!(s.level>1&&/появ|одна ячейка|1к10 \+ 1|запас 5|Ярость: 2|Скрытая атака:/.test(text)));
@@ -2259,6 +2283,7 @@
   for(const [key,value] of Object.entries(p.choices||{})){const local=key.slice(p.classId.length+1);if(key.startsWith(p.classId+':creation_'))projected[local]=clone(value);if(key.startsWith(p.classId+':proficiency:'))projected.proficiencyChoices[local.slice(12)]=clone(value);}
   return projected;
  }
+ const ENEMY_LANGUAGE_SLOT='favored-enemy-language';
  function entryExtras(c,p,context){
   const q=entryCharacter(c,p),e=optionsAPI().classExtras(q,context),source=NAMES[p.classId];
   for(const [type,ids] of Object.entries(SECONDARY[p.classId]||{}))ids.forEach(id=>e.fixedProficiencies.push({type,id,source,noReplacement:true}));
@@ -2266,7 +2291,8 @@
   for(const id of entryPick(p,'entry_instrument'))e.fixedProficiencies.push({type:'tool',id,source});
   if(p.classId==='druid')e.fixedProficiencies.push({type:'language',id:'druidic',source});
   if(p.classId==='rogue'){e.fixedProficiencies.push({type:'language',id:'thieves_cant',source});e.fixedExpertise=entryPick(p,'entry_expertise');}
-  e.proficiencySlots=(e.proficiencySlots||[]).map(slot=>({...slot,id:p.classId+':'+slot.id}));
+  // Without an answer the enemy language was not offered (every one is already known); a missing answer to an offered group is refused by the transition.
+  e.proficiencySlots=(e.proficiencySlots||[]).filter(slot=>!slot.id.includes(ENEMY_LANGUAGE_SLOT)||q.proficiencyChoices[slot.id]!==undefined).map(slot=>({...slot,id:p.classId+':'+slot.id}));
   e.progressionProficiencyChoices=Object.fromEntries(Object.entries(q.proficiencyChoices).map(([key,value])=>[p.classId+':'+key,value]));
   return e;
  }
@@ -2279,7 +2305,10 @@
   if(p.classId==='bard')add('entry_instrument','Музыкальный инструмент',R.INSTRUMENTS.filter(id=>!prof.tools.includes(id)));
   if(p.classId==='rogue')add('entry_expertise','Компетентность: два известных владения',uniq([...prof.skills,...entryPick(p,'entry_skill'),'thieves_tools']).filter(id=>!prof.expertise.includes(id)),2);
   const seed=optionsAPI().classExtras(q,context);
-  const earlier=[];for(const slot of seed.proficiencySlots||[]){const pickedElsewhere=earlier.map(key=>q.proficiencyChoices[key]);result.push(group(prefix+'proficiency:'+slot.id,slot.label,slot.options.filter(id=>!pickedElsewhere.includes(id)&&(slot.grantExpertise||!(uniq([...prof.skills,...prof.tools,...prof.languages,...entryPick(p,'entry_skill'),...entryPick(p,'entry_instrument')]).includes(id)))),1,'proficiencies'));if(slot.grantExpertise)EXPERTISE_GROUPS.add(result[result.length-1]);earlier.push(slot.id);}
+  const earlier=[];for(const slot of seed.proficiencySlots||[]){const pickedElsewhere=earlier.map(key=>q.proficiencyChoices[key]);const free=slot.options.filter(id=>!pickedElsewhere.includes(id)&&(slot.grantExpertise||!(uniq([...prof.skills,...prof.tools,...prof.languages,...entryPick(p,'entry_skill'),...entryPick(p,'entry_instrument')]).includes(id))));
+   // A ranger who already speaks every language of the favored enemy gets none (PHB): an empty group could never be answered.
+   if(!free.length&&slot.id.includes(ENEMY_LANGUAGE_SLOT)){earlier.push(slot.id);continue;}
+   result.push(group(prefix+'proficiency:'+slot.id,slot.label,free,1,'proficiencies'));if(slot.grantExpertise)EXPERTISE_GROUPS.add(result[result.length-1]);earlier.push(slot.id);}
   // A style cannot be learned twice through different classes.
   const styles=heldStyles(s);
   for(const g of result)if(g.id.endsWith('creation_style'))g.options=g.options.filter(o=>!styles.has(canonicalStyle(o.value)));
@@ -2464,7 +2493,10 @@
     if(style==='thrown-weapon-fighting')thrownStyle(seed.attacks,context.abilities||R.finalAbilities(c,base));
    }
    const part=deriveSingle(member,{...context,baseExtras:seed},seed,x.state);Object.assign(part.progressionProficiencyChoices,seed.progressionProficiencyChoices);e.attacks=part.attacks;
-   e.features.push(...part.features.filter(f=>!(['barbarian','monk'].includes(cls)&&e.unarmoredDefense!==cls&&f.description.startsWith('Защита без доспехов'))).map(f=>({...f,classId:cls,sourceClass:NAMES[cls]})));e.spells.push(...part.spells.map(sp=>({...sp,classId:cls})));e.fixedProficiencies.push(...part.fixedProficiencies);e.resources.push(...part.resources.map(r=>({...r,id:cls+':'+r.id,classId:cls})));e.proficiencySlots.push(...part.proficiencySlots);e.notes.push(...part.notes);e.fixedExpertise=uniq([...(e.fixedExpertise||[]),...(part.fixedExpertise||[])]);Object.assign(e.progressionProficiencyChoices,part.progressionProficiencyChoices);
+   e.features.push(...part.features.filter(f=>!(['barbarian','monk'].includes(cls)&&e.unarmoredDefense!==cls&&f.description.startsWith('Защита без доспехов'))).map(f=>({...f,classId:cls,sourceClass:NAMES[cls]})));e.spells.push(...part.spells.map(sp=>({...sp,classId:cls})));// A domain of a second class never opens a replacement: a skill or tool the hero already has is not granted again.
+   // What the player picked at the entry stays, so a duplicate pick is still reported.
+   const owned=R.resolveProficiencies(c,e),held={skill:owned.skills,tool:owned.tools},picked=new Set(Object.entries(answers).filter(([k])=>/_(skill|instrument|tool)$/.test(k)).flatMap(([,v])=>arr(v)));
+   e.fixedProficiencies.push(...part.fixedProficiencies.filter(g=>cls!=='cleric'||picked.has(g.id)||!held[g.type]?.includes(g.id)));e.resources.push(...part.resources.map(r=>({...r,id:cls+':'+r.id,classId:cls})));e.proficiencySlots.push(...part.proficiencySlots);e.notes.push(...part.notes);e.fixedExpertise=uniq([...(e.fixedExpertise||[]),...(part.fixedExpertise||[])]);Object.assign(e.progressionProficiencyChoices,part.progressionProficiencyChoices);
    for(const key of ['speedBonus','initiativeBonus','acBonus','saveBonus'])e[key]=(e[key]||0)+(part[key]||0);
    e.remarkableAthlete=!!(e.remarkableAthlete||part.remarkableAthlete);e.superiorMobility=!!(e.superiorMobility||part.superiorMobility);for(const key of ['divineStrike','blessedStrikes','potentSpellcasting','improvedSmite'])if(part[key])e[key]=part[key];e.skillBonuses=[...(e.skillBonuses||[]),...(part.skillBonuses||[])];
    for(const key of ['darkvisionOverride','swimOverride'])e[key]=Math.max(e[key]||0,part[key]||0);
@@ -2479,6 +2511,8 @@
   let tiers=ordinary[0]?.slotTiers||{};
   if(ordinary.length>1){const casterLevel=ordinary.reduce((sum,x)=>sum+(x.third?Math.floor(x.level/3):['paladin','ranger'].includes(x.classId)?Math.floor(x.level/2):x.classId==='artificer'?Math.ceil(x.level/2):x.level),0);tiers=MULTICLASS_SLOTS[casterLevel]||{};}
   if(e.spellcastingByClass.length)e.spellcasting={...e.spellcastingByClass[0],slotTiers:tiers,pactSlots:pact||null,slots:Object.values(tiers)[0]||pact?.count||0};
+  // Кару питает любая ячейка героя: в мультиклассе круг бывает старше, чем даёт уровень одного паладина.
+  if(e.spellcastingByClass.length>1){const top=Math.min(4,Math.max(pact?.level||0,...Object.keys(tiers).map(Number)));e.features=e.features.map(f=>f.name==='Божественная кара'?{...f,description:f.description.replace(/излучения.*, ещё/,'излучения'+['',', 2-го круга +3к8',', 3-го круга +4к8',', 4-го круга +5к8'].slice(0,top).join('')+', ещё')}:f);}
   // Martial Arts belongs to the monk class even if it was acquired later.
   if(s.classStates.monk&&!e.armor&&!e.shield){const martialAbilities=context.abilities||R.finalAbilities(c,base);
    for(const attack of e.attacks||[]){const props=attack.properties||[],eligible=attack.group==='unarmed'||attack.group==='natural'||attack.id==='shortsword'||(attack.group==='simple'&&!props.includes('two-handed')&&!props.includes('heavy')&&!props.includes('ranged'));if(!eligible)continue;
