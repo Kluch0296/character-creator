@@ -1,4 +1,4 @@
-/* Levelling to character level 17 with multiclassing, D&D 5e 2024 (PHB 2024). Same public interface as levelup-rules.js. Pure functions.
+/* Levelling to character level 18 with multiclassing, D&D 5e 2024 (PHB 2024). Same public interface as levelup-rules.js. Pure functions.
    A state is level-1 class projections plus the effect of every ledger entry; class texts and choices come from classes-2024.js. */
 (function (root, factory) {
   const node = typeof module === 'object' && module.exports;
@@ -25,7 +25,7 @@
   const ENTRY = {barbarian: {armor: ['shield'], weapon: ['martial']}, bard: {armor: ['light']}, cleric: {armor: ['light', 'medium', 'shield']}, druid: {armor: ['light', 'shield']}, fighter: {armor: ['light', 'medium', 'shield'], weapon: ['martial']}, monk: {}, paladin: {armor: ['light', 'medium', 'shield'], weapon: ['martial']}, ranger: {armor: ['light', 'medium', 'shield'], weapon: ['martial']}, rogue: {armor: ['light'], tool: ['thieves_tools']}, sorcerer: {}, warlock: {armor: ['light']}, wizard: {}};
   const CASTER = {bard: 'full', cleric: 'full', druid: 'full', sorcerer: 'full', wizard: 'full', paladin: 'half', ranger: 'half', warlock: 'pact'};
   const THIRD = ['eldritch-knight', 'arcane-trickster'];
-  const MAX_LEVEL = 17;
+  const MAX_LEVEL = 18;
   // Every table below is indexed by class level - 1 (PACT and TIERS too) and goes up to class level 20.
   const FULL_PREPARED = [4, 5, 6, 7, 9, 10, 11, 12, 14, 15, 16, 16, 17, 17, 18, 18, 19, 20, 21, 22], HALF_PREPARED = [2, 3, 4, 5, 6, 6, 7, 7, 9, 9, 10, 10, 11, 11, 12, 12, 14, 14, 15, 15];
   const PREPARED = {bard: FULL_PREPARED, cleric: FULL_PREPARED, druid: FULL_PREPARED, wizard: [4, 5, 6, 7, 9, 10, 11, 12, 14, 15, 16, 16, 17, 18, 19, 21, 22, 23, 24, 25], sorcerer: [2, 4, 6, 7, 9, 10, 11, 12, 14, 15, 16, 16, 17, 17, 18, 18, 19, 20, 21, 22],
@@ -151,7 +151,7 @@
     const pb = R.proficiencyBonus(total), m = id => mod(env.abilities[id]);
     return {level, total, sub, pb, mod: m, dc: id => 8 + pb + m(id), signed, min1: n => Math.max(1, n), plural: (n, forms) => R.ruPlural(n, forms), ONE_SHORT,
       equipment: {armor: null, shield: false}, skills: held.skills || [], expertise: held.expertise || [], tools: held.tools || [], languages: held.languages || [],
-      pick: id => uniq([...arr(own(picks, id))]), label, choose() {}, replace() {}, had: () => [], chosen: () => [], removed: () => null, styleOptions: () => [], circle: id => own(SPELLS, id)?.level, saves: held.savingThrows || [],
+      pick: id => uniq([...arr(own(picks, id))]), label, book: [], isAction: id => own(SPELLS, id)?.time === '1 действие', choose() {}, replace() {}, had: () => [], chosen: () => [], removed: () => null, styleOptions: () => [], circle: id => own(SPELLS, id)?.level, saves: held.savingThrows || [],
       maneuverOptions: () => Object.entries(OPTIONS.MANEUVERS).map(([value, item]) => ({value, label: item.label, description: item.description})), maneuver: id => own(OPTIONS.MANEUVERS, id), spellOptions: () => [],
       list: kind => ({skill: () => Object.keys(R.SKILLS), tool: () => Object.keys(R.TOOLS), language: () => [...R.STANDARD_LANGUAGES, ...R.RARE_LANGUAGES].filter(id => id !== 'druidic' && id !== 'thieves_cant'), artisan: () => [...R.ARTISAN_TOOLS], instrument: () => [...R.INSTRUMENTS], standardLanguage: () => [...R.STANDARD_LANGUAGES], classSkill: () => [...R.CLASSES[cls].choices[0].options]})[kind]?.() || [],
       ...extra};
@@ -165,6 +165,8 @@
     // spells, spells5, spells6…: always prepared from class level 3, 5, 6…
     for (const [key, spells] of Object.entries(chosen || {})) { const from = /^spells(\d*)$/.exec(key); if (from && level >= (Number(from[1]) || 3)) add(spells); }
     if (chosen && cls === 'wizard' && sub === 'illusionist') result.push('minor-illusion');
+    // Spell Mastery keeps its two spells prepared.
+    if (cls === 'wizard' && level >= 18) result.push(...arr(own(picks, 'spell_mastery_1')), ...arr(own(picks, 'spell_mastery_2')));
     return spellsOnly(result);
   }
   function automaticSpells(c, state) {
@@ -310,7 +312,7 @@
     if (doubled.length) add(cls === 'wizard' ? 'illusion_cantrip' : 'bonus_cantrip', `Другой заговор вместо уже известного (${doubled.map(spellName).join(', ')})`, spellList(cls, 0).filter(id => !taken.includes(id) && !bonus.includes(id) && !others.includes(id) && !cs.tome.includes(id) && !arr(choices.tome_cantrips).includes(id)), doubled.length, 'spells');
 
     // Choices of the class and subclass themselves.
-    const k = helpers(env, cls, level, total, sub, picks, prof, {equipment: equipmentOf(env),
+    const k = helpers(env, cls, level, total, sub, picks, prof, {equipment: equipmentOf(env), book: uniq([...cs.book, ...arr(choices.book_add), ...arr(choices.savant_spells)]),
       // Spells of several lists, cantrips up to circle `max`, that the hero does not have yet.
       spellOptions: (lists, max, min = 0) => { const taken = preparedAlready(env, state); return uniq(lists.flatMap(list => Array.from({length: max + 1 - min}, (_, i) => spellList(list, min + i)).flat())).filter(id => !taken.includes(id)); }, choose: (id, title, options, count = 1, extra = {}) => add(id, title, options, count, extra.section || 'class', extra.description),
       replace: (id, title, options, section) => replacement(id, title, options, section), removed, had: id => arr(own(cs.picks, id)), chosen: id => arr(choices[id]).filter(value => value !== 'none'),

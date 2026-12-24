@@ -1,5 +1,5 @@
 'use strict';
-// PHB 2024 character level 17: features of every class and subclass, the growing numbers and the limit (XPHB class tables).
+// PHB 2024 character level 17: features of every class and subclass, and the growing numbers (XPHB class tables).
 const test = require('node:test'), assert = require('node:assert/strict');
 const R = require('../rules-2024.js'), C = require('../creation-2024.js'), L = require('../advancement-2024.js'), S = require('../spells-2024.js'), {CLASSES, OPTIONS} = require('../classes-2024.js');
 const {levelUp, state, draft, context, create} = require('./fixtures/level-2024.js');
@@ -74,13 +74,6 @@ for (const [cls, list] of Object.entries(SUBCLASSES)) test(`2024 ${cls}: every s
       assert.deepEqual(clone(x.pactSlots || x.slotTiers), slots, where);
     }
   }
-});
-
-test('2024 level 17 is the limit', () => {
-  assert.equal(L.maxLevel, 17);
-  const c = levelUp(at16('wizard', 'evoker'));
-  assert.equal(c.level, 17);
-  assert.throws(() => L.begin(c, context(c)));
 });
 
 const up = (cls, sub, extra) => state(levelUp(at16(cls, sub, extra)));

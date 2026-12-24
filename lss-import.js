@@ -1927,9 +1927,13 @@
     const spellCandidates = (name, options) => {
       const lineIds = test => unique(sheetSpells.filter(s => options.has(s.id) && test(s)).map(s => s.id));
       const fromClass = s => (s.cat === 'class' && (!multiclass || s.source === classLabel)) || (s.cat === null && !species.has(s.id));
+      // Spell Mastery: our feature line names both spells; they are prepared by the feature, not among the prepared ones.
+      const mastered = () => lines.find(line => line.startsWith('Мастерство заклинателя:')) || '', named = id => mastered().includes(`«${L.label(id)}»`);
+      if (name.startsWith('spell_mastery_')) return [...options].filter(named);
       if (name === 'prepared') {
-        const marked = lineIds(s => fromClass(s) && s.status === 'подготовлено');
-        return marked.length ? marked : lineIds(s => fromClass(s) && s.status !== 'книга заклинаний');
+        const own = s => fromClass(s) && !(classLevel >= 18 && named(s.id));
+        const marked = lineIds(s => own(s) && s.status === 'подготовлено');
+        return marked.length ? marked : lineIds(s => own(s) && s.status !== 'книга заклинаний');
       }
       if (name === 'feat_spell' || name === 'feat_rituals') {
         const feat = normalizeLabel('Черта: ' + L.label(values(p.choices.feat)[0]));
