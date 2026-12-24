@@ -68,9 +68,18 @@ const FOURTEENTH={
  warlock:id=>({archfey:'Тёмное исступление',fiend:'Бросок сквозь ад','great-old-one':'Создать раба',undying:'Нерушимая жизнь',celestial:'Жгучее возмездие',hexblade:'Мастер проклятий',fathomless:'Бездонное погружение',genie:'Ограниченное желание',undead:'Духовная проекция'})[id],
  wizard:id=>({abjuration:'Сопротивление заклинаниям',conjuration:'Надёжный призыв',divination:'Великое знамение',enchantment:'Ложные воспоминания',evocation:'Перегрузка',illusion:'Иллюзорная реальность',necromancy:'Управление нежитью',transmutation:'Гений преобразования',war:'Отражающий покров',chronurgy:'Вероятное будущее',graviturgy:'Горизонт событий',bladesinging:'Песнь победы',scribes:'Единство со словом'})[id]
 };
+// What level 15 brings; full casters gain nothing but numbers and spells, so their sheet is checked through the eighth circle.
+const FIFTEENTH={
+ barbarian:()=>'Непрерывная ярость',bard:()=>'Вдохновение барда: к12',monk:()=>'Безвременное тело',rogue:()=>'Скользкий ум',
+ fighter:id=>({'battle-master':'Неослабевающий',champion:'Превосходные критические попадания','eldritch-knight':'Волшебный рывок',banneret:'Оплот','arcane-archer':'Выстрел всегда наготове',cavalier:'Свирепый натиск',samurai:'Стремительный удар','echo-knight':'Поглотить потенциал','psi-warrior':'Оплот силы','rune-knight':'Мастер рун'})[id],
+ paladin:id=>({devotion:'Чистота духа',ancients:'Бессмертный страж',vengeance:'Душа мести',oathbreaker:'Сверхъестественное сопротивление',crown:'Непоколебимый дух',conquest:'Презрительное возмездие',redemption:'Дух защитник',glory:'Блестящая оборона',watchers:'Бдительное возмездие'})[id],
+ ranger:id=>({'beast-master':'Общие заклинания',hunter:'Улучшенная защита охотника','gloom-stalker':'Теневое уклонение','horizon-walker':'Спектральная защита','monster-slayer':'Контратака убийцы','fey-wanderer':'Туманный странник',swarmkeeper:'Растворение в рое',drakewarden:'Превосходная связь'})[id],
+ artificer:id=>({alchemist:'Химическое мастерство',armorer:'Идеальная броня',artillerist:'Укреплённая позиция','battle-smith':'Улучшенный защитник'})[id],
+ warlock:()=>'Таинственный арканум (8-й круг)'
+};
 // The levelling walk ends at the limit of the engine; a higher limit needs its own expectations here.
 module.exports=classes=>test('every subclass of '+classes.join(', ')+' reaches levels 6 to '+L.maxLevel+' with their features and a clean journal',()=>{
- assert.equal(L.maxLevel,14);
+ assert.equal(L.maxLevel,15);
  for(const sub of D.subclasses.filter(x=>classes.includes(x.class))){
   const five=at(sub.class,sub.id,5),name=FEATURE[sub.class][sub.id];
   const c=advance(five,sub.id);clean(c);
@@ -127,7 +136,11 @@ module.exports=classes=>test('every subclass of '+classes.join(', ')+' reaches l
   if(sub.class==='paladin')assert.ok(high.spells.filter(x=>x.level===4&&x.limitExempt).length>=2,label+': two oath spells of circle 4');
   if(sub.class==='warlock'){assert.equal(high.spells.filter(x=>x.level===7).length,1,label);assert.ok(high.resources.some(r=>r.id==='mystic-arcanum-7'),label);assert.deepEqual(high.spellcasting.pactSlots,{level:5,count:3},label);}
   const fourteen=advance(thirteen,sub.id);clean(fourteen);assert.equal(fourteen.level,14,label);assert.equal(stats(fourteen).proficiencyBonus,5,label);
-  assert.throws(()=>L.begin(fourteen,context(fourteen)),/14-й уровень/,label);
+  const fifteen=advance(fourteen,sub.id);clean(fifteen);assert.equal(fifteen.level,15,label);assert.equal(stats(fifteen).proficiencyBonus,5,label);
+  assert.throws(()=>L.begin(fifteen,context(fifteen)),/15-й уровень/,label);
+  if(FIFTEENTH[sub.class]){const gained=FIFTEENTH[sub.class](sub.id);assert.ok(gained,'no level-15 expectation for '+label);assert.ok(feature(fifteen,gained),label+': '+gained);assert.ok(!feature(fourteen,gained),label+': '+gained+' appeared before level 15');}
+  else{assert.equal(extras(fifteen).spellcasting.slotTiers[8],1,label);assert.ok(!extras(fourteen).spellcasting.slotTiers[8],label);}
+  if(sub.class==='warlock')assert.equal(L.inspect(fifteen,context(fifteen)).state.invocations.length,7,label);
   if(FOURTEENTH[sub.class]){const gained=FOURTEENTH[sub.class](sub.id);assert.ok(gained,'no level-14 expectation for '+label);assert.ok(feature(fourteen,gained),label+': '+gained);if(!(sub.class==='bard'&&sub.id==='valor'))assert.ok(!feature(thirteen,gained),label+': '+gained+' appeared before level 14');}
   else if(sub.class==='cleric'){assert.match(feature(fourteen,'Уничтожение нежити').description,/опасности 3 и ниже/,label);if(STRIKE.includes(sub.id))assert.match(feature(fourteen,'Божественный удар').description,/2к8/,label);}
   else if(sub.class==='fighter')assert.ok(fourteen.advancement.entries.at(-1).choices.asi_mode,label+': ability score improvement');
