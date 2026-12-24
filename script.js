@@ -172,8 +172,10 @@ function getApp() {
 function renderLoading() {
   const app = getApp();
   if (!app) return;
-  app.innerHTML = '';
   app.setAttribute('aria-busy', 'true');
+  // The first screen is already in index.html, with the text search engines read.
+  if (app.querySelector('.boot-state')) return;
+  app.innerHTML = '';
   const state = createElement('div', 'boot-state');
   state.setAttribute('role', 'status');
   state.appendChild(createElement('span', 'boot-mark', '20'));
