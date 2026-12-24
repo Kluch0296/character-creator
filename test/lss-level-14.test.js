@@ -98,3 +98,8 @@ test('text only: every class of level 14 is read and offered its levels back',()
   assert.equal(restore(c).length,13,cls+':'+sub);
  }
 });
+
+test('Alter Self of a Moon druid takes no slot on the LSS sheet',()=>{
+ const spells=exportOf(at('druid','moon',{},14)).wrapper.spells;
+ assert.ok(spells.slotless.includes(X.SPELL_IDS['alter-self']));
+});
