@@ -1383,7 +1383,9 @@
         const open = line.indexOf('(');
         const cut = line.search(/[([:—]/);
         const bracket = /\[([^[\]]{2,80})\]/.exec(line);
-        const id = (bracket && find(bracket[1])) || find(cut < 0 ? line : line.slice(0, cut));
+        // «Слово силы: смерть» carries a colon in its own name.
+        const named = line.slice(0, line.search(/[([—]|$/)).trim();
+        const id = (bracket && find(bracket[1])) || find(named) || find(cut < 0 ? line : line.slice(0, cut));
         if (!id) continue;
         const parts = open < 0 ? [] : line.slice(open + 1).split(';', 4);
         const level = normalizeLabel((parts[0] || '').split(')')[0]);
