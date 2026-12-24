@@ -137,13 +137,14 @@ for (const {hero, subclass} of PATHS) test(`2024 screens: ${hero.class} is creat
   levelByClicking(app);
   levelByClicking(app);
   levelByClicking(app);
-  assert.equal(evaluate(context, 'character.level'), 13);
+  levelByClicking(app);
+  assert.equal(evaluate(context, 'character.level'), 14);
   assert.equal(json(context, 'getCreationExtras().subclass.id'), subclass);
-  assert.ok(!button(dom, 'Повысить до 14-го уровня'));
-  assert.ok(screenText(dom.root).includes('Поддерживается прокачка до 13-го уровня включительно.'));
-  assert2024Export(context, 13);
+  assert.ok(!button(dom, 'Повысить до 15-го уровня'));
+  assert.ok(screenText(dom.root).includes('Поддерживается прокачка до 14-го уровня включительно.'));
+  assert2024Export(context, 14);
   const reloaded = await boot(dom, null);
-  assert.equal(evaluate(reloaded.context, 'activeEdition().id + character.level + getCreationExtras().subclass.id'), `202413${subclass}`);
+  assert.equal(evaluate(reloaded.context, 'activeEdition().id + character.level + getCreationExtras().subclass.id'), `202414${subclass}`);
 });
 
 test('2024 screens: a second class is taken from the class step and the third level returns to it or the first', async () => {
