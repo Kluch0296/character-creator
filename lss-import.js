@@ -392,18 +392,18 @@
   const PREPARED_GROUP = /(^|:)prepared$/;
   const INVOCATION_GROUP = /(^|:)invocations$/;
   // Later picks our export names one by one on a line of their own: «<line>: <name>: <rule>; <name>: <rule>».
-  const LINE_PICKS = {secrets_14: 'Тайны магии', totem_attunement: 'Гармония тотема', enemy_14: 'Третий избранный враг', humanoids_14: 'Третий избранный враг: Два вида гуманоидов',
+  const LINE_PICKS = {secrets_14: 'Тайны магии', secrets_18: 'Тайны магии', arcane_shot_18: 'Мистические выстрелы', spell_mastery_1: 'Мастерство заклинателя', spell_mastery_2: 'Мастерство заклинателя', totem_attunement: 'Гармония тотема', enemy_14: 'Третий избранный враг', humanoids_14: 'Третий избранный враг: Два вида гуманоидов',
     invocation_new: 'Воззвания', maneuvers_new: 'Боевые приёмы', arcane_shot_new: 'Мистические выстрелы', rune_new: 'Руны', maneuvers_10: 'Боевые приёмы', arcane_shot_10: 'Мистические выстрелы', rune_10: 'Руны', metamagic_10: 'Метамагия', style_10: 'Дополнительный боевой стиль',
     secrets_10: 'Тайны магии', terrain_10: 'Третья избранная местность', primal_skill_10: 'Первобытное знание, 10-й уровень', discipline_new: 'Стихийная дисциплина', discipline_11: 'Стихийная дисциплина', hunter_multiattack: 'Мультиатака охотника', arcanum_6: 'Таинственный арканум (6-й круг)', arcanum_7: 'Таинственный арканум (7-й круг)', arcanum_8: 'Таинственный арканум (8-й круг)', arcanum_9: 'Таинственный арканум (9-й круг)', metamagic_17: 'Метамагия', discipline_17: 'Стихийная дисциплина', kensei_weapon_17: 'Дополнительное оружие кэнсэя', arcane_mastery_6: 'Заклинания Мастерства магии', arcane_mastery_7: 'Заклинания Мастерства магии', arcane_mastery_8: 'Заклинания Мастерства магии', arcane_mastery_9: 'Заклинания Мастерства магии', maneuvers_15: 'Боевые приёмы', arcane_shot_15: 'Мистические выстрелы', rune_15: 'Руны', superior_defense: 'Улучшенная защита охотника', infusions: 'Инфузии', infusion_new: 'Инфузии',
     totem_aspect: 'Аспект зверя', defensive_tactics: 'Оборонительная тактика', enemy_new: 'Ещё один избранный враг', terrain_new: 'Ещё одна избранная местность',
     humanoids_new: 'Ещё один избранный враг: Два вида гуманоидов', expertise: 'Компетентность', kensei_weapon: 'Дополнительное оружие кэнсэя', kensei_weapon_11: 'Дополнительное оружие кэнсэя', magical_secrets: 'Дополнительные секреты магии'};
   // Lines that list the picks of several levels in the order taken: each level takes its own, first come first.
-  const REPEATED_PICKS = new Set(['invocation_new', 'infusions', 'infusion_new', 'maneuvers_15', 'arcane_shot_15', 'rune_15', 'maneuvers_new', 'maneuvers_10', 'arcane_shot_new', 'arcane_shot_10', 'rune_new', 'rune_10', 'metamagic_10', 'discipline_new', 'discipline_11', 'discipline_17', 'metamagic_17', 'kensei_weapon', 'kensei_weapon_11', 'kensei_weapon_17', 'expertise', 'secrets_10', 'secrets_14']);
+  const REPEATED_PICKS = new Set(['invocation_new', 'infusions', 'infusion_new', 'maneuvers_15', 'arcane_shot_15', 'rune_15', 'maneuvers_new', 'maneuvers_10', 'arcane_shot_new', 'arcane_shot_10', 'rune_new', 'rune_10', 'metamagic_10', 'discipline_new', 'discipline_11', 'discipline_17', 'metamagic_17', 'kensei_weapon', 'kensei_weapon_11', 'kensei_weapon_17', 'expertise', 'secrets_10', 'secrets_14', 'secrets_18', 'arcane_shot_18']);
   function namedOnLine(lines, head, key, options) {
     // These lines carry every rule text of the list, so they are far longer than MAX_LINE; splitting them stays linear.
     const rest = lines.map(t => t.slice(0, 20 * MAX_LINE)).filter(t => t.startsWith(head + ': ')).map(t => t.slice(head.length + 2));
     // Spell names and creature kinds are a comma list that ends at the first full stop; other picks are separated by semicolons.
-    const listed = key.startsWith('arcane_mastery_') || key === 'magical_secrets' || key === 'secrets_10' || key === 'secrets_14' || key === 'humanoids_new' || key === 'humanoids_14';
+    const listed = key.startsWith('arcane_mastery_') || key.startsWith('spell_mastery_') || key === 'secrets_18' || key === 'magical_secrets' || key === 'secrets_10' || key === 'secrets_14' || key === 'humanoids_new' || key === 'humanoids_14';
     const parts = rest.flatMap(t => listed ? t.split('.')[0].split(', ') : t.split('; '));
     const place = o => { const label = o.label.toLowerCase(); return parts.findIndex(part => { const p = part.toLowerCase(); return p === label || p.startsWith(label + ':') || p.startsWith(label + '.'); }); };
     return options.map(o => ({value: o.value, at: place(o)})).filter(o => o.at >= 0).sort((a, b) => a.at - b.at).map(o => o.value);
@@ -1268,7 +1268,7 @@
           cands = namedOnLine(restore.invocationTexts || [], LINE_PICKS[key], key, g.options);
           if (REPEATED_PICKS.has(key)) cands = cands.filter(id => !selected.includes(id)).slice(0, g.count - selected.length);
           // A Magical Secrets spell replaced later has left the line: the sheet's other spells make up the number.
-          if ((key === 'secrets_10' || key === 'secrets_14') && cands.length < g.count - selected.length) cands = [...new Set([...cands, ...spellOrder.filter(id => opts.has(id) && !learnExcluded.has(id) && !racial.has(id) && !selected.includes(id))])].slice(0, g.count - selected.length);
+          if ((key === 'secrets_10' || key === 'secrets_14' || key === 'secrets_18') && cands.length < g.count - selected.length) cands = [...new Set([...cands, ...spellOrder.filter(id => opts.has(id) && !learnExcluded.has(id) && !racial.has(id) && !selected.includes(id))])].slice(0, g.count - selected.length);
         } else if (/(^|:)enemy_language_(?:new|14)$/.test(g.id)) {
           cands = (restore.languageIds || []).filter(id => opts.has(id));
         } else if (STYLE_GROUP.test(g.id)) {
@@ -1596,7 +1596,10 @@
 
   /* Spell groups filled from the sheet's spell lines: lines naming the group's source first, then free-text lines.
      Returns {rows: Map(group id -> report data), used: ids}. */
-  function fillSpells2024(character, spells, D, ownClass) {
+  function fillSpells2024(character, spells, D, ownClass, subclassText, classLevel) {
+    /* A school savant takes spells of its school at later levels: the first spellbook leaves those levels enough of them. */
+    const words = normalizeLabel(subclassText), savant = character.class === 'wizard' && D.levelup.subclasses('wizard').find(s => words.includes(normalizeLabel(s.label)));
+    const school = savant && D.levelup.savantSchool(savant.id), needed = school ? D.levelup.savantSpells(classLevel) : 0;
     const species = new Set(D.creation.raceSpells(character).map(s => s.id));
     const rows = new Map();
     for (let pass = 0; pass < 6; pass++) {
@@ -1621,6 +1624,17 @@
         // A spell whose card was removed on the site is taken only when nothing else fills the place.
         const gone = tagged.length + free.length < g.count ? spells.filter(line => line.cat === cat && usable(line) && line.removed) : [];
         for (const line of [...tagged, ...free, ...gone, ...spare]) if (!pool.some(x => x.id === line.id)) pool.push(line);
+        if (needed && name === 'spellbook') {
+          const of = id => D.levelup.school(id) === school;
+          const written = [...new Set(spells.filter(line => (line.cat === cat || line.cat === null) && !line.removed && of(line.id) && D.levelup.spellLevel(line.id)).map(line => line.id))];
+          // The two spells of level 3 are of the first two circles.
+          const short = () => { const left = written.filter(id => !pool.slice(0, g.count).some(line => line.id === id)); return left.length < needed || left.filter(id => D.levelup.spellLevel(id) <= 2).length < 2; };
+          for (let i = Math.min(g.count, pool.length) - 1; i >= 0 && short(); i--) {
+            const other = pool.findIndex((line, at) => at >= g.count && !of(line.id));
+            if (other < 0) break;
+            if (of(pool[i].id)) [pool[i], pool[other]] = [pool[other], pool[i]];
+          }
+        }
         const picks = pool.slice(0, g.count);
         if (!shared) for (const line of picks) taken.add(line);
         if (!picks.length) continue;
@@ -1789,7 +1803,7 @@
     }
 
     // Spells. The class groups of a multiclass sheet take only lines that name the starting class.
-    const rows = character.class ? fillSpells2024(character, spells, D, !multiclass) : new Map();
+    const rows = character.class ? fillSpells2024(character, spells, D, !multiclass, entry.subclassText, multiclass ? cls.parts.find(part => part.id === 'wizard')?.level : sourceLevel) : new Map();
     // The ability of each Magic Initiate is written on its spell lines.
     for (const g of character.class ? choicesNow() : []) {
       const owner = /^creation_(.+)_magic_ability$/.exec(g.id)?.[1];
@@ -1927,9 +1941,13 @@
     const spellCandidates = (name, options) => {
       const lineIds = test => unique(sheetSpells.filter(s => options.has(s.id) && test(s)).map(s => s.id));
       const fromClass = s => (s.cat === 'class' && (!multiclass || s.source === classLabel)) || (s.cat === null && !species.has(s.id));
+      // Spell Mastery: our feature line names both spells; they are prepared by the feature, not among the prepared ones.
+      const mastered = () => lines.find(line => line.startsWith('Мастерство заклинателя:')) || '', named = id => mastered().includes(`«${L.label(id)}»`);
+      if (name.startsWith('spell_mastery_')) return [...options].filter(named);
       if (name === 'prepared') {
-        const marked = lineIds(s => fromClass(s) && s.status === 'подготовлено');
-        return marked.length ? marked : lineIds(s => fromClass(s) && s.status !== 'книга заклинаний');
+        const own = s => fromClass(s) && !(classLevel >= 18 && named(s.id));
+        const marked = lineIds(s => own(s) && s.status === 'подготовлено');
+        return marked.length ? marked : lineIds(s => own(s) && s.status !== 'книга заклинаний');
       }
       if (name === 'feat_spell' || name === 'feat_rituals') {
         const feat = normalizeLabel('Черта: ' + L.label(values(p.choices.feat)[0]));

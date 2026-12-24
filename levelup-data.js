@@ -3604,6 +3604,15 @@
       "url": "https://5e14.dnd.su/class/87-barbarian/"
     },
     {
+      "id": "indomitable-might",
+      "name": "Indomitable Might",
+      "class": "barbarian",
+      "source": "PHB",
+      "level": 18,
+      "subclass": null,
+      "url": "https://5e14.dnd.su/class/87-barbarian/"
+    },
+    {
       "id": "giant-power",
       "name": "Giant Power",
       "class": "barbarian",
@@ -4477,6 +4486,15 @@
       "url": "https://5e14.dnd.su/class/88-bard/"
     },
     {
+      "id": "magical-secrets",
+      "name": "Magical Secrets",
+      "class": "bard",
+      "source": "PHB",
+      "level": 18,
+      "subclass": null,
+      "url": "https://5e14.dnd.su/class/88-bard/"
+    },
+    {
       "id": "college-of-lore",
       "name": "College of Lore",
       "class": "bard",
@@ -5058,6 +5076,15 @@
       "class": "cleric",
       "source": "PHB",
       "level": 17,
+      "subclass": null,
+      "url": "https://5e14.dnd.su/class/89-cleric/"
+    },
+    {
+      "id": "channel-divinity",
+      "name": "Channel Divinity",
+      "class": "cleric",
+      "source": "PHB",
+      "level": 18,
       "subclass": null,
       "url": "https://5e14.dnd.su/class/89-cleric/"
     },
@@ -6043,6 +6070,24 @@
       "url": "https://5e14.dnd.su/class/90-druid/"
     },
     {
+      "id": "beast-spells",
+      "name": "Beast Spells",
+      "class": "druid",
+      "source": "PHB",
+      "level": 18,
+      "subclass": null,
+      "url": "https://5e14.dnd.su/class/90-druid/"
+    },
+    {
+      "id": "timeless-body",
+      "name": "Timeless Body",
+      "class": "druid",
+      "source": "PHB",
+      "level": 18,
+      "subclass": null,
+      "url": "https://5e14.dnd.su/class/90-druid/"
+    },
+    {
       "id": "circle-of-the-land",
       "name": "Circle of the Land",
       "class": "druid",
@@ -6628,6 +6673,15 @@
       "url": "https://5e14.dnd.su/class/91-fighter/"
     },
     {
+      "id": "martial-archetype-feature",
+      "name": "Martial Archetype feature",
+      "class": "fighter",
+      "source": "PHB",
+      "level": 18,
+      "subclass": null,
+      "url": "https://5e14.dnd.su/class/91-fighter/"
+    },
+    {
       "id": "echo-knight",
       "name": "Echo Knight",
       "class": "fighter",
@@ -6678,6 +6732,15 @@
       "class": "fighter",
       "source": "EGW",
       "level": 15,
+      "subclass": "echo-knight",
+      "url": "https://5e14.dnd.su/class/91-fighter/"
+    },
+    {
+      "id": "legion-of-one",
+      "name": "Legion of One",
+      "class": "fighter",
+      "source": "EGW",
+      "level": 18,
       "subclass": "echo-knight",
       "url": "https://5e14.dnd.su/class/91-fighter/"
     },
@@ -6790,6 +6853,15 @@
       "url": "https://5e14.dnd.su/class/91-fighter/"
     },
     {
+      "id": "improved-combat-superiority-d12",
+      "name": "Improved Combat Superiority (d12)",
+      "class": "fighter",
+      "source": "PHB",
+      "level": 18,
+      "subclass": "battle-master",
+      "url": "https://5e14.dnd.su/class/91-fighter/"
+    },
+    {
       "id": "champion",
       "name": "Champion",
       "class": "fighter",
@@ -6831,6 +6903,15 @@
       "class": "fighter",
       "source": "PHB",
       "level": 15,
+      "subclass": "champion",
+      "url": "https://5e14.dnd.su/class/91-fighter/"
+    },
+    {
+      "id": "survivor",
+      "name": "Survivor",
+      "class": "fighter",
+      "source": "PHB",
+      "level": 18,
       "subclass": "champion",
       "url": "https://5e14.dnd.su/class/91-fighter/"
     },
@@ -6889,6 +6970,15 @@
       "url": "https://5e14.dnd.su/class/91-fighter/"
     },
     {
+      "id": "improved-war-magic",
+      "name": "Improved War Magic",
+      "class": "fighter",
+      "source": "PHB",
+      "level": 18,
+      "subclass": "eldritch-knight",
+      "url": "https://5e14.dnd.su/class/91-fighter/"
+    },
+    {
       "id": "banneret",
       "name": "Purple Dragon Knight (Banneret)",
       "class": "fighter",
@@ -6939,6 +7029,15 @@
       "class": "fighter",
       "source": "SCAG",
       "level": 15,
+      "subclass": "banneret",
+      "url": "https://5e14.dnd.su/class/91-fighter/"
+    },
+    {
+      "id": "inspiring-surge",
+      "name": "Inspiring Surge",
+      "class": "fighter",
+      "source": "SCAG",
+      "level": 18,
       "subclass": "banneret",
       "url": "https://5e14.dnd.su/class/91-fighter/"
     },
@@ -7033,6 +7132,15 @@
       "url": "https://5e14.dnd.su/class/91-fighter/"
     },
     {
+      "id": "telekinetic-master",
+      "name": "Telekinetic Master",
+      "class": "fighter",
+      "source": "TCE",
+      "level": 18,
+      "subclass": "psi-warrior",
+      "url": "https://5e14.dnd.su/class/91-fighter/"
+    },
+    {
       "id": "rune-knight",
       "name": "Rune Knight",
       "class": "fighter",
@@ -7119,6 +7227,15 @@
       "class": "fighter",
       "source": "TCE",
       "level": 15,
+      "subclass": "rune-knight",
+      "url": "https://5e14.dnd.su/class/91-fighter/"
+    },
+    {
+      "id": "runic-juggernaut",
+      "name": "Runic Juggernaut",
+      "class": "fighter",
+      "source": "TCE",
+      "level": 18,
       "subclass": "rune-knight",
       "url": "https://5e14.dnd.su/class/91-fighter/"
     },
@@ -7213,6 +7330,15 @@
       "url": "https://5e14.dnd.su/class/91-fighter/"
     },
     {
+      "id": "additional-arcane-shot-option",
+      "name": "Additional Arcane Shot Option",
+      "class": "fighter",
+      "source": "XGE",
+      "level": 18,
+      "subclass": "arcane-archer",
+      "url": "https://5e14.dnd.su/class/91-fighter/"
+    },
+    {
       "id": "cavalier",
       "name": "Cavalier",
       "class": "fighter",
@@ -7276,6 +7402,15 @@
       "url": "https://5e14.dnd.su/class/91-fighter/"
     },
     {
+      "id": "vigilant-defender",
+      "name": "Vigilant Defender",
+      "class": "fighter",
+      "source": "XGE",
+      "level": 18,
+      "subclass": "cavalier",
+      "url": "https://5e14.dnd.su/class/91-fighter/"
+    },
+    {
       "id": "samurai",
       "name": "Samurai",
       "class": "fighter",
@@ -7326,6 +7461,15 @@
       "class": "fighter",
       "source": "XGE",
       "level": 15,
+      "subclass": "samurai",
+      "url": "https://5e14.dnd.su/class/91-fighter/"
+    },
+    {
+      "id": "strength-before-death",
+      "name": "Strength before Death",
+      "class": "fighter",
+      "source": "XGE",
+      "level": 18,
       "subclass": "samurai",
       "url": "https://5e14.dnd.su/class/91-fighter/"
     },
@@ -7569,6 +7713,15 @@
       "class": "monk",
       "source": "PHB",
       "level": 17,
+      "subclass": null,
+      "url": "https://5e14.dnd.su/class/93-monk/"
+    },
+    {
+      "id": "empty-body",
+      "name": "Empty Body",
+      "class": "monk",
+      "source": "PHB",
+      "level": 18,
       "subclass": null,
       "url": "https://5e14.dnd.su/class/93-monk/"
     },
@@ -8280,6 +8433,15 @@
       "class": "paladin",
       "source": "PHB",
       "level": 16,
+      "subclass": null,
+      "url": "https://5e14.dnd.su/class/94-paladin/"
+    },
+    {
+      "id": "aura-improvements",
+      "name": "Aura improvements",
+      "class": "paladin",
+      "source": "PHB",
+      "level": 18,
       "subclass": null,
       "url": "https://5e14.dnd.su/class/94-paladin/"
     },
@@ -9103,6 +9265,15 @@
       "url": "https://5e14.dnd.su/class/97-ranger/"
     },
     {
+      "id": "feral-senses",
+      "name": "Feral Senses",
+      "class": "ranger",
+      "source": "PHB",
+      "level": 18,
+      "subclass": null,
+      "url": "https://5e14.dnd.su/class/97-ranger/"
+    },
+    {
       "id": "drakewarden",
       "name": "Drakewarden",
       "class": "ranger",
@@ -9823,6 +9994,15 @@
       "url": "https://5e14.dnd.su/class/99-rogue/"
     },
     {
+      "id": "elusive",
+      "name": "Elusive",
+      "class": "rogue",
+      "source": "PHB",
+      "level": 18,
+      "subclass": null,
+      "url": "https://5e14.dnd.su/class/99-rogue/"
+    },
+    {
       "id": "arcane-trickster",
       "name": "Arcane Trickster",
       "class": "rogue",
@@ -10480,6 +10660,15 @@
       "url": "https://5e14.dnd.su/class/101-sorcerer/"
     },
     {
+      "id": "sorcerous-origin-feature",
+      "name": "Sorcerous Origin feature",
+      "class": "sorcerer",
+      "source": "PHB",
+      "level": 18,
+      "subclass": null,
+      "url": "https://5e14.dnd.su/class/101-sorcerer/"
+    },
+    {
       "id": "lunar-sorcery",
       "name": "Lunar Sorcery",
       "class": "sorcerer",
@@ -10534,6 +10723,15 @@
       "url": "https://5e14.dnd.su/class/101-sorcerer/"
     },
     {
+      "id": "lunar-phenomenon",
+      "name": "Lunar Phenomenon",
+      "class": "sorcerer",
+      "source": "DSotDQ",
+      "level": 18,
+      "subclass": "lunar",
+      "url": "https://5e14.dnd.su/class/101-sorcerer/"
+    },
+    {
       "id": "draconic-bloodline",
       "name": "Draconic Bloodline",
       "class": "sorcerer",
@@ -10579,6 +10777,15 @@
       "url": "https://5e14.dnd.su/class/101-sorcerer/"
     },
     {
+      "id": "draconic-presence",
+      "name": "Draconic Presence",
+      "class": "sorcerer",
+      "source": "PHB",
+      "level": 18,
+      "subclass": "draconic",
+      "url": "https://5e14.dnd.su/class/101-sorcerer/"
+    },
+    {
       "id": "wild-magic",
       "name": "Wild Magic",
       "class": "sorcerer",
@@ -10620,6 +10827,15 @@
       "class": "sorcerer",
       "source": "PHB",
       "level": 14,
+      "subclass": "wild",
+      "url": "https://5e14.dnd.su/class/101-sorcerer/"
+    },
+    {
+      "id": "spell-bombardment",
+      "name": "Spell Bombardment",
+      "class": "sorcerer",
+      "source": "PHB",
+      "level": 18,
       "subclass": "wild",
       "url": "https://5e14.dnd.su/class/101-sorcerer/"
     },
@@ -10678,6 +10894,15 @@
       "url": "https://5e14.dnd.su/class/101-sorcerer/"
     },
     {
+      "id": "warping-implosion",
+      "name": "Warping Implosion",
+      "class": "sorcerer",
+      "source": "TCE",
+      "level": 18,
+      "subclass": "aberrant-mind",
+      "url": "https://5e14.dnd.su/class/101-sorcerer/"
+    },
+    {
       "id": "clockwork-soul",
       "name": "Clockwork Soul",
       "class": "sorcerer",
@@ -10719,6 +10944,15 @@
       "class": "sorcerer",
       "source": "TCE",
       "level": 14,
+      "subclass": "clockwork-soul",
+      "url": "https://5e14.dnd.su/class/101-sorcerer/"
+    },
+    {
+      "id": "clockwork-cavalcade",
+      "name": "Clockwork Cavalcade",
+      "class": "sorcerer",
+      "source": "TCE",
+      "level": 18,
       "subclass": "clockwork-soul",
       "url": "https://5e14.dnd.su/class/101-sorcerer/"
     },
@@ -10768,6 +11002,15 @@
       "url": "https://5e14.dnd.su/class/101-sorcerer/"
     },
     {
+      "id": "unearthly-recovery",
+      "name": "Unearthly Recovery",
+      "class": "sorcerer",
+      "source": "XGE",
+      "level": 18,
+      "subclass": "divine-soul",
+      "url": "https://5e14.dnd.su/class/101-sorcerer/"
+    },
+    {
       "id": "shadow-magic",
       "name": "Shadow Magic",
       "class": "sorcerer",
@@ -10809,6 +11052,15 @@
       "class": "sorcerer",
       "source": "XGE",
       "level": 14,
+      "subclass": "shadow",
+      "url": "https://5e14.dnd.su/class/101-sorcerer/"
+    },
+    {
+      "id": "umbral-form",
+      "name": "Umbral Form",
+      "class": "sorcerer",
+      "source": "XGE",
+      "level": 18,
       "subclass": "shadow",
       "url": "https://5e14.dnd.su/class/101-sorcerer/"
     },
@@ -10863,6 +11115,15 @@
       "class": "sorcerer",
       "source": "XGE",
       "level": 14,
+      "subclass": "storm",
+      "url": "https://5e14.dnd.su/class/101-sorcerer/"
+    },
+    {
+      "id": "wind-soul",
+      "name": "Wind Soul",
+      "class": "sorcerer",
+      "source": "XGE",
+      "level": 18,
       "subclass": "storm",
       "url": "https://5e14.dnd.su/class/101-sorcerer/"
     },
@@ -11547,6 +11808,15 @@
       "class": "wizard",
       "source": "PHB",
       "level": 16,
+      "subclass": null,
+      "url": "https://5e14.dnd.su/class/105-wizard/"
+    },
+    {
+      "id": "spell-mastery",
+      "name": "Spell Mastery",
+      "class": "wizard",
+      "source": "PHB",
+      "level": 18,
       "subclass": null,
       "url": "https://5e14.dnd.su/class/105-wizard/"
     },
@@ -12420,6 +12690,15 @@
       "class": "artificer",
       "source": "TCE",
       "level": 16,
+      "subclass": null,
+      "url": "https://5e14.dnd.su/class/137-artificer/"
+    },
+    {
+      "id": "magic-item-master",
+      "name": "Magic Item Master",
+      "class": "artificer",
+      "source": "TCE",
+      "level": 18,
       "subclass": null,
       "url": "https://5e14.dnd.su/class/137-artificer/"
     },

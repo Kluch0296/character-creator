@@ -83,9 +83,15 @@ const SEVENTEENTH={
  monk:id=>({'open-hand':'Дрожащая ладонь',shadow:'Оппортунист','long-death':'Касание долгой смерти',kensei:'Безошибочная точность','drunken-master':'Опьяняющая ярость','sun-soul':'Солнечный щит','astral-self':'Пробуждение астрального тела',mercy:'Рука абсолютного милосердия','ascendant-dragon':'Аспект восхождения','four-elements':'Предел ци на заклинание'})[id],
  rogue:id=>({thief:'Воровские рефлексы',assassin:'Смертельный удар','arcane-trickster':'Вор заклинаний',swashbuckler:'Мастер дуэлянт',mastermind:'Душа обмана',scout:'Внезапный удар',inquisitive:'Взгляд на слабость',phantom:'Друг смерти',soulknife:'Раздирание разума'})[id]
 };
+// What level 18 brings: a named feature where the class or subclass has one; the rest is checked by numbers and choices.
+const EIGHTEENTH={
+ barbarian:()=>'Неукротимая мощь',druid:()=>'Заклинания зверя',monk:()=>'Пустое тело',ranger:()=>'Дикие чувства',rogue:()=>'Неуловимость',wizard:()=>'Мастерство заклинателя',artificer:()=>'Мастер в обращении с магическими предметами',
+ fighter:id=>({champion:'Уцелевший','eldritch-knight':'Улучшенная боевая магия',cavalier:'Бдительный защитник',samurai:'Стойкость перед смертью','echo-knight':'Легион единого','psi-warrior':'Мастер телекинеза','rune-knight':'Рунический джаггернаут'})[id],
+ sorcerer:id=>({draconic:'Образ дракона',wild:'Разрушительные заклинания','divine-soul':'Неземное восстановление',shadow:'Мрачная форма',storm:'Душа ветра','aberrant-mind':'Искажающий взрыв','clockwork-soul':'Заводная кавалькада',lunar:'Лунный феномен'})[id]
+};
 // The levelling walk ends at the limit of the engine; a higher limit needs its own expectations here.
 module.exports=classes=>test('every subclass of '+classes.join(', ')+' reaches levels 6 to '+L.maxLevel+' with their features and a clean journal',()=>{
- assert.equal(L.maxLevel,17);
+ assert.equal(L.maxLevel,18);
  for(const sub of D.subclasses.filter(x=>classes.includes(x.class))){
   const five=at(sub.class,sub.id,5),name=FEATURE[sub.class][sub.id];
   const c=advance(five,sub.id);clean(c);
@@ -147,7 +153,20 @@ module.exports=classes=>test('every subclass of '+classes.join(', ')+' reaches l
   const sixteen=advance(fifteen,sub.id);clean(sixteen);assert.equal(sixteen.level,16,label);assert.equal(stats(sixteen).proficiencyBonus,5,label);
   assert.ok(sixteen.advancement.entries.at(-1).choices.asi_mode,label+': ability score improvement');
   const seventeen=advance(sixteen,sub.id);clean(seventeen);assert.equal(seventeen.level,17,label);assert.equal(stats(seventeen).proficiencyBonus,6,label);
-  assert.throws(()=>L.begin(seventeen,context(seventeen)),/17-й уровень/,label);
+  const eighteen=advance(seventeen,sub.id);clean(eighteen);assert.equal(eighteen.level,18,label);assert.equal(stats(eighteen).proficiencyBonus,6,label);
+  assert.throws(()=>L.begin(eighteen,context(eighteen)),/18-й уровень/,label);
+  const crown=extras(eighteen),taken=eighteen.advancement.entries.at(-1).choices;
+  const eighteenth=EIGHTEENTH[sub.class]?.(sub.id);
+  if(eighteenth){assert.ok(feature(eighteen,eighteenth),label+': '+eighteenth);assert.ok(!feature(seventeen,eighteenth),label+': '+eighteenth+' appeared before level 18');}
+  else if(sub.class==='bard')assert.equal(taken.secrets_18.length,2,label);
+  else if(sub.class==='cleric')assert.equal(crown.resources.find(r=>r.id==='channel-divinity').max,3,label);
+  else if(sub.class==='paladin')assert.match(feature(eighteen,'Аура отваги').description,/30 футов/,label);
+  else if(sub.class==='warlock')assert.equal(L.inspect(eighteen,context(eighteen)).state.invocations.length,8,label);
+  else if(sub.id==='arcane-archer'){assert.ok(taken.arcane_shot_18,label);assert.equal(L.inspect(eighteen,context(eighteen)).state.choices.arcane_shots.length,6,label);}
+  else if(sub.id==='battle-master')assert.match(feature(eighteen,'Боевое превосходство').description,/к12/,label);
+  else if(sub.id==='banneret')assert.match(feature(eighteen,'Вдохновляющий всплеск').description,/двух союзников/,label);
+  else assert.fail('no level-18 expectation for '+label);
+  if(['bard','cleric','druid','sorcerer','wizard'].includes(sub.class))assert.equal(crown.spellcasting.slotTiers[5],3,label);
   const peak=extras(seventeen);
   if(SEVENTEENTH[sub.class]){const gained=SEVENTEENTH[sub.class](sub.id);assert.ok(gained,'no level-17 expectation for '+label);assert.ok(feature(seventeen,gained),label+': '+gained);if(sub.id!=='four-elements')assert.ok(!feature(sixteen,gained),label+': '+gained+' appeared before level 17');}
   if(sub.class==='barbarian')assert.match(feature(seventeen,'Сильный критический удар').description,/три дополнительные/,label);
