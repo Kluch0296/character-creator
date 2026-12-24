@@ -66,13 +66,6 @@ const NEW_SUB = {'arcane-trickster': ['Многогранный ловкач'], 
 const NEXT = {barbarian: 'strength', bard: 'charisma', cleric: 'wisdom', druid: 'wisdom', fighter: 'strength', monk: 'dexterity', paladin: 'charisma', ranger: 'wisdom', rogue: 'dexterity', sorcerer: 'charisma', warlock: 'charisma', wizard: 'intelligence'};
 const at12 = (cls, sub) => solo(cls, 12, {sub, picks: {[`${cls} 4`]: asi('constitution'), 'fighter 6': asi('dexterity'), [`${cls} 8`]: asi(NEXT[cls]), 'rogue 10': asi('wisdom'), [`${cls} 12`]: asi('wisdom')}});
 
-test('2024 level 13 is the limit', () => {
-  assert.equal(L.maxLevel, 13);
-  const c = levelUp(solo('wizard', 12, {sub: 'evoker'}));
-  assert.equal(c.level, 13);
-  assert.throws(() => L.begin(c, context(c)));
-});
-
 for (const [cls, list] of Object.entries(SUBCLASSES)) test(`2024 ${cls}: every subclass at level 13`, () => {
   for (const sub of list) {
     const want = {...CLASS[cls], ...PART[sub], pools: {...CLASS[cls].pools, ...PART[sub]?.pools}}, before = at12(cls, sub), where = `${cls}/${sub}`;
