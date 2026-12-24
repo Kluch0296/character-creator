@@ -1174,13 +1174,21 @@
     let plan = planFor(classId);
     // The sheet does not keep the order of the classes. An Expertise in a skill the other class brings has to wait for that class.
     const other = D.edition === '2024' && waiting.find(id => id !== classId);
-    if (other && waitsForSkills(character, context, D, plan, restore)) plan = planFor(other);
+    if (other && (waitsForSkills(character, context, D, plan, restore) || waitsForBoon(character, D, classId, restore))) plan = planFor(other);
     return restore.sourceLevel > 2 ? {...plan, ...levelHitPoints(character, context, D, plan, restore, level + 1)} : plan;
   }
   function waitsForSkills(character, context, D, plan, restore) {
     const held = D.rules.resolveProficiencies(character, D.levelup.derive(character, context, context.baseExtras || {}));
     const later = (restore.expertiseIds || []).filter(id => !(held.expertise || []).includes(id) && !(held.skills || []).includes(id));
     return later.length > 0 && D.levelup.getChoices(character, plan, context).some(g => /expertise/.test(g.id) && !/^feat_/.test(g.id) && values(plan.choices[g.id]).length < g.count);
+  }
+  /* An Epic Boon asks for character level 19, so its class level has to be restored last. The sheet does not say which class took it:
+     it is the class whose final level brings a feat (of two classes at level 19 only one can, the second class if several do). */
+  function waitsForBoon(character, D, classId, restore) {
+    if (restore.sourceLevel < 19 || !(restore.lines || []).some(line => /^Черта: Дар [^:]{1,60}:/.test(line))) return false;
+    const final = id => (restore.levels || []).filter(x => x === id).length + (id === character.class ? 1 : 0);
+    const owner = unique([character.class, ...(restore.levels || [])]).reverse().find(id => D.levelup.asiAt?.(id, final(id)));
+    return owner === classId && (character.advancement?.entries || []).filter(e => e.classId === classId).length + (classId === character.class ? 2 : 1) === final(classId);
   }
   // The exact entry of the creator's mark, set on the foundation of the draft as it is now.
   function restoreEntry(character, context, D, saved) {

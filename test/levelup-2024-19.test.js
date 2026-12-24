@@ -81,20 +81,17 @@ test('2024 level 19: any other feat or the plain increase can be taken instead o
   assert.equal(state(c).stats.abilities.constitution, state(before).stats.abilities.constitution + 2 - 1);
 });
 
-test('2024 level 19: the boon belongs to class level 19, not to character level 19', () => {
+test('2024 level 19: a multiclass hero gets the boon with whatever class level brings a feat', () => {
   for (const name of ['fighter wizard 6/6', 'ranger bard 6/6', 'rogue warlock 8/4', 'warlock fighter 10/2']) {
     const before = at18(name), found = groups(before, draft(before));
-    // The next fighter level of the 13/5 hero brings a plain increase: its feats hold no boon.
     assert.ok(!found.some(g => g.label === 'Эпический дар'), name);
-    assert.ok(!found.find(g => g.id === 'feat')?.options.some(o => OPTIONS.FEATS[o.value]?.boon), name);
     const c = levelUp(before);
     assert.equal(c.level, 19, name);
     sound(c, name);
-    // A class level with an Ability Score Improvement offers no boon either.
     for (const option of L.classOptions(before, context(before)).filter(o => o.level && o.eligible)) {
       const p = L.selectClass(before, L.begin(before, context(before)), option.value, context(before));
       const feats = groups(before, {...p, choices: {asi_mode: 'feat'}}).find(g => g.id === 'feat');
-      assert.ok(!feats || feats.options.every(o => !OPTIONS.FEATS[o.value]?.boon), `${name} ${option.value}`);
+      assert.ok(!feats || feats.options.some(o => OPTIONS.FEATS[o.value]?.boon), `${name} ${option.value}`);
     }
   }
 });

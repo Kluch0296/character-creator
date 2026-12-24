@@ -38,7 +38,8 @@
   // Class levels that bring an Ability Score Improvement, one more kind of weapon mastery, new invocations or a school savant spell.
   const ASI_LEVELS = {default: [4, 8, 12, 16, 19], fighter: [4, 6, 8, 12, 14, 16, 19], rogue: [4, 8, 10, 12, 16, 19]}, MASTERY_LEVELS = {barbarian: [4, 10], fighter: [4, 10, 16]}, INVOCATION_GAINS = {2: 2, 5: 2, 7: 1, 9: 1, 12: 1, 15: 1, 18: 1}, SAVANT_LEVELS = [3, 5, 7, 9, 11, 13, 15, 17];
   const asiAt = (cls, level) => (ASI_LEVELS[cls] || ASI_LEVELS.default).includes(level);
-  // Epic Boon of class level 19: the same choice, with the Epic Boons among the feats. Their increase goes up to 30, every other stops at 20.
+  // Epic Boons ask for character level 19, so any level that brings a feat offers them from then on; the Epic Boon feature of class
+  // level 19 is that same choice. Their increase goes up to 30, every other stops at 20.
   const BOON_LEVEL = 19, abilityCap = feat => feat?.boon ? 30 : 20;
   const DAMAGE_TYPES = {acid: 'Кислота', cold: 'Холод', fire: 'Огонь', lightning: 'Электричество', necrotic: 'Некротический', poison: 'Яд', psychic: 'Психический', radiant: 'Излучение', thunder: 'Звук'};
   // A repeatable general feat may be taken again; its other feats cannot.
@@ -385,10 +386,10 @@
   const ritualSpells = (env, state) => { const held = preparedAlready(env, state); return Object.values(SPELLS).filter(s => s.level === 1 && s.ritual && !held.includes(s.id)).map(s => s.id); };
   function hasStyleFeature(state, cls) { return cls === 'fighter' || !!state.classStates.fighter || cls === 'paladin' || cls === 'ranger' || Object.entries(state.classStates).some(([id, cs]) => (id === 'paladin' || id === 'ranger') && cs.level >= 2); }
   const canCast = (state, cls) => Object.entries(state.classStates).some(([id, cs]) => casterType(id, cs.level + (id === cls ? 1 : 0), cs.subclass));
-  function featOptions(env, state, cls, choices, level) {
+  function featOptions(env, state, cls, choices) {
     const prof = profOf(env, state), scores = env.abilities, option = (value, item) => ({value, label: item.label, description: item.description});
     const held = state.levelFeats.map(f => f.id).filter(id => !REPEATABLE_FEATS.includes(id));
-    const general = Object.entries(OPTIONS.FEATS).filter(([id, f]) => !held.includes(id) && (!f.boon || level === BOON_LEVEL) && (!f.any || f.any.some(id => scores[id] >= 13)) && (!f.armor || prof.armor.includes(f.armor)) && (!f.casting || canCast(state, cls))
+    const general = Object.entries(OPTIONS.FEATS).filter(([id, f]) => !held.includes(id) && (!f.boon || state.level + 1 >= BOON_LEVEL) && (!f.any || f.any.some(id => scores[id] >= 13)) && (!f.armor || prof.armor.includes(f.armor)) && (!f.casting || canCast(state, cls))
       && (!f.save || Object.keys(ABILITY_NAMES).some(id => !prof.savingThrows.includes(id))))
       // Boons come first: they are what the level is for.
       .sort(([, a], [, b]) => !!b.boon - !!a.boon).map(([id, f]) => option(id, f));
@@ -406,7 +407,7 @@
     const mode = choices.asi_mode || fallback, scores = env.abilities;
     const abilities = (amount, ids = Object.keys(ABILITY_NAMES), capped = false, cap = 20) => ids.filter(id => capped || scores[id] < cap).map(value => ({value, label: `${ABILITY_NAMES[value]} ${scores[value]} → ${Math.max(scores[value], Math.min(cap, scores[value] + amount))}`}));
     if (mode !== 'feat') { add('asi_ability', mode === 'plus2' ? 'Характеристика: +2' : 'Две характеристики: +1', abilities(mode === 'plus2' ? 2 : 1), mode === 'plus2' ? 1 : 2); return; }
-    add('feat', epic ? 'Эпический дар или черта' : 'Черта', featOptions(env, state, cls, choices, level), 1);
+    add('feat', epic ? 'Эпический дар или черта' : 'Черта', featOptions(env, state, cls, choices), 1);
     const id = choices.feat, general = generalFeat(id), prof = profOf(env, state), title = general?.label || originFeat(id)?.label;
     const single = values => values.length === 1 ? values[0].value : undefined;
     if (general) {
@@ -916,5 +917,5 @@
   }
   function setSpellNames(names) { for (const [id, spell] of Object.entries(SPELLS)) names[id] = spell.label; }
 
-  return {maxLevel: MAX_LEVEL, foundation, upgradeLegacyFoundation, subclass, subclasses, savantSchool, savantSpells, school, spellLevel, spellList: (cls, max, c, state, exact) => exact ? spellList(cls, max).slice() : upTo(cls, max), automaticSpells, getChoices, inspect, transition, begin, selectClass, normalize, classOptions, hpGain, commit, reset, derive, label, setSpellNames};
+  return {maxLevel: MAX_LEVEL, asiAt, foundation, upgradeLegacyFoundation, subclass, subclasses, savantSchool, savantSpells, school, spellLevel, spellList: (cls, max, c, state, exact) => exact ? spellList(cls, max).slice() : upTo(cls, max), automaticSpells, getChoices, inspect, transition, begin, selectClass, normalize, classOptions, hpGain, commit, reset, derive, label, setSpellNames};
 });
