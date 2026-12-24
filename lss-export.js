@@ -9,8 +9,8 @@
   const SKILLS = {athletics:'str',acrobatics:'dex','sleight of hand':'dex',stealth:'dex',arcana:'int',history:'int',investigation:'int',nature:'int',religion:'int','animal handling':'wis',insight:'wis',medicine:'wis',perception:'wis',survival:'wis',deception:'cha',intimidation:'cha',performance:'cha',persuasion:'cha'};
   const DAMAGE = {bludgeoning:'дробящий',piercing:'колющий',slashing:'рубящий'};
   const SPELL_DAMAGE = {force:'силовое поле',radiant:'излучение',fire:'огонь',cold:'холод',necrotic:'некротическая энергия',lightning:'электричество',thunder:'звук',acid:'кислота',poison:'яд',psychic:'психическая энергия',chosen:'на выбор'};
-  // IDs of all 236 SRD 2014 spells of circles 0-5 from the official LSS catalogue
-  // (circles 0-3 verified 2026-10-15, circles 4 and 5 — 2026-12-23; cards with playerId, i.e. user homebrew, are never used).
+  // IDs of the SRD 2014 spells of circles 0-7 from the official LSS catalogue
+  // (circles 0-3 verified 2026-10-15, circles 4 to 7 — 2026-12-23; cards with playerId, i.e. user homebrew, are never used).
   // Non-SRD spells absent from it remain in the sheet text with source and usage.
   const SPELL_IDS = {
     'acid-splash':'65d3c170f3d820fa1add476e','mage-hand':'65d3c16af3d820fa1add43a8',shillelagh:'65d3c16bf3d820fa1add4442',
@@ -110,9 +110,19 @@
     'sunbeam':'65d3c16af3d820fa1add43d9', 'create-undead':'65d3c168f3d820fa1add41b0',
     'blade-barrier':'65d3c168f3d820fa1add4251', 'guards-and-wards':'65d3c170f3d820fa1add478a',
     'globe-of-invulnerability':'65d3c16cf3d820fa1add4529', 'wall-of-thorns':'65d3c173f3d820fa1add48d3',
-    'wind-walk':'65d3c171f3d820fa1add47bb'
+    'wind-walk':'65d3c171f3d820fa1add47bb',
+    'divine-word':'65d3c16ef3d820fa1add45fb', 'mordenkainens-magnificent-mansion':'65d3c176f3d820fa1add4a23',
+    'resurrection':'65d3c16df3d820fa1add4592', 'conjure-celestial':'65d3c16bf3d820fa1add4465',
+    'delayed-blast-fireball':'65d3c168f3d820fa1add41a2', 'symbol':'65d3c16af3d820fa1add4315',
+    'reverse-gravity':'65d3c168f3d820fa1add41d3', 'sequester':'65d3c16ff3d820fa1add4728',
+    'mordenkainens-sword':'65d3c16ef3d820fa1add4687', 'fire-storm':'65d3c172f3d820fa1add4886',
+    'finger-of-death':'65d3c16af3d820fa1add43b6', 'simulacrum':'65d3c172f3d820fa1add48a2',
+    'project-image':'65d3c172f3d820fa1add4878', 'prismatic-spray':'65d3c16af3d820fa1add4370',
+    'regenerate':'65d3c16bf3d820fa1add445e', 'mirage-arcane':'65d3c169f3d820fa1add42c1',
+    'teleport':'65d3c176f3d820fa1add49f9', 'forcecage':'65d3c16cf3d820fa1add44b9',
+    'plane-shift':'65d3c16cf3d820fa1add44dc', 'etherealness':'65d3c168f3d820fa1add4219'
   };
-  // The same for the 286 SRD 2024 spells of circles 0-6 (circles 0-2 verified 2026-12-22, circles 3 to 6 — 2026-12-23). Ids of the two catalogues never coincide, and a sheet gets only the
+  // The same for the 306 SRD 2024 spells of circles 0-7 (circles 0-2 verified 2026-12-22, circles 3 to 6 — 2026-12-23, circle 7 — from the same snapshot, 2026-12-24). Ids of the two catalogues never coincide, and a sheet gets only the
   // ids of its own edition. 50 spells of the 2024 Player's Handbook have no official card: they stay in the sheet text.
   const SPELL_IDS_2024 = {
     'poison-spray':'698197b2a5dc6923c7028a63','true-strike':'698197b3a5dc6923c7028a7f','acid-splash':'698197b6a5dc6923c7028ae8',
@@ -225,7 +235,14 @@
     'programmed-illusion':'698197dea5dc6923c7029036','wind-walk':'698197dfa5dc6923c702906e','word-of-recall':'698197e7a5dc6923c7029163',
     'create-undead':'698197e9a5dc6923c70291a9',sunbeam:'698197eaa5dc6923c70291c5','blade-barrier':'698197eba5dc6923c70291f6',
     'wall-of-ice':'698197eba5dc6923c70291fd','globe-of-invulnerability':'698197eca5dc6923c7029219','wall-of-thorns':'698197eea5dc6923c7029251',
-    'chain-lightning':'698197f3a5dc6923c70292eb'
+    'chain-lightning':'698197f3a5dc6923c70292eb',
+    'divine-word':'698197b1a5dc6923c7028a4e','mordenkainens-magnificent-mansion':'698197b2a5dc6923c7028a71','mordenkainens-sword':'698197b5a5dc6923c7028ac5',
+    'mirage-arcane':'698197b5a5dc6923c7028acc',resurrection:'698197b5a5dc6923c7028ada',etherealness:'698197b7a5dc6923c7028b04',
+    sequester:'698197c1a5dc6923c7028c5b','reverse-gravity':'698197cea5dc6923c7028e30','fire-storm':'698197cea5dc6923c7028e37',
+    'delayed-blast-fireball':'698197d2a5dc6923c7028ea7','finger-of-death':'698197d4a5dc6923c7028ee6','plane-shift':'698197d4a5dc6923c7028efb',
+    'conjure-celestial':'698197dca5dc6923c7028ffe','project-image':'698197dea5dc6923c702903d','prismatic-spray':'698197e0a5dc6923c702908a',
+    regenerate:'698197e2a5dc6923c70290c9',forcecage:'698197e5a5dc6923c7029124',symbol:'698197e5a5dc6923c7029139',
+    simulacrum:'698197e6a5dc6923c7029140',teleport:'698197eea5dc6923c702924a'
   };
   const spellCardIds = edition => String(edition) === '2024' ? SPELL_IDS_2024 : SPELL_IDS;
   const field = (name, value = '') => ({name,value:value ?? ''});
@@ -496,7 +513,7 @@
     /^Проверьте (?:КД|скорость):/,
     /^Одно заклинание известно от нескольких классов/,
     /карточки нет в каталоге LSS/,
-    /^.{1,200}? \((?:заговор|\d-й уровень); [^;]{0,300}; (?:заговор|известно|подготовлено|книга заклинаний|расовое|ритуал|черта)/,
+    /^.{1,200}? \((?:заговор|\d-й уровень); [^;]{0,300}; (?:заговор|известно|подготовлено|книга заклинаний|расовое|ритуал|черта|invocation|feature)/,
     /^[^:]{1,200} \d+: [^;]{1,300}; Сл \d+, атака [+-]\d+/,
     /^[^:]{1,200}: атака [+-]\d+, урон /,
     /^[^:]{1,200}: [^;]{1,200}; (?:восстановление|восстанавливается)/,

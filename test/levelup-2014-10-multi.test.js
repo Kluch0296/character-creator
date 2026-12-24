@@ -7,7 +7,7 @@ test('multiclass up to ten levels: bonus, combined slots, class improvements and
  const pairs=[mixed('wizard','evocation',5,[['cleric','life',5]]),mixed('paladin','devotion',5,[['sorcerer','draconic',5]]),mixed('fighter','champion',6,[['rogue','thief',4]])];
  for(const c of pairs){
   clean(c);assert.equal(c.level,10);assert.equal(stats(c).proficiencyBonus,4);
-  const top=advance(advance(c));assert.equal(top.level,12);assert.throws(()=>L.begin(top,context(top)),/12-й уровень/);
+  const top=advance(advance(advance(c)));assert.equal(top.level,13);assert.throws(()=>L.begin(top,context(top)),/13-й уровень/);
   for(const casting of extras(c).spellcastingByClass||[])assert.equal(casting.saveDC,12+stats(c).modifiers[casting.ability],c.class);
  }
  assert.deepEqual(extras(pairs[0]).spellcasting.slotTiers,{1:4,2:3,3:3,4:3,5:2});
