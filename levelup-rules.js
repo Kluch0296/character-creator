@@ -994,7 +994,9 @@
  function versatilityGroups(c,p,context,old,s,add,result){
   const kinds=VERSATILITY[c.class];if(!kinds)return;
   const style=c.class==='fighter'?canonicalStyle(restyled(c,old).creation_style):old.choices.style;
-  const pactBound=D.options.some(o=>old.invocations.concat(arr(p.choices.invocation_add),arr(p.choices.invocation_new)).includes(o.id)&&o.prerequisite.some(q=>q.pact));
+  // Invocations picked at this level count only without a swap: with one they are checked against the new pact.
+  const picked=p.choices.versatility==='pact'?[]:arr(p.choices.invocation_add).concat(arr(p.choices.invocation_new));
+  const pactBound=D.options.some(o=>old.invocations.concat(picked).includes(o.id)&&o.prerequisite.some(q=>q.pact));
   const open={cantrip:old.cantrips.length,expertise:arr(old.choices.expertise).length,metamagic:arr(old.choices.metamagic).length,pact:old.choices.pact&&!pactBound,style,maneuver:battleManeuvers(c,old).length,arcanum:heldArcanum(old).size};
   const named=(ids,names)=>ids.map(id=>option(id,names?.[id]));
   add('versatility',VERSATILITY_NAMES[c.class]+' (TCE, по желанию)',[option('none','Без замены'),...named(kinds.filter(k=>open[k]),VERSATILITY_KINDS)],1,'class','TCE');
@@ -1067,7 +1069,9 @@
   return {ability,knownQuota:third?THIRD_KNOWN[s.level]:knownQuota,prepareCount,max,tiers,pact:c.class==='warlock'?{level:max,count:stepped(PACT_SLOTS,s.level)}:null,third};
  }
  // The state a level-up draft is evaluated against: the replayed state at the new level with the draft's own answers applied.
- function pendingState(old,p){const s={...clone(old),level:p.to,choices:{...old.choices,...p.choices},subclass:p.choices?.subclass||old.subclass};s.cantrips=uniq([...s.cantrips,...arr(p.choices.tome_cantrips),...arr(p.choices.new_cantrip)]);return s;}
+ function pendingState(old,p){const s={...clone(old),level:p.to,choices:{...old.choices,...p.choices},subclass:p.choices?.subclass||old.subclass};s.cantrips=uniq([...s.cantrips,...arr(p.choices.tome_cantrips),...arr(p.choices.new_cantrip)]);
+  // A pact swapped at this level already decides which invocations the same level offers.
+  if(p.choices.versatility==='pact'&&p.choices.versatility_add)s.choices.pact=p.choices.versatility_add;return s;}
  // Invocations of the hero once this level is applied; Beguiling Influence among the new ones brings two skills.
  const nextInvocations=(old,p)=>p.to===2?arr(p.choices.invocations):old.invocations.filter(x=>x!==p.choices.invocation_remove).concat(arr(p.choices.invocation_add),arr(p.choices.invocation_new));
  const newSkillInvocation=p=>['invocations','invocation_add','invocation_new'].some(key=>arr(p.choices?.[key]).includes('beguiling-influence'));
