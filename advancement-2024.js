@@ -672,7 +672,8 @@
         // A free casting of a spell the hero has prepared or written in the book is a note on that line, not a second spell.
         const own = !known && usage && !status && !from && list.find(spell => spell.id === id && ['prepared', 'spellbook'].includes(spell.status) && spell.ability === (by || spell.ability));
         if (known) { if (usage) known.usage = `${known.usage}. ${usage}`; if (by) known.ability = by; if (from) known.source = from; }
-        else if (own) own.usage = usage;
+        // From the book it is castable without preparing it: the line stays a book one, outside the preparation limit.
+        else if (own) Object.assign(own, {usage}, own.status === 'spellbook' ? {limitExempt: true} : {});
         else push(id, {ability: by || ability || 'wisdom', status: status || 'feature', limitExempt: true, ...(from ? {source: from} : {}), ...(usage ? {usage} : {}), ...(slotless ? {slotless} : {})});
       }
       spells.push(...list);

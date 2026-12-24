@@ -480,7 +480,7 @@
     if(nativeSpells.length) data.spellsInfo.available={...(data.spellsInfo.available || {}),spells:spellIds(nativeSpells)};
     // Native manual grants survive LSS's automatic wizard recalculation and do not
     // consume class cantrip/preparation limits. Keep each spell's casting ability.
-    // 2024: LSS shows a grant as «always prepared», so a book spell that is not prepared is never one.
+    // 2024: LSS shows a grant as «always prepared», so a book spell that is not prepared is never one, unless a feature casts it for free (limitExempt).
     const exempt=s=>(multiclass&&!(edition==='2024'&&s.status==='spellbook'))||s.limitExempt||['racial','ritual','feat'].includes(s.status);
     const granted=spellIds(nativeSpells.filter(exempt)).map(id=>({id,source:'manual'}));
     const duplicateAbilities=new Map();
@@ -498,7 +498,7 @@
     return [{jsonType:'character',version:'2',edition,sheetEdition:edition,tags:[],rooms:[],linkAccess:'none',
       disabledBlocks:{'info-left':[],'info-right':[],'subinfo-left':[],'subinfo-right':[],'notes-left':[],'notes-right':[]},
       // In the card mode LSS hides the circles and the slots of a sheet without a single card; the text mode shows them.
-      spells:{mode:edition==='2024'&&!nativeSpells.length&&(casting||list(options.spells).length)?'text':'cards',prepared:spellIds(nativeSpells.filter(s=>s.status!=='spellbook')),
+      spells:{mode:edition==='2024'&&!nativeSpells.length&&(casting||list(options.spells).length)?'text':'cards',prepared:spellIds(nativeSpells.filter(s=>s.status!=='spellbook'||s.limitExempt)),
         book:spellIds(nativeSpells.filter(s=>s.status==='spellbook'||wizardBook.includes(s.id)||(!multiclass&&!(edition==='2024'&&s.limitExempt)&&character.class==='wizard'&&s.level>0&&['prepared','known'].includes(s.status)))),
         slotless:spellIds(nativeSpells.filter(slotless)),edition,granted},data:JSON.stringify(data)}];
   }
