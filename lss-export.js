@@ -541,6 +541,8 @@
     /^[^:]{1,200}: атака [+-]\d+, урон /,
     /^[^:]{1,200}: [^;]{1,200}; (?:восстановление|восстанавливается)/,
     // Second paragraphs of two multi-line 2014 features: their numbers follow the level.
+    // The wild shape paragraph that Beast Spells (druid level 18) rewrites: its start changes with the level.
+    /^В форме нельзя накладывать заклинания; речь и действия, требующие рук/,
     /^Длительность [^;]{1,60} \(половина уровня друида/, /^КД \d+ \(базовая \d+ \+ БМ \d+\); хиты \d+ \(/,
     /^Кость к\d+\. Ваш бонус атаки заклинанием [+-]\d+; ХАР /,
     // First paragraph of the homunculus profile: it opens with the proficiency bonus, so its key changes at level 9.

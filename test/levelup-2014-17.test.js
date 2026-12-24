@@ -9,12 +9,11 @@ const text=(c,name)=>feature(c,name).description;
 const attack=(c,id)=>extras(c).attacks.find(a=>a.id===id);
 const CLASSES=[['barbarian','zealot'],['bard','lore'],['cleric','life'],['druid','land'],['fighter','champion'],['monk','open-hand'],['paladin','devotion'],['ranger','hunter'],['rogue','thief'],['sorcerer','draconic'],['warlock','fiend'],['wizard','evocation'],['artificer','alchemist']];
 
-test('every class reaches level 17 with +6 and the limit is 17',()=>{
- assert.equal(L.maxLevel,17);
+test('every class reaches level 17 with +6',()=>{
+ assert.equal(L.maxLevel,18);
  assert.equal(Math.max(...Object.values(D.spells).map(s=>s.level)),9);
  for(const [cls,sub] of CLASSES){
   const c=at(cls,sub,17);clean(c);assert.equal(c.level,17,cls);assert.equal(stats(c).proficiencyBonus,6,cls);
-  assert.throws(()=>L.begin(c,context(c)),/17-й уровень/,cls);
  }
 });
 
@@ -169,7 +168,7 @@ test('a multiclass hero reaches 17: class features by class level, bonus and can
  assert.equal(c.level,17);assert.equal(stats(c).proficiencyBonus,6);
  assert.equal(extras(c).spellcasting.slotTiers[9],1,'combined slots of a caster of 17');
  assert.ok(!extras(c).spells.some(s=>s.level>7),'class level 13 opens circle 7 at most');
- assert.throws(()=>L.begin(c,context(c)),/17-й уровень/);
+ const top=advance(c,'evocation');assert.throws(()=>L.begin(top,context(top)),/18-й уровень/);
  const paladin=mixed('paladin','devotion',16,[['rogue','thief',1]]);clean(paladin);
  assert.equal(resources(paladin)['lay-on-hands'],80);
  const fighter=mixed('fighter','champion',16,[['barbarian','zealot',1]]);clean(fighter);
