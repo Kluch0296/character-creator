@@ -2,7 +2,7 @@
 'use strict';
 const test=require('node:test');
 const assert=require('node:assert/strict');
-const {L,context,advance,extras,stats}=require('./fixtures/level-9');
+const {L,context,advance,extras,stats,fill}=require('./fixtures/level-9');
 const R=require('../rules'),O=require('../creation-options'),X=require('../lss-export'),I=require('../lss-import');
 const config=require('../config.json');
 const saved=require('./fixtures/ledger-2014-level19.json');
@@ -72,4 +72,21 @@ test('a sheet above level 20 is refused',()=>{
  sheet.info.level.value=21;out.wrapper.data=JSON.stringify(sheet);
  const entry=I.readLssFile(JSON.stringify([out.wrapper])).entries[0];
  assert.equal(entry.support.code,'level_unsupported');assert.match(entry.support.message,/выше 20-го уровня персонажей не бывает/);
+});
+
+test('signature spells learnt into the book come back from a sheet without the mark',()=>{
+ const before=saved['wizard evocation 14'].character,added=['fireball','fly'];
+ let p=L.begin(before,context(before));fill(before,p,{book_add:added});fill(before,p,{book_add:added,signature_spells:added});
+ const c=L.commit(before,p,context(before));
+ const imported=read(exportOf(c,false)).character;
+ let hero={...imported};for(const [key,value] of Object.entries(c))if(!['advancement','level','lssImport'].includes(key))hero[key]=clone(value);
+ for(const want of c.advancement.entries){
+  const plan=I.buildRestorePlan(hero,I.advancementContext(hero,deps),deps,hero.lssImport.restore);
+  if(want===c.advancement.entries.at(-1)){
+   for(const key of ['signature_spells','book_add'])assert.deepEqual([plan.choices[key]].flat().sort(),added,key);
+   break;
+  }
+  const next={...plan,choices:clone(want.choices),hp:clone(want.hp)};
+  hero=L.commit(hero,next,context(hero));
+ }
 });

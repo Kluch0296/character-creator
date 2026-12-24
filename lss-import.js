@@ -403,7 +403,7 @@
     // These lines carry every rule text of the list, so they are far longer than MAX_LINE; splitting them stays linear.
     const rest = lines.map(t => t.slice(0, 20 * MAX_LINE)).filter(t => t.startsWith(head + ': ')).map(t => t.slice(head.length + 2));
     // Spell names and creature kinds are a comma list that ends at the first full stop; other picks are separated by semicolons.
-    const listed = key.startsWith('arcane_mastery_') || key.startsWith('spell_mastery_') || key === 'secrets_18' || key === 'magical_secrets' || key === 'secrets_10' || key === 'secrets_14' || key === 'humanoids_new' || key === 'humanoids_14';
+    const listed = key === 'signature_spells' || key.startsWith('arcane_mastery_') || key.startsWith('spell_mastery_') || key === 'secrets_18' || key === 'magical_secrets' || key === 'secrets_10' || key === 'secrets_14' || key === 'humanoids_new' || key === 'humanoids_14';
     const parts = rest.flatMap(t => listed ? t.split('.')[0].split(', ') : t.split('; '));
     const place = o => { const label = o.label.toLowerCase(); return parts.findIndex(part => { const p = part.toLowerCase(); return p === label || p.startsWith(label + ':') || p.startsWith(label + '.'); }); };
     return options.map(o => ({value: o.value, at: place(o)})).filter(o => o.at >= 0).sort((a, b) => a.at - b.at).map(o => o.value);
@@ -1206,7 +1206,9 @@
     if (restore.classId !== character.class) p = L.selectClass(character, p, restore.classId, context);
     const state = L.inspect(character, context).state;
     const racial = new Set(raceSpellIds(character, D));
-    const granted = new Set([...(restore.grantedIds || [])].filter(id => !racial.has(id)));
+    // Signature spells are granted cards too, yet they were learnt into the book at some level.
+    const signed = new Set(namedOnLine(restore.invocationTexts || [], LINE_PICKS.signature_spells, 'signature_spells', (restore.spellIds || []).map(id => ({value: id, label: L.label(id)}))));
+    const granted = new Set([...(restore.grantedIds || [])].filter(id => !racial.has(id) && !signed.has(id)));
     const automatic = new Set(automaticIds(character, D));
     const learnExcluded = new Set([...granted, ...automatic, ...values(state.known), ...values(state.book), ...values(state.cantrips)]);
     const prepareExcluded = new Set([...[...(restore.grants || [])].filter(id => !racial.has(id)), ...(restore.grants ? [] : granted), ...automatic]);
