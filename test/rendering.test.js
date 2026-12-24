@@ -584,8 +584,12 @@ test('advancement UI restores a legacy draft, resumes/cancels and commits each l
   click('Повысить до 15-го уровня');click('Далее →');click('Далее →');click('Далее →');click('Далее →');click('Применить повышение');
   const fifteenth=JSON.parse(vm.runInContext('JSON.stringify({character,native:getExportData()})',context));
   assert.equal(fifteenth.character.level,15);assert.equal(fifteenth.character.advancement.entries.length,14);assert.equal(JSON.parse(fifteenth.native[0].data).info.level.value,15);
-  assert.ok(!dom.root.textContent.includes('Повысить до 16-го уровня'));
-  click('← Вернуться к редактированию');assert.ok(dom.document.getElementById('progression-reset-dialog'));click('Оставить героя');assert.equal(vm.runInContext('character.level',context),15);
+  // A fighter's sixth Ability Score Improvement comes at class level 16.
+  click('Повысить до 16-го уровня');click('Далее →');click('Далее →');pick('asi_mode:plus1x2');pick('asi_ability:intelligence');pick('asi_ability:charisma');click('Далее →');click('Далее →');click('Применить повышение');
+  const sixteenth=JSON.parse(vm.runInContext('JSON.stringify({character,native:getExportData()})',context));
+  assert.equal(sixteenth.character.level,16);assert.equal(sixteenth.character.advancement.entries.length,15);assert.equal(JSON.parse(sixteenth.native[0].data).info.level.value,16);
+  assert.ok(!dom.root.textContent.includes('Повысить до 17-го уровня'));
+  click('← Вернуться к редактированию');assert.ok(dom.document.getElementById('progression-reset-dialog'));click('Оставить героя');assert.equal(vm.runInContext('character.level',context),16);
   click('← Вернуться к редактированию');click('Сбросить прокачку и продолжить');assert.equal(vm.runInContext('character.level',context),1);assert.equal(vm.runInContext('character.name',context),original.name);
 });
 
@@ -1358,7 +1362,7 @@ test('LSS import: a file with several characters lists them and disables the lev
     wrapper.data = JSON.stringify(sheet);
     return wrapper;
   };
-  await chooseLssFile(dom, lssFile('several.json', JSON.stringify([withLevel(1), withLevel(2), withLevel(16)])));
+  await chooseLssFile(dom, lssFile('several.json', JSON.stringify([withLevel(1), withLevel(2), withLevel(17)])));
   const options = dom.root.querySelectorAll('.lss-import-option');
   assert.equal(options.length, 3);
   assert.equal(options[0].getAttribute('aria-disabled'), null);

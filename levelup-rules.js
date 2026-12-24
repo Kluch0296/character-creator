@@ -901,7 +901,7 @@ const RAGING_STORM={desert:'Пустыня: когда существо в ва�
   return result;
  }
  // Total character level limit. Class levels share it, so any multiclass up to this sum is supported.
- const MAX_LEVEL=15;
+ const MAX_LEVEL=16;
  // Progression tables by CLASS level. Later levels extend the rows instead of adding conditions.
  const DEFAULT_ASI=[4,8,12,16,19],ASI_LEVELS={fighter:[4,6,8,12,14,16,19],rogue:[4,8,10,12,16,19]};
  const asiAt=(cls,level)=>(ASI_LEVELS[cls]||DEFAULT_ASI).includes(level);
@@ -1302,6 +1302,17 @@ const RAGING_STORM={desert:'Пустыня: когда существо в ва�
   }
   if(c.class==='ranger'&&sc.id==='hunter')add('superior_defense','Улучшенная защита охотника',['evasion','stand-against-the-tide','uncanny-dodge']);
  }
+ // TCE Rune Carver lets a rune knight swap one rune at every fighter level. The levels that also teach a rune ask for it
+ // in their own groups; the others were not asked before level 16 of the engine, so no answer there means «keep».
+ const RUNE_LEARN_LEVELS=[7,10,15],optionalRuneSwap=(id,to)=>id==='rune_remove'&&!RUNE_LEARN_LEVELS.includes(to);
+ function runeSwapGroups(c,p,old,s,sc,add,result){
+  if(c.class!=='fighter'||sc?.id!=='rune-knight'||p.to<4||RUNE_LEARN_LEVELS.includes(p.to))return;
+  const known=arr(old.choices.runes),available=optionList('RN',c,s).filter(o=>!known.includes(o.value));
+  if(!known.length||!available.length)return;
+  add('rune_remove','Заменить одну известную руну',[option('none','Оставить прежние'),...known.map(id=>option(id))]);
+  result[result.length-1].default='none';
+  if(p.choices.rune_remove&&p.choices.rune_remove!=='none')add('rune_add','Руна взамен',available,1);
+ }
  // Picks that level 11 brings. Ids are saved in journals: never rename them.
  function levelElevenGroups(c,p,context,old,s,sc,add){
   if(c.class==='warlock'&&ARCANUM_CIRCLES[p.to]){
@@ -1418,6 +1429,7 @@ const RAGING_STORM={desert:'Пустыня: когда существо в ва�
   levelElevenGroups(c,p,context,old,s,sc,add);
   levelFourteenGroups(c,p,context,old,s,sc,add);
   levelFifteenGroups(c,p,context,old,s,sc,add);
+  runeSwapGroups(c,p,old,s,sc,add,result);
   if(c.class==='cleric'&&p.to===8)add('variant_blessed-strikes','Вариант TCE: Благословенные удары (вместо Божественного удара или Мощного колдовства)',['no','yes'],1,'class','TCE');
   // Combat-time forms (wild shape, starry form, cannon, armor, drake essence) remain mutable.
   const m=magic(c,s,a);
@@ -1740,7 +1752,7 @@ const RAGING_STORM={desert:'Пустыня: когда существо в ва�
   }
   const ctx=singleContext(c,p,old,context);
   // Existing level-three ledgers predate these opt-ins; an absent flag means declined.
-  for(const g of groups){if(!Object.hasOwn(p.choices,g.id)&&DECLINED_WHEN_ABSENT.includes(g.id))continue;if(selectionInvalid(g,p.choices,replay,warn,ctx))fail(g.id,g.label+': выберите '+g.count+' '+(g.count===1?'вариант':R.ruPlural(g.count,['различный вариант','различных варианта','различных вариантов']))+'.');}
+  for(const g of groups){if(!Object.hasOwn(p.choices,g.id)&&(DECLINED_WHEN_ABSENT.includes(g.id)||optionalRuneSwap(g.id,p.to)))continue;if(selectionInvalid(g,p.choices,replay,warn,ctx))fail(g.id,g.label+': выберите '+g.count+' '+(g.count===1?'вариант':R.ruPlural(g.count,['различный вариант','различных варианта','различных вариантов']))+'.');}
   for(const k of Object.keys(p.choices))if(!active.has(k)&&!(replay&&staleAnswer(k)))fail(k,'Неизвестный или неактивный выбор: '+k+'.');
   if(errors.length)return {errors,state:old};
   const s={...clone(old),level:p.to,subclass:p.choices.subclass||old.subclass,choices:{...old.choices,...p.choices},entries:[...old.entries,clone(entry)]};
@@ -1771,10 +1783,10 @@ const RAGING_STORM={desert:'Пустыня: когда существо в ва�
   const moreShots=p.choices.arcane_shot_new||p.choices.arcane_shot_10||p.choices.arcane_shot_15;
   if(moreShots)s.choices.arcane_shots=uniq([...arr(old.choices.arcane_shots),...arr(moreShots)]);
   const moreRunes=p.choices.rune_new||p.choices.rune_10||p.choices.rune_15;
-  if(moreRunes){
+  if(moreRunes||p.choices.rune_add){
    let known=arr(old.choices.runes);
    if(p.choices.rune_remove&&p.choices.rune_remove!=='none')known=swapEntry(known,p.choices.rune_remove,p.choices.rune_add);
-   s.choices.runes=uniq([...known,...arr(moreRunes)]);
+   s.choices.runes=uniq([...known,...arr(moreRunes||[])]);
   }
   if(p.choices.metamagic_10)s.choices.metamagic=uniq([...arr(old.choices.metamagic),...arr(p.choices.metamagic_10)]);
   if(p.choices.secrets_10)s.known=uniq([...s.known,...arr(p.choices.secrets_10)]);
@@ -1963,7 +1975,7 @@ const RAGING_STORM={desert:'Пустыня: когда существо в ва�
    if(is('dreams'))resource('hidden-paths','Скрытые пути',WIS(a));
   }
   if(c.class==='fighter'){
-   if(is('battle-master')){for(const item of e.resources)if(item.id==='superiority-dice')item.name='Кости превосходства (к10)';reword(named('combat-superiority'),'кости превосходства к8','кости превосходства к10');note('Боевые приёмы','С 10-го уровня кости превосходства — к10.');}
+   if(is('battle-master')){for(const item of e.resources)if(item.id==='superiority-dice')item.name='Кости превосходства (к10)';reword(named('combat-superiority'),'превосходства к8','превосходства к10');note('Боевые приёмы','С 10-го уровня кости превосходства — к10.');}
    if(is('samurai'))reword(named('fighting-spirit'),'5 временных','10 временных');
    if(is('rune-knight'))reword(named('giants-might'),'+1к6 урона','+1к8 урона');
    if(is('echo-knight'))resource('shadow-martyr','Эхо-мученик',1,'short-rest');
@@ -2273,7 +2285,7 @@ const RAGING_STORM={desert:'Пустыня: когда существо в ва�
    // Replace obsolete first-level counters and future-tense hints with current values.
    e.features=e.features.filter(f=>!(f.name==='Умение 1-го уровня'&&/появ|одна ячейка|1к10 \+ 1|запас 5|Ярость: 2|Скрытая атака:/.test(f.description)));
    for(const f of D.features.filter(f=>f.class===c.class&&f.level>1&&f.level<=s.level&&(!f.subclass||f.subclass===sc?.id)&&(f.subclass||f.source!=='TCE'||c.class==='artificer')&&!(f.subclass==='hunter'&&f.level===15))) if(FEATURE_RULES[f.id]&&!e.features.some(x=>x.name===FEATURE_RULES[f.id][0]))feature(f.name,FEATURE_RULES[f.id][1],f.source,f.level);
-   if(c.class==='barbarian'){feature('Ярость','Бонусным действием в свой ход войдите в ярость максимум на 1 минуту. Только без тяжёлого доспеха: преимущество на проверки и спасброски Силы; +'+(s.level>=9?3:2)+' к урону рукопашных атак оружием от Силы; сопротивление дробящему, колющему и рубящему урону. Пока ярость действует, нельзя накладывать заклинания или поддерживать концентрацию. Ярость заканчивается при потере сознания либо в конце вашего хода, если с конца прошлого хода вы не атаковали враждебное существо и не получали урон. Можно закончить её бонусным действием в свой ход. Применения восстанавливаются после долгого отдыха.');}
+   if(c.class==='barbarian'){feature('Ярость','Бонусным действием в свой ход войдите в ярость максимум на 1 минуту. Только без тяжёлого доспеха: преимущество на проверки и спасброски Силы; +'+(s.level>=16?4:s.level>=9?3:2)+' к урону рукопашных атак оружием от Силы; сопротивление дробящему, колющему и рубящему урону. Пока ярость действует, нельзя накладывать заклинания или поддерживать концентрацию. Ярость заканчивается при потере сознания либо в конце вашего хода, если с конца прошлого хода вы не атаковали враждебное существо и не получали урон. Можно закончить её бонусным действием в свой ход. Применения восстанавливаются после долгого отдыха.');}
    if(c.class==='bard'){e.jackOfAllTrades=true;feature('Мастер на все руки','+'+Math.floor(pb/2)+' (половина бонуса мастерства) к проверкам характеристик без владения, в том числе инициативе без владения.');}
    if(sc?.id==='creation')resource('performance-of-creation','Представление созидания: бесплатное применение',1,'long-rest');
    if(sc?.id==='glamour')resource('enthralling-performance','Завораживающее представление',1,'short-rest');
@@ -2338,7 +2350,10 @@ const RAGING_STORM={desert:'Пустыня: когда существо в ва�
    if(sc?.id==='storm-herald')feature('Аура бури',FEATURE_RULES['storm-aura'][1]+' Море: одно другое видимое существо в пределах 10 футов проходит спасбросок Ловкости Сл '+(8+pb+mod(a.constitution))+' (8 + бонус мастерства + модификатор Телосложения), получает 1к6 урона молнией при провале или половину при успехе. Полное укрытие блокирует ауру.');
    if(sc?.id==='cavalier'&&s.level>=3)resource('unwavering-mark','Непоколебимая метка: особая бонусная атака',Math.max(1,mod(a.strength)));
    if(sc?.id==='wild-magic'&&s.level>=3)resource('magic-awareness','Чувство магии',pb);
-   if(sc?.id==='battle-master')resource('superiority-dice','Кости превосходства (к8)',s.level>=15?6:s.level>=7?5:4,'short-rest');
+   if(sc?.id==='battle-master'){resource('superiority-dice','Кости превосходства (к8)',s.level>=15?6:s.level>=7?5:4,'short-rest');
+     // Manoeuvres known and dice grow with the fighter level; the die size is reworded at 10.
+     const held=s.level>=15?'Девять приёмов и шесть костей':s.level>=10?'Семь приёмов и пять костей':s.level>=7?'Пять приёмов и пять костей':'Три приёма и четыре кости';
+     e.features=e.features.map(f=>f.name===FEATURE_RULES['combat-superiority'][0]?{...f,description:f.description.replace('Три приёма и четыре кости',held)}:f);}
    if(sc?.id==='arcane-archer'){resource('arcane-shot','Мистический выстрел',2,'short-rest');feature('Мистический выстрел',FEATURE_RULES['arcane-shot'][1]+' Сл спасброска '+(8+pb+mod(a.intelligence))+' (8 + бонус мастерства + модификатор Интеллекта).');}
    if(sc?.id==='samurai')resource('fighting-spirit','Боевой дух',3);
    if(sc?.id==='cavalier')e.features=e.features.map(f=>({...f,description:f.description.replace('+1 к урону (половина уровня воина','+'+Math.max(1,Math.floor(s.level/2))+' к урону (половина уровня воина')}));
@@ -2824,6 +2839,8 @@ const RAGING_STORM={desert:'Пустыня: когда существо в ва�
   const breath=stepped([[6,3],[11,4],[16,5]],s.level),breathFrom=stepped([[6,6],[11,11],[16,16]],s.level);
   if(c.race==='dragonborn'&&breath){const grow=text=>String(text).replace('2к6 урона на 1-м уровне',breath+'к6 урона (с '+breathFrom+'-го уровня персонажа)');e.features=(e.features||[]).map(f=>({...f,description:f.name==='Оружие дыхания'?f.description.replace('2к6 урона',breath+'к6 урона'):grow(f.description)}));e.notes=(e.notes||[]).map(grow);}
   classLevelTexts(c,e,s);
+  // Inspiring Leader gives the character level in temporary hit points; the creation text names level 1.
+  if(s.level>1)e.features=(e.features||[]).map(f=>f.name==='Черта: Воодушевляющий лидер'?{...f,description:f.description.replace('временные хиты: 1 + модификатор Харизмы','временные хиты: '+s.level+' + модификатор Харизмы (уровень персонажа + Харизма)')}:f);
   strikeNotes(e);
   if(!extra)return e;
   for(const attack of e.attacks||[]){

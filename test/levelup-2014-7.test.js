@@ -24,7 +24,7 @@ const picked=(p,id)=>[p.choices[id]].flat();
 const NEW_IDS=['maneuvers_new','maneuver_remove','maneuver_add','arcane_shot_new','rune_new','rune_remove','rune_add','envoy_skill','courtier_save','iron_mind_save','defensive_tactics'];
 
 test('class tables at level 7: slots, circle, known spells, resources and dice',()=>{
- assert.equal(L.maxLevel,15);
+ assert.equal(L.maxLevel,16);
  for(const [cls,sub] of [['bard','lore'],['cleric','life'],['druid','land'],['sorcerer','draconic'],['wizard','evocation']])assert.deepEqual(extras(at(cls,sub)).spellcasting.slotTiers,{1:4,2:3,3:3,4:1},cls);
  for(const [cls,sub] of [['paladin','devotion'],['ranger','hunter'],['artificer','alchemist']])assert.deepEqual(extras(at(cls,sub)).spellcasting.slotTiers,{1:4,2:3},cls);
  for(const [cls,sub] of [['fighter','eldritch-knight'],['rogue','arcane-trickster']]){const casting=extras(at(cls,sub)).spellcasting;assert.deepEqual(casting.slotTiers,{1:4,2:2},sub);assert.equal(casting.knownCount,5,sub);}
@@ -161,7 +161,7 @@ test('multiclass: class level sets the circle, the total sets slots and the limi
  let c=at('wizard','evocation',4);c=enter(c,'cleric',{'cleric:creation_domain':'life'});c=advance(c);c=advance(c);clean(c);
  assert.equal(c.level,7);assert.deepEqual(extras(c).spellcasting.slotTiers,{1:4,2:3,3:3,4:1});
  assert.ok(!extras(c).spells.some(x=>x.level===4),'no 4th-circle spells from a lower class level');
- const top=advance(advance(advance(advance(advance(advance(advance(advance(c))))))));assert.equal(top.level,15);assert.throws(()=>L.begin(top,context(top)),/15-й уровень/);
+ const top=advance(advance(advance(advance(advance(advance(advance(advance(c))))))));assert.equal(top.level,15);const last=advance(top);assert.equal(last.level,16);assert.throws(()=>L.begin(last,context(last)),/16-й уровень/);
  c=at('paladin','devotion',6);c=enter(c,'sorcerer',{'sorcerer:creation_origin':'draconic'});clean(c);
  assert.equal(c.level,7);assert.equal(stats(c).saves.dexterity,stats(c).modifiers.dexterity+Math.max(1,stats(c).modifiers.charisma));
  c=at('fighter','champion',5);c=enter(c,'wizard');c=advance(c);clean(c);assert.equal(c.level,7);assert.ok(!feature(c,'Выдающийся атлет'));
@@ -176,8 +176,11 @@ test('journals of levels 1–6 read as before: no new groups, no level-7 feature
   let c=hero(cls,sub);
   for(let level=2;level<=6;level++){
    const p=draft(c,L.subclasses(cls).some(x=>x.level===level)?{subclass:sub}:{});
-   for(const id of groups(c,p).map(g=>g.id))assert.ok(!NEW_IDS.includes(id),cls+' '+level+': '+id);
+   // The rune swap of levels 4–6 came later: an old journal has no answer to it.
+   const swap=sub==='rune-knight'&&level>3;
+   for(const id of groups(c,p).map(g=>g.id))assert.ok(!NEW_IDS.includes(id)||(swap&&id==='rune_remove'),cls+' '+level+': '+id);
    c=apply(c,p);
+   if(swap)delete c.advancement.entries.at(-1).choices.rune_remove;
   }
   const old=JSON.parse(JSON.stringify(c));clean(old);
   if(name)assert.ok(!feature(old,name),cls+': '+name);
