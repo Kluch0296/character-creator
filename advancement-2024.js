@@ -1,4 +1,4 @@
-/* Levelling to character level 14 with multiclassing, D&D 5e 2024 (PHB 2024). Same public interface as levelup-rules.js. Pure functions.
+/* Levelling to character level 15 with multiclassing, D&D 5e 2024 (PHB 2024). Same public interface as levelup-rules.js. Pure functions.
    A state is level-1 class projections plus the effect of every ledger entry; class texts and choices come from classes-2024.js. */
 (function (root, factory) {
   const node = typeof module === 'object' && module.exports;
@@ -25,7 +25,7 @@
   const ENTRY = {barbarian: {armor: ['shield'], weapon: ['martial']}, bard: {armor: ['light']}, cleric: {armor: ['light', 'medium', 'shield']}, druid: {armor: ['light', 'shield']}, fighter: {armor: ['light', 'medium', 'shield'], weapon: ['martial']}, monk: {}, paladin: {armor: ['light', 'medium', 'shield'], weapon: ['martial']}, ranger: {armor: ['light', 'medium', 'shield'], weapon: ['martial']}, rogue: {armor: ['light'], tool: ['thieves_tools']}, sorcerer: {}, warlock: {armor: ['light']}, wizard: {}};
   const CASTER = {bard: 'full', cleric: 'full', druid: 'full', sorcerer: 'full', wizard: 'full', paladin: 'half', ranger: 'half', warlock: 'pact'};
   const THIRD = ['eldritch-knight', 'arcane-trickster'];
-  const MAX_LEVEL = 14;
+  const MAX_LEVEL = 15;
   // Every table below is indexed by class level - 1 (PACT and TIERS too) and goes up to class level 20.
   const FULL_PREPARED = [4, 5, 6, 7, 9, 10, 11, 12, 14, 15, 16, 16, 17, 17, 18, 18, 19, 20, 21, 22], HALF_PREPARED = [2, 3, 4, 5, 6, 6, 7, 7, 9, 9, 10, 10, 11, 11, 12, 12, 14, 14, 15, 15];
   const PREPARED = {bard: FULL_PREPARED, cleric: FULL_PREPARED, druid: FULL_PREPARED, wizard: [4, 5, 6, 7, 9, 10, 11, 12, 14, 15, 16, 16, 17, 18, 19, 21, 22, 23, 24, 25], sorcerer: [2, 4, 6, 7, 9, 10, 11, 12, 14, 15, 16, 16, 17, 17, 18, 18, 19, 20, 21, 22],
@@ -173,8 +173,8 @@
     return granted(envOf(c, {abilities: c.abilities || {}}), c.class, cs?.level || 1, cs?.subclass, cs?.picks || {}, state?.level || 1);
   }
   const casterType = (cls, level, sub) => own(CASTER, cls) || (level >= 3 && THIRD.includes(sub) ? 'third' : null);
-  // The spell data ends at circle 7. Pact slots end at circle 5: higher Warlock spells come from Mystic Arcanum.
-  const maxSpellLevel = (type, level) => type === 'full' ? Math.min(7, Math.ceil(level / 2)) : type === 'pact' ? Math.min(5, Math.ceil(level / 2)) : type === 'half' ? (level >= 17 ? 5 : level >= 13 ? 4 : level >= 9 ? 3 : level >= 5 ? 2 : 1) : level >= 19 ? 4 : level >= 13 ? 3 : level >= 7 ? 2 : 1;
+  // The spell data ends at circle 8. Pact slots end at circle 5: higher Warlock spells come from Mystic Arcanum.
+  const maxSpellLevel = (type, level) => type === 'full' ? Math.min(8, Math.ceil(level / 2)) : type === 'pact' ? Math.min(5, Math.ceil(level / 2)) : type === 'half' ? (level >= 17 ? 5 : level >= 13 ? 4 : level >= 9 ? 3 : level >= 5 ? 2 : 1) : level >= 19 ? 4 : level >= 13 ? 3 : level >= 7 ? 2 : 1;
   // A replacement of an earlier pick of a class feature (Magical Discoveries, manoeuvres) rewrites the list of picks.
   const REPLACED_PICKS = {lore_discoveries: ['lore_remove', 'lore_add'], maneuvers: ['maneuver_remove', 'maneuver_add'], arcanum: ['arcanum_remove', 'arcanum_add']};
   const replacePicks = (picks, ch) => { for (const [key, [remove, add]] of Object.entries(REPLACED_PICKS)) if (ch[remove] && ch[remove] !== 'none' && picks[key]) picks[key] = uniq(swap(picks[key], arr(ch[remove])[0], ch[add])); return picks; };
