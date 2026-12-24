@@ -577,8 +577,12 @@ test('advancement UI restores a legacy draft, resumes/cancels and commits each l
   click('Повысить до 13-го уровня');click('Далее →');click('Далее →');click('Далее →');click('Далее →');click('Применить повышение');
   const thirteenth=JSON.parse(vm.runInContext('JSON.stringify({character,native:getExportData()})',context));
   assert.equal(thirteenth.character.level,13);assert.equal(thirteenth.character.advancement.entries.length,12);assert.equal(JSON.parse(thirteenth.native[0].data).info.level.value,13);
-  assert.ok(!dom.root.textContent.includes('Повысить до 14-го уровня'));
-  click('← Вернуться к редактированию');assert.ok(dom.document.getElementById('progression-reset-dialog'));click('Оставить героя');assert.equal(vm.runInContext('character.level',context),13);
+  // A fighter's fifth Ability Score Improvement comes at class level 14.
+  click('Повысить до 14-го уровня');click('Далее →');click('Далее →');pick('asi_mode:plus1x2');pick('asi_ability:constitution');pick('asi_ability:wisdom');click('Далее →');click('Далее →');click('Применить повышение');
+  const fourteenth=JSON.parse(vm.runInContext('JSON.stringify({character,native:getExportData()})',context));
+  assert.equal(fourteenth.character.level,14);assert.equal(fourteenth.character.advancement.entries.length,13);assert.equal(JSON.parse(fourteenth.native[0].data).info.level.value,14);
+  assert.ok(!dom.root.textContent.includes('Повысить до 15-го уровня'));
+  click('← Вернуться к редактированию');assert.ok(dom.document.getElementById('progression-reset-dialog'));click('Оставить героя');assert.equal(vm.runInContext('character.level',context),14);
   click('← Вернуться к редактированию');click('Сбросить прокачку и продолжить');assert.equal(vm.runInContext('character.level',context),1);assert.equal(vm.runInContext('character.name',context),original.name);
 });
 
@@ -1340,7 +1344,7 @@ test('LSS import: header opens a level-1 sheet, review confirms it and the wizar
   assert.ok(dom.root.querySelector('.lss-import-card') === null);
 });
 
-test('LSS import: a file with several characters lists them and disables the level-14 sheet with its reason', async () => {
+test('LSS import: a file with several characters lists them and disables the level-15 sheet with its reason', async () => {
   const dom = createDOM(), context = loadScript(dom, readConfig());
   await flush();
   const base = JSON.parse(lssFixture('lss-native-barbarian-1.json'));
@@ -1351,7 +1355,7 @@ test('LSS import: a file with several characters lists them and disables the lev
     wrapper.data = JSON.stringify(sheet);
     return wrapper;
   };
-  await chooseLssFile(dom, lssFile('several.json', JSON.stringify([withLevel(1), withLevel(2), withLevel(14)])));
+  await chooseLssFile(dom, lssFile('several.json', JSON.stringify([withLevel(1), withLevel(2), withLevel(15)])));
   const options = dom.root.querySelectorAll('.lss-import-option');
   assert.equal(options.length, 3);
   assert.equal(options[0].getAttribute('aria-disabled'), null);

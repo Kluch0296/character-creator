@@ -10,7 +10,7 @@
     "kind": "legacy-catalogue-metadata",
     "repositoryCommit": "fb2fa5d68f9acf702f51538542213efc96c7c745",
     "path": "levelup-data.js",
-    "note": "Committed labels, links and audit metadata only; historical dnd.su HTML was not recovered. 3rd-circle spell names and links were added from the live 5e14.dnd.su spell index (2026-12-23). 4th-circle spell names and links were added the same way (2026-12-23). 5th-circle spell names and links were added the same way (2026-12-23). 6th- to 9th-circle spell names and links were added the same way (2026-12-24)."
+    "note": "Committed labels, links and audit metadata only; historical dnd.su HTML was not recovered. 3rd-circle spell names and links were added from the live 5e14.dnd.su spell index (2026-12-23). 4th-circle spell names and links were added the same way (2026-12-23). 5th-circle spell names and links were added the same way (2026-12-23). 6th- to 9th-circle spell names and links were added the same way (2026-12-24). The 14th-level replicable belt was added from the live 5e14.dnd.su item index (2026-12-24)."
   },
   "rawResponses": [
     {
@@ -386,7 +386,7 @@
       "sha256": "5aa9e7c14c34884fb0bdfe35663420556abf0f9da02cdd6c5cf627179ed4a4e5"
     },
     "translations.json": {
-      "sha256": "842597b42ba5346b56dd8bf6b60610ae1d910eae33530d76c0655a9d5199efbc"
+      "sha256": "48cecb85f2d01b68c86db12933a8a273a18ad5b7567b39c480116a79f3fe1eb9"
     }
   }
 }
