@@ -150,3 +150,14 @@ test('multiclass to 15: features and circles by class level, bonus and slots by 
  assert.equal(stats(rogue).saves.wisdom,stats(rogue).modifiers.wisdom,'14 rogue levels do not give Slippery Mind');
  assert.ok(!feature(rogue,'Скользкий ум'));
 });
+
+test('Ferocious Charger keeps its mechanics next to the save DC',()=>{
+ const line=text(at('fighter','cavalier',15),'Свирепый натиск');
+ assert.match(line,/не менее 10 футов по прямой/);
+ assert.match(line,/спасбросок Силы Сл \d+ или падает ничком/);
+ assert.doesNotMatch(line,/модификатор Силы/);
+});
+
+test('Tranquility of the Open Hand keeps its mechanics next to the save DC',()=>{
+ assert.match(text(at('monk','open-hand',15),'Умиротворение'),/эффект «Убежища».*Сл спасброска \d+\.$/);
+});

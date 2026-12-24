@@ -2012,7 +2012,7 @@ const RAGING_STORM={desert:'Пустыня: когда существо в ва�
   if(is('horizon-walker'))reword(named('planar-warrior'),'1к8','2к8');
   if(is('fey-wanderer'))reword(named('dreadful-strikes'),'1к4','1к6');
   if(is('ascendant-dragon'))reword(named('breath-of-the-dragon'),'2 кости','3 кости');
-  if(is('open-hand'))note(named('tranquility'),'Сл спасброска '+(8+pb+mod(a.wisdom))+'.');
+  if(is('open-hand'))note(named('tranquility'),FEATURE_RULES.tranquility[1]+' Сл спасброска '+(8+pb+mod(a.wisdom))+'.');
   if(is('swarmkeeper'))reword('Собранный рой','+1к6 колющего урона','+1к8 колющего урона');
   if(is('fey-wanderer')){e.spells=e.spells.filter(x=>x.id!=='summon-fey'||x.status!=='known');spell('summon-fey','feature',sc.label,'wisdom',true,'Без материального компонента: 1 раз / долгий отдых без ячейки, также ячейкой. Не входит в число известных.',false);resource('fey-reinforcements','Подкрепление фей: без ячейки',1);}
   if(is('drakewarden'))resource('drakes-breath','Дыхание дрейка (дрейк или вы)',1);
@@ -2123,7 +2123,7 @@ const RAGING_STORM={desert:'Пустыня: когда существо в ва�
    if(is('champion'))e.features=e.features.filter(f=>f.name!==named('improved-critical'));
    if(is('battle-master')){reword(named('additional-superiority-die'),'Костей превосходства пять.','Костей превосходства шесть.');}
    if(is('samurai'))reword(named('fighting-spirit'),'10 временных','15 временных');
-   if(is('cavalier'))note(named('ferocious-charger'),'Сл спасброска '+(8+pb+mod(a.strength))+'.');
+   if(is('cavalier'))reword(named('ferocious-charger'),'спасбросок Силы (8 + бонус мастерства + модификатор Силы)','спасбросок Силы Сл '+(8+pb+mod(a.strength)));
    if(is('echo-knight')){resource('reclaim-potential',named('reclaim-potential'),atLeast('constitution'));note(named('reclaim-potential'),'Когда эхо уничтожают уроном и у вас нет временных хитов, получите 2к6 '+signedMod('constitution')+' временных хитов.');}
    if(is('psi-warrior')){resource('bulwark-of-force',named('bulwark-of-force'),1);note(named('bulwark-of-force'),'Бонусным действием укройте до '+atLeast('intelligence')+' видимых существ в 30 футах (можно и себя) укрытием на 1 минуту или до вашей недееспособности. Повторно — после долгого отдыха или за псионическую кость.');}
    if(is('rune-knight'))reword('Резчик рун','активация каждой 1 за короткий/долгий отдых.','активация каждой 2 за короткий/долгий отдых.');e.features=e.features.map(f=>f.name==='Руны'?{...f,description:f.description.replace(/один раз за короткий/g,'два раза за короткий')}:f);
